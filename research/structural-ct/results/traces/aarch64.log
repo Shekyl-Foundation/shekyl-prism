@@ -1,0 +1,112 @@
+aarch64 control-branch {'secret 0 vs 1 differ': True, 'secret 0 vs 2 equal (same branch)': True, 'counts': [4, 4, 4]}
+aarch64 trace p248 {"cases": 99, "verdicts": {"ok": 79, "reject-admission": 12, "marked": 8}, "admit_count": [307263, 307264], "total_count": [307273, 307274, 3104319]} admit classes 3 intersection classes 1
+  DIVERGENCE admit ['corpus:rand0-N157b', 'ok'] ['corpus:rand6-N111b', 'reject-admission'] at 307248 
+   A: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:37 | admit<prism_field::p248::P248, 11, 22> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   B: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:? 
+   branch block: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235
+  DIVERGENCE admit ['corpus:rand0-N157b', 'ok'] ['corpus:wrong-ideal-root', 'reject-admission'] at 307245 
+   A: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   B: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   branch block: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2194 | volatile_write<u64> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:763 | zeroize<u64> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:302 | zeroize<u64> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:387 | zeroize<u64, 22> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:374 | wipe<22> | /workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:486 | drop<22> | /workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:458 | drop_glue<prism_int::secret::SecretInt<22>> | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:825 | admit<prism_field::p248::P248, 11, 22> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:234
+aarch64 trace p324 {"cases": 99, "verdicts": {"ok": 79, "reject-admission": 12, "marked": 8}, "admit_count": [495951, 495953], "total_count": [495961, 6185365]} admit classes 3 intersection classes 1
+  DIVERGENCE admit ['corpus:rand0-N194b', 'ok'] ['corpus:rand6-N149b', 'reject-admission'] at 495935 
+   A: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:37 | admit<prism_field::p324::P324, 14, 28> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   B: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:? 
+   branch block: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235
+  DIVERGENCE admit ['corpus:rand0-N194b', 'ok'] ['corpus:wrong-ideal-root', 'reject-admission'] at 495931 
+   A: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   B: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   branch block: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2194 | volatile_write<u64> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:763 | zeroize<u64> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:302 | zeroize<u64> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:387 | zeroize<u64, 28> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:374 | wipe<28> | /workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:486 | drop<28> | /workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:458 | drop_glue<prism_int::secret::SecretInt<28>> | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:825 | admit<prism_field::p324::P324, 14, 28> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:234
+aarch64 trace p376 {"cases": 99, "verdicts": {"ok": 79, "reject-admission": 12, "marked": 8}, "admit_count": [645377, 645379], "total_count": [645388, 8429251]} admit classes 3 intersection classes 1
+  DIVERGENCE admit ['corpus:rand0-N223b', 'ok'] ['corpus:rand6-N177b', 'reject-admission'] at 645358 
+   A: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:37 | admit<prism_field::p376::P376, 16, 32> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   B: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:? 
+   branch block: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235
+  DIVERGENCE admit ['corpus:rand0-N223b', 'ok'] ['corpus:wrong-ideal-root', 'reject-admission'] at 645353 
+   A: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   B: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   branch block: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2194 | volatile_write<u64> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:763 | zeroize<u64> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:302 | zeroize<u64> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:387 | zeroize<u64, 32> | /home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:374 | wipe<32> | /workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:486 | drop<32> | /workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:458 | drop_glue<prism_int::secret::SecretInt<32>> | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:825 | admit<prism_field::p376::P376, 16, 32> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:234
+aarch64 trace p500 {"cases": 99, "verdicts": {"ok": 79, "reject-admission": 12, "marked": 8}, "admit_count": [1098353, 1098354, 1098355], "total_count": [1098366, 1098367, 17104347]} admit classes 3 intersection classes 1
+  DIVERGENCE admit ['corpus:rand0-N284b', 'ok'] ['corpus:rand6-N238b', 'reject-admission'] at 1098275 
+   A: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:? | admit<prism_field::p500::P500, 21, 42> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   B: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:? 
+   branch block: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:37 | admit<prism_field::p500::P500, 21, 42> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235
+  DIVERGENCE admit ['corpus:rand0-N284b', 'ok'] ['corpus:wrong-ideal-root', 'reject-admission'] at 1098265 
+   A: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:? 
+   B: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit | /workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:? 
+   branch block: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit | /workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:187 | admit<prism_field::p500::P500, 21, 42> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235
+aarch64 trace p664 {"cases": 99, "verdicts": {"ok": 79, "reject-admission": 12, "marked": 8}, "admit_count": [1778481, 1778483, 1778484], "total_count": [1778497, 1778498, 34678598]} admit classes 3 intersection classes 1
+  DIVERGENCE admit ['corpus:rand0-N366b', 'ok'] ['corpus:rand6-N320b', 'reject-admission'] at 1778403 
+   A: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:? | admit<prism_field::p664::P664, 27, 54> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235 
+   B: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:? 
+   branch block: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:37 | admit<prism_field::p664::P664, 27, 54> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235
+  DIVERGENCE admit ['corpus:rand0-N366b', 'ok'] ['corpus:wrong-ideal-root', 'reject-admission'] at 1778393 
+   A: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:? 
+   B: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit | /workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:? 
+   branch block: <shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit | /workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:187 | admit<prism_field::p664::P664, 27, 54> | /workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235
+aarch64 public p248 {"cases": 4, "verdicts": {"ok": 4}, "admit_count": [307264], "total_count": [3096279, 3104319, 3125177, 3183696]} admit classes 1 intersection classes 4
+  DIVERGENCE intersection ['public0', 'ok'] ['public1', 'ok'] at 318272 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+  DIVERGENCE intersection ['public0', 'ok'] ['public2', 'ok'] at 318320 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+  DIVERGENCE intersection ['public0', 'ok'] ['public3', 'ok'] at 318288 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+aarch64 public p324 {"cases": 4, "verdicts": {"ok": 4}, "admit_count": [495953], "total_count": [6103347, 6147135, 6184083, 6185365]} admit classes 1 intersection classes 4
+  DIVERGENCE intersection ['public0', 'ok'] ['public1', 'ok'] at 507454 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:2011 | cmp<prism_field::width::DegreeLimbs<16>> | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:86 | partial_cmp<prism_field::width::DegreeLimbs<16>> | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:97 | ge<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>, prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>> | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:1465 | add_mod<prism_field::width::DegreeLimbs<16>> | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:2011 | cmp<prism_field::width::DegreeLimbs<16>> | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:86 | partial_cmp<prism_field::width::DegreeLimbs<16>> | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:97 | ge<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>, prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>> | /home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:1465 | add_mod<prism_field::width::DegreeLimbs<16>> | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+  DIVERGENCE intersection ['public0', 'ok'] ['public2', 'ok'] at 507494 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+  DIVERGENCE intersection ['public0', 'ok'] ['public3', 'ok'] at 507533 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+aarch64 public p376 {"cases": 4, "verdicts": {"ok": 4}, "admit_count": [645379], "total_count": [8424570, 8429251, 8495754, 8670504]} admit classes 1 intersection classes 4
+  DIVERGENCE intersection ['public0', 'ok'] ['public1', 'ok'] at 657502 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+  DIVERGENCE intersection ['public0', 'ok'] ['public2', 'ok'] at 657502 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+  DIVERGENCE intersection ['public0', 'ok'] ['public3', 'ok'] at 657514 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+aarch64 public p500 {"cases": 4, "verdicts": {"ok": 4}, "admit_count": [1098353], "total_count": [17049425, 17091914, 17104347, 17210402]} admit classes 1 intersection classes 4
+  DIVERGENCE intersection ['public0', 'ok'] ['public1', 'ok'] at 1109410 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+  DIVERGENCE intersection ['public0', 'ok'] ['public2', 'ok'] at 1109410 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+  DIVERGENCE intersection ['public0', 'ok'] ['public3', 'ok'] at 1109426 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:? 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+aarch64 public p664 {"cases": 4, "verdicts": {"ok": 4}, "admit_count": [1778481], "total_count": [34321023, 34612165, 34666816, 34678598]} admit classes 1 intersection classes 4
+  DIVERGENCE intersection ['public0', 'ok'] ['public1', 'ok'] at 1798522 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:255 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+  DIVERGENCE intersection ['public0', 'ok'] ['public2', 'ok'] at 1798426 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:255 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+  DIVERGENCE intersection ['public0', 'ok'] ['public3', 'ok'] at 1798426 
+   A: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253 
+   B: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:255 
+   branch block: <prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod | /workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248
+controls: trace control detected
