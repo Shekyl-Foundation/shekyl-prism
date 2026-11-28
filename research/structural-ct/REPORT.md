@@ -29,8 +29,8 @@ Three independent methods agree on the site:
 * QEMU trace: x86-64 P248 intersection splits into 83 control-flow classes over 99 inputs; all 82
   located divergences sit in the `encode`/`shr` block (same TB count, different PCs).
 * Assembly: the only SECRET-DATA branch chain in the x86-64 intersection call graph is
-  `encode<11,22> mod.rs:300 → shr<11> secret.rs:603 → secret.rs:472` (static 0xa3872 /
-  0x2cad72 depending on build); none on AArch64.
+  `encode<11,22> mod.rs:300 → shr<11> secret.rs:603 → secret.rs:472` (0xa3872 in the dynamic Memcheck build,
+  0x2cad72 in the static trace build); none on AArch64.
 
 **Not a harness artifact.** Dev's own `stage2c` example (built unchanged from fcca2ea) contains the
 same `je` at secret.rs:472 in `Modulus<11,22>::encode` (0x12c642). It depends on the compiler, target
@@ -90,7 +90,21 @@ block and symbolised with inline chains. Static builds (`+crt-static`,
 
 * **Controls:** for `control-branch`, secret 0 vs 1 differ and 0 vs 2 are equal, on both architectures → valid.
 
-RESULTS_TABLE
+Trace classes (distinct control-flow hashes) per region, 99 inputs per set
+(79 ok, 12 reject-admission, 8 marked); intersection compared over the 87 admitted inputs:
+
+| set | x86-64 admit | x86-64 intersection | AArch64 admit | AArch64 intersection |
+|---|---|---|---|---|
+| P248 | 3 | **83** (82 divergences, all in `encode`/`shr` block, secret.rs:603→472) | 3 | 1 |
+| P324 | 3 | 1 | 3 | 1 |
+| P376 | 3 | 1 | 3 | 1 |
+| P500 | 3 | 1 | 3 | 1 |
+| P664 | 3 | 1 | 3 | 1 |
+
+Public-variance control (one key, 4 public scalars → 4 public degrees): admit 1 class,
+intersection 4 classes at every set on both architectures.
+
+Raw logs and JSON: `results/traces/{x86_64,aarch64}.log`, `traces_{x86_64,aarch64}.json`.
 
 * **admit, 3 classes everywhere:** ok / refused / overflow-refused. Every divergence is at the
   declassify exit mod.rs:235 (secret.rs:187/190, then the different drop/zeroize tails). The
@@ -99,7 +113,12 @@ RESULTS_TABLE
   line in the spec.
 * **intersection:** one class over all admitted inputs (ok and marked) except x86-64 P248
   (the encode leak).
-* **Public variance:** PUBLIC_LINE
+* **Public variance:** one fixed key under 4 different public scalars gives 4 intersection classes at every set
+  on both architectures, and every first divergence is in `prism_verify::prime::Nat::add_mod`
+  (prime/mod.rs:248, the `degree_is_prime` test on the public degree). This confirms the trace method
+  resolves real control-flow differences inside intersection, and that the only input-dependent
+  control flow under public variation is on public data. (The x86 P248 `encode` branch does not
+  show here because the key is fixed.)
 
 ### 3. Assembly scan (`scan_asm.py`)
 
@@ -174,4 +193,10 @@ python3 research/structural-ct/run_traces.py {x86_64|aarch64} <static binary> ca
 python3 research/structural-ct/scan_asm.py {x86_64|aarch64} <binary> asm
 ```
 
-Results are in `results/`. `memcheck.json` is xz-compressed.
+Results are in `results/`:
+* `memcheck/run.log` and `memcheck/memcheck.json.xz` (per-process classified errors)
+* `asm/{dyn_x86_64,static_x86_64,static_aarch64}.json`
+* `traces/{x86_64,aarch64}.log` and `traces/traces_{x86_64,aarch64}.json`
+
+The cases are not committed, because they regenerate exactly from the seed. Box run on 2026-11-28; the full trace pass
+took about 1 h of wall time per architecture with 4 jobs.
