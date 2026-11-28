@@ -1,0 +1,38 @@
+control control-branch p248 - 0: flagged
+control control-index p248 - 1: flagged
+control control-branch p324 - 0: flagged
+control control-index p324 - 1: flagged
+control control-branch p376 - 0: flagged
+control control-index p376 - 1: flagged
+control control-branch p500 - 0: flagged
+control control-index p500 - 1: flagged
+control control-branch p664 - 0: flagged
+control control-index p664 - 1: flagged
+processes per set and mode: {'p248 admit': 155, 'p248 control-branch': 1, 'p248 control-index': 1, 'p248 inter': 155, 'p324 admit': 155, 'p324 control-branch': 1, 'p324 control-index': 1, 'p324 inter': 155, 'p376 admit': 155, 'p376 control-branch': 1, 'p376 control-index': 1, 'p376 inter': 155, 'p500 admit': 155, 'p500 control-branch': 1, 'p500 control-index': 1, 'p500 inter': 155, 'p664 admit': 155, 'p664 control-branch': 1, 'p664 control-index': 1, 'p664 inter': 155}
+p248 admit   exit-admit UninitCondition   155 processes  declassify secret.rs:187
+p248 admit   exit-admit UninitCondition   149 processes  then_some<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>> bool.rs:37
+p248 inter   FINDING    UninitCondition  1280 processes  UnknownInlinedFun secret.rs:472
+p248 inter   exit-admit UninitCondition   155 processes  declassify secret.rs:187
+p248 inter   exit-admit UninitCondition   149 processes  then_some<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>> bool.rs:37
+p324 admit   exit-admit UninitCondition   155 processes  declassify secret.rs:187
+p324 admit   exit-admit UninitCondition   149 processes  then_some<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>> bool.rs:37
+p324 inter   exit-admit UninitCondition   155 processes  declassify secret.rs:187
+p324 inter   exit-admit UninitCondition   149 processes  then_some<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>> bool.rs:37
+p376 admit   exit-admit UninitCondition   155 processes  declassify secret.rs:187
+p376 admit   exit-admit UninitCondition   149 processes  then_some<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>> bool.rs:37
+p376 inter   exit-admit UninitCondition   155 processes  declassify secret.rs:187
+p376 inter   exit-admit UninitCondition   149 processes  then_some<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>> bool.rs:37
+p500 admit   FINDING-decode UninitCondition   620 processes  UnknownInlinedFun secret.rs:472
+p500 admit   exit-admit UninitCondition   155 processes  declassify secret.rs:187
+p500 admit   exit-admit UninitCondition   149 processes  then_some<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>> bool.rs:37
+p500 inter   FINDING-decode UninitCondition   620 processes  UnknownInlinedFun secret.rs:472
+p500 inter   exit-admit UninitCondition   155 processes  declassify secret.rs:187
+p500 inter   exit-admit UninitCondition   149 processes  then_some<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>> bool.rs:37
+p664 admit   FINDING-decode UninitCondition   620 processes  UnknownInlinedFun secret.rs:472
+p664 admit   exit-admit UninitCondition   155 processes  declassify secret.rs:187
+p664 admit   exit-admit UninitCondition   149 processes  then_some<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>> bool.rs:37
+p664 inter   FINDING-decode UninitCondition   620 processes  UnknownInlinedFun secret.rs:472
+p664 inter   exit-admit UninitCondition   155 processes  declassify secret.rs:187
+p664 inter   exit-admit UninitCondition   149 processes  then_some<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>> bool.rs:37
+controls: all flagged
+findings: 3760
