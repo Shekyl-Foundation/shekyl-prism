@@ -4,6 +4,7 @@
 For each set writes, into OUT:
   corpus_<set>.tsv  the 56 committed intersection rows of dev fcca2ea, as is
                     (each row with its own public challenge scalar).
+  public_<set>.pre.tsv  one fixed key under four public scalars.
   trace_<set>.tsv   one public scalar s0 (the scalar of the first `ok`
                     corpus row) for every row, and secrets that vary: the
                     corpus `ok` and `reject-admission` keys, RANDOM fresh
@@ -92,7 +93,9 @@ def h(v):
 
 
 def main():
+    global rng
     out.mkdir(parents=True, exist_ok=True)
+    public_rows = []
     for name in SETS:
         e, p, _ = signer_parameters(name)
         rows = (Path(dev) / f"prism-vectors/data/signer/intersection/{name}.tsv").read_text().splitlines()
@@ -127,7 +130,22 @@ def main():
                         break
                 lines.append((f"invalid{i}", "marked", [h(n), h(xn), h(yn)] + ["-"] * 8 + [h(s0), h(xq), h(yq)]))
         (out / f"trace_{name}.pre.tsv").write_text("".join(f"{a}\t{b}\t{' '.join(c)}\n" for a, b, c in lines))
+        public_rows.append((name, p, e, ok, lines))
         print(name, "s0 bits", s0.bit_length(), "q0 bits", q0.bit_length(), "rows", len(lines))
+    # Public-variance file: one fixed key (the first random key of the
+    # trace file) under four different public scalars (corpus `ok` rows 0..3),
+    # each with a fresh root mod its own q. A separate generator, so the
+    # files above do not depend on it.
+    rng = random.Random(seed + 1)
+    for name, p, e, ok, lines in public_rows:
+        key = next(c for n_, v, c in lines if n_.startswith("random"))
+        rows = []
+        for j, (_, _, inputs) in enumerate(ok[:4]):
+            s = int(inputs.split()[11], 16)
+            q = (1 << (2 * e - 5)) - s * s
+            xq, yq = gaussian_root(p, q)
+            rows.append((f"public{j}", "ok", key[:11] + [h(s), h(xq), h(yq)]))
+        (out / f"public_{name}.pre.tsv").write_text("".join(f"{a}\t{b}\t{' '.join(c)}\n" for a, b, c in rows))
 
 
 main()
