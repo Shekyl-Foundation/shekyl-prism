@@ -1,0 +1,52 @@
+{
+ "p248": {
+  "L": 251,
+  "B": 158,
+  "W": 11,
+  "2.5L+79": 706,
+  "fallback": {
+   "admit.member.hnf.dividend.sum": 625,
+   "admit.input": 318
+  }
+ },
+ "p324": {
+  "L": 326,
+  "B": 195,
+  "W": 14,
+  "2.5L+79": 894,
+  "fallback": {
+   "admit.member.hnf.dividend.sum": 773,
+   "admit.input": 392
+  }
+ },
+ "p376": {
+  "L": 383,
+  "B": 224,
+  "W": 16,
+  "2.5L+79": 1036,
+  "fallback": {
+   "admit.member.hnf.dividend.sum": 889,
+   "admit.input": 450
+  }
+ },
+ "p500": {
+  "L": 505,
+  "B": 285,
+  "W": 21,
+  "2.5L+79": 1341,
+  "fallback": {
+   "admit.member.hnf.dividend.sum": 1133,
+   "admit.input": 572
+  }
+ },
+ "p664": {
+  "L": 669,
+  "B": 367,
+  "W": 27,
+  "2.5L+79": 1751,
+  "fallback": {
+   "admit.member.hnf.dividend.sum": 1461,
+   "admit.input": 736
+  }
+ }
+}

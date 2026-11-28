@@ -19,7 +19,7 @@ boundary shear). Exit status 1 if any proven bound reaches its capacity, if
 an attained value exceeds its proven bound, or if the mirror disagrees with
 a fixture.
 
-Usage: widths.py --dev DEV_CHECKOUT [--seed S] [--roots K] [--quick] [--out DIR]
+Usage: widths.py --dev DEV_CHECKOUT [--seed S] [--roots K] [--quick] [--sets a,b] [--slack BITS] [--out DIR]
 """
 import argparse
 import json
@@ -381,6 +381,8 @@ def main():
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--sets", default=",".join(M.WIDTH))
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--slack", type=int, default=0,
+                    help="require this many spare bits under each capacity (a sensitivity control)")
     a = ap.parse_args()
     M.load(a.dev)
     lines = []
@@ -408,8 +410,8 @@ def main():
                 failures.append(f"{name} {site}: no proven bound")
             if pb is not None and mag > pb:
                 failures.append(f"{name} {site}: attained {bits(mag)} b above proven {bits(pb)} b")
-            if pb is not None and kind == "ordinary" and bits(pb) > cap:
-                failures.append(f"{name} {site}: proven {bits(pb)} b exceeds {cap} b")
+            if pb is not None and kind == "ordinary" and bits(pb) + a.slack > cap:
+                failures.append(f"{name} {site}: proven {bits(pb)} b + slack {a.slack} exceeds {cap} b")
             rows.append([name, site, kind, limbs, cap, bits(corpus.get(site, 0)), bits(mag),
                          bits(pb) if pb is not None else "", (cap - bits(pb)) if pb is not None else "", tag])
         for site, fb in fallback.items():
