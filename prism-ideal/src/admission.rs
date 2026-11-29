@@ -123,6 +123,75 @@ impl<const D: usize> Span<D> {
     }
 }
 
+/// The conjunction of a run of bits. `None` for an empty run, which the
+/// fixed shapes here never give.
+fn all(bits: impl IntoIterator<Item = SecretBit>) -> Option<SecretBit> {
+    bits.into_iter().reduce(|all, bit| all.and(&bit))
+}
+
+/// How many checks admission makes (`docs/SIGNER_SPEC.md` 2.2.3).
+const CHECKS: usize = 11;
+
+/// The eleven checks of `docs/SIGNER_SPEC.md` 2.2.3, in its order. Each is
+/// secret. Only their conjunction leaves, through [`GuardedIdeal::admit`].
+struct Checks {
+    /// A1. `N` is positive and odd.
+    norm_positive_odd: SecretBit,
+    /// A2. `N < 2^B`.
+    norm_below_bound: SecretBit,
+    /// A3. `u` and `v` are numerators of `O0`.
+    pair_in_order: SecretBit,
+    /// A4. `H·u` and `H·v` are in the pair's span.
+    closed_under_h: SecretBit,
+    /// A5. `|det(u, v)|² = 4N²`.
+    pair_index: SecretBit,
+    /// A6. Each pivot is positive and every entry below a pivot is zero.
+    triangular: SecretBit,
+    /// A7. Every entry above a pivot is in `[0, pivot of its row)`.
+    residues_reduced: SecretBit,
+    /// A8. Each offered column is in the pair's span.
+    columns_in_span: SecretBit,
+    /// A9. The product of the pivots is `4N²`.
+    pivot_product: SecretBit,
+    /// A10. `N4(u) ≤ N4(v)`.
+    pair_ordered: SecretBit,
+    /// A11. `N4(v)² ≤ p·(1024·N)²`.
+    pair_guarded: SecretBit,
+    /// Not checks of the specification: closure under `H` of `Ju` and
+    /// `Jv`, and `0 < N4(u)`. A4, A1 and A5 imply them.
+    implied: SecretBit,
+}
+
+impl Checks {
+    fn each(&self) -> [&SecretBit; CHECKS] {
+        [
+            &self.norm_positive_odd,
+            &self.norm_below_bound,
+            &self.pair_in_order,
+            &self.closed_under_h,
+            &self.pair_index,
+            &self.triangular,
+            &self.residues_reduced,
+            &self.columns_in_span,
+            &self.pivot_product,
+            &self.pair_ordered,
+            &self.pair_guarded,
+        ]
+    }
+
+    /// All eleven hold.
+    fn specified(&self) -> SecretBit {
+        let [first, rest @ ..] = self.each();
+        rest.iter()
+            .fold(first.and(first), |all, check| all.and(check))
+    }
+
+    /// The one bit that leaves.
+    fn verdict(&self) -> SecretBit {
+        self.specified().and(&self.implied)
+    }
+}
+
 impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
     /// Shared by generation and import after the key's integer fields are decoded.
     /// HNF columns are in raw numerator coordinates, with positive pivots.
@@ -132,21 +201,45 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
         u: Vector<W>,
         v: Vector<W>,
     ) -> Option<Self> {
+        let (checks, p) = Self::checks(&norm, hnf, &u, &v)?;
+        checks
+            .verdict()
+            .declassify()
+            .unwrap_or(false)
+            .then_some(Self {
+                norm,
+                u,
+                v,
+                p,
+                set: PhantomData,
+            })
+    }
+
+    /// The checks on an offered ideal, and the field prime at the wide
+    /// width. `None` only when the set's public constants do not fit its
+    /// widths, which no input can cause: the verdict on an input is the
+    /// bits and nothing else.
+    fn checks(
+        norm: &Scalar<W>,
+        hnf: &[Vector<W>; 4],
+        u: &Vector<W>,
+        v: &Vector<W>,
+    ) -> Option<(Checks, Scalar<D>)> {
         let prime = field_prime::<S, W, D>()?;
         let limit =
             Scalar::from_public(&Int::one().shl(secret_norm_bits(prime.bit_length())).ok()?);
         let p = Scalar::<W>::from_public(&prime).resize::<D>();
         let n = norm.resize::<D>();
         let n2 = n.mul(&n);
+        let index = n2.shl(DENOMINATOR_SQUARE_BITS);
         let u_wide = u.each_ref().map(Scalar::resize);
         let v_wide = v.each_ref().map(Scalar::resize);
         let det = cross(&u_wide, &v_wide);
-        let index = n2.shl(DENOMINATOR_SQUARE_BITS);
-        let mut ok = norm
-            .is_odd()
-            .and(&norm.is_negative().not())
-            .and(&norm.ct_lt(&limit))
-            .and(&abs_squared(&det).ct_eq(&index));
+
+        let norm_positive_odd = norm.is_odd().and(&norm.is_negative().not());
+        let norm_below_bound = norm.ct_lt(&limit);
+        let pair_index = abs_squared(&det).ct_eq(&index);
+
         let span = Span {
             u: u_wide,
             v: v_wide,
@@ -154,47 +247,325 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
             inverse: inverse_odd(&n2),
             n2,
         };
-        let mut hnf_index = Scalar::<D>::one();
+
+        // O0 = <1, i, (i+j)/2, (1+k)/2>, and (1+k)/2 = 1 + i(i+j)/2. A
+        // Gaussian pair is closed under i, so H = (i+j)/2 is the one
+        // generator left to test.
+        let p_plus_one_over_two = p.shr(ORDER_DENOMINATOR_BITS).add(&Scalar::one());
+        let action = |w: &Vector<D>| geometry::left_half_i_plus_j(w, &p_plus_one_over_two);
+        let (image_u, u_in_order) = action(&span.u);
+        let (image_v, v_in_order) = action(&span.v);
+        let pair_in_order = u_in_order.and(&v_in_order);
+        let closed_under_h = span.contains(&image_u).and(&span.contains(&image_v));
+        let rotated = [&span.u, &span.v].map(|w| {
+            let (image, in_order) = action(&rotate(w));
+            in_order.and(&span.contains(&image))
+        });
+
+        let mut pivots = Scalar::<D>::one();
+        let mut positive = Vec::new();
+        let mut below = Vec::new();
+        let mut above = Vec::new();
+        let mut members = Vec::new();
         for (j, col) in hnf.iter().enumerate() {
-            ok = ok.and(&Scalar::zero().ct_lt(&col[j]));
-            hnf_index = hnf_index.mul(&col[j].resize());
+            positive.push(Scalar::zero().ct_lt(&col[j]));
+            pivots = pivots.mul(&col[j].resize());
             for (i, x) in col.iter().enumerate() {
                 if i < j {
-                    ok = ok.and(&x.is_negative().not()).and(&x.ct_lt(&hnf[i][i]));
+                    above.push(x.is_negative().not().and(&x.ct_lt(&hnf[i][i])));
                 }
                 if i > j {
-                    ok = ok.and(&x.ct_eq(&Scalar::zero()));
+                    below.push(x.ct_eq(&Scalar::zero()));
                 }
             }
-            ok = ok.and(&span.contains(&col.each_ref().map(Scalar::resize)));
+            members.push(span.contains(&col.each_ref().map(Scalar::resize)));
         }
-        ok = ok.and(&hnf_index.ct_eq(&index));
-        // O0 = <1,i,(i+j)/2,(1+k)/2>; (1+k)/2 = 1 + i(i+j)/2.
-        // i-stability is automatic for a Gaussian pair. Test the remaining
-        // generator on *all four* integer columns, including iU and iV.
-        let p_plus_one_over_two = p.shr(ORDER_DENOMINATOR_BITS).add(&Scalar::one());
-        for w in [&span.u, &span.v] {
-            for col in [w, &rotate(w)] {
-                let (image, integral) = geometry::left_half_i_plus_j(col, &p_plus_one_over_two);
-                ok = ok.and(&integral).and(&span.contains(&image));
-            }
-        }
+        let triangular = all(positive.into_iter().chain(below))?;
+        let residues_reduced = all(above)?;
+        let columns_in_span = all(members)?;
+        let pivot_product = pivots.ct_eq(&index);
+
         let weight = |w: &Vector<D>| hermitian(w, w, &p).0;
         let a = weight(&span.u);
         let c = weight(&span.v);
+        let implied = all(rotated.into_iter().chain([Scalar::zero().ct_lt(&a)]))?;
+        let pair_ordered = c.ct_lt(&a).not();
         // N4(v) ≤ 2^{DENOMINATOR_SQUARE_BITS + GUARD_BITS} · N · √p,
         // because N4 = 2^{DENOMINATOR_SQUARE_BITS} · nrd.
         let cap = n.shl(DENOMINATOR_SQUARE_BITS + GUARD_BITS);
-        ok = ok
-            .and(&Scalar::zero().ct_lt(&a))
-            .and(&c.ct_lt(&a).not())
-            .and(&p.mul(&cap.mul(&cap)).ct_lt(&c.mul(&c)).not());
-        ok.declassify().unwrap_or(false).then_some(Self {
-            norm,
-            u,
-            v,
-            p,
-            set: PhantomData,
-        })
+        let pair_guarded = p.mul(&cap.mul(&cap)).ct_lt(&c.mul(&c)).not();
+
+        let checks = Checks {
+            norm_positive_odd,
+            norm_below_bound,
+            pair_in_order,
+            closed_under_h,
+            pair_index,
+            triangular,
+            residues_reduced,
+            columns_in_span,
+            pivot_product,
+            pair_ordered,
+            pair_guarded,
+            implied,
+        };
+        Some((checks, p))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::corpus::keys;
+    use crate::reduce::ReductionSet;
+    use crate::signer_fixtures::{fixture_bit, public_bit};
+    use prism_field::{P248, P324, P376, P500, P664};
+
+    /// Positions in [`Checks::each`], by the specification's numbers.
+    const A1: usize = 0;
+    const A2: usize = 1;
+    const A3: usize = 2;
+    const A4: usize = 3;
+    const A5: usize = 4;
+    const A6: usize = 5;
+    const A7: usize = 6;
+    const A8: usize = 7;
+    const A9: usize = 8;
+    const A10: usize = 9;
+    const A11: usize = 10;
+
+    /// An offer to admission: the norm, the columns and the pair.
+    struct Offer<const W: usize> {
+        norm: Scalar<W>,
+        hnf: [Vector<W>; 4],
+        u: Vector<W>,
+        v: Vector<W>,
+    }
+
+    impl<const W: usize> Offer<W> {
+        /// The ideal times the integer `m`: norm `N·m²`, everything else
+        /// times `m`.
+        fn scaled(&self, m: u64) -> Self {
+            let m = Scalar::from_u64(m);
+            let times = |w: &Vector<W>| w.each_ref().map(|x| x.mul(&m));
+            Self {
+                norm: self.norm.mul(&m).mul(&m),
+                hnf: self.hnf.each_ref().map(times),
+                u: times(&self.u),
+                v: times(&self.v),
+            }
+        }
+
+        fn with_norm(&self, norm: Scalar<W>) -> Self {
+            Self {
+                norm,
+                ..self.copy()
+            }
+        }
+
+        fn with_pair(&self, u: Vector<W>, v: Vector<W>) -> Self {
+            Self {
+                u,
+                v,
+                ..self.copy()
+            }
+        }
+
+        fn with_columns(&self, hnf: [Vector<W>; 4]) -> Self {
+            Self { hnf, ..self.copy() }
+        }
+
+        fn copy(&self) -> Self {
+            Self {
+                norm: self.norm.clone(),
+                hnf: self.hnf.clone(),
+                u: self.u.clone(),
+                v: self.v.clone(),
+            }
+        }
+
+        /// The eleven checks on this offer. A check holds when its bit is
+        /// set and unmarked: a product that does not fit marks the bit,
+        /// and a failed membership test usually ends that way.
+        fn checks<S: IdealSet<W, D>, const D: usize>(&self) -> [bool; CHECKS] {
+            let (checks, _) =
+                GuardedIdeal::<S, W, D>::checks(&self.norm, &self.hnf, &self.u, &self.v)
+                    .expect("the set's constants fit its widths");
+            checks
+                .each()
+                .map(|bit| fixture_bit(bit.and(bit)) == Ok(true))
+        }
+
+        fn admitted<S: IdealSet<W, D>, const D: usize>(&self) -> bool {
+            let Self { norm, hnf, u, v } = self.copy();
+            GuardedIdeal::<S, W, D>::admit(norm, &hnf, u, v).is_some()
+        }
+    }
+
+    /// Every check holds but those listed.
+    fn all_but(failed: &[usize]) -> [bool; CHECKS] {
+        std::array::from_fn(|check| !failed.contains(&check))
+    }
+
+    /// `x − pivot` when `x ≥ pivot`: one step of reduction into `[0, pivot)`.
+    fn reduced_once<const W: usize>(x: &Scalar<W>, pivot: &Scalar<W>) -> Scalar<W> {
+        Scalar::select(&x.sub(pivot), x, &x.ct_lt(pivot))
+    }
+
+    /// From the first key of the set's corpus, one offer for each check,
+    /// with the whole vector of eleven asserted. The offers are those of the
+    /// table of `docs/SIGNER_SPEC.md` 2.2.3, at real size.
+    fn each_check_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
+        let key = &keys::<S, W, D>()[0];
+        let generic = GenericHnf::from_norm_and_root(&key.norm, &key.root);
+        let pivot = generic.pivot().clone();
+        let valid = Offer {
+            norm: key.norm.clone(),
+            hnf: generic.columns().clone(),
+            u: key.u.clone(),
+            v: key.v.clone(),
+        };
+        let expect = |offer: &Offer<W>, failed: &[usize], name: &str| {
+            assert_eq!(
+                offer.checks::<S, D>(),
+                all_but(failed),
+                "{}: {name}",
+                S::NAME
+            );
+            assert_eq!(offer.admitted::<S, D>(), failed.is_empty(), "{name}");
+        };
+        let limit = Scalar::<W>::one().shl(secret_norm_bits(
+            field_prime::<S, W, D>().expect("prime").bit_length(),
+        ));
+        let [x, y] = &key.root;
+        let (u, v) = (&key.u, &key.v);
+        expect(&valid, &[], "the key");
+
+        // A1, the sign.
+        expect(&valid.with_norm(key.norm.neg()), &[A1], "minus the norm");
+        // A1, the parity: the ideal times two. Its norm is even, so the
+        // membership test is not defined and A4 and A8 fail with A1. Four
+        // times a norm at the bound also passes the bound.
+        let doubled = valid.scaled(2);
+        let mut failed = vec![A1, A4, A8];
+        if !public_bit(doubled.norm.ct_lt(&limit)) {
+            failed.push(A2);
+        }
+        expect(&doubled, &failed, "an even norm");
+
+        // A2: the ideal times the least odd integer that takes its norm
+        // to the bound. Every other check is homogeneous in that integer.
+        let scale = (3u64..)
+            .step_by(2)
+            .find(|m| !public_bit(valid.scaled(*m).norm.ct_lt(&limit)))
+            .expect("an odd multiplier");
+        expect(&valid.scaled(scale), &[A2], "a norm at the bound");
+
+        // A3: the coordinate shear z1 += z2 keeps the determinant and
+        // takes a vector with an odd j or k coordinate out of the order's
+        // numerators. The image is not closed under H and has another
+        // normal form, so A4 and A8 fail with it.
+        let shear = |w: &Vector<W>| [w[0].add(&w[2]), w[1].add(&w[3]), w[2].clone(), w[3].clone()];
+        expect(
+            &valid.with_pair(shear(u), shear(v)),
+            &[A3, A4, A8],
+            "a pair outside the order",
+        );
+
+        // A4: the shear z1 += 2·z2 keeps the index, the parity and the
+        // triangular shape, and the sheared columns are the image's normal
+        // form. The image is not closed under H.
+        let step = ORDER_DENOMINATOR_BITS;
+        let even_shear = |w: &Vector<W>| {
+            [
+                w[0].add(&w[2].shl(step)),
+                w[1].add(&w[3].shl(step)),
+                w[2].clone(),
+                w[3].clone(),
+            ]
+        };
+        let mut sheared = valid.hnf.clone();
+        let bumped = reduced_once(&x.add(&Scalar::from_u64(1 << step)), &pivot);
+        sheared[2][0] = bumped.clone();
+        sheared[3][1] = bumped;
+        expect(
+            &valid
+                .with_columns(sheared)
+                .with_pair(even_shear(u), even_shear(v)),
+            &[A4],
+            "a lattice of the right index that is not an ideal",
+        );
+
+        // A5: three times the pair spans 3·I, with the normal form of I.
+        let tripled = valid.scaled(3);
+        expect(
+            &valid.with_pair(tripled.u.clone(), tripled.v.clone()),
+            &[A5],
+            "a pair of another index",
+        );
+
+        // A6: the third column plus the fourth, reduced, is in the same
+        // lattice and has an entry below its pivot.
+        let mut untriangular = valid.hnf.clone();
+        untriangular[2] = [
+            reduced_once(&x.add(&pivot).sub(y), &pivot),
+            reduced_once(&y.add(x), &pivot),
+            Scalar::one(),
+            Scalar::one(),
+        ];
+        expect(
+            &valid.with_columns(untriangular),
+            &[A6],
+            "an entry below a pivot",
+        );
+
+        // A7: the third column plus the first is in the same lattice.
+        let mut unreduced = valid.hnf.clone();
+        unreduced[2][0] = x.add(&pivot);
+        expect(
+            &valid.with_columns(unreduced),
+            &[A7],
+            "a residue at its pivot",
+        );
+
+        // A8: the conjugate root is another ideal of the same norm.
+        let other = GenericHnf::from_norm_and_root(&key.norm, &[x.clone(), pivot.sub(y)]);
+        expect(
+            &valid.with_columns(other.columns().clone()),
+            &[A8],
+            "the normal form of another ideal",
+        );
+
+        // A9: three times the normal form is that of a sublattice.
+        expect(
+            &valid.with_columns(tripled.hnf.clone()),
+            &[A9],
+            "the normal form of a sublattice",
+        );
+
+        // A10: the pair in the other order.
+        expect(
+            &valid.with_pair(v.clone(), u.clone()),
+            &[A10],
+            "the longer vector first",
+        );
+
+        // A11: a unimodular shear of the second vector past the guard.
+        let past_guard = GUARD_BITS + 1;
+        let long = std::array::from_fn(|i| v[i].add(&key.norm.mul(&u[i]).shl(past_guard)));
+        expect(
+            &valid.with_pair(u.clone(), long),
+            &[A11],
+            "a basis outside the guard",
+        );
+    }
+
+    #[test]
+    fn each_check_fails_alone_at_every_set() {
+        each_check_at::<P248, _, _>();
+        each_check_at::<P324, _, _>();
+        each_check_at::<P376, _, _>();
+        each_check_at::<P500, _, _>();
+        each_check_at::<P664, _, _>();
     }
 }
