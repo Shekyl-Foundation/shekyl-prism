@@ -157,9 +157,6 @@ struct Checks {
     pair_ordered: SecretBit,
     /// A11. `N4(v)² ≤ p·(1024·N)²`.
     pair_guarded: SecretBit,
-    /// Not checks of the specification: closure under `H` of `Ju` and
-    /// `Jv`, and `0 < N4(u)`. A4, A1 and A5 imply them.
-    implied: SecretBit,
 }
 
 impl Checks {
@@ -179,16 +176,11 @@ impl Checks {
         ]
     }
 
-    /// All eleven hold.
-    fn specified(&self) -> SecretBit {
+    /// All eleven hold. This is the one bit that leaves.
+    fn verdict(&self) -> SecretBit {
         let [first, rest @ ..] = self.each();
         rest.iter()
             .fold(first.and(first), |all, check| all.and(check))
-    }
-
-    /// The one bit that leaves.
-    fn verdict(&self) -> SecretBit {
-        self.specified().and(&self.implied)
     }
 }
 
@@ -250,18 +242,14 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
 
         // O0 = <1, i, (i+j)/2, (1+k)/2>, and (1+k)/2 = 1 + i(i+j)/2. A
         // Gaussian pair is closed under i, so H = (i+j)/2 is the one
-        // generator left to test.
+        // generator left to test, and on u and v alone: H(Jw) = -w - J(Hw)
+        // (`docs/SIGNER_SPEC.md` 2.2.3).
         let p_plus_one_over_two = p.shr(ORDER_DENOMINATOR_BITS).add(&Scalar::one());
         let action = |w: &Vector<D>| geometry::left_half_i_plus_j(w, &p_plus_one_over_two);
         let (image_u, u_in_order) = action(&span.u);
         let (image_v, v_in_order) = action(&span.v);
         let pair_in_order = u_in_order.and(&v_in_order);
         let closed_under_h = span.contains(&image_u).and(&span.contains(&image_v));
-        let rotated = [&span.u, &span.v].map(|w| {
-            let (image, in_order) = action(&rotate(w));
-            in_order.and(&span.contains(&image))
-        });
-
         let mut pivots = Scalar::<D>::one();
         let mut positive = Vec::new();
         let mut below = Vec::new();
@@ -288,7 +276,6 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
         let weight = |w: &Vector<D>| hermitian(w, w, &p).0;
         let a = weight(&span.u);
         let c = weight(&span.v);
-        let implied = all(rotated.into_iter().chain([Scalar::zero().ct_lt(&a)]))?;
         let pair_ordered = c.ct_lt(&a).not();
         // N4(v) ≤ 2^{DENOMINATOR_SQUARE_BITS + GUARD_BITS} · N · √p,
         // because N4 = 2^{DENOMINATOR_SQUARE_BITS} · nrd.
@@ -307,7 +294,6 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
             pivot_product,
             pair_ordered,
             pair_guarded,
-            implied,
         };
         Some((checks, p))
     }
@@ -612,38 +598,6 @@ mod tests {
         }
     }
 
-    /// The tests the specification does not list never decide a verdict:
-    /// wherever the eleven checks hold, they hold. Run on every corpus key
-    /// and on every offer of [`offers`], before those tests are removed.
-    fn implied_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
-        let mut offers: Vec<_> = offers::<S, W, D>()
-            .into_iter()
-            .map(|(offer, _, _)| offer)
-            .collect();
-        for key in &keys::<S, W, D>() {
-            offers.push(Offer {
-                norm: key.norm.clone(),
-                hnf: GenericHnf::from_norm_and_root(&key.norm, &key.root)
-                    .columns()
-                    .clone(),
-                u: key.u.clone(),
-                v: key.v.clone(),
-            });
-        }
-        let mut admitted = 0;
-        for offer in &offers {
-            let (checks, _) =
-                GuardedIdeal::<S, W, D>::checks(&offer.norm, &offer.hnf, &offer.u, &offer.v)
-                    .expect("the set's constants fit its widths");
-            if fixture_bit(checks.specified()) == Ok(true) {
-                check_bit(checks.implied.and(&checks.implied), true);
-                admitted += 1;
-            }
-        }
-        // The first key is in the list twice.
-        assert_eq!(admitted, keys::<S, W, D>().len() + 1);
-    }
-
     #[test]
     fn the_action_on_a_rotation_is_the_rotated_action() {
         rotation_at::<P248, _, _>();
@@ -651,15 +605,6 @@ mod tests {
         rotation_at::<P376, _, _>();
         rotation_at::<P500, _, _>();
         rotation_at::<P664, _, _>();
-    }
-
-    #[test]
-    fn the_unlisted_tests_never_decide_a_verdict() {
-        implied_at::<P248, _, _>();
-        implied_at::<P324, _, _>();
-        implied_at::<P376, _, _>();
-        implied_at::<P500, _, _>();
-        implied_at::<P664, _, _>();
     }
 
     #[test]
