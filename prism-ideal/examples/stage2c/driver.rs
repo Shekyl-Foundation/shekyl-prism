@@ -3,12 +3,7 @@
 // All rights reserved.
 // BSD-3-Clause
 
-use prism_ideal as ideal;
-use prism_ideal::reduce::{Basis, Bounds, Class, Reduced, ReductionSet, Schedule};
-use prism_ideal::Vector;
-use prism_int::{Int, SecretInt};
-
-type Scalar<const W: usize> = SecretInt<W>;
+use prism_ideal::reduce::{Basis, Bounds, Class, ReductionSet, Schedule};
 use std::hint::black_box;
 use std::time::Instant;
 
@@ -16,192 +11,26 @@ use std::time::Instant;
 #[path = "intersection_oracle.rs"]
 mod intersection_oracle;
 
+#[path = "../../tests/support/corpus_rows.rs"]
+mod corpus_rows;
+use corpus_rows::ReductionRow;
+
+#[cfg(test)]
 #[path = "../../tests/support/signer_fixtures.rs"]
 mod signer_fixtures;
-use signer_fixtures::{check_bit, check_invalid};
-
-fn magnitude(hex: &str) -> Vec<u8> {
-    hex.trim_start_matches('-')
-        .as_bytes()
-        .rchunks(2)
-        .map(|chunk| u8::from_str_radix(std::str::from_utf8(chunk).unwrap(), 16).unwrap())
-        .collect()
-}
-
-fn scalar<const W: usize>(hex: &str) -> Scalar<W> {
-    let x = SecretInt::from_le_bytes(&magnitude(hex));
-    if hex.starts_with('-') {
-        x.neg()
-    } else {
-        x
-    }
-}
 
 struct Fixture<const W: usize> {
     class: Class,
-    t: Scalar<W>,
-    u: Vector<W>,
-    v: Vector<W>,
-    expected: Vec<Scalar<W>>,
+    row: ReductionRow<W>,
 }
 
 impl<const W: usize> Fixture<W> {
     fn parse(line: &str) -> Self {
-        let mut fields = line.split_whitespace();
-        let token = fields.next().unwrap();
+        let row = ReductionRow::parse(line);
+        let token = &row.class;
         let class = Class::from_token(token).unwrap_or_else(|| panic!("unknown class {token}"));
-        let mut values = fields.map(scalar);
-        let t = values.next().unwrap();
-        let u = std::array::from_fn(|_| values.next().unwrap());
-        let v = std::array::from_fn(|_| values.next().unwrap());
-        let expected: Vec<_> = values.collect();
-        assert_eq!(expected.len(), 12);
-        Self {
-            class,
-            t,
-            u,
-            v,
-            expected,
-        }
+        Self { class, row }
     }
-
-    fn input<const D: usize>(&self, bounds: &Bounds<W, D>) -> Basis<W> {
-        Basis::from_intersection(&self.t, self.u.clone(), self.v.clone(), self.class, bounds)
-    }
-
-    fn check(&self, result: &Reduced<W>) {
-        for (x, want) in result
-            .u
-            .iter()
-            .chain(&result.v)
-            .chain(&result.form)
-            .zip(&self.expected)
-        {
-            check_bit(x.ct_eq(want), true);
-        }
-    }
-}
-
-fn check_ideal<S: ReductionSet<W, D>, const W: usize, const D: usize>(
-    line: &str,
-    expected: &Fixture<W>,
-    bounds: &Bounds<W, D>,
-) {
-    let mut fields = line.split_whitespace();
-    let mut values = fields.by_ref().take(11).map(scalar);
-    let n: Scalar<W> = values.next().unwrap();
-    let ideal_root = [values.next().unwrap(), values.next().unwrap()];
-    let u: Vector<W> = std::array::from_fn(|_| values.next().unwrap());
-    let v: Vector<W> = std::array::from_fn(|_| values.next().unwrap());
-    let mut challenge = magnitude(fields.next().unwrap());
-    challenge.resize((S::CHALLENGE_BITS as usize).div_ceil(8), 0);
-    let challenge_root = std::array::from_fn(|_| scalar(fields.next().unwrap()));
-    assert!(fields.next().is_none());
-    let z = Scalar::zero;
-    let hnf = ideal::GenericHnf::from_norm_and_root(&n, &ideal_root);
-    let (generated_key, generated) =
-        Basis::secret_candidate::<S, D>(&n, &ideal_root, bounds).expect("admitted candidate");
-    for (got, want) in generated
-        .u
-        .iter()
-        .chain(&generated.v)
-        .zip(u.iter().chain(&v))
-    {
-        check_bit(got.ct_eq(want), true);
-    }
-    let key = ideal::GuardedIdeal::<S, W, D>::admit(n.clone(), hnf.columns(), u.clone(), v.clone())
-        .expect("imported ideal");
-    let intersection = key.intersection(&challenge, &challenge_root).unwrap();
-    let from_generation = generated_key
-        .intersection(&challenge, &challenge_root)
-        .unwrap();
-    for (got, want) in from_generation
-        .u
-        .iter()
-        .chain(&from_generation.v)
-        .chain([&from_generation.norm])
-        .zip(
-            intersection
-                .u
-                .iter()
-                .chain(&intersection.v)
-                .chain([&intersection.norm]),
-        )
-    {
-        check_bit(got.ct_eq(want), true);
-    }
-    for (got, want) in intersection
-        .u
-        .iter()
-        .chain(&intersection.v)
-        .chain([&intersection.norm])
-        .zip(expected.u.iter().chain(&expected.v).chain([&expected.t]))
-    {
-        check_bit(got.ct_eq(want), true);
-    }
-    let result = Basis::from_intersection(
-        &intersection.norm,
-        intersection.u,
-        intersection.v,
-        Class::Guarded,
-        bounds,
-    )
-    .reduce(Schedule::Reviewed);
-    expected.check(&result);
-    assert!(key.intersection(&[], &challenge_root).is_none());
-    let invalid = key.intersection(&challenge, &[z(), z()]).unwrap();
-    for value in invalid.u.iter().chain(&invalid.v).chain([&invalid.norm]) {
-        check_invalid(value);
-    }
-    let admit = |columns: &[Vector<W>; 4], a, b| {
-        ideal::GuardedIdeal::<S, W, D>::admit(n.clone(), columns, a, b)
-    };
-    // Unimodular shear within the same ideal preserves its HNF and index,
-    // but takes the second generator beyond the guard.
-    let past_guard = ideal::geometry::GUARD_BITS + 1;
-    let long = std::array::from_fn(|i| v[i].add(&n.mul(&u[i]).shl(past_guard)));
-    assert!(admit(hnf.columns(), u.clone(), long).is_none());
-    // Shearing the ambient O0 numerator lattice by z1 += 2*z2 keeps its
-    // index, parity and Gaussian span. The new span fails left closure.
-    let step = ideal::geometry::ORDER_DENOMINATOR_BITS;
-    let shear = |w: &Vector<W>| {
-        [
-            w[0].add(&w[2].shl(step)),
-            w[1].add(&w[3].shl(step)),
-            w[2].clone(),
-            w[3].clone(),
-        ]
-    };
-    let mut unstable = hnf.columns().clone();
-    let pivot = hnf.pivot().clone();
-    let bumped = unstable[2][0].add(&Scalar::from_u64(1u64 << step));
-    let bumped = Scalar::select(&bumped.sub(&pivot), &bumped, &bumped.ct_lt(&pivot));
-    unstable[2][0] = bumped.clone();
-    unstable[3][1] = bumped;
-    assert!(admit(&unstable, shear(&u), shear(&v)).is_none());
-    let mut wrong = hnf.columns().clone();
-    wrong[2][0] = wrong[2][0].add(&Scalar::one());
-    assert!(admit(&wrong, u.clone(), v.clone()).is_none());
-    assert!(admit(hnf.columns(), u.clone(), u).is_none());
-    // One past the exclusive Q4 limit. Generation and import share the refusal.
-    let prime = ideal::field_prime::<S, W, D>().expect("field prime");
-    let excessive = Scalar::from_public(
-        &Int::one()
-            .shl(ideal::geometry::secret_norm_bits(prime.bit_length()))
-            .unwrap()
-            .add(&Int::one())
-            .unwrap(),
-    );
-    let excessive_hnf = ideal::GenericHnf::from_norm_and_root(&excessive, &ideal_root);
-    let (pivot_column, root_column) = excessive_hnf.generators();
-    assert!(ideal::GuardedIdeal::<S, W, D>::admit(
-        excessive.clone(),
-        excessive_hnf.columns(),
-        pivot_column,
-        root_column,
-    )
-    .is_none());
-    assert!(Basis::secret_candidate::<S, D>(&excessive, &ideal_root, bounds).is_none());
 }
 
 const SCHEDULES: [Schedule; 2] = [Schedule::Reviewed, Schedule::Pr45Baseline];
@@ -257,7 +86,11 @@ fn time_reduction<const W: usize, const D: usize>(
     bounds: &Bounds<W, D>,
     schedule: Schedule,
 ) -> u128 {
-    let input = black_box((case.t.clone(), case.u.clone(), case.v.clone()));
+    let input = black_box((
+        case.row.norm.clone(),
+        case.row.u.clone(),
+        case.row.v.clone(),
+    ));
     let started = Instant::now();
     let (norm, u, v) = input;
     drop(black_box(
@@ -318,6 +151,11 @@ fn contrasts<const W: usize, const D: usize>(
     }
 }
 
+/// Print the set's public counts, then time its rows if asked to.
+///
+/// The comparisons with the oracle's recorded values are tests of the crate
+/// (`prism-ideal/src/corpus.rs`). This entry only reads the same files, so
+/// the log it prints states what was timed.
 pub fn run<S: ReductionSet<W, D>, const W: usize, const D: usize>(
     corpus: &str,
     ideals: &str,
@@ -325,45 +163,13 @@ pub fn run<S: ReductionSet<W, D>, const W: usize, const D: usize>(
 ) {
     let bounds = Bounds::new::<S>();
     let fixtures: Vec<_> = corpus.lines().map(Fixture::parse).collect();
-    let guarded: Vec<_> = fixtures
-        .iter()
-        .filter(|f| f.class == Class::Guarded)
-        .collect();
-    assert_eq!(guarded.len(), 6);
-    assert_eq!(ideals.lines().count(), guarded.len());
-    for (line, expected) in ideals.lines().zip(guarded) {
-        check_ideal::<S, _, _>(line, expected, &bounds);
-    }
     println!(
         "stage2d {} secret_steps={} guarded_intersections={}",
         S::NAME,
         S::SECRET_IDEAL_STEPS,
         ideals.lines().count()
     );
-    for f in &fixtures {
-        for schedule in SCHEDULES {
-            f.check(&f.input(&bounds).reduce(schedule));
-        }
-    }
-    for class in [Class::Guarded, Class::Generic] {
-        let f = fixtures.iter().find(|f| f.class == class).unwrap();
-        let mut wrong_parity = f.v.clone();
-        wrong_parity[1] = wrong_parity[1].add(&Scalar::one());
-        for (norm, v) in [
-            (Scalar::zero(), f.v.clone()),
-            (f.t.neg(), f.v.clone()),
-            (f.t.shl(1), f.v.clone()),
-            (f.t.clone(), wrong_parity),
-            (f.t.clone(), f.v.each_ref().map(|x| x.shl(1))),
-        ] {
-            let invalid = Basis::from_intersection(&norm, f.u.clone(), v, class, &bounds)
-                .reduce(Schedule::Reviewed);
-            for x in invalid.u.iter().chain(&invalid.v).chain(&invalid.form) {
-                check_invalid(x);
-            }
-        }
-    }
-    // CI compares the schedules exercised above to the independent count oracle.
+    // CI compares these schedules to the independent count oracle.
     println!(
         "stage2c {} limbs={} guarded={} generic={} bases={}",
         S::NAME,

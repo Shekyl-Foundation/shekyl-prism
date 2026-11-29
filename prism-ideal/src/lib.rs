@@ -34,6 +34,13 @@ pub mod reduce;
 mod signer_fixtures;
 
 #[cfg(test)]
+#[path = "../tests/support/corpus_rows.rs"]
+mod corpus_rows;
+
+#[cfg(test)]
+mod corpus;
+
+#[cfg(test)]
 mod replay;
 
 pub use admission::{GenericHnf, GuardedIdeal};

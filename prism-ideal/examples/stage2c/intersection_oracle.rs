@@ -6,7 +6,9 @@
 //! Replay the independently checked public corpus through import, intersection
 //! and reduction. The four outcomes belong to distinct stages of the API.
 
-use super::{check_bit, check_invalid, magnitude, scalar, ReductionSet};
+use super::corpus_rows::{magnitude, scalar};
+use super::signer_fixtures::{check_bit, check_invalid};
+use super::ReductionSet;
 use prism_field::{P248, P324, P376, P500, P664};
 use prism_ideal::{GenericHnf, GuardedIdeal, Intersection};
 use prism_vectors::Group;
