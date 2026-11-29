@@ -318,7 +318,7 @@ mod tests {
     use super::*;
     use crate::corpus::keys;
     use crate::reduce::ReductionSet;
-    use crate::signer_fixtures::{fixture_bit, public_bit};
+    use crate::signer_fixtures::{check_bit, fixture_bit, public_bit};
     use prism_field::{P248, P324, P376, P500, P664};
 
     /// Positions in [`Checks::each`], by the specification's numbers.
@@ -412,10 +412,13 @@ mod tests {
         Scalar::select(&x.sub(pivot), x, &x.ct_lt(pivot))
     }
 
-    /// From the first key of the set's corpus, one offer for each check,
-    /// with the whole vector of eleven asserted. The offers are those of the
-    /// table of `docs/SIGNER_SPEC.md` 2.2.3, at real size.
-    fn each_check_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
+    /// An offer, the checks it must fail, and what it is.
+    type Case<const W: usize> = (Offer<W>, Vec<usize>, &'static str);
+
+    /// From the first key of the set's corpus, the key itself and one or
+    /// two offers for each check. The offers are those of the table of
+    /// `docs/SIGNER_SPEC.md` 2.2.3, at real size.
+    fn offers<S: ReductionSet<W, D>, const W: usize, const D: usize>() -> Vec<Case<W>> {
         let key = &keys::<S, W, D>()[0];
         let generic = GenericHnf::from_norm_and_root(&key.norm, &key.root);
         let pivot = generic.pivot().clone();
@@ -425,14 +428,9 @@ mod tests {
             u: key.u.clone(),
             v: key.v.clone(),
         };
-        let expect = |offer: &Offer<W>, failed: &[usize], name: &str| {
-            assert_eq!(
-                offer.checks::<S, D>(),
-                all_but(failed),
-                "{}: {name}",
-                S::NAME
-            );
-            assert_eq!(offer.admitted::<S, D>(), failed.is_empty(), "{name}");
+        let mut cases = Vec::new();
+        let mut expect = |offer: &Offer<W>, failed: &[usize], name| {
+            cases.push((offer.copy(), failed.to_vec(), name));
         };
         let limit = Scalar::<W>::one().shl(secret_norm_bits(
             field_prime::<S, W, D>().expect("prime").bit_length(),
@@ -558,6 +556,110 @@ mod tests {
             &[A11],
             "a basis outside the guard",
         );
+        cases
+    }
+
+    /// The whole vector of eleven is asserted on each offer.
+    fn each_check_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
+        for (offer, failed, name) in offers::<S, W, D>() {
+            assert_eq!(
+                offer.checks::<S, D>(),
+                all_but(&failed),
+                "{}: {name}",
+                S::NAME
+            );
+            assert_eq!(offer.admitted::<S, D>(), failed.is_empty(), "{name}");
+        }
+    }
+
+    /// `H·(Jw) = −w − J(H·w)` on the order's numerators, and `Jw` is one
+    /// of them exactly when `w` is. So closure under `H` of `Ju` and `Jv`
+    /// follows from that of `u` and `v` (`docs/SIGNER_SPEC.md` 2.2.3).
+    fn rotation_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
+        let prime = field_prime::<S, W, D>().expect("prime");
+        let p = Scalar::<W>::from_public(&prime).resize::<D>();
+        let weight = p.shr(ORDER_DENOMINATOR_BITS).add(&Scalar::one());
+        let action = |w: &Vector<D>| geometry::left_half_i_plus_j(w, &weight);
+        let in_order = |w: &Vector<D>| fixture_bit(action(w).1);
+        for key in &keys::<S, W, D>() {
+            for w in [&key.u, &key.v] {
+                let w: Vector<D> = w.each_ref().map(Scalar::resize);
+                let (image, exact) = action(&w);
+                let (rotated_image, rotated_exact) = action(&rotate(&w));
+                check_bit(exact.and(&rotated_exact), true);
+                let expected = rotate(&image);
+                for ((got, x), y) in rotated_image.iter().zip(&w).zip(&expected) {
+                    check_bit(got.ct_eq(&x.neg().sub(y)), true);
+                }
+                // One coordinate moved by one leaves the order; two moved
+                // together stay in it. The rotation agrees both times.
+                let moved = |by: [u64; 4]| -> Vector<D> {
+                    std::array::from_fn(|k| w[k].add(&Scalar::from_u64(by[k])))
+                };
+                for (by, inside) in [
+                    ([1, 0, 0, 0], false),
+                    ([0, 1, 0, 0], false),
+                    ([0, 0, 1, 0], false),
+                    ([0, 0, 0, 1], false),
+                    ([1, 0, 0, 1], true),
+                    ([0, 1, 1, 0], true),
+                ] {
+                    let w = moved(by);
+                    assert_eq!(in_order(&w), Ok(inside));
+                    assert_eq!(in_order(&rotate(&w)), Ok(inside));
+                }
+            }
+        }
+    }
+
+    /// The tests the specification does not list never decide a verdict:
+    /// wherever the eleven checks hold, they hold. Run on every corpus key
+    /// and on every offer of [`offers`], before those tests are removed.
+    fn implied_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
+        let mut offers: Vec<_> = offers::<S, W, D>()
+            .into_iter()
+            .map(|(offer, _, _)| offer)
+            .collect();
+        for key in &keys::<S, W, D>() {
+            offers.push(Offer {
+                norm: key.norm.clone(),
+                hnf: GenericHnf::from_norm_and_root(&key.norm, &key.root)
+                    .columns()
+                    .clone(),
+                u: key.u.clone(),
+                v: key.v.clone(),
+            });
+        }
+        let mut admitted = 0;
+        for offer in &offers {
+            let (checks, _) =
+                GuardedIdeal::<S, W, D>::checks(&offer.norm, &offer.hnf, &offer.u, &offer.v)
+                    .expect("the set's constants fit its widths");
+            if fixture_bit(checks.specified()) == Ok(true) {
+                check_bit(checks.implied.and(&checks.implied), true);
+                admitted += 1;
+            }
+        }
+        // The first key is in the list twice.
+        assert_eq!(admitted, keys::<S, W, D>().len() + 1);
+    }
+
+    #[test]
+    fn the_action_on_a_rotation_is_the_rotated_action() {
+        rotation_at::<P248, _, _>();
+        rotation_at::<P324, _, _>();
+        rotation_at::<P376, _, _>();
+        rotation_at::<P500, _, _>();
+        rotation_at::<P664, _, _>();
+    }
+
+    #[test]
+    fn the_unlisted_tests_never_decide_a_verdict() {
+        implied_at::<P248, _, _>();
+        implied_at::<P324, _, _>();
+        implied_at::<P376, _, _>();
+        implied_at::<P500, _, _>();
+        implied_at::<P664, _, _>();
     }
 
     #[test]
