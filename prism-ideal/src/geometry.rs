@@ -9,7 +9,7 @@
 //! square it. A shift that serves another job, such as the reducer's doubled
 //! diagonal, is not one of these constants.
 use super::Vector;
-use prism_int::{Int, SecretBit, SecretInt};
+use prism_int::{SecretBit, SecretInt};
 
 /// Bits of the denominator of the maximal order `O0`.
 ///
@@ -43,6 +43,9 @@ pub const DEGREE_SHIFT: u32 = 5;
 pub fn secret_norm_bits(prime_bits: u32) -> u32 {
     prime_bits.div_ceil(2) + Q4_SLACK_BITS
 }
+
+/// Bytes of one limb of the integers.
+const LIMB_BYTES: usize = 8;
 
 /// Bit length of the verifier's strict degree bound at exponent `e`.
 pub fn degree_bits(exponent: u32) -> u32 {
@@ -99,7 +102,8 @@ pub fn hermitian<const D: usize>(
 /// the caller rejects that case with its own predicate. The iteration
 /// count is the limb width, so it does not depend on the value.
 pub fn inverse_odd<const W: usize>(t: &SecretInt<W>) -> SecretInt<W> {
-    let max = SecretInt::from_public(&Int::<W>::from_le_limbs(&[u64::MAX; W], false).unwrap());
+    // 2^(64W) − 1: every byte of the width set.
+    let max = SecretInt::<W>::from_le_bytes(&vec![u8::MAX; W * LIMB_BYTES]);
     let mut x = SecretInt::one();
     for _ in 0..(W * 64).next_power_of_two().trailing_zeros() {
         let diff = SecretInt::from_u64(2).sub(&t.mul_low(&x));
@@ -112,6 +116,9 @@ pub fn inverse_odd<const W: usize>(t: &SecretInt<W>) -> SecretInt<W> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{field_prime, IdealSet};
+    use prism_field::{P248, P324, P376, P500, P664};
+    use prism_int::Int;
 
     #[test]
     fn left_action_on_order_basis_and_fractional_inputs() {
@@ -138,5 +145,37 @@ mod tests {
             };
             assert_eq!(verdict.declassify(), Ok(true));
         }
+    }
+
+    /// Bits of the coordinate width left above the carried norm and above
+    /// a coordinate of the intersection, in that order
+    /// (`docs/SIGNER_SPEC.md` 2.2.4).
+    fn margins<S: IdealSet<W, D>, const W: usize, const D: usize>() -> [u32; 2] {
+        let width = u32::try_from(64 * W).unwrap();
+        let p = field_prime::<S, W, D>().unwrap();
+        let norm_bits = secret_norm_bits(p.bit_length());
+        let degree = degree_bits(S::E);
+        // The modulus of the intersection leaves two bits of its width.
+        assert!(degree <= width - crate::modulus::HEADROOM_BITS);
+        // c = ⌈√(2^(DENOMINATOR_SQUARE_BITS + GUARD_BITS) · ⌈√p⌉ · 2^B)⌉
+        // bounds a coordinate of an admitted pair, by A10 and A11.
+        let one = Int::<W>::one();
+        let root = p.sqrt_floor().unwrap().add(&one).unwrap();
+        let square = root
+            .shl(DENOMINATOR_SQUARE_BITS + GUARD_BITS + norm_bits)
+            .unwrap();
+        let coordinate = square.sqrt_floor().unwrap().add(&one).unwrap();
+        // The carried norm is below 2^(B + 2e − 5). A coordinate of the
+        // intersection is at most c·(q + 1), below 2^(bl(c) + 2e − 5).
+        [norm_bits, coordinate.bit_length()].map(|bits| width - (bits + degree))
+    }
+
+    #[test]
+    fn the_widths_hold_the_carried_norm_and_the_intersection() {
+        assert_eq!(margins::<P248, 11, 22>(), [55, 66]);
+        assert_eq!(margins::<P324, 14, 28>(), [58, 69]);
+        assert_eq!(margins::<P376, 16, 32>(), [53, 64]);
+        assert_eq!(margins::<P500, 21, 42>(), [64, 75]);
+        assert_eq!(margins::<P664, 27, 54>(), [38, 49]);
     }
 }

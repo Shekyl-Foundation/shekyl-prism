@@ -216,7 +216,7 @@ fn run_reduce(args: &[String]) {
         "expected reduce FILE CLASS [RESUME]"
     );
     let mut basis = read_basis(&args[1], &args[2], 1);
-    let bounds = reducer::Bounds::new::<Selected>();
+    let bounds = reducer::Bounds::new::<Selected>().expect("the set's bounds");
     prepare(&mut basis.encoded, optional_resume(args));
     reducer_probe(&basis.encoded, basis.class, &bounds);
 }
@@ -225,7 +225,7 @@ fn run_retain(args: &[String], canary: bool) {
     assert_eq!(args.len(), 3, "expected {} FILE CLASS", args[0]);
     let basis = read_basis(&args[1], &args[2], 1);
     // Bounds are public and live in this frame, above the painted window.
-    let bounds = (!canary).then(|| reducer::Bounds::new::<Selected>());
+    let bounds = (!canary).then(|| reducer::Bounds::new::<Selected>().expect("the set's bounds"));
     prime_stack();
     stack_start();
     if let Some(bounds) = bounds.as_ref() {
@@ -241,7 +241,7 @@ fn run_profile(args: &[String]) {
     let count: usize = args[3].parse().expect("profile count");
     assert!(count > 0, "profile count");
     let basis = read_basis(&args[1], &args[2], count);
-    let bounds = reducer::Bounds::new::<Selected>();
+    let bounds = reducer::Bounds::new::<Selected>().expect("the set's bounds");
     for input in basis.encoded.chunks(INPUT_STRIDE) {
         reducer_probe(input, basis.class, &bounds);
     }

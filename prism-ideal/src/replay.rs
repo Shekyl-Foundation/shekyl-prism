@@ -109,7 +109,7 @@ fn replay<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
         .join(format!("{}.tsv", S::NAME));
     let corpus = std::fs::read_to_string(path).unwrap();
     assert_eq!(corpus.lines().count(), 56);
-    let bounds = Bounds::new::<S>();
+    let bounds = Bounds::new::<S>().expect("the set's bounds");
     for line in corpus.lines() {
         check_row::<S, W, D>(line, &bounds);
     }

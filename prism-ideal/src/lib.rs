@@ -22,6 +22,9 @@
 //! the signer and the verifier share one test. They are not copied here.
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
+// No function of the library panics on its inputs: a constructor of public
+// data returns `None` when an assumption fails. Tests may unwrap.
+#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 
 mod admission;
 pub mod geometry;

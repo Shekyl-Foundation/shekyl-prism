@@ -25,6 +25,10 @@ const DOUBLED_DIAGONAL_BITS: u32 = 1;
 /// Slack on `q` in the guarded diagonal bound. The schedule's `C0` uses `q + 1`.
 const GUARDED_DIAGONAL_SLACK: u64 = 3;
 
+/// The generic starting bound is `M₀ = 4·Tmax + ⌊p/2⌋ + 1`: the shift that
+/// multiplies `Tmax` by four.
+const GENERIC_DIAGONAL_SHIFT: u32 = 2;
+
 /// The public input class. It selects the starting bounds and the schedule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Class {
@@ -146,42 +150,39 @@ impl<const W: usize, const D: usize> Bounds<W, D> {
         }
     }
 
-    /// The bounds of the set `S`.
-    pub fn new<S: ReductionSet<W, D>>() -> Self {
+    /// The bounds of the set `S`. `None` when a bound does not fit the
+    /// set's coordinate width, which is a fault of the set's constants and
+    /// not of any input: the five sets bound here all give a value
+    /// (`docs/SIGNER_SPEC.md` 2.3, "Widths of the reduction").
+    pub fn new<S: ReductionSet<W, D>>() -> Option<Self> {
         let one = Int::<W>::one();
-        let p = field_prime::<S, W, D>().unwrap();
-        let q = one.shl(geometry::degree_bits(S::E)).unwrap();
+        let p = field_prime::<S, W, D>()?;
+        let q = one.shl(geometry::degree_bits(S::E)).ok()?;
         let secret_norm_bits = geometry::secret_norm_bits(p.bit_length());
-        let max_norm = q.shl(secret_norm_bits).unwrap();
-        let root = p.sqrt_floor().unwrap().add(&one).unwrap();
+        let max_norm = q.shl(secret_norm_bits).ok()?;
+        let root = p.sqrt_floor().ok()?.add(&one).ok()?;
         // A' ≤ 2^{DOUBLED_DIAGONAL_BITS + GUARD_BITS} · √p · (q + slack).
         let guard_shift = DOUBLED_DIAGONAL_BITS + geometry::GUARD_BITS;
-        let guarded = root
-            .shl(guard_shift)
-            .unwrap()
-            .mul(&q.add(&Int::from_u64(GUARDED_DIAGONAL_SLACK)).unwrap())
-            .unwrap();
+        let slack = Int::from_u64(GUARDED_DIAGONAL_SLACK);
+        let guarded = root.shl(guard_shift).ok()?.mul(&q.add(&slack).ok()?).ok()?;
         let generic = max_norm
-            .shl(2)
-            .unwrap()
+            .shl(GENERIC_DIAGONAL_SHIFT)
+            .ok()?
             .add(&p.shr(1))
-            .unwrap()
+            .ok()?
             .add(&one)
-            .unwrap();
-        Self {
+            .ok()?;
+        let q = Scalar::<W>::from_public(&q).resize::<D>().shl(guard_shift);
+        Some(Self {
             guarded_steps: S::GUARDED,
             generic_steps: S::GENERIC,
             p: Scalar::<W>::from_public(&p).resize(),
             max_norm: Scalar::<W>::from_public(&max_norm),
             guarded_diagonal: Scalar::<W>::from_public(&guarded),
             // A' = 2 nrd(U)/T ≤ 2^{DOUBLED_DIAGONAL_BITS + GUARD_BITS} √p · q.
-            guarded_first_squared: Scalar::<W>::from_public(&q)
-                .resize::<D>()
-                .shl(guard_shift)
-                .mul(&Scalar::<W>::from_public(&q).resize::<D>().shl(guard_shift))
-                .mul(&Scalar::<W>::from_public(&p).resize()),
+            guarded_first_squared: q.mul(&q).mul(&Scalar::<W>::from_public(&p).resize()),
             generic_diagonal: Scalar::<W>::from_public(&generic),
-        }
+        })
     }
 }
 
@@ -521,7 +522,7 @@ mod half_tie {
     /// "Executable acceptance cases". The field prime is replaced by 3 so
     /// the toy determinant matches.
     fn tie_fixture<S: ReductionSet<W, D>, const W: usize, const D: usize>() -> Basis<W> {
-        let mut bounds = Bounds::new::<S>();
+        let mut bounds = Bounds::new::<S>().expect("the set's bounds");
         bounds.p = SecretInt::<D>::from_u64(3);
         Basis::from_intersection(
             &Scalar::from_u64(5),

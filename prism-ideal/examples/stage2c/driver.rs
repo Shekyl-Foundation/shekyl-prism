@@ -161,7 +161,7 @@ pub fn run<S: ReductionSet<W, D>, const W: usize, const D: usize>(
     ideals: &str,
     mode: Mode,
 ) {
-    let bounds = Bounds::new::<S>();
+    let bounds = Bounds::new::<S>().expect("the set's bounds");
     let fixtures: Vec<_> = corpus.lines().map(Fixture::parse).collect();
     println!(
         "stage2d {} secret_steps={} guarded_intersections={}",

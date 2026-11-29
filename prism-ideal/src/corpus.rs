@@ -249,7 +249,7 @@ fn check_key<S: ReductionSet<W, D>, const W: usize, const D: usize>(
 }
 
 fn keys_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
-    let bounds = Bounds::new::<S>();
+    let bounds = Bounds::new::<S>().expect("the set's bounds");
     let fixtures = fixtures::<S, W, D>();
     for (key, expected) in keys::<S, W, D>().iter().zip(guarded(&fixtures)) {
         check_key::<S, W, D>(key, expected, &bounds);
@@ -257,7 +257,7 @@ fn keys_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
 }
 
 fn rows_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
-    let bounds = Bounds::new::<S>();
+    let bounds = Bounds::new::<S>().expect("the set's bounds");
     for f in &fixtures::<S, W, D>() {
         for schedule in SCHEDULES {
             f.check(&f.input(&bounds).reduce(schedule));
@@ -267,7 +267,7 @@ fn rows_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
 
 /// A start the constructor must refuse marks every output of the reduction.
 fn invalid_starts_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
-    let bounds = Bounds::new::<S>();
+    let bounds = Bounds::new::<S>().expect("the set's bounds");
     let fixtures = fixtures::<S, W, D>();
     for class in [Class::Guarded, Class::Generic] {
         let f = &fixtures.iter().find(|f| f.class == class).unwrap().row;
@@ -303,7 +303,7 @@ fn steps_to_terminal<const W: usize>(mut basis: Basis<W>, limit: usize) -> usize
 /// Each row is run one step short of its first terminal state, and is
 /// marked. At that state's own count it is the oracle's basis.
 fn one_short_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
-    let bounds = Bounds::new::<S>();
+    let bounds = Bounds::new::<S>().expect("the set's bounds");
     for f in &fixtures::<S, W, D>() {
         let full = bounds.steps(f.class).count(Schedule::StepTable);
         let needed = steps_to_terminal(f.input(&bounds), full);
@@ -319,7 +319,7 @@ fn one_short_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
 /// Key generation's count is enough for each corpus key, and one step
 /// fewer than a key needs refuses its candidate.
 fn short_candidates_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
-    let bounds = Bounds::new::<S>();
+    let bounds = Bounds::new::<S>().expect("the set's bounds");
     for key in &keys::<S, W, D>() {
         let (u, v) = GenericHnf::from_norm_and_root(&key.norm, &key.root).generators();
         let start = Basis::from_intersection(&key.norm, u, v, Class::Generic, &bounds);
