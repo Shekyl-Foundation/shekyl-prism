@@ -1,0 +1,92 @@
+# The public surface of prism-ideal. Written by scripts/ci/check_ideal_surface.py --write;
+# CI holds the sources to it.
+
+[admission.rs]
+#[derive(Clone)]
+pub struct GenericHnf<const W: usize>
+impl<const W: usize> GenericHnf<W>
+    pub fn from_norm_and_root(norm: &Scalar<W>, root: &Gaussian<W>) -> Self
+    pub fn columns(&self) -> &[Vector<W>; 4]
+    pub fn pivot(&self) -> &Scalar<W>
+    pub fn generators(&self) -> (Vector<W>, Vector<W>)
+pub struct GuardedIdeal<S: IdealSet<W, D>, const W: usize, const D: usize>
+impl<const D: usize> Span<D>
+impl Checks
+impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D>
+    pub fn admit(norm: Scalar<W>, hnf: &[Vector<W>; 4], u: Vector<W>, v: Vector<W>) -> Option<Self>
+
+[geometry.rs]
+    pub const ORDER_DENOMINATOR_BITS: u32 = 1
+    pub const DENOMINATOR_SQUARE_BITS: u32 = 2 * ORDER_DENOMINATOR_BITS
+    pub const GUARD_BITS: u32 = 8
+    pub const Q4_SLACK_BITS: u32 = 32
+    pub const DEGREE_EXPONENT: u32 = 2
+    pub const DEGREE_SHIFT: u32 = 5
+    pub fn secret_norm_bits(prime_bits: u32) -> u32
+    pub fn degree_bits(exponent: u32) -> u32
+    pub fn hermitian<const D: usize>(left: &[SecretInt<D>; 4], right: &[SecretInt<D>; 4], p: &SecretInt<D>) -> (SecretInt<D>, SecretInt<D>)
+    pub fn inverse_odd<const W: usize>(t: &SecretInt<W>) -> SecretInt<W>
+
+[intersection.rs]
+pub struct Intersection<const W: usize>
+        pub norm: Scalar<W>
+        pub u: Vector<W>
+        pub v: Vector<W>
+impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D>
+    pub fn intersection(&self, scalar: &[u8], root: &Gaussian<W>) -> Option<Intersection<W>>
+
+[lib.rs]
+pub mod geometry
+pub mod reduce
+pub use admission::{GenericHnf, GuardedIdeal}
+pub use intersection::Intersection
+    pub type Vector<const W: usize> = [Scalar<W>; 4]
+    pub type Gaussian<const W: usize> = [Scalar<W>; 2]
+    pub trait IdealSet<const W: usize, const D: usize>: ParameterSet
+impl IdealSet<11, 22> for P248
+impl IdealSet<14, 28> for P324
+impl IdealSet<16, 32> for P376
+impl IdealSet<21, 42> for P500
+impl IdealSet<27, 54> for P664
+    pub fn field_prime<S: IdealSet<W, D>, const W: usize, const D: usize>() -> Option<Int<W>>
+
+[modulus.rs]
+impl<const W: usize, const D: usize> Modulus<W, D>
+
+[reduce.rs]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Class
+        Guarded
+        Generic
+impl Class
+    pub const fn token(self) -> &'static str
+    pub fn from_token(token: &str) -> Option<Self>
+#[derive(Clone, Copy, Debug)]
+pub enum Schedule
+        StepTable
+        Pr45Baseline
+impl Schedule
+    pub const fn token(self) -> &'static str
+#[derive(Clone, Copy)]
+pub struct Steps
+impl Steps
+    pub fn count(self, schedule: Schedule) -> usize
+    pub trait ReductionSet<const W: usize, const D: usize>: IdealSet<W, D>
+        const LIMBS: usize
+        const GUARDED: Steps
+        const GENERIC: Steps
+        const SECRET_IDEAL_STEPS: usize
+impl ReductionSet<$width, { 2 * $width }> for $set
+pub struct Bounds<const W: usize, const D: usize>
+impl<const W: usize, const D: usize> Bounds<W, D>
+    pub fn steps(&self, class: Class) -> Steps
+    pub fn new<S: ReductionSet<W, D>>() -> Option<Self>
+pub struct Basis<const W: usize>
+impl<const W: usize> Basis<W>
+    pub fn from_intersection<const D: usize>(t: &Scalar<W>, u: Vector<W>, v: Vector<W>, class: Class, bounds: &Bounds<W, D>) -> Self
+    pub fn secret_candidate<S: ReductionSet<W, D>, const D: usize>(norm: &Scalar<W>, root: &Gaussian<W>, bounds: &Bounds<W, D>) -> Option<(GuardedIdeal<S, W, D>, Reduced<W>)>
+    pub fn reduce(self, schedule: Schedule) -> Reduced<W>
+pub struct Reduced<const W: usize>
+        pub u: Vector<W>
+        pub v: Vector<W>
+        pub form: [Scalar<W>; 4]

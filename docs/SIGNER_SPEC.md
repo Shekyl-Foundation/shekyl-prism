@@ -1064,7 +1064,7 @@ How stage 5 maps the reference's stored ideal to these coordinates, and whether 
 
 #### 2.2.8 The crate, and what is not built
 
-The layer is the crate `prism-ideal` since 2026-11-28 (ruling G1), re-exported by the front crate as `hazmat::ideal` behind the `signer` feature, with the reducer as its module `reduce` and the modular arithmetic of 2.4 as a private module. It has a mutation job. Since part C2 its public surface is a committed list, `docs/lab/prism-ideal-surface.txt`, and `scripts/ci/check_ideal_surface.py` fails when the crate's public items differ from it (ruling G2). No function of the library can panic on its inputs: the constructors of public data (`Bounds::new`, the modulus of 2.4.1) return nothing when an assumption fails, and the crate denies `unwrap` and `expect` outside its tests.
+The layer is the crate `prism-ideal` since 2026-11-28 (ruling G1), re-exported by the front crate as `hazmat::ideal` behind the `signer` feature, with the reducer as its module `reduce` and the modular arithmetic of 2.4 as a private module. It has a mutation job. Since part C2 its public surface is a committed list, `prism-ideal/surface.txt`, and `scripts/ci/check_ideal_surface.py` fails when the crate's public items differ from it, or when a public function names a secret bit (ruling G2). No function of the library can panic on its inputs: the constructors of public data (`Bounds::new`, the modulus of 2.4.1) return nothing when an assumption fails, and the crate denies `unwrap` and `expect` outside its tests.
 
 Not built:
 
