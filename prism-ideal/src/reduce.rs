@@ -57,8 +57,9 @@ impl Class {
 /// Which public step count the reducer runs.
 #[derive(Clone, Copy, Debug)]
 pub enum Schedule {
-    /// The step table of `docs/SIGNER_SPEC.md` 2.3.
-    Reviewed,
+    /// The step table of `docs/SIGNER_SPEC.md` 2.3. The name is the
+    /// table's and states nothing of its certificate, which 2.3 does.
+    StepTable,
     /// The earlier, longer counts, kept for differential runs.
     Pr45Baseline,
 }
@@ -67,7 +68,7 @@ impl Schedule {
     /// Measurement-row spelling of the schedule the reducer actually ran.
     pub const fn token(self) -> &'static str {
         match self {
-            Self::Reviewed => "reviewed",
+            Self::StepTable => "step-table",
             Self::Pr45Baseline => "pr45-baseline",
         }
     }
@@ -76,7 +77,7 @@ impl Schedule {
 /// The step counts of one class at one set, one for each [`Schedule`].
 #[derive(Clone, Copy)]
 pub struct Steps {
-    reviewed: usize,
+    step_table: usize,
     baseline: usize,
 }
 
@@ -84,7 +85,7 @@ impl Steps {
     /// The count for `schedule`.
     pub fn count(self, schedule: Schedule) -> usize {
         match schedule {
-            Schedule::Reviewed => self.reviewed,
+            Schedule::StepTable => self.step_table,
             Schedule::Pr45Baseline => self.baseline,
         }
     }
@@ -107,11 +108,11 @@ macro_rules! reduction_set {
         impl ReductionSet<$width, { 2 * $width }> for $set {
             const SECRET_IDEAL_STEPS: usize = $k;
             const GUARDED: Steps = Steps {
-                reviewed: $g,
+                step_table: $g,
                 baseline: $gb,
             };
             const GENERIC: Steps = Steps {
-                reviewed: $h,
+                step_table: $h,
                 baseline: $hb,
             };
         }

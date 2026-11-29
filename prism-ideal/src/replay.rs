@@ -95,7 +95,7 @@ fn check_row<S: ReductionSet<W, D>, const W: usize, const D: usize>(
     for (got, want) in basis.ordered_gram().into_iter().zip([a, c, real, imag]) {
         check_bit(got.ct_eq(&want), true);
     }
-    let result = basis.reduce(Schedule::Reviewed);
+    let result = basis.reduce(Schedule::StepTable);
     // The triangular form stores half of each normalized Gram diagonal.
     for (got, want) in result.form[..2].iter().zip(fields::<2>(reduced)) {
         check_bit(got.shl(1).ct_eq(&scalar(want)), true);

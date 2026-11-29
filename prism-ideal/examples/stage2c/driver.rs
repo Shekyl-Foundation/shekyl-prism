@@ -33,7 +33,7 @@ impl<const W: usize> Fixture<W> {
     }
 }
 
-const SCHEDULES: [Schedule; 2] = [Schedule::Reviewed, Schedule::Pr45Baseline];
+const SCHEDULES: [Schedule; 2] = [Schedule::StepTable, Schedule::Pr45Baseline];
 
 /// Smoke-bench samples per schedule. Odd, so each schedule leads the pair
 /// once more than it follows across the whole run. This is not the leakage
@@ -125,7 +125,7 @@ fn contrasts<const W: usize, const D: usize>(
     );
     let reference = cases[REFERENCE_INDEX];
     for case in cases {
-        black_box(time_reduction(case, bounds, Schedule::Reviewed));
+        black_box(time_reduction(case, bounds, Schedule::StepTable));
     }
     for (index, other) in cases.iter().enumerate().skip(REFERENCE_INDEX + 1) {
         for repeat in 0..repeats {
@@ -135,8 +135,8 @@ fn contrasts<const W: usize, const D: usize>(
             } else {
                 (*other, reference)
             };
-            let first_ns = time_reduction(first, bounds, Schedule::Reviewed);
-            let second_ns = time_reduction(second, bounds, Schedule::Reviewed);
+            let first_ns = time_reduction(first, bounds, Schedule::StepTable);
+            let second_ns = time_reduction(second, bounds, Schedule::StepTable);
             let (reference_ns, other_ns) = if reference_first {
                 (first_ns, second_ns)
             } else {
@@ -145,7 +145,7 @@ fn contrasts<const W: usize, const D: usize>(
             println!(
                 "timing,{name},{},{},{index},{repeat},{reference_first},{reference_ns},{other_ns}",
                 reference.class.token(),
-                Schedule::Reviewed.token(),
+                Schedule::StepTable.token(),
             );
         }
     }
@@ -174,8 +174,8 @@ pub fn run<S: ReductionSet<W, D>, const W: usize, const D: usize>(
         "stage2c {} limbs={} guarded={} generic={} bases={}",
         S::NAME,
         S::LIMBS,
-        bounds.steps(Class::Guarded).count(Schedule::Reviewed),
-        bounds.steps(Class::Generic).count(Schedule::Reviewed),
+        bounds.steps(Class::Guarded).count(Schedule::StepTable),
+        bounds.steps(Class::Generic).count(Schedule::StepTable),
         fixtures.len()
     );
     match mode {

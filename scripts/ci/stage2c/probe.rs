@@ -99,7 +99,7 @@ fn reducer_probe(
         class,
         bounds,
     );
-    let output = basis.reduce(reducer::Schedule::Reviewed);
+    let output = basis.reduce(reducer::Schedule::StepTable);
     black_box((output.u, output.v, output.form));
 }
 

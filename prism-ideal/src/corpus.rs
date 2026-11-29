@@ -25,7 +25,7 @@ type Scalar<const W: usize> = SecretInt<W>;
 const GUARDED_ROWS: usize = 6;
 
 /// Both schedules a row is reduced on.
-const SCHEDULES: [Schedule; 2] = [Schedule::Reviewed, Schedule::Pr45Baseline];
+const SCHEDULES: [Schedule; 2] = [Schedule::StepTable, Schedule::Pr45Baseline];
 
 fn corpus<S: ReductionSet<W, D>, const W: usize, const D: usize>(kind: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -190,7 +190,7 @@ fn check_key<S: ReductionSet<W, D>, const W: usize, const D: usize>(
         Class::Guarded,
         bounds,
     )
-    .reduce(Schedule::Reviewed);
+    .reduce(Schedule::StepTable);
     expected.check(&result);
 
     assert!(imported.intersection(&[], &key.challenge_root).is_none());
@@ -281,7 +281,7 @@ fn invalid_starts_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
             (f.norm.clone(), f.v.each_ref().map(|x| x.shl(1))),
         ] {
             let invalid = Basis::from_intersection(&norm, f.u.clone(), v, class, &bounds)
-                .reduce(Schedule::Reviewed);
+                .reduce(Schedule::StepTable);
             for x in invalid.u.iter().chain(&invalid.v).chain(&invalid.form) {
                 check_invalid(x);
             }
@@ -305,7 +305,7 @@ fn steps_to_terminal<const W: usize>(mut basis: Basis<W>, limit: usize) -> usize
 fn one_short_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
     let bounds = Bounds::new::<S>();
     for f in &fixtures::<S, W, D>() {
-        let full = bounds.steps(f.class).count(Schedule::Reviewed);
+        let full = bounds.steps(f.class).count(Schedule::StepTable);
         let needed = steps_to_terminal(f.input(&bounds), full);
         assert!(needed > 0, "a corpus row starts reduced");
         let short = f.input(&bounds).reduce_steps(needed - 1);
