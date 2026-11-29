@@ -28,10 +28,18 @@ impl<const W: usize> GenericHnf<W> {
 
     /// Columns for norm `norm` and Gaussian root `root = (x, y)`.
     ///
+    /// **Unchecked.** This writes four columns from the two arguments and
+    /// tests nothing: not that `norm` is a norm, not the root's parity or
+    /// range, not `x² + y² + p ≡ 0` modulo `4N`. The result is the normal
+    /// form of an ideal only once one of two functions has accepted it:
+    /// [`GuardedIdeal::admit`], which tests the whole form, or
+    /// [`Basis::from_intersection`](crate::reduce::Basis::from_intersection)
+    /// in the generic class, which tests the root's parity and range and
+    /// the congruence and marks its outputs otherwise.
+    ///
     /// The fourth column is `i·(x + yi + j)` with its real coordinate lifted
     /// by `2N`. For an admissible root, `y` is odd and `0 < y < 2N`, so
-    /// `2N − y` is the canonical residue. Admission checks the candidate
-    /// columns and the generic reducer checks the root parity.
+    /// `2N − y` is the canonical residue.
     pub fn from_norm_and_root(norm: &Scalar<W>, root: &Gaussian<W>) -> Self {
         let pivot = norm.shl(ORDER_DENOMINATOR_BITS);
         let zero = Scalar::zero();

@@ -1377,3 +1377,75 @@ Ruling G1 asks for one crate for each layer of the signer, re-exported under `ha
 **Validation** is in the pull request: the list of test names before and after, the `stage2c -- bench` logs of both, and the mutation dispatches on the final head. This entry was written before those runs, so that no commit follows them.
 
 **Corrections.** The three leftovers of the move are closed in the same pull request. `ReductionSet` no longer embeds the ideal corpora; the example passes those files in, next to the vector files. `ordered_gram` is crate-private and the Gram replay is a test of `prism-ideal`; `tie_fixture` is a test of the reducer and is not a public function. The challenge-degree test is the crate `prism-prime`, which depends on `prism-field` alone. The verifier re-exports it as `prime`. The ideal layer calls it directly and does not depend on the verifier, so in the layer order `prism-ideal` sits after `prism-vectors` and before the isogeny engine.
+
+## 2026-11-29 — The reducer tests its terminal state, and admission is the eleven checks (clean-up part C2)
+
+Part C2 changes the ideal layer. Its design is the reviewed brief of 2026-11-28, as amended the same day; the specification text is the first commit and the code follows it.
+
+**The terminal test (ledger O47, closed).** The reducer ran a public number of steps and returned whatever state it stopped in. Its validity bit collected overflow marks only. It now tests `A ≤ C` and `0 ≤ 2·hⱼ + A < 2·A` on the stored form after the last step and folds the result into that bit. The stored values are the numerator values over `2T` in both classes, so this is 2.3's fixed point in either unit; the argument is in 2.3, "The terminal test". There is one variant, in every build.
+
+Before any text was written the test was applied, uncommitted, to dev `78b8897` on a build VM. Every row of the reduction corpus, both classes and both schedules, passed at the full count at all five sets, and so did every key-generation candidate of the ideal corpus at the "secret ideal" count. Only the tie fixture run for one step was marked, as it should be.
+
+**The corpus comparisons are tests.** The example compared each corpus row with the oracle's values, and key generation with import, in its `main`. Those ran only when the example binary ran, so `cargo test --workspace` and the mutation job's library tests did not see them. They are `prism-ideal/src/corpus.rs` now. The example prints the public counts and times the rows. Three copies of the corpus hex parser became one file.
+
+New cases on the same corpus: each row is run one step short of its first terminal state and is marked, and at that state's count it equals the oracle's basis; each key's candidate is refused one step short of what it needs and admitted at that count, which is within the set's count.
+
+**The schedule's name (ledger O42).** `Schedule::Reviewed` is `Schedule::StepTable`, token `step-table` (Rick, 2026-11-28). The committed timing records keep `reviewed`. The summarizer reads either and requires one token a file.
+
+**Admission (ledger O43, closed).** `GuardedIdeal::admit` computes A1 to A11 as eleven named bits in the specification's order and releases their conjunction by the one declassification it had. A test builds twelve altered offers from the first key of each set and asserts the whole vector on each.
+
+- Ten offers fail exactly one check.
+- The ideal times two fails A1, A4 and A8: the membership test is defined for odd norms. Where four times the key's norm reaches the bound it fails A2 too.
+- A pair sheared out of the order fails A3, A4 and A8.
+- **A failed membership test usually ends in a marked bit and not a clear one.** The quotient that is not one is multiplied back at full width, and the product does not fit. That was so before this part. It is a refusal either way; the test counts a marked check as failed, and 2.2.3 now says so.
+
+**Two tests removed from admission.** Closure under `H` of `Ju` and `Jv`, and `0 < N4(u)`. The commit before the removal tests `H·(Jw) = −w − J(H·w)` and the parity equivalence on every corpus key, and tested that wherever the eleven checks held the removed tests held, on the 6 keys and 12 altered offers of each set. After the removal every suite that asserts a verdict passes unchanged: those offers, the 56 rows a set of the intersection corpus, and the guard boundaries of `admission-boundaries.txt`.
+
+Admission makes six membership tests where it made eight. **Measured**, median of 41 admissions of corpus keys in a release test on a shared build VM under other load, three runs each:
+
+| | `p248` | `p324` | `p376` | `p500` | `p664` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 0.61 to 0.63 ms | 0.89 to 0.91 ms | 1.16 to 1.17 ms | 2.08 to 2.09 ms | 1.96 to 3.28 ms |
+| After | 0.37 to 0.47 ms | 0.57 to 0.72 ms | 0.76 to 0.97 ms | 1.28 to 1.61 ms | 2.05 to 2.58 ms |
+
+The spread within a row is the machine's load, not the code. The figures say admission is cheaper by something like a fifth to a quarter and no more than that.
+
+**No panic path (F10).** `Modulus::new` and `Bounds::new` return `Option`. The modulus tests what it assumes: odd, above one, below a quarter of the radix. The crate denies `unwrap` and `expect` outside its tests.
+
+**Margins (2.2.4).** A test asserts, at each set, the bits left in the coordinate width above the carried norm (55, 58, 53, 64, 38) and above a coordinate of the intersection (66, 69, 64, 75, 49), from the code's constants.
+
+**The surface (G2).** `prism-ideal/surface.txt` is the crate's public items and `scripts/ci/check_ideal_surface.py` holds the sources to it. The reader is `prism-int`'s, extended to public fields and trait items; `prism-int`'s list did not change.
+
+**What the reducer costs now.** The bench medians of the step-table schedule, dev `78b8897` against this part, five interleaved runs of each on the same VM, least median of each cell:
+
+| | `p248` | `p324` | `p376` | `p500` | `p664` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Guarded, before | 1.494 ms | 2.383 ms | 2.983 ms | 5.309 ms | 8.909 ms |
+| Guarded, after | 1.499 ms | 2.369 ms | 3.015 ms | 5.287 ms | 8.976 ms |
+| Generic, before | 1.534 ms | 2.434 ms | 3.044 ms | 5.234 ms | 8.856 ms |
+| Generic, after | 1.537 ms | 2.412 ms | 3.027 ms | 5.252 ms | 8.949 ms |
+
+No difference above one per cent. A single run of each, taken while another lane loaded the VM, differed by a third; that was the load.
+
+**Stack residue, x86-64, on the build VM** (`scripts/ci/stage2c_stack.py`; deepest write in bytes, and input words left in the window over words supplied, summed over the class's fixtures). CI's two architecture jobs give the figures of record for the pull request.
+
+| Set and class | Depth before | Depth after | Residual before | Residual after |
+| --- | ---: | ---: | ---: | ---: |
+| `p248` guarded | 14,016 | 14,016 | 282/318 | 48/318 |
+| `p248` generic | 12,554 | 12,554 | 126/160 | 126/160 |
+| `p324` guarded | 17,448 | 17,448 | 368/410 | 60/410 |
+| `p324` generic | 15,632 | 15,648 | 163/207 | 163/207 |
+| `p376` guarded | 19,512 | 19,512 | 420/462 | 420/462 |
+| `p376` generic | 17,472 | 17,472 | 180/234 | 180/234 |
+| `p500` guarded | 25,136 | 25,136 | 574/634 | 574/634 |
+| `p500` generic | 22,456 | 22,312 | 259/318 | 259/318 |
+| `p664` guarded | 31,952 | 31,952 | 708/777 | 708/777 |
+| `p664` generic | 28,568 | 28,376 | 303/406 | 303/406 |
+
+Every fixture still leaves input words on the stack; spill erasure is as open as it was. The guarded class at `p248` and `p324` leaves far fewer. Nothing in this part erases anything: the terminal test's temporaries are written late and at those two widths they land on words the scan counted before. It is an accident of layout and is not a property to rely on.
+
+**A new ledger row, O48.** The reducer's guarded constructor is public, takes raw parts and trusts its caller that they are an admitted ideal's intersection. Whether it should take only an `Intersection` is for stage 4's section.
+
+**Tests run** on the build VM at the tree of this entry: `cargo test --workspace` 378 passed, 0 failed, 2 ignored (it was 368; the ten new tests are the crate's); the signer steps; the example's bench, which `stage2c_fixtures.py` and `stage2d_fixtures.py` accept; the oracle. The mutation job is dispatched on the pull request's head and its figures are in the pull request.
+
+Who. Rick ruled the name and relayed the brief and its amendments. The reviewing sessions wrote the brief. The coding agent (Claude Code, `claude-fable-5-2`) built this part; the session's advisor model's points on probing the terminal test before the text, on the units, and on the before-figures are in it.
