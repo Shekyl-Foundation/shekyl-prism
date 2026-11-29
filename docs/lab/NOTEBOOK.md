@@ -1401,14 +1401,7 @@ New cases on the same corpus: each row is run one step short of its first termin
 
 **Two tests removed from admission.** Closure under `H` of `Ju` and `Jv`, and `0 < N4(u)`. The commit before the removal tests `H·(Jw) = −w − J(H·w)` and the parity equivalence on every corpus key, and tested that wherever the eleven checks held the removed tests held, on the 6 keys and 12 altered offers of each set. After the removal every suite that asserts a verdict passes unchanged: those offers, the 56 rows a set of the intersection corpus, and the guard boundaries of `admission-boundaries.txt`.
 
-Admission makes six membership tests where it made eight. **Measured**, median of 41 admissions of corpus keys in a release test on a shared build VM under other load, three runs each:
-
-| | `p248` | `p324` | `p376` | `p500` | `p664` |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Before | 0.61 to 0.63 ms | 0.89 to 0.91 ms | 1.16 to 1.17 ms | 2.08 to 2.09 ms | 1.96 to 3.28 ms |
-| After | 0.37 to 0.47 ms | 0.57 to 0.72 ms | 0.76 to 0.97 ms | 1.28 to 1.61 ms | 2.05 to 2.58 ms |
-
-The spread within a row is the machine's load, not the code. The figures say admission is cheaper by something like a fifth to a quarter and no more than that.
+Admission makes six membership tests where it made eight. That is the change in its cost that can be stated. **Measured**, and weak: the median of 41 admissions of corpus keys, in a release test of the commit before the removal and of this part's head, six interleaved runs of each on a shared build VM. At `p248` the medians were 0.57 to 0.62 ms before and 0.47 to 0.50 ms after; at `p324`, 0.87 to 0.92 ms and 0.71 to 0.72 ms. That is 17 to 18 per cent less at the two sets whose runs were steady. At `p376`, `p500` and `p664` the runs of either build fell into two groups almost a factor of two apart, which is the machine and not the code, and they give no figure. The key-generation candidates of the corpus need at most 15, 12, 16, 12 and 14 steps to reach a terminal state, against the sets' counts of 22, 22, 23, 22 and 24.
 
 **No written panic (F10).** `Modulus::new`, `Bounds::new` and `geometry::degree_bits` return `Option`. The modulus tests what it assumes: odd, above one, below a quarter of the radix. The crate denies `unwrap` and `expect` outside its tests.
 
