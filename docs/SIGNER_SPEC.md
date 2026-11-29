@@ -779,7 +779,7 @@ And for the error an exit returns when the overflow mark is set, **U**: a proof 
 
 | # | Stage | Call site | Exit | What leaves | Operation | Treatment at the last stage | Its overflow error |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2c fixture | `prism-ideal/tests/support/signer_fixtures.rs::check_bit` | SecretBit::declassify | Predicate on public oracle data | Compare a public fixture: the basis, the form, the half-tie control, and the norm-and-root HNF generators | I, public fixture only | Fail the fixture |
+| 1 | 2c fixture | `prism-ideal/tests/support/signer_fixtures.rs::public_bit` (and `check_bit`, which asserts it) | SecretBit::declassify | Predicate on public oracle data | Compare a public fixture: the basis, the form, the half-tie control, and the norm-and-root HNF generators; and find the count at which a public corpus row first tests terminal | I, public fixture only | Fail the fixture |
 | 2 | 2c fixture | `prism-ideal/tests/support/signer_fixtures.rs::check_invalid` | SecretInt::declassify | Refusal on an invalid public input | Check every returned coordinate and form entry | I, public fixture only | Expected on this negative control |
 | 3 | 2b/2d ideal component | `GuardedIdeal::admit` | SecretBit::declassify | Aggregate validity of the generated or imported ideal component | Admit the candidate or decoded component | I, reject the candidate or refuse import | Refuse admission |
 | 4 | 2d fixture | `prism-ideal/tests/support/lattice.rs::public_fixture` | SecretInt::declassify | Numerators and carried norm of a public test intersection | Compare the full integer lattice with Q3 | I, test binary and public vectors only | Fail the fixture |
@@ -1142,12 +1142,12 @@ The reducer runs a public number of steps. Whether that number is enough is what
 
 **Tests (Checked on dev).** In `prism-ideal`:
 
-- `reduce::tests::both_half_ties_at_every_set`: the tie fixture of "Executable acceptance cases" after one step is not terminal and every output is marked; after two and three steps it is clean, with the values the oracle gives. The intermediate state after one step is read through the reducer's internal step, which does not go through the test.
-- `corpus::every_row_is_terminal_at_the_full_count`: every row of the reduction corpus, both classes, both schedules, at the full count: clean, with the reduced coordinates and form the oracle recorded.
-- `corpus::a_count_one_short_of_terminal_is_marked`: at each set, each row of the corpus is run for one step fewer than the first count at which its state is terminal: marked.
-- `corpus::key_generation_refuses_a_candidate_reduced_too_little`: a corpus key's candidate, pre-reduced for fewer steps than it needs, is not admitted.
+- `reduce::half_tie::both_half_ties_at_every_set`: the tie fixture of "Executable acceptance cases" after one step is not terminal and every output is marked; after two and three steps it is clean, with the values the oracle gives. The intermediate state after one step is read through the reducer's internal step, which does not go through the test.
+- `corpus::every_row_reduces_to_the_oracles_basis_on_both_schedules`: every row of the reduction corpus, both classes, both schedules, at the full count: clean, with the reduced coordinates and form the oracle recorded.
+- `corpus::a_count_one_short_of_terminal_is_marked`: at each set, each row of the corpus is run for one step fewer than the first count at which its state is terminal: marked. At that count it is the oracle's basis.
+- `corpus::key_generation_refuses_a_candidate_reduced_too_little`: each corpus key's candidate, pre-reduced for one step fewer than it needs, is not admitted, and at the count it needs it is.
 
-**Measured:** on the six keys a set of the ideal corpus, the "secret ideal" row's count leaves every candidate terminal. Nothing more general is known of that row; its certificate has the standing of the rest of the table.
+**Measured** (the same test): on the six keys a set of the ideal corpus, every candidate is terminal within the "secret ideal" row's count. Nothing more general is known of that row; its certificate has the standing of the rest of the table.
 
 #### Why the quotient is not clamped
 

@@ -13,7 +13,7 @@
 
 use crate::corpus_rows::{magnitude, scalar, ReductionRow};
 use crate::reduce::{Basis, Bounds, Class, Reduced, ReductionSet, Schedule};
-use crate::signer_fixtures::{check_bit, check_invalid};
+use crate::signer_fixtures::{check_bit, check_invalid, public_bit};
 use crate::{field_prime, geometry, GenericHnf, GuardedIdeal, Vector};
 use prism_field::{P248, P324, P376, P500, P664};
 use prism_int::{Int, SecretInt};
@@ -289,6 +289,49 @@ fn invalid_starts_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
     }
 }
 
+/// Steps until `basis` first tests terminal, looking no further than `limit`.
+fn steps_to_terminal<const W: usize>(mut basis: Basis<W>, limit: usize) -> usize {
+    let mut steps = 0;
+    while !public_bit(basis.is_terminal()) {
+        assert!(steps < limit, "not terminal within {limit} steps");
+        basis.step();
+        steps += 1;
+    }
+    steps
+}
+
+/// Each row is run one step short of its first terminal state, and is
+/// marked. At that state's own count it is the oracle's basis.
+fn one_short_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
+    let bounds = Bounds::new::<S>();
+    for f in &fixtures::<S, W, D>() {
+        let full = bounds.steps(f.class).count(Schedule::Reviewed);
+        let needed = steps_to_terminal(f.input(&bounds), full);
+        assert!(needed > 0, "a corpus row starts reduced");
+        let short = f.input(&bounds).reduce_steps(needed - 1);
+        for x in short.u.iter().chain(&short.v).chain(&short.form) {
+            check_invalid(x);
+        }
+        f.check(&f.input(&bounds).reduce_steps(needed));
+    }
+}
+
+/// Key generation's count is enough for each corpus key, and one step
+/// fewer than a key needs refuses its candidate.
+fn short_candidates_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
+    let bounds = Bounds::new::<S>();
+    for key in &keys::<S, W, D>() {
+        let (u, v) = GenericHnf::from_norm_and_root(&key.norm, &key.root).generators();
+        let start = Basis::from_intersection(&key.norm, u, v, Class::Generic, &bounds);
+        let needed = steps_to_terminal(start, S::SECRET_IDEAL_STEPS);
+        assert!(needed > 0, "a generic start is reduced");
+        let candidate =
+            |steps| Basis::candidate::<S, D>(&key.norm, &key.root, &bounds, steps).is_some();
+        assert!(!candidate(needed - 1));
+        assert!(candidate(needed));
+    }
+}
+
 macro_rules! at_every_set {
     ($check:ident) => {
         $check::<P248, _, _>();
@@ -312,4 +355,14 @@ fn key_generation_and_import_agree_on_every_corpus_key() {
 #[test]
 fn an_invalid_start_marks_every_output() {
     at_every_set!(invalid_starts_at);
+}
+
+#[test]
+fn a_count_one_short_of_terminal_is_marked() {
+    at_every_set!(one_short_at);
+}
+
+#[test]
+fn key_generation_refuses_a_candidate_reduced_too_little() {
+    at_every_set!(short_candidates_at);
 }

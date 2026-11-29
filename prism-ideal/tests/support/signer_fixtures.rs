@@ -6,8 +6,13 @@
 //! Fixture exits shared by the stage 2c example, its replay, and `signer_layers`.
 use prism_int::{SecretBit, SecretError, SecretInt};
 
+/// A predicate on public fixture data. A marked bit fails the fixture.
+pub(crate) fn public_bit(bit: SecretBit) -> bool {
+    bit.declassify().expect("an unmarked fixture predicate")
+}
+
 pub(crate) fn check_bit(bit: SecretBit, expected: bool) {
-    assert_eq!(bit.declassify(), Ok(expected));
+    assert_eq!(public_bit(bit), expected);
 }
 
 /// A marked coordinate is the refusal the fixture asked for.
