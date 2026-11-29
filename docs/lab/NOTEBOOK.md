@@ -1410,7 +1410,7 @@ Admission makes six membership tests where it made eight. **Measured**, median o
 
 The spread within a row is the machine's load, not the code. The figures say admission is cheaper by something like a fifth to a quarter and no more than that.
 
-**No panic path (F10).** `Modulus::new` and `Bounds::new` return `Option`. The modulus tests what it assumes: odd, above one, below a quarter of the radix. The crate denies `unwrap` and `expect` outside its tests.
+**No written panic (F10).** `Modulus::new`, `Bounds::new` and `geometry::degree_bits` return `Option`. The modulus tests what it assumes: odd, above one, below a quarter of the radix. The crate denies `unwrap` and `expect` outside its tests.
 
 **Margins (2.2.4).** A test asserts, at each set, the bits left in the coordinate width above the carried norm (55, 58, 53, 64, 38) and above a coordinate of the intersection (66, 69, 64, 75, 49), from the code's constants.
 
@@ -1446,6 +1446,6 @@ Every fixture still leaves input words on the stack; spill erasure is as open as
 
 **A new ledger row, O48.** The reducer's guarded constructor is public, takes raw parts and trusts its caller that they are an admitted ideal's intersection. Whether it should take only an `Intersection` is for stage 4's section.
 
-**Tests run** on the build VM at the tree of this entry: `cargo test --workspace` 378 passed, 0 failed, 2 ignored (it was 368; the ten new tests are the crate's); the signer steps; the example's bench, which `stage2c_fixtures.py` and `stage2d_fixtures.py` accept; the oracle. The mutation job is dispatched on the pull request's head and its figures are in the pull request.
+**Tests run** on the build VM at the tree of this entry: `cargo test --workspace` 378 passed, 0 failed, 2 ignored before the last commit of this part, which adds one test (it was 368; the new tests are the crate's); the signer steps; the example's bench, which `stage2c_fixtures.py` and `stage2d_fixtures.py` accept; the oracle. The mutation job is dispatched on the pull request's head and its figures are in the pull request.
 
 Who. Rick ruled the name and relayed the brief and its amendments. The reviewing sessions wrote the brief. The coding agent (Claude Code, `claude-fable-5-2`) built this part; the session's advisor model's points on probing the terminal test before the text, on the units, and on the before-figures are in it.

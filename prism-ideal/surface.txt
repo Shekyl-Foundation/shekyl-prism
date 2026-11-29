@@ -23,7 +23,7 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D>
     pub const DEGREE_EXPONENT: u32 = 2
     pub const DEGREE_SHIFT: u32 = 5
     pub fn secret_norm_bits(prime_bits: u32) -> u32
-    pub fn degree_bits(exponent: u32) -> u32
+    pub fn degree_bits(exponent: u32) -> Option<u32>
     pub fn hermitian<const D: usize>(left: &[SecretInt<D>; 4], right: &[SecretInt<D>; 4], p: &SecretInt<D>) -> (SecretInt<D>, SecretInt<D>)
     pub fn inverse_odd<const W: usize>(t: &SecretInt<W>) -> SecretInt<W>
 

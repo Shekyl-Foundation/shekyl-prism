@@ -157,7 +157,7 @@ impl<const W: usize, const D: usize> Bounds<W, D> {
     pub fn new<S: ReductionSet<W, D>>() -> Option<Self> {
         let one = Int::<W>::one();
         let p = field_prime::<S, W, D>()?;
-        let q = one.shl(geometry::degree_bits(S::E)).ok()?;
+        let q = one.shl(geometry::degree_bits(S::E)?).ok()?;
         let secret_norm_bits = geometry::secret_norm_bits(p.bit_length());
         let max_norm = q.shl(secret_norm_bits).ok()?;
         let root = p.sqrt_floor().ok()?.add(&one).ok()?;

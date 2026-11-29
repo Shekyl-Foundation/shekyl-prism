@@ -62,7 +62,7 @@ fn admission_boundary(line: &str) -> AdmissionBoundary<'_> {
 
 /// `2^{degree_bits(e)} − s²`, the degree the verifier tests for primality.
 fn public_degree(exponent: u32, scalar: &BigInt) -> BigInt {
-    (BigInt::from(1) << degree_bits(exponent)) - scalar * scalar
+    (BigInt::from(1) << degree_bits(exponent).unwrap()) - scalar * scalar
 }
 
 #[path = "support/lattice.rs"]

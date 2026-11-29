@@ -48,8 +48,12 @@ pub fn secret_norm_bits(prime_bits: u32) -> u32 {
 const LIMB_BYTES: usize = 8;
 
 /// Bit length of the verifier's strict degree bound at exponent `e`.
-pub fn degree_bits(exponent: u32) -> u32 {
-    DEGREE_EXPONENT * exponent - DEGREE_SHIFT
+/// `None` for an exponent too small or too large for the bound to be a
+/// bit length; no parameter set has one.
+pub fn degree_bits(exponent: u32) -> Option<u32> {
+    DEGREE_EXPONENT
+        .checked_mul(exponent)?
+        .checked_sub(DEGREE_SHIFT)
 }
 
 /// Left action of (i+j)/2 on raw O0 numerators at the widened constructor
@@ -154,7 +158,7 @@ mod tests {
         let width = u32::try_from(64 * W).unwrap();
         let p = field_prime::<S, W, D>().unwrap();
         let norm_bits = secret_norm_bits(p.bit_length());
-        let degree = degree_bits(S::E);
+        let degree = degree_bits(S::E).unwrap();
         // The modulus of the intersection leaves two bits of its width.
         assert!(degree <= width - crate::modulus::HEADROOM_BITS);
         // c = ⌈√(2^(DENOMINATOR_SQUARE_BITS + GUARD_BITS) · ⌈√p⌉ · 2^B)⌉
@@ -168,6 +172,15 @@ mod tests {
         // The carried norm is below 2^(B + 2e − 5). A coordinate of the
         // intersection is at most c·(q + 1), below 2^(bl(c) + 2e − 5).
         [norm_bits, coordinate.bit_length()].map(|bits| width - (bits + degree))
+    }
+
+    #[test]
+    fn the_degree_bound_is_a_bit_length_or_nothing() {
+        assert_eq!(degree_bits(248), Some(491));
+        assert_eq!(degree_bits(3), Some(1));
+        assert_eq!(degree_bits(2), None);
+        assert_eq!(degree_bits(0), None);
+        assert_eq!(degree_bits(u32::MAX), None);
     }
 
     #[test]

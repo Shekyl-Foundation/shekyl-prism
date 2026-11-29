@@ -32,7 +32,7 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
         }
         let degree =
             Int::from_le_bytes(&challenge_degree::<S::Degree>(S::CHAIN_STEPS, scalar)?).ok()?;
-        if degree.bit_length() != degree_bits(S::E) {
+        if degree.bit_length() != degree_bits(S::E)? {
             return None;
         }
         let ring = Modulus::<W, D>::new(&degree)?;
