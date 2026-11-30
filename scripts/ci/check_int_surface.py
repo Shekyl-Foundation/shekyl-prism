@@ -50,6 +50,7 @@ def items(text):
     lines = text.split("#[cfg(test)]\nmod ")[0].splitlines()
     index = 0
     variants = False
+    members = None
     while index < len(lines):
         stripped = lines[index].strip()
         if variants:
@@ -60,6 +61,16 @@ def items(text):
                 found.append("        " + stripped.rstrip(","))
             index += 1
             continue
+        if members is not None:
+            # The public fields of a public struct, and every item of a
+            # public trait, are public. The body ends at the brace in the
+            # first column of the item's own indentation.
+            if lines[index].rstrip() == members[0] + "}":
+                members = None
+            elif stripped.startswith(members[1]):
+                found.append("        " + stripped.rstrip(",;").split(" = ")[0].split(" {")[0])
+            index += 1
+            continue
         if not stripped.startswith(STARTS):
             index += 1
             continue
@@ -68,20 +79,30 @@ def items(text):
         while not item.endswith(";") and not item.endswith(")]") and (whole or "{" not in item):
             index += 1
             item += " " + lines[index].strip()
-        if not whole:
+        opens = not whole and item.endswith("{")
+        if opens:
+            # The body's brace is the last one: a const generic argument
+            # may have braces of its own.
+            item = item[:-1]
+        elif not whole:
             item = item.split("{")[0]
         item = re.sub(r"\s+", " ", item).strip().rstrip(";").removesuffix(" =")
         item = item.replace("( ", "(").replace(", )", ")")
         indent = "" if item.startswith(("impl", "#[derive(", "pub struct", "pub enum", "pub use", "pub mod")) else "    "
         found.append(indent + item)
         variants = item.startswith("pub enum ")
+        if opens and item.startswith(("pub struct ", "pub trait ")):
+            start = lines[index]
+            margin = start[:len(start) - len(start.lstrip())]
+            prefixes = ("pub ",) if item.startswith("pub struct ") else ("const ", "fn ", "type ")
+            members = (margin, prefixes)
         index += 1
     return found
 
 
-def surface(texts):
-    """The list, from `{file name: text}`."""
-    out = ["# The public surface of prism-int. Written by scripts/ci/check_int_surface.py --write;",
+def surface(texts, crate="prism-int", script="check_int_surface.py"):
+    """The list, from `{file name: text}`. `check_ideal_surface.py` writes its own with this."""
+    out = [f"# The public surface of {crate}. Written by scripts/ci/{script} --write;",
            "# CI holds the sources to it."]
     for name in sorted(texts):
         found = items(texts[name])

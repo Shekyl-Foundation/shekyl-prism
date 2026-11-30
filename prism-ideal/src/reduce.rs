@@ -25,6 +25,10 @@ const DOUBLED_DIAGONAL_BITS: u32 = 1;
 /// Slack on `q` in the guarded diagonal bound. The schedule's `C0` uses `q + 1`.
 const GUARDED_DIAGONAL_SLACK: u64 = 3;
 
+/// The generic starting bound is `M₀ = 4·Tmax + ⌊p/2⌋ + 1`: the shift that
+/// multiplies `Tmax` by four.
+const GENERIC_DIAGONAL_SHIFT: u32 = 2;
+
 /// The public input class. It selects the starting bounds and the schedule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Class {
@@ -57,8 +61,9 @@ impl Class {
 /// Which public step count the reducer runs.
 #[derive(Clone, Copy, Debug)]
 pub enum Schedule {
-    /// The step table of `docs/SIGNER_SPEC.md` 2.3.
-    Reviewed,
+    /// The step table of `docs/SIGNER_SPEC.md` 2.3. The name is the
+    /// table's and states nothing of its certificate, which 2.3 does.
+    StepTable,
     /// The earlier, longer counts, kept for differential runs.
     Pr45Baseline,
 }
@@ -67,7 +72,7 @@ impl Schedule {
     /// Measurement-row spelling of the schedule the reducer actually ran.
     pub const fn token(self) -> &'static str {
         match self {
-            Self::Reviewed => "reviewed",
+            Self::StepTable => "step-table",
             Self::Pr45Baseline => "pr45-baseline",
         }
     }
@@ -76,7 +81,7 @@ impl Schedule {
 /// The step counts of one class at one set, one for each [`Schedule`].
 #[derive(Clone, Copy)]
 pub struct Steps {
-    reviewed: usize,
+    step_table: usize,
     baseline: usize,
 }
 
@@ -84,7 +89,7 @@ impl Steps {
     /// The count for `schedule`.
     pub fn count(self, schedule: Schedule) -> usize {
         match schedule {
-            Schedule::Reviewed => self.reviewed,
+            Schedule::StepTable => self.step_table,
             Schedule::Pr45Baseline => self.baseline,
         }
     }
@@ -107,11 +112,11 @@ macro_rules! reduction_set {
         impl ReductionSet<$width, { 2 * $width }> for $set {
             const SECRET_IDEAL_STEPS: usize = $k;
             const GUARDED: Steps = Steps {
-                reviewed: $g,
+                step_table: $g,
                 baseline: $gb,
             };
             const GENERIC: Steps = Steps {
-                reviewed: $h,
+                step_table: $h,
                 baseline: $hb,
             };
         }
@@ -145,42 +150,39 @@ impl<const W: usize, const D: usize> Bounds<W, D> {
         }
     }
 
-    /// The bounds of the set `S`.
-    pub fn new<S: ReductionSet<W, D>>() -> Self {
+    /// The bounds of the set `S`. `None` when a bound does not fit the
+    /// set's coordinate width, which is a fault of the set's constants and
+    /// not of any input: the five sets bound here all give a value
+    /// (`docs/SIGNER_SPEC.md` 2.3, "Widths of the reduction").
+    pub fn new<S: ReductionSet<W, D>>() -> Option<Self> {
         let one = Int::<W>::one();
-        let p = field_prime::<S, W, D>().unwrap();
-        let q = one.shl(geometry::degree_bits(S::E)).unwrap();
+        let p = field_prime::<S, W, D>()?;
+        let q = one.shl(geometry::degree_bits(S::E)?).ok()?;
         let secret_norm_bits = geometry::secret_norm_bits(p.bit_length());
-        let max_norm = q.shl(secret_norm_bits).unwrap();
-        let root = p.sqrt_floor().unwrap().add(&one).unwrap();
+        let max_norm = q.shl(secret_norm_bits).ok()?;
+        let root = p.sqrt_floor().ok()?.add(&one).ok()?;
         // A' ≤ 2^{DOUBLED_DIAGONAL_BITS + GUARD_BITS} · √p · (q + slack).
         let guard_shift = DOUBLED_DIAGONAL_BITS + geometry::GUARD_BITS;
-        let guarded = root
-            .shl(guard_shift)
-            .unwrap()
-            .mul(&q.add(&Int::from_u64(GUARDED_DIAGONAL_SLACK)).unwrap())
-            .unwrap();
+        let slack = Int::from_u64(GUARDED_DIAGONAL_SLACK);
+        let guarded = root.shl(guard_shift).ok()?.mul(&q.add(&slack).ok()?).ok()?;
         let generic = max_norm
-            .shl(2)
-            .unwrap()
+            .shl(GENERIC_DIAGONAL_SHIFT)
+            .ok()?
             .add(&p.shr(1))
-            .unwrap()
+            .ok()?
             .add(&one)
-            .unwrap();
-        Self {
+            .ok()?;
+        let q = Scalar::<W>::from_public(&q).resize::<D>().shl(guard_shift);
+        Some(Self {
             guarded_steps: S::GUARDED,
             generic_steps: S::GENERIC,
             p: Scalar::<W>::from_public(&p).resize(),
             max_norm: Scalar::<W>::from_public(&max_norm),
             guarded_diagonal: Scalar::<W>::from_public(&guarded),
             // A' = 2 nrd(U)/T ≤ 2^{DOUBLED_DIAGONAL_BITS + GUARD_BITS} √p · q.
-            guarded_first_squared: Scalar::<W>::from_public(&q)
-                .resize::<D>()
-                .shl(guard_shift)
-                .mul(&Scalar::<W>::from_public(&q).resize::<D>().shl(guard_shift))
-                .mul(&Scalar::<W>::from_public(&p).resize()),
+            guarded_first_squared: q.mul(&q).mul(&Scalar::<W>::from_public(&p).resize()),
             generic_diagonal: Scalar::<W>::from_public(&generic),
-        }
+        })
     }
 }
 
@@ -344,7 +346,10 @@ impl<const W: usize> Basis<W> {
         }
     }
 
-    fn step(&mut self) {
+    /// One exp64 step and the ordering after it. A test that reads the
+    /// state between steps calls this and does not go through
+    /// [`Self::finish`].
+    pub(crate) fn step(&mut self) {
         let (m, s) = quotient(&self.gram);
         for i in [0, 2] {
             let a = self.u[i]
@@ -375,10 +380,22 @@ impl<const W: usize> Basis<W> {
         root: &Gaussian<W>,
         bounds: &Bounds<W, D>,
     ) -> Option<(GuardedIdeal<S, W, D>, Reduced<W>)> {
+        Self::candidate(norm, root, bounds, S::SECRET_IDEAL_STEPS)
+    }
+
+    /// [`Self::secret_candidate`] at a given count. A count that leaves the
+    /// basis short of its terminal state marks the pair, and admission
+    /// refuses a marked pair.
+    pub(crate) fn candidate<S: ReductionSet<W, D>, const D: usize>(
+        norm: &Scalar<W>,
+        root: &Gaussian<W>,
+        bounds: &Bounds<W, D>,
+        steps: usize,
+    ) -> Option<(GuardedIdeal<S, W, D>, Reduced<W>)> {
         let hnf = GenericHnf::from_norm_and_root(norm, root);
         let (u, v) = hnf.generators();
-        let reduced = Self::from_intersection(norm, u, v, Class::Generic, bounds)
-            .reduce_steps(S::SECRET_IDEAL_STEPS);
+        let reduced =
+            Self::from_intersection(norm, u, v, Class::Generic, bounds).reduce_steps(steps);
         let admitted = GuardedIdeal::<S, W, D>::admit(
             norm.clone(),
             hnf.columns(),
@@ -394,10 +411,23 @@ impl<const W: usize> Basis<W> {
         self.reduce_steps(steps)
     }
 
-    fn reduce_steps(mut self, steps: usize) -> Reduced<W> {
+    pub(crate) fn reduce_steps(mut self, steps: usize) -> Reduced<W> {
         for _ in 0..steps {
             self.step();
         }
+        self.finish()
+    }
+
+    /// Whether the stored form is the exact step's fixed point
+    /// (`docs/SIGNER_SPEC.md` 2.3, "The terminal test").
+    pub(crate) fn is_terminal(&self) -> SecretBit {
+        terminal(&self.gram)
+    }
+
+    /// Test the terminal state, halve the diagonal and mark the outputs.
+    /// Every path to a [`Reduced`] goes through here.
+    fn finish(mut self) -> Reduced<W> {
+        let terminal = self.is_terminal();
         let Gram { a, c, h: [h0, h1] } = self.gram;
         let mut form = [
             a.shr(DOUBLED_DIAGONAL_BITS),
@@ -405,9 +435,10 @@ impl<const W: usize> Basis<W> {
             h0,
             h1,
         ];
-        // All consumers inherit admission and arithmetic failures, even if only
-        // one coefficient or column will subsequently leave the secret domain.
-        let mut valid = self.ok;
+        // All consumers inherit admission and arithmetic failures and a state
+        // that is not terminal, even if only one coefficient or column will
+        // subsequently leave the secret domain.
+        let mut valid = self.ok.and(&terminal);
         for x in self.u.iter().chain(&self.v).chain(&form) {
             valid = valid.and(&x.ct_eq(x));
         }
@@ -432,6 +463,19 @@ pub struct Reduced<const W: usize> {
     pub v: Vector<W>,
     /// F00, F22, F20, F21. The second column of each Gaussian pair is its i-rotation.
     pub form: [Scalar<W>; 4],
+}
+
+/// `A ≤ C` and `0 ≤ 2·hⱼ + A < 2·A` on the stored form: another exact step
+/// would change nothing. `2·hⱼ + A` is [`quotient`]'s `X` at an estimate of
+/// zero. The shape is fixed, and an overflow here marks the bit.
+fn terminal<const W: usize>(g: &Gram<W>) -> SecretBit {
+    let twice = g.a.shl(1);
+    let mut ok = g.c.ct_lt(&g.a).not();
+    for h in &g.h {
+        let x = h.shl(1).add(&g.a);
+        ok = ok.and(&x.is_negative().not()).and(&x.ct_lt(&twice));
+    }
+    ok
 }
 
 fn positive_part(x: &Word) -> Word {
@@ -466,20 +510,19 @@ fn quotient<const W: usize>(g: &Gram<W>) -> ([Word; 2], Word) {
 
 #[cfg(test)]
 mod half_tie {
-    use super::{Basis, Bounds, Class, Reduced, ReductionSet};
+    use super::{Basis, Bounds, Class, ReductionSet};
     use prism_field::{P248, P324, P376, P500, P664};
     use prism_int::SecretInt;
 
-    use crate::signer_fixtures::check_bit;
+    use crate::signer_fixtures::{check_bit, check_invalid};
 
     type Scalar<const W: usize> = SecretInt<W>;
 
-    /// The same constructor, step and form conversion on both half ties.
-    /// The field prime is replaced by 3 so the toy determinant matches.
-    fn tie_fixture<S: ReductionSet<W, D>, const W: usize, const D: usize>(
-        steps: usize,
-    ) -> Reduced<W> {
-        let mut bounds = Bounds::new::<S>();
+    /// The toy ideal of norm 5 at `p = 3` of the specification's
+    /// "Executable acceptance cases". The field prime is replaced by 3 so
+    /// the toy determinant matches.
+    fn tie_fixture<S: ReductionSet<W, D>, const W: usize, const D: usize>() -> Basis<W> {
+        let mut bounds = Bounds::new::<S>().expect("the set's bounds");
         bounds.p = SecretInt::<D>::from_u64(3);
         Basis::from_intersection(
             &Scalar::from_u64(5),
@@ -488,33 +531,53 @@ mod half_tie {
             Class::Generic,
             &bounds,
         )
-        .reduce_steps(steps)
     }
 
+    fn equal<'a, const W: usize>(
+        got: impl IntoIterator<Item = &'a Scalar<W>>,
+        expected: impl IntoIterator<Item = i64>,
+    ) {
+        for (got, expected) in got.into_iter().zip(expected) {
+            check_bit(got.ct_eq(&Scalar::from_i64(expected)), true);
+        }
+    }
+
+    const FIRST: [i64; 4] = [4, -1, 1, 0];
+    const SECOND: [i64; 4] = [1, -2, -2, -1];
+
     fn one_set<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
-        for steps in [1, 2, 3] {
-            let result = tie_fixture::<S, W, D>(steps);
-            let first = [4, -1, 1, 0];
-            let (second, form) = if steps == 1 {
-                ([10, 0, 0, 0], [1, 5, 4, 1])
-            } else {
-                ([1, -2, -2, -1], [1, 1, 0, -1])
-            };
-            for (got, expected) in result
-                .u
-                .iter()
-                .chain(&result.v)
-                .chain(&result.form)
-                .zip(first.into_iter().chain(second).chain(form))
-            {
-                check_bit(got.ct_eq(&Scalar::from_i64(expected)), true);
-            }
-            let [a, c, real, imag] = &result.form;
-            let mut terminal = c.ct_lt(a).not();
-            for h in [real, imag] {
-                terminal = terminal.and(&h.ct_lt(&a.neg()).not()).and(&h.ct_lt(a));
-            }
-            check_bit(terminal, steps >= 2);
+        // The state between steps, read without the terminal test. After
+        // one step the second vector still projects 2 and +1/2 on the first.
+        let mut basis = tie_fixture::<S, W, D>();
+        check_bit(basis.is_terminal(), false);
+        basis.step();
+        equal(
+            basis.u.iter().chain(&basis.v),
+            FIRST.into_iter().chain([10, 0, 0, 0]),
+        );
+        equal(basis.ordered_gram(), [2, 10, 4, 1]);
+        check_bit(basis.is_terminal(), false);
+        basis.step();
+        equal(
+            basis.u.iter().chain(&basis.v),
+            FIRST.into_iter().chain(SECOND),
+        );
+        equal(basis.ordered_gram(), [2, 2, 0, -1]);
+        check_bit(basis.is_terminal(), true);
+
+        // One step is short of the terminal state: every output is marked.
+        let short = tie_fixture::<S, W, D>().reduce_steps(1);
+        for x in short.u.iter().chain(&short.v).chain(&short.form) {
+            check_invalid(x);
+        }
+        // Two steps reach it, and a third changes nothing. The form holds
+        // half of each diagonal.
+        for steps in [2, 3] {
+            let result = tie_fixture::<S, W, D>().reduce_steps(steps);
+            equal(
+                result.u.iter().chain(&result.v).chain(&result.form),
+                FIRST.into_iter().chain(SECOND).chain([1, 1, 0, -1]),
+            );
         }
     }
 

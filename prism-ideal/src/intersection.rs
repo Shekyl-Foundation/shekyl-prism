@@ -32,10 +32,10 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
         }
         let degree =
             Int::from_le_bytes(&challenge_degree::<S::Degree>(S::CHAIN_STEPS, scalar)?).ok()?;
-        if degree.bit_length() != degree_bits(S::E) {
+        if degree.bit_length() != degree_bits(S::E)? {
             return None;
         }
-        let ring = Modulus::<W, D>::new(&degree);
+        let ring = Modulus::<W, D>::new(&degree)?;
         let root = root.each_ref().map(|x| ring.encode(x));
         let p = ring.encode(&self.p.resize());
         let mut ok = ring

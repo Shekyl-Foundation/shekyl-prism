@@ -22,6 +22,9 @@
 //! the signer and the verifier share one test. They are not copied here.
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
+// A constructor of public data returns `None` when an assumption fails, and
+// the library does not unwrap. Tests may.
+#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 
 mod admission;
 pub mod geometry;
@@ -32,6 +35,13 @@ pub mod reduce;
 #[cfg(test)]
 #[path = "../tests/support/signer_fixtures.rs"]
 mod signer_fixtures;
+
+#[cfg(test)]
+#[path = "../tests/support/corpus_rows.rs"]
+mod corpus_rows;
+
+#[cfg(test)]
+mod corpus;
 
 #[cfg(test)]
 mod replay;
