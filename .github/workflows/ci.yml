@@ -129,6 +129,20 @@ jobs:
         run: |
           python3 scripts/ci/check_no_upward_edge.py --selftest
           python3 scripts/ci/check_no_upward_edge.py
+      # The value barrier is shekyl-core's crate (rust/shekyl-ct-barrier),
+      # canonical there since 2026-11-29. Its src/lib.rs, AUDIT.md and
+      # LICENSE are a hash-checked copy here, held to core dev's
+      # COPY_MANIFEST; the fix for a failure is to copy the file again from
+      # shekyl-core, never to edit the copy. Cargo.toml stays this
+      # repository's own. The self-test plants a drift first. Seconds.
+      - name: The barrier copy matches shekyl-core dev
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/check_estate_manifest.py --selftest
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/core-ct-barrier-manifest" \
+            https://raw.githubusercontent.com/Shekyl-Foundation/shekyl-core/dev/rust/shekyl-ct-barrier/COPY_MANIFEST
+          python3 scripts/ci/check_estate_manifest.py --set ct-barrier --root prism-ct-barrier \
+            --against "$RUNNER_TEMP/core-ct-barrier-manifest"
       # The signer's integers, `prism-int`. Its committed vectors are what
       # the script writes from Python's integers; the Rust tests read the
       # file. Its public surface is the committed list, and no trait that
