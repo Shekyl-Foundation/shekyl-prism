@@ -134,11 +134,25 @@ jobs:
       # LICENSE are a hash-checked copy here, held to core dev's
       # COPY_MANIFEST; the fix for a failure is to copy the file again from
       # shekyl-core, never to edit the copy. Cargo.toml stays this
-      # repository's own. The self-test plants a drift first. Seconds.
+      # repository's own. As the estate copies are checked: on a pull
+      # request that touches the copy or the checker, and daily (nightly's
+      # ct-barrier-copy), so a change in core never turns an unrelated pull
+      # request here red. The self-test plants a drift first, every time.
       - name: The barrier copy matches shekyl-core dev
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
           python3 scripts/ci/check_estate_manifest.py --selftest
+          if [ "$EVENT_NAME" = pull_request ]; then
+            # Fail closed: a base that cannot be fetched checks the copy.
+            if git fetch --depth 1 --quiet origin "$BASE_SHA" \
+              && git diff --quiet "$BASE_SHA" HEAD -- prism-ct-barrier/ scripts/ci/check_estate_manifest.py; then
+              echo "the barrier copy and its checker are unchanged; the nightly checks them against core"
+              exit 0
+            fi
+          fi
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/core-ct-barrier-manifest" \
             https://raw.githubusercontent.com/Shekyl-Foundation/shekyl-core/dev/rust/shekyl-ct-barrier/COPY_MANIFEST
           python3 scripts/ci/check_estate_manifest.py --set ct-barrier --root prism-ct-barrier \
