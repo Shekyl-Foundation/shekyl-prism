@@ -25,7 +25,12 @@ from statistics import mean, stdev
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from stage2c_fixtures import CLASS_COUNTS, REFERENCE_INDEX, SET_WIDTHS
 
-MEASURED_SCHEDULE = "reviewed"
+# The token of the schedule that is timed, `Schedule::StepTable`. A record
+# made before the schedule was renamed carries the earlier token. A file is
+# one build's output, so it holds one of the two throughout.
+MEASURED_SCHEDULE = "step-table"
+EARLIER_TOKEN = "reviewed"
+MEASURED_TOKENS = (MEASURED_SCHEDULE, EARLIER_TOKEN)
 MIN_REPEATS = 2
 
 
@@ -56,7 +61,7 @@ def load(path, repeats):
                 other_ns = int(other)
             except ValueError as error:
                 raise ValueError(f"invalid paired observation: {row}") from error
-            if cls not in CLASS_COUNTS or schedule != MEASURED_SCHEDULE:
+            if cls not in CLASS_COUNTS or schedule not in MEASURED_TOKENS:
                 raise ValueError(f"unexpected contrast {name} {cls} {schedule}")
             upper = CLASS_COUNTS[cls]
             if not REFERENCE_INDEX < other_index < upper:
@@ -69,8 +74,12 @@ def load(path, repeats):
             if min(reference_ns, other_ns) <= 0:
                 raise ValueError("non-positive sample")
             groups[name, cls, schedule, other_index].append(other_ns - reference_ns)
+    tokens = {schedule for _, _, schedule, _ in groups}
+    if len(tokens) != 1:
+        raise ValueError(f"one schedule token a file, found {sorted(tokens)}")
+    (token,) = tokens
     expected = {
-        (name, cls, MEASURED_SCHEDULE, index)
+        (name, cls, token, index)
         for name in SET_WIDTHS
         for cls, count in CLASS_COUNTS.items()
         for index in range(REFERENCE_INDEX + 1, count)
@@ -143,6 +152,29 @@ def self_test():
                 rows[repeat][6] = original
             else:
                 raise AssertionError(f"accepted order {bad_order!r} at repeat {repeat}")
+
+        def written(token_of):
+            with path.open("w", newline="") as stream:
+                csv.writer(stream).writerows(
+                    row[:3] + [token_of(number)] + row[4:] for number, row in enumerate(rows)
+                )
+
+        # A record made before the rename carries the earlier token throughout.
+        written(lambda _: EARLIER_TOKEN)
+        if {key[2] for key in load(path, 2)} != {EARLIER_TOKEN}:
+            raise AssertionError("the earlier token was not read")
+        # Two builds in one file, and a token of neither, are refused.
+        for label, token_of in (
+            ("mixed", lambda number: MEASURED_TOKENS[number % 2]),
+            ("unknown", lambda _: "pr45-baseline"),
+        ):
+            written(token_of)
+            try:
+                load(path, 2)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted {label} schedule tokens")
 
 
 def main():

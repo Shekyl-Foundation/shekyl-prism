@@ -137,12 +137,14 @@ jobs:
       # crate, has a row in the secret-treatment table of
       # docs/SIGNER_SPEC.md 2.1.3; the self-tests plant each breach. A few
       # seconds in all.
-      - name: The integer crate's vectors, surface and secret exits are what is committed
+      - name: The integer crate's vectors, both signer surfaces and the secret exits are what is committed
         run: |
           set -euo pipefail
           python3 scripts/int_vectors.py --check
           python3 scripts/ci/check_int_surface.py --selftest
           python3 scripts/ci/check_int_surface.py
+          python3 scripts/ci/check_ideal_surface.py --selftest
+          python3 scripts/ci/check_ideal_surface.py
           python3 scripts/ci/check_secret_exits.py --selftest
           python3 scripts/ci/check_secret_exits.py
       - name: Check the G7 timing decision table and run validation

@@ -4,7 +4,7 @@
 # All rights reserved.
 # BSD-3-Clause
 
-"""Measure stack retention and the instructions of every reviewed reduction.
+"""Measure stack retention and the instructions of every step-table reduction.
 
 The probe owns the paint window and the canary length. This script reads
 those constants, plants a canary the word filter must recover in full, then

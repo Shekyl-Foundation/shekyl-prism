@@ -14,26 +14,10 @@ use prism_field::{P248, P324, P376, P500, P664};
 use prism_int::SecretInt;
 use prism_vectors::Group;
 
+use crate::corpus_rows::{magnitude, scalar};
 use crate::signer_fixtures::{check_bit, check_invalid};
 
 type Scalar<const W: usize> = SecretInt<W>;
-
-fn magnitude(hex: &str) -> Vec<u8> {
-    hex.trim_start_matches('-')
-        .as_bytes()
-        .rchunks(2)
-        .map(|chunk| u8::from_str_radix(std::str::from_utf8(chunk).unwrap(), 16).unwrap())
-        .collect()
-}
-
-fn scalar<const W: usize>(hex: &str) -> Scalar<W> {
-    let x = SecretInt::from_le_bytes(&magnitude(hex));
-    if hex.starts_with('-') {
-        x.neg()
-    } else {
-        x
-    }
-}
 
 fn fields<const N: usize>(text: &str) -> [&str; N] {
     let mut values = text.split_ascii_whitespace();
@@ -111,7 +95,7 @@ fn check_row<S: ReductionSet<W, D>, const W: usize, const D: usize>(
     for (got, want) in basis.ordered_gram().into_iter().zip([a, c, real, imag]) {
         check_bit(got.ct_eq(&want), true);
     }
-    let result = basis.reduce(Schedule::Reviewed);
+    let result = basis.reduce(Schedule::StepTable);
     // The triangular form stores half of each normalized Gram diagonal.
     for (got, want) in result.form[..2].iter().zip(fields::<2>(reduced)) {
         check_bit(got.shl(1).ct_eq(&scalar(want)), true);
@@ -125,7 +109,7 @@ fn replay<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
         .join(format!("{}.tsv", S::NAME));
     let corpus = std::fs::read_to_string(path).unwrap();
     assert_eq!(corpus.lines().count(), 56);
-    let bounds = Bounds::new::<S>();
+    let bounds = Bounds::new::<S>().expect("the set's bounds");
     for line in corpus.lines() {
         check_row::<S, W, D>(line, &bounds);
     }

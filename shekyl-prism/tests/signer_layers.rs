@@ -34,7 +34,7 @@ fn the_integers_are_under_hazmat() {
 /// through `check_bit`, the fixture exit the treatment table counts.
 #[test]
 fn the_ideal_layer_is_under_hazmat() {
-    assert_eq!(degree_bits(8), DEGREE_EXPONENT * 8 - DEGREE_SHIFT);
+    assert_eq!(degree_bits(8), Some(DEGREE_EXPONENT * 8 - DEGREE_SHIFT));
     assert_eq!(secret_norm_bits(10), 10u32.div_ceil(2) + Q4_SLACK_BITS);
     let norm = SecretInt::<4>::from_u64(5);
     let root = [SecretInt::from_u64(2), SecretInt::from_u64(1)];
