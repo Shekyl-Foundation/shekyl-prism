@@ -428,9 +428,30 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # The barrier copy against shekyl-core dev, daily: core can change the
+  # canonical files independently of a change here.
+  ct-barrier-copy:
+    name: ct-barrier-copy
+    needs: dispatch
+    if: ${{ needs.dispatch.result == 'success' && needs.dispatch.outputs.other_jobs == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: The barrier copy matches shekyl-core dev
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/core-ct-barrier-manifest" \
+            https://raw.githubusercontent.com/Shekyl-Foundation/shekyl-core/dev/rust/shekyl-ct-barrier/COPY_MANIFEST
+          python3 scripts/ci/check_estate_manifest.py --set ct-barrier --root prism-ct-barrier \
+            --against "$RUNNER_TEMP/core-ct-barrier-manifest"
+
   report-red:
     name: report-red
-    needs: [dispatch, fuzz, differential-prime, big-endian, c-vectors-full, mutants, mutants-front, mutants-signer, mutants-int, mutants-summary, coverage]
+    needs: [dispatch, fuzz, differential-prime, big-endian, c-vectors-full, mutants, mutants-front, mutants-signer, mutants-int, mutants-summary, coverage, ct-barrier-copy]
     # `failure()` is false for a job its own time limit cancelled. A
     # cancelled job is red and is reported.
     if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && (github.event_name == 'schedule' || inputs.report) }}

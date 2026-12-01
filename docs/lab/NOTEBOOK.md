@@ -1442,3 +1442,23 @@ Every fixture still leaves input words on the stack; spill erasure is as open as
 **Tests run** on the build VM at the tree of this entry: `cargo test --workspace` 378 passed, 0 failed, 2 ignored before the last commit of this part, which adds one test (it was 368; the new tests are the crate's); the signer steps; the example's bench, which `stage2c_fixtures.py` and `stage2d_fixtures.py` accept; the oracle. The mutation job is dispatched on the pull request's head and its figures are in the pull request.
 
 Who. Rick ruled the name and relayed the brief and its amendments. The reviewing sessions wrote the brief. The coding agent (Claude Code, `claude-fable-5-2`) built this part; the session's advisor model's points on probing the terminal test before the text, on the units, and on the before-figures are in it.
+
+## 2026-12-01 — Verify the signer uses the canonical value barrier
+
+**Question and expectation.** After the canonical barrier moved to shekyl-core, would PRISM detect both a changed copy and a Cargo manifest that points its library at a different file? The three canonical files should match, and Cargo should select the audited source even though PRISM maintains its own package manifest.
+
+**Ran.** From shekyl-prism at `e1e03f0`, with a sibling shekyl-core checkout containing `7d33d4b1a0`, the commands were:
+
+```sh
+git -C ../shekyl-core show 7d33d4b1a0:rust/shekyl-ct-barrier/COPY_MANIFEST > /tmp/ct-barrier.manifest
+python3 scripts/ci/check_estate_manifest.py --set ct-barrier --root prism-ct-barrier --against /tmp/ct-barrier.manifest
+python3 scripts/ci/check_estate_manifest.py --selftest
+python3 scripts/ci/check_workspace_lints.py --selftest
+cargo test --release --locked -p prism-ct-barrier
+```
+
+All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-test rejected an edited file and a missing file. The workspace gate accepted the default library and rejected a redirected library with the audited file still present. The release test `identity_and_masks` passed. The PR and push checks compare relevant changes against live core `dev`. The nightly also detects independent upstream changes. [Lint job at the tested commit](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/46649936296/job/142651093023)
+
+**Derived.** The digest establishes which bytes PRISM carries. Cargo's resolved target establishes which file the signer dependency builds. The existing compiled-consumer checks continue to cover the register barrier on x86-64 and AArch64.
+
+**Who.** Rick designated shekyl-core as canonical on 2026-11-29. The PR introduced the copy at `04f0e43`. Codex reviewed the gate, implemented the target and push-range checks, and verified both. Copilot identified the missing notebook record.

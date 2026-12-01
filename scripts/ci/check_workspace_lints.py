@@ -14,14 +14,18 @@ limited to its audited register identity.
 """
 
 import argparse
+import json
 import re
+import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BENCH = "prism-bench"
 BARRIER = "prism-ct-barrier"
+BARRIER_SOURCE = Path("src/lib.rs")
 
 
 def load(path: Path) -> dict:
@@ -81,6 +85,23 @@ def judge(package: str, own: str | None, source: str) -> str | None:
     return None
 
 
+def barrier_target_error(crate: Path) -> str | None:
+    """Bind the unsafe exception to the library Cargo actually builds."""
+    manifest = crate / "Cargo.toml"
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--no-deps", "--locked", "--offline", "--format-version=1",
+         "--manifest-path", str(manifest)], text=True,
+    ))
+    for package in metadata["packages"]:
+        if package["name"] == BARRIER and Path(package["manifest_path"]) == manifest:
+            targets = [(target["kind"], Path(target["src_path"]).resolve())
+                       for target in package["targets"]]
+            if targets == [(["lib"], (crate / BARRIER_SOURCE).resolve())]:
+                return None
+            return f"{BARRIER}: expected only the audited library {BARRIER_SOURCE}, Cargo resolved {targets}"
+    return f"Cargo metadata is missing {BARRIER} at {manifest}"
+
+
 def scan() -> list[str]:
     workspace = load(ROOT / "Cargo.toml")
     lint = workspace["workspace"]["lints"]["rust"]["unsafe_code"]
@@ -109,12 +130,14 @@ def scan() -> list[str]:
             errors.append(errors_or_none)
     barrier_dir = ROOT / BARRIER
     barrier_manifest = load(barrier_dir / "Cargo.toml")
-    if ({p.relative_to(barrier_dir).as_posix() for p in barrier_dir.rglob("*.rs")} != {"src/lib.rs"}
+    if ({p.relative_to(barrier_dir) for p in barrier_dir.rglob("*.rs")} != {BARRIER_SOURCE}
             or any("dependencies" in key for key in barrier_manifest)
             or "target" in barrier_manifest):
         errors.append("the barrier must be a single dependency-free source file")
     if BARRIER not in names:
-        errors.append(f"no {BARRIER} package")
+        errors.append(f"no {BARRIER} workspace member")
+    elif error := barrier_target_error(barrier_dir):
+        errors.append(error)
     if BENCH not in names:
         errors.append(f"no {BENCH} package")
     return errors
@@ -139,7 +162,7 @@ def selftest() -> int:
             "other than counter",
         ),
     )
-    barrier = (ROOT / BARRIER / "src/lib.rs").read_text()
+    barrier = (ROOT / BARRIER / BARRIER_SOURCE).read_text()
     cases += (
         (BARRIER, "deny", barrier, None),
         (BARRIER, "deny", barrier + "\n#[allow(unsafe_code)] unsafe fn extra() {}", "identity"),
@@ -152,6 +175,23 @@ def selftest() -> int:
             return 1
         if needle is not None and (result is None or needle not in result):
             print(f"selftest accepted {package} ({result})", file=sys.stderr)
+            return 1
+    # Keep the audited source present in both cases. Only Cargo's target changes.
+    with tempfile.TemporaryDirectory() as tmp:
+        crate = Path(tmp).resolve() / BARRIER
+        source = crate / BARRIER_SOURCE
+        source.parent.mkdir(parents=True)
+        source.touch()
+        manifest = crate / "Cargo.toml"
+        package = f'[package]\nname = "{BARRIER}"\nversion = "0.0.0"\nedition = "2024"\n'
+        manifest.write_text(package)
+        if error := barrier_target_error(crate):
+            print(f"selftest refused the default library: {error}", file=sys.stderr)
+            return 1
+        (crate.parent / "alternate.rs").touch()
+        manifest.write_text(package + '[lib]\npath = "../alternate.rs"\n')
+        if barrier_target_error(crate) is None:
+            print("selftest accepted a redirected barrier library", file=sys.stderr)
             return 1
     print("workspace-lint selftest passed")
     return 0

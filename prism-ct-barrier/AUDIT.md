@@ -1,10 +1,10 @@
-# prism-ct-barrier: audit notes
+# The value barrier: audit notes
 
 Implementation of the G2 exception in SIGNER_SPEC §0. The measurements below describe the original isolated barrier experiment.
 
 ## Scope of the exception
 
-- One crate, `prism-ct-barrier`, with no dependencies.
+- One crate, with no dependencies.
 - One `unsafe` block, in `value_barrier_u64`. The crate root has
   `#![deny(unsafe_code)]`; the block carries the only
   `#[allow(unsafe_code)]`. The signer integer crate uses this mask. The verifier stays portable.
@@ -74,3 +74,12 @@ operand constraints are the standard ones.
 - [ ] No new public function; no dependency added.
 - [ ] Options unchanged, or each change justified here.
 - [ ] Checks 1–4 above re-run and recorded.
+
+## History
+
+- **2026-11-29.** The crate's canonical copy moved from shekyl-prism (`prism-ct-barrier/` at
+  `9c6f8c68ca`) to shekyl-core, as the workspace crate `shekyl-ct-barrier`. One edit was made, once:
+  the two crate-name references above and the `compile_error!` text in `src/lib.rs` became neutral, so
+  the bytes read the same under any crate name. shekyl-core's `src/lib.rs`, `AUDIT.md` and `LICENSE`
+  are now the canonical bytes; another repository carries them as a hash-checked copy, checked against
+  shekyl-core's `COPY_MANIFEST`.

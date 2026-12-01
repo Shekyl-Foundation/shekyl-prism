@@ -26,7 +26,7 @@
 
 #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
 compile_error!(
-    "prism-ct-barrier: no audited barrier for this target_arch; add one (and its audit note) \
+    "no audited value barrier for this target_arch; add one (and its audit note) \
      rather than falling back to a best-effort barrier"
 );
 
