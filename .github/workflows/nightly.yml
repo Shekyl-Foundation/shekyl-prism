@@ -429,8 +429,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # The barrier copy against shekyl-core dev, daily: core can change the
-  # canonical files without a pull request here (ci.yml's lint job checks
-  # it on every pull request). Seconds.
+  # canonical files independently of a change here.
   ct-barrier-copy:
     name: ct-barrier-copy
     needs: dispatch

@@ -129,29 +129,27 @@ jobs:
         run: |
           python3 scripts/ci/check_no_upward_edge.py --selftest
           python3 scripts/ci/check_no_upward_edge.py
+      - name: Check workspace unsafe-code exceptions against the resolved barrier target
+        run: python3 scripts/ci/check_workspace_lints.py --selftest
       # The value barrier is shekyl-core's crate (rust/shekyl-ct-barrier),
       # canonical there since 2026-11-29. Its src/lib.rs, AUDIT.md and
       # LICENSE are a hash-checked copy here, held to core dev's
       # COPY_MANIFEST; the fix for a failure is to copy the file again from
       # shekyl-core, never to edit the copy. Cargo.toml stays this
-      # repository's own. As the estate copies are checked: on a pull
-      # request that touches the copy or the checker, and daily (nightly's
-      # ct-barrier-copy), so a change in core never turns an unrelated pull
-      # request here red. The self-test plants a drift first, every time.
+      # repository's own. Check the live copy on relevant PRs and dev pushes.
+      # Nightly also checks for independent changes in core.
       - name: The barrier copy matches shekyl-core dev
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
           python3 scripts/ci/check_estate_manifest.py --selftest
-          if [ "$EVENT_NAME" = pull_request ]; then
-            # Fail closed: a base that cannot be fetched checks the copy.
-            if git fetch --depth 1 --quiet origin "$BASE_SHA" \
-              && git diff --quiet "$BASE_SHA" HEAD -- prism-ct-barrier/ scripts/ci/check_estate_manifest.py; then
-              echo "the barrier copy and its checker are unchanged; the nightly checks them against core"
-              exit 0
-            fi
+          # HEAD is the checked-out PR merge or push tip. An unavailable base
+          # or failed diff falls through to the live comparison.
+          if git fetch --depth 1 --quiet origin "$BASE_SHA" \
+            && git diff --quiet "$BASE_SHA" HEAD -- prism-ct-barrier/ scripts/ci/check_estate_manifest.py; then
+            echo "the barrier copy and its checker are unchanged; nightly checks for upstream drift"
+            exit 0
           fi
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/core-ct-barrier-manifest" \
             https://raw.githubusercontent.com/Shekyl-Foundation/shekyl-core/dev/rust/shekyl-ct-barrier/COPY_MANIFEST
@@ -569,7 +567,6 @@ jobs:
           python3 scripts/ci/check_copyright.py --selftest
           python3 scripts/ci/check_commit_trailers.py --selftest
           python3 scripts/ci/check_commit_trailers.py --base "$BASE" --head "$HEAD"
-          python3 scripts/ci/check_workspace_lints.py --selftest
           python3 scripts/ci/check_action_pins.py --selftest
           python3 scripts/ci/aggregate.py --selftest
           python3 scripts/ci/c_vectors_scope.py --selftest
