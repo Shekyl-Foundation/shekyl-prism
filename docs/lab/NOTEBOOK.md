@@ -1462,3 +1462,11 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 **Derived.** The digest establishes which bytes PRISM carries. Cargo's resolved target establishes which file the signer dependency builds. The existing compiled-consumer checks continue to cover the register barrier on x86-64 and AArch64.
 
 **Who.** Rick designated shekyl-core as canonical on 2026-11-29. The PR introduced the copy at `04f0e43`. Codex reviewed the gate, implemented the target and push-range checks, and verified both. Copilot identified the missing notebook record.
+
+## 2026-12-01 — Recompute the five ideal widths (D1, D2, D16)
+
+**Question and prediction.** Do the five parameter files reproduce the magnitude and capacity tables in §§2.2.4, 2.3 and 2.4.1, including the corrected intersection coordinates?
+
+**Ran.** On dev base `7e3371a`, `python3 -B -S scripts/ideal_widths.py` gave 11/22, 14/28, 16/32, 21/42 and 27/54 limbs. Changing P248's loose membership row from 706 to 705 in memory failed the table comparison. `python3 -B -S scripts/exp64_words.py` checked 200,440 operand pairs including half ties and quotient-window boundaries.
+
+**Derived.** The multiply-back row counts the bits of an exclusive limit. At P500 the limit occupies one bit more than any product below it. The constructor type has the specified 42 limbs. **Open.** The W1–W4 reduction lemmas still require independent proof. Sampling W5 checks the word model. **Who.** Codex ported the research checks at `35c59c6` and compared the admission arithmetic with the 2026-11-28 review.
