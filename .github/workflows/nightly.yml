@@ -215,7 +215,10 @@ jobs:
       - name: Install cross 0.2.5
         run: python3 scripts/ci/install_pinned_tool.py cross
       - name: s390x under qemu
-        run: cross test --target s390x-unknown-linux-gnu --workspace --exclude prism-ct-barrier --exclude prism-int --locked
+        # The native signer graph requires the audited x86-64 or AArch64 barrier.
+        run: >-
+          cross test --target s390x-unknown-linux-gnu --locked --workspace
+          --exclude prism-ideal --exclude prism-int --exclude prism-ct-barrier
 
   c-vectors-full:
     name: c-vectors-full
