@@ -1470,3 +1470,5 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 **Read.** Compared §1 items 20–26 and `git show 53e2eb4:research/qlapoti-redesign/REPORT.md` with the native decisions on dev at `7e3371a`. Section 3 records both model schedules and the cost denominator.
 
 **Derived.** Four contributions of at most 2⁻⁶⁶ would meet the invocation target by a union bound. **Open.** Independent design review, conditional probability bounds and native cost measurements. **Who.** Codex prepared the review draft.
+
+**Review check.** The pinned Qlapoti test at `87fad7d` checks the sum against 2^(t−1) for transformed witnesses. Section 3 now gives both cases explicitly. The pinned keygen retries translation with no outer cap. The Section 5 exporter permits up to 16 attempts. A one-call native budget requires a caller contract.

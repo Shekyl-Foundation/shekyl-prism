@@ -1420,9 +1420,12 @@ Several of these directories read files from research directories that no sectio
 The input is the reduced ideal and its norm form from §2.4.3. An invocation
 must accept both parities of its norm. A successful output supplies the
 equivalent ideals and the endomorphism data for the translation, with the
-norm sum at the selected power of two and the square-root-chain theta
-postcondition (odd `d1`). The transformed case carries its one-step-shorter
-chain to Stage 4 under a mask. Stage 4 must consume both cases on one public
+square-root-chain theta postcondition (odd `d1`). For selected exponent
+`t` and a secret bit `b` equal to one for a transformed output and zero
+otherwise, require `Norm(I₁) + Norm(I₂) = 2^(t − b)`. Stage 4 receives
+the corresponding `t − b` chain length under a mask.
+[Pinned witness test](https://github.com/mariascrs/PRISM_v2/blob/87fad7da5f12f79112521677f4f5530672afe9ba/src/quaternion/ref/generic/test/qlapoti.c#L764-L769)
+Stage 4 must consume both cases on one public
 schedule. Native schedules use exponent `e`. The test-only reference replay
 uses `e − 2`.
 
@@ -1455,7 +1458,16 @@ key generation and per signature, including retries. For one key generation
 and `m` signatures the contribution is at most
 `min(1, (K + m·S)·2⁻⁶⁴)` if each invocation satisfies the bound conditional
 on the allowed history. With one translation each and no retries, one
-key/sign pair therefore costs at most 2⁻⁶³ in the budget. Other keygen and
+key/sign pair therefore costs at most 2⁻⁶³ in the budget. The pinned key generator may call the
+translation once per attempt in an uncapped loop. The Section 5 exporter
+allows at most 16 translation attempts per signature, each with one
+norm-equation call. Its 64 sampling draws precede translation. A native
+design using one invocation for each operation would need a public cap
+and a defined exhaustion outcome at its caller.
+[Pinned key generation](https://github.com/mariascrs/PRISM_v2/blob/87fad7da5f12f79112521677f4f5530672afe9ba/src/signature/ref/lvlx/keygen.c#L29-L41)
+· [Section 5 exporter](../scripts/c/export_s5_vectors.c#L429-L442)
+
+Other keygen and
 signer failure sources require their own allocation. If a proof instead
 excludes a set of bad keys of mass δ, charge δ once per generated key, then
 apply the conditional bounds on the remaining keys. Measure repeated
