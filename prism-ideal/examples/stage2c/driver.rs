@@ -15,6 +15,9 @@ mod intersection_oracle;
 mod corpus_rows;
 use corpus_rows::ReductionRow;
 
+#[path = "g7.rs"]
+mod g7;
+
 #[cfg(test)]
 #[path = "../../tests/support/signer_fixtures.rs"]
 mod signer_fixtures;
@@ -51,6 +54,7 @@ const REFERENCE_INDEX: usize = 0;
 #[derive(Clone, Copy)]
 pub enum Mode {
     Check,
+    G7(g7::Experiment),
     Bench,
     Timing { repeats: usize },
 }
@@ -68,7 +72,7 @@ pub fn mode() -> Mode {
             );
             Mode::Timing { repeats }
         }
-        _ => panic!("expected no arguments, bench, or timing REPEATS"),
+        _ => Mode::G7(g7::Experiment::parse(&args)),
     }
 }
 
@@ -161,6 +165,9 @@ pub fn run<S: ReductionSet<W, D>, const W: usize, const D: usize>(
     ideals: &str,
     mode: Mode,
 ) {
+    if matches!(mode, Mode::G7(_)) && S::NAME != "p248" {
+        return;
+    }
     let bounds = Bounds::new::<S>().expect("the set's bounds");
     let fixtures: Vec<_> = corpus.lines().map(Fixture::parse).collect();
     println!(
@@ -180,6 +187,7 @@ pub fn run<S: ReductionSet<W, D>, const W: usize, const D: usize>(
     );
     match mode {
         Mode::Check => {}
+        Mode::G7(experiment) => g7::run::<S, W, D>(experiment, &fixtures, ideals, &bounds),
         Mode::Timing { repeats } => {
             for class in [Class::Guarded, Class::Generic] {
                 contrasts(S::NAME, &of_class(&fixtures, class), &bounds, repeats);
