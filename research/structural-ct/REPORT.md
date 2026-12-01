@@ -184,9 +184,9 @@ ideal, probe, std, other and SECRET-DATA (a `from_parts`/`is_zero` site). Variab
 git -C <dev> checkout fcca2ea
 research/structural-ct/setup.sh <dev>                     # adds examples/structural_ct
 python3 research/structural-ct/gen_cases.py <dev> cases 20261128 40 8
-for s in p248 p324 p376 p500 p664; do                       # *.pre.tsv -> *.tsv
-  structural_ct expand $s cases/trace_$s.pre.tsv > cases/trace_$s.tsv
-  structural_ct expand $s cases/public_$s.pre.tsv > cases/public_$s.tsv
+for s in p248 p324 p376 p500 p664; do                       # *.pre.tsv -> *.tsv (INDEX arg unused by expand)
+  structural_ct expand $s cases/trace_$s.pre.tsv 0 > cases/trace_$s.tsv
+  structural_ct expand $s cases/public_$s.pre.tsv 0 > cases/public_$s.tsv
 done
 python3 research/structural-ct/run_memcheck.py <dynamic binary> cases memcheck 8
 python3 research/structural-ct/run_traces.py {x86_64|aarch64} <static binary> cases traces 4 trace,public
