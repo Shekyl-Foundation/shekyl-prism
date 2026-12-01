@@ -1414,3 +1414,80 @@ Most of these scripts need a Sage environment (Sage, cypari2, gmpy2, sympy), and
 | D23 | Section 0: the barrier's build matrix and timing maxima; the stage 3 cost model | `ct-barrier-policy/` and `qlapoti-redesign/` @`53e2eb4` |
 
 Several of these directories read files from research directories that no section cites: `lagrange-tour-bound` (`certify.py`), `rust-lagrange-ct` (vectors), `fixed-schedule-norm-equation` and `keygen-precompute`. Part D follows each import.
+
+## 3. Norm equation design for review (O29)
+
+The input is the reduced ideal and its norm form from §2.4.3. An invocation
+must accept both parities of its norm. A successful output supplies the
+equivalent ideals and the endomorphism data for the translation, with the
+norm sum at the selected power of two and the square-root-chain theta
+postcondition (odd `d1`). The transformed case carries its one-step-shorter
+chain to Stage 4 under a mask. Stage 4 must consume both cases on one public
+schedule. Native schedules use exponent `e`. The test-only reference replay
+uses `e − 2`.
+
+### 3.1 Fixed work and failure accounting
+
+Use the two-stage Qlapoti search of the experiment. Draw a public count of
+generators, compact valid generators obliviously, and visit the same public
+block of prime multipliers for each retained generator. Sieve all slots
+before compacting survivors into the fixed expensive-stage capacity. Each
+expensive slot performs stripping, primality testing, Cornacchia and the
+theta check. Mask dummy slots and select the first valid witness. Capacity,
+iteration bounds and memory addresses depend only on the parameter set.
+Candidate coordinates, occupancy, parity, success position and the
+transformation bit stay secret. Keep intermediates in owned, zeroizing secret
+types. Exhaustion returns one failure after the complete schedule.
+
+For review, allocate four disjoint first-failure events per invocation. Give
+each an upper bound of 2⁻⁶⁶. Their sum is 2⁻⁶⁴. The figures are proposed
+obligations. The experiment did not establish them.
+
+| First failed condition | Evidence needed at each set |
+| --- | --- |
+| Input falls outside the supported small-norm envelope | Bound the mass under key generation and the distribution induced by signing with an accepted key. An entire key class can lie outside the envelope. |
+| The generator pool supplies too few usable generators | Lower-bound conditional generator validity, including composite even norms with small factors, and bound the tail at the chosen draw cap. |
+| No eligible witness among the multiplier blocks | Bound joint failure under a shared ideal and within-generator correlations. Include the theta mask and primality-test error in the analysis. |
+| A witness is lost to compaction or an arithmetic iteration cap | Bound survivor overflow and truncation, including nearest-plane and Cornacchia bounds. Prove that every returned witness satisfies the algebraic postconditions. |
+
+Write `K` and `S` for the public maxima of norm-equation invocations per
+key generation and per signature, including retries. For one key generation
+and `m` signatures the contribution is at most
+`min(1, (K + m·S)·2⁻⁶⁴)` if each invocation satisfies the bound conditional
+on the allowed history. With one translation each and no retries, one
+key/sign pair therefore costs at most 2⁻⁶³ in the budget. Other keygen and
+signer failure sources require their own allocation. If a proof instead
+excludes a set of bad keys of mass δ, charge δ once per generated key, then
+apply the conditional bounds on the remaining keys. Measure repeated
+signatures on the same keys and adversarially selected supported messages.
+A marginal fit on independent ideals cannot certify these conditional tails.
+
+### 3.2 Cost and review gate
+
+Modelled work is in millions of the experiment's units. Factors use the
+mean reference work at `e − 2` for that set. The 99.9% schedule gives a cost
+comparison. The 2⁻⁶⁴ schedule is the starting point for sizing and must be
+recomputed against the joint allocation above.
+
+| Set | Work, 99.9% | Factor | Work, 2⁻⁶⁴ | Factor | Multiplier slots | Expensive slots |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| P248 | 3.5 | 11.1 | 20.2 | 64.5 | 12,544 | 3,229 |
+| P324 | 5.1 | 10.0 | 29.3 | 57.5 | 16,288 | 4,152 |
+| P376 | 25.4 | 34.6 | 145 | 198 | 91,392 | 18,994 |
+| P500 | 19.5 | 15.5 | 112 | 88.6 | 53,312 | 12,400 |
+| P664 | 24.2 | 11.4 | 139 | 65.4 | 51,648 | 12,325 |
+
+At P500 the model draws 28,538 generators for 833 blocks of 64 multipliers.
+The pinned reference uses a 20,000-multiple bound with up to 20 times that
+many passes and uncapped inner searches (§1 item 26). Compare observed
+reference work at its three sets, and report extrapolations at P324 and
+P664 separately. The odd-norm Qlapoty comparison excludes stuck first
+loops. Its adoption requires a bounded equivalence map for every accepted
+input. [Five-set model and assumptions](https://github.com/Shekyl-Foundation/shekyl-prism/blob/53e2eb4fdd772ff8a53708ba60314c3dabea9d05/research/qlapoti-redesign/REPORT.md)
+
+Independent review must check the input distribution, witness contract,
+invocation counts, cap allocation and model assumptions before implementation.
+O29 remains open for justified distributional bounds and measured work on
+all five sets. Subsequent implementation evidence must include both parities,
+transformed outputs, exhaustion, cross-set native verification and pinned
+byte replay.

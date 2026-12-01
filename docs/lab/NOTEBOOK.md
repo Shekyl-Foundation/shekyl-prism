@@ -1462,3 +1462,11 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 **Derived.** The digest establishes which bytes PRISM carries. Cargo's resolved target establishes which file the signer dependency builds. The existing compiled-consumer checks continue to cover the register barrier on x86-64 and AArch64.
 
 **Who.** Rick designated shekyl-core as canonical on 2026-11-29. The PR introduced the copy at `04f0e43`. Codex reviewed the gate, implemented the target and push-range checks, and verified both. Copilot identified the missing notebook record.
+
+## 2026-12-01 — Stage 3 norm-equation design round
+
+**Question and prediction.** Can the five-set model support a joint bound for key generation and repeated signing? Correlated blocks and a key-conditioned small-norm tail should remain explicit obligations.
+
+**Read.** Compared §1 items 20–26 and `git show 53e2eb4:research/qlapoti-redesign/REPORT.md` with the native decisions on dev at `7e3371a`. Section 3 records both model schedules and the cost denominator.
+
+**Derived.** Four contributions of at most 2⁻⁶⁶ would meet the invocation target by a union bound. **Open.** Independent design review, conditional probability bounds and native cost measurements. **Who.** Codex prepared the review draft.
