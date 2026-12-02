@@ -1443,6 +1443,14 @@ Every fixture still leaves input words on the stack; spill erasure is as open as
 
 Who. Rick ruled the name and relayed the brief and its amendments. The reviewing sessions wrote the brief. The coding agent (Claude Code, `claude-fable-5-2`) built this part; the session's advisor model's points on probing the terminal test before the text, on the units, and on the before-figures are in it.
 
+## 2026-12-01 — Recompute the five ideal widths (D1, D2, D16)
+
+**Question and prediction.** Do the five parameter files reproduce the magnitude and capacity tables in §§2.2.4, 2.3 and 2.4.1, including the corrected intersection coordinates?
+
+**Ran.** On dev base `7e3371a`, `python3 -B -S scripts/ideal_widths.py` gave 11/22, 14/28, 16/32, 21/42 and 27/54 limbs. Changing P248's loose membership row from 706 to 705 in memory failed the table comparison. `python3 -B -S scripts/exp64_words.py` checked 200,440 operand pairs including half ties and quotient-window boundaries.
+
+**Derived.** The multiply-back row counts the bits of an exclusive limit. At P500 the limit occupies one bit more than any product below it. The constructor type has the specified 42 limbs. **Open.** The W1–W4 reduction lemmas still require independent proof. Sampling W5 checks the word model. **Who.** Codex ported the research checks at `35c59c6` and compared the admission arithmetic with the 2026-11-28 review.
+
 ## 2026-12-01 — Verify the signer uses the canonical value barrier
 
 **Question and expectation.** After the canonical barrier moved to shekyl-core, would PRISM detect both a changed copy and a Cargo manifest that points its library at a different file? The three canonical files should match, and Cargo should select the audited source even though PRISM maintains its own package manifest.
