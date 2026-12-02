@@ -1236,6 +1236,10 @@ The signer job caught its control. Against the [hosted nightly at `9503917`](htt
 
 Who. Rick ruled what moves. The session that keeps the runners probed the image and relayed the ruling. The coding agent (Claude Code, `claude-fable-5-2`) made the change; the session's advisor model's points on the reporter's queue and on the called workflow as a way round the rule are in it.
 
+### Follow-up, 2026-12-02 — Check the nightly entry point and its reporting jobs
+
+Codex reviewed PR #66 against current `dev`. The runner-policy self-test checks that the schedule remains present, a second workflow cannot create its own entry point, and the failure reporter stays hosted. The mutation shard logs cumulative container CPU counters after the tool step. They include setup and any control run, and unavailable counters do not affect the mutation verdict. The recorded dispatch figures above retain their original scope.
+
 ## 2026-11-28 — The signer control's test filter reaches the script as one word
 
 The [first nightly on the merged tree](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/46033925322) at `8232184` failed. Signer shard zero stopped before testing anything:

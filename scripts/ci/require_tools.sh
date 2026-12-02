@@ -24,8 +24,12 @@ fi
 missing=''
 for tool in "$@"; do
     if path=$(command -v "$tool"); then
-        version=$("$tool" --version 2>&1 | sed -n 1p) || version='(no --version)'
-        echo "$tool: $path: $version"
+        if version=$("$tool" --version 2>&1) && [ -n "$version" ]; then
+            version=$(printf '%s\n' "$version" | sed -n '1p')
+        else
+            version='(no --version)'
+        fi
+        printf '%s: %s: %s\n' "$tool" "$path" "$version"
     else
         missing="$missing $tool"
     fi

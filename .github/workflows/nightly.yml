@@ -34,9 +34,10 @@
 # is in the image, and the job checks that it is there
 # (`scripts/ci/require_tools.sh`).
 #
-# Four jobs stay on GitHub's runners. `big-endian` needs Docker for
-# `cross`. `dispatch`, `mutants-summary` and `report-red` are the run's
-# control: they take seconds, and they must not wait in the queue of the
+# The orchestration, reporting and independent checks stay on GitHub's
+# runners. `big-endian` needs Docker for `cross`. `ct-barrier-copy`
+# verifies the canonical source. `dispatch`, `mutants-summary` and
+# `report-red` must not wait in the queue of the
 # runners whose absence or failure they are there to report. If no owned
 # runner is online, the jobs above wait and are then cancelled, and
 # `report-red`, which reports a cancelled job, still runs.
