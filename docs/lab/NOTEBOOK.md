@@ -1011,6 +1011,10 @@ Not done. The crate: it waits for the section's review. A CI step that holds the
 
 Who. The reviewer wrote the brief. The coding agent (Claude Code, `claude-fable-5-2`) wrote the patch, the scripts and the section, and ran the measurement; a research agent it started read `sqisign-rs`; the session's advisor model reviewed the plan before the run.
 
+### Follow-up, 2026-11-25 — Native reducer operand widths
+
+Rick proposed carrying an integral Gram matrix through reduction. At `0cd52ac` the research harness compared the raw and normalized forms on 330 native lifts at five sets. The [experiment record](../../research/reduction-alternatives/NORMALIZED.md) gives the commands, operand bounds and timing samples. During the December 1 preservation review, Codex regenerated the lifts and replayed `native_gram` against the oracle. All 66 comparisons per set matched. The recorded P500 time of 1.421 ms used the historical 596-step schedule. The [later certificate](../../research/tail-proof-and-search/REPORT.md) supplies the current comparison.
+
 ## 2026-11-22 — Signer stage 2a, step 1: the review's six corrections to section 2.1
 
 The reviewer read section 2.1 at `8524255` and approved it with six corrections, all to 2.1.2 and 2.1.3. Each was a gap in what the draft said, and none changes a width or a number.
@@ -1096,3 +1100,9 @@ The reviewer read the crate and asked for two fixes. Rick ruled on the three dec
 **Not run.** The comparison with the reference's `ibz_*` functions was not run again on a build VM: no result of the crate changed, and CI's `c-vectors` job runs it. aarch64 is CI's. `cargo fmt --check` and `cargo clippy` were run on the development machine.
 
 Who. Rick ruled D1 to D3. The reviewer found the two faults and wrote the recommendations. The coding agent (Claude Code, `claude-fable-5-2`) made the changes and ran them; the session's advisor model reviewed the plan first, and its points on the swallowed error in `sqrt_exact`, the unnamed temporaries of the comparison, and the broken documentation link in a default build are in what was built.
+
+## 2026-12-01 — Account for research fixtures in the repository checks
+
+At research revision `442a973`, the copyright checker identified 51 unheaded source files and the secret-exit checker found four unlisted declassifications. Codex traced one to the signing-intersection oracle and three to the structural timing probe. All four consume public test data. The treatment table identifies the values and how each fixture handles a marked result.
+
+**Ran.** At `48d6c75`, `python3 scripts/ci/check_copyright.py --selftest` passed across 425 files. Both `python3 scripts/ci/check_secret_exits.py --selftest` and the actual scan passed. This check accounts for fixture output and makes no timing claim.
