@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Markdown tables for REPORT.md from results/summary/*.json."""
 import json, glob, os
 S = os.path.join(os.path.dirname(__file__), "results", "summary")

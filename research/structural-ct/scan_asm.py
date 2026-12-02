@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Assembly scan of the structural-ct probe's release code.
 
 From each probe symbol (`probe_admit_SET`, `probe_inter_SET`) the static call

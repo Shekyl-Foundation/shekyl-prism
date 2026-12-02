@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """R reference vs numpy port, and RTLF vs t cross-tabs.  agree.py WORKDIR"""
 import csv, json, sys
 W = sys.argv[1]

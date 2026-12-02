@@ -1,3 +1,8 @@
+// Copyright (c) 2025-2026, The Shekyl Foundation
+//
+// All rights reserved.
+// BSD-3-Clause
+
 //! Correctness of `inv_mod_ct` against a BigInt oracle and against
 //! `prism_int::Int::inv_mod`, at every Shekyl set and modulus class.
 

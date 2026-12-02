@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Composite odd key norms at the real sets (t49u item 2).  usage: composite_sweep.py SET COUNT SEED [RUST_BIN]
 Builds COUNT admitted-by-construction keys with composite N (several shapes, N close to 2^B), a random challenge
 (prime q, root), runs the oracle checks of check.py and the prototype, and records per row the factorization,

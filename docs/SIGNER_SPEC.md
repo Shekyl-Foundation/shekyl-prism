@@ -659,9 +659,12 @@ And for the error an exit returns when the overflow mark is set, **U**: a proof 
 
 | # | Stage | Call site | Exit | What leaves | Operation | Treatment at the last stage | Its overflow error |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| — | — | none yet | | | | | |
+| R1 | Research | `signing-intersection-oracle/rust_harness/sio_dump.rs`, `show` | `SecretInt::declassify` | Signed coordinate | Compare with the independent oracle | I, public fixture | Marks produce the harness error output |
+| R2 | Research | `structural-ct/probe/main.rs`, `load` | `SecretInt::declassify` | HNF coordinates | Encode the probe input | I, public fixture | A marked coordinate fails fixture setup |
+| R3 | Research | `structural-ct/probe/main.rs`, `expand` | `SecretInt::declassify` | Reduced basis coordinates | Expand the case file | I, public fixture | A marked coordinate fails fixture generation |
+| R4 | Research | `structural-ct/probe/main.rs`, `check` | `SecretInt::declassify` | Whether the intersection norm is marked | Compare the expected verdict outside measurement | I, public fixture | A marked norm returns the expected-test verdict `marked` |
 
-The table is empty: this part has no consumer, and its own code declassifies nothing. Nearly every routine of stages 2b to 3 is variable-time in the first signer (the normal form's greatest common divisors, the reduction, Cornacchia, each division), so the rows will be many, and the table is the list of what the last stage has to do.
+The four research paths are relative to `research/` and operate on published test inputs. The signer at this revision has no production call site. Nearly every routine of stages 2b to 3 is variable-time in the first signer (the normal form's greatest common divisors, the reduction, Cornacchia, each division), so the rows will be many, and the table is the list of what the last stage has to do.
 
 **Both types are wiped, and why this is more than the brief asked.** The brief asks that the secret type be wiped on drop. But in the first signer a declassified value is still a secret: it is a copy of one, held in the public type so that a variable-time routine may take it. If the public type were not wiped, S6's "wipes its secrets" would fail at every row of the table. So the proposal is that `Int<N>` is wiped on drop too. The cost is one pass over the limbs at each drop. A wipe on drop clears the place a value was dropped from. It does not clear the bytes a move left behind on the stack, and without `unsafe` nothing here can; step 2 states what its tests can show of this and what they cannot. What then separates the types is what S6 and plan 2.4 ask of them: which operations exist, and what may be printed or compared.
 

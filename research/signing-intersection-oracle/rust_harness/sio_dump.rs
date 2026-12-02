@@ -1,3 +1,8 @@
+// Copyright (c) 2025-2026, The Shekyl Foundation
+//
+// All rights reserved.
+// BSD-3-Clause
+
 // Local extraction harness for the signing-intersection oracle. Not committed to dev.
 // Reads: set n xn yn u0..u3 v0..v3 scalar xq yq   (hex, '-' sign, little-endian-free big hex)
 // Prints: set status ... where status is admit=0 | admit=1 inter=none | inter=ok/inter=marked

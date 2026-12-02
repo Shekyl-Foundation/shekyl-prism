@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Per-process analysis of runD (many short processes, ASLR on/off).
 
 For each contrast (G7 orig mode) the per-process mean paired difference is

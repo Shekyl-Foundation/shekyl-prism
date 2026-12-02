@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Large random corpus: random admitted bases (random N, shear within the guard, unit multiples),
 random challenge scalars and root representations. usage: gen_random.py SET COUNT SEED"""
 import random, sys, os

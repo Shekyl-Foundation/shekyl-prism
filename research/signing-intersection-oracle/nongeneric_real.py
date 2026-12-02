@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Non-generic secret ideals at the five real sets.
 
 A left O0-ideal whose column-HNF is not (2N,0,0,0),(0,2N,0,0),(x,y,1,0),(2N-y,x,0,1) cannot be

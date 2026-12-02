@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Comaximal versus coprime (t51u).  Toy p, exhaustive: key norms N in {5, 7, 35, 25?}, challenge degree q in {5, 7}
 where gcd(N, q) != 1 is allowed.  Whenever rho(v) is a unit mod q the specialized output must equal I_sec ∩ I_q and
 have norm N q (needs only I_sec + I_q = O0).  The coprime formula q I_sec + N I_q and the CRT root at modulus N q

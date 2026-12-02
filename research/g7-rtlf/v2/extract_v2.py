@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """v2 CSVs -> two-class RTLF inputs + manifest.
 
   extract_v2.py OUTDIR RUNLABEL FILE...
@@ -17,6 +21,22 @@ import numpy as np
 from scipy import stats
 
 CHUNK = 4096
+ARCHIVED_PHASES = ("adm", "herm", "full")
+ADMISSION_PHASES = ("reducer_constructor", "herm", "full", "admission")
+P248_ARMS = {"f0", "f1", "f2", "f3", "f4", "null", "injL", "injM", "injH", "kfix", "krand"}
+
+
+def phase_layout(cells):
+    """Both instruments have a fixed layout; require complete rounds in each."""
+    phases = ARCHIVED_PHASES if any(p == "adm" for _, p in cells) else ADMISSION_PHASES
+    if set(cells) != {(arm, phase) for arm in P248_ARMS for phase in phases}:
+        raise ValueError("incomplete or unknown arm/phase layout")
+    rounds = cells["f0", phases[0]].keys()
+    if len(rounds) < 2 or min(rounds) != 0 or max(rounds) != len(rounds) - 1:
+        raise ValueError("expected at least two consecutive rounds starting at zero")
+    if any(data.keys() != rounds for data in cells.values()):
+        raise ValueError("arm/phase cells disagree on round coverage")
+    return phases
 
 def write(out, cid, x, y):
     f = os.path.join(out, "inputs", cid + ".csv")
@@ -34,20 +54,46 @@ def stat(x, y):
 
 def main():
     out, run, files = sys.argv[1], sys.argv[2], sys.argv[3:]
+    stems = [os.path.splitext(os.path.basename(path))[0] for path in files]
+    if not stems or len(stems) != len(set(stems)):
+        raise ValueError("expected process files with distinct output names")
     os.makedirs(out + "/inputs", exist_ok=True)
     man = []
+    campaign_phases = None
     for path in files:
         base = os.path.splitext(os.path.basename(path))[0]
         meta = {}; cells = collections.defaultdict(dict)
+        positions = collections.defaultdict(set)
         for line in open(path):
             p = line.strip().split(",")
             if p[0] == "v2meta":
+                if meta or p[1:2] != ["p248"]:
+                    raise ValueError(f"{path}: expected one P248 metadata record")
                 meta = dict(kv.split("=", 1) for kv in p[2:] if "=" in kv); meta["set"] = p[1]
             elif p[0] == "v2":
-                cells[(p[3], p[4])][int(p[5])] = int(p[7])
-        ref = "f" + meta["reference"].lstrip("f")
+                if len(p) != 8 or p[1:3] != ["p248", "sign-generic"]:
+                    raise ValueError(f"{path}: unexpected measurement row")
+                data = cells[p[3], p[4]]
+                rnd = int(p[5])
+                if rnd in data:
+                    raise ValueError(f"{path}: duplicate cell in round {rnd}")
+                pos, ns = int(p[6]), int(p[7])
+                if pos in positions[rnd] or ns < 0:
+                    raise ValueError(f"{path}: duplicate position or negative duration")
+                positions[rnd].add(pos)
+                data[rnd] = ns
+        ref = meta.get("reference")
+        if ref not in {"f0", "f1", "f2", "f3", "f4"}:
+            raise ValueError(f"{path}: missing or unknown reference fixture")
         arms = sorted({a for a, _ in cells})
-        for ph in ("adm", "herm", "full"):
+        phases = phase_layout(cells)
+        complete = set(range(len(P248_ARMS) * len(phases)))
+        if any(order != complete for order in positions.values()):
+            raise ValueError(f"{path}: invalid position grid")
+        if campaign_phases is not None and campaign_phases != phases:
+            raise ValueError("cannot mix historical and admission processes in one run")
+        campaign_phases = phases
+        for ph in phases:
             pairs = []
             for a in arms:
                 if a in (ref, "kfix", "krand"):

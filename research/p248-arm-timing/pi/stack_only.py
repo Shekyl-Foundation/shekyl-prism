@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Residual-stack-word scan of scripts/ci/stage2c_stack.py without the Callgrind
 half (Valgrind is not installable on the Pi without root). The probe build, the
 paint/guard window, the canary gate and the gdb scan are the repo's own code,

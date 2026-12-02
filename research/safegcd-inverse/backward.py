@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Backward beam search for inputs needing many divsteps (delta0 = 1/2),
 after EUROCRYPT 2026 sec. 4: start from terminal states (delta, 1, 0) and
 invert divstep, keeping the `width` smallest states by max(|f|, |g|)
