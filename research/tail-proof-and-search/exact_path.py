@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 import math,sys
 from fractions import Fraction as F
 def run(lam, ex, ey, verbose=True):

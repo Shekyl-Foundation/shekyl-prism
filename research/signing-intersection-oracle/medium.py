@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Medium-size random sweep (p, N, q up to ~2^50): specialised formula vs the general routes over
 random primes p = 3 mod 4, random prime / composite / square norms N (generic roots by CRT or Hensel
 inputs, plus non-generic ideals O0*pi and O0*l), challenge primes q of both residues mod 4 and composite q,

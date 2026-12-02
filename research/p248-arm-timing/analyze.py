@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Summaries for the P248 ARM timing runs.
 
   analyze.py orig FILE...    G7 `timing` rows: adjacent reference/other pairs.

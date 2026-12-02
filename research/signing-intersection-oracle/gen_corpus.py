@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Corpus generator for the five PRISM sets. Output: corpus/<set>.tsv with
 `case<TAB>row` where row = `set n xn yn u0..u3 v0..v3 s xq yq` (hex, '-' sign), the
 format of the prototype's ideal corpus plus a leading set name.

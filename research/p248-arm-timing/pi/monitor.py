@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """1 Hz host monitor for the Pi timing runs. Usage: monitor.py CORE OUTFILE
 Logs: epoch, loadavg1, freq_khz(core), temp_mC, volt_alarm, core jiffies (user nice sys idle iowait irq softirq steal),
 and the summed utime+stime jiffies of every process whose comm is 'stage2c*' (the measured binary)."""

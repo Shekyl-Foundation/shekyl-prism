@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Shortest-equivalent-ideal shortcut: formulas, direct (quaternion + HNF) reference, admission predicate.
 
 Conventions as research/signing-intersection-oracle/oracle.py (copied here as oracle.py, unchanged):

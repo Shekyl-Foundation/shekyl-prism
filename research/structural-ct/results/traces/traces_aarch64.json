@@ -1,0 +1,1057 @@
+{
+ "arch": "aarch64",
+ "binary": "target-static/aarch64-unknown-linux-gnu/release/examples/structural_ct",
+ "controls": {
+  "control-branch": {
+   "secret 0 vs 1 differ": true,
+   "secret 0 vs 2 equal (same branch)": true,
+   "counts": [
+    4,
+    4,
+    4
+   ]
+  }
+ },
+ "sets": {
+  "trace p248": {
+   "cases": 99,
+   "verdicts": {
+    "ok": 79,
+    "reject-admission": 12,
+    "marked": 8
+   },
+   "admit_classes": [
+    {
+     "hash": "18d15986182e0954",
+     "n": 87,
+     "verdicts": [
+      "marked",
+      "ok"
+     ],
+     "example": "corpus:rand0-N157b"
+    },
+    {
+     "hash": "3ce9da303ef3bd07",
+     "n": 9,
+     "verdicts": [
+      "reject-admission"
+     ],
+     "example": "corpus:rand6-N111b"
+    },
+    {
+     "hash": "c4416c6073cc7d11",
+     "n": 3,
+     "verdicts": [
+      "reject-admission"
+     ],
+     "example": "corpus:wrong-ideal-root"
+    }
+   ],
+   "intersection_classes": [
+    {
+     "hash": "cee73673887193f6",
+     "pcs": 2797055,
+     "n": 87,
+     "verdicts": [
+      "marked",
+      "ok"
+     ],
+     "example": "corpus:rand0-N157b"
+    }
+   ],
+   "admit_count": [
+    307263,
+    307264
+   ],
+   "total_count": [
+    307273,
+    307274,
+    3104319
+   ],
+   "divergences": [
+    {
+     "segment": "admit",
+     "a": [
+      "corpus:rand0-N157b",
+      "ok"
+     ],
+     "b": [
+      "corpus:rand6-N111b",
+      "reject-admission"
+     ],
+     "index": 307248,
+     "pc_a": "433474",
+     "pc_b": "432e1c",
+     "site_a": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:37\nadmit<prism_field::p248::P248, 11, 22>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "site_b": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:?",
+     "previous": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235"
+    },
+    {
+     "segment": "admit",
+     "a": [
+      "corpus:rand0-N157b",
+      "ok"
+     ],
+     "b": [
+      "corpus:wrong-ideal-root",
+      "reject-admission"
+     ],
+     "index": 307245,
+     "pc_a": "43305c",
+     "pc_b": "432a0c",
+     "site_a": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "site_b": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "previous": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p248::P248, 11, 22>>::admit\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2194\nvolatile_write<u64>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:763\nzeroize<u64>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:302\nzeroize<u64>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:387\nzeroize<u64, 22>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:374\nwipe<22>\n/workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:486\ndrop<22>\n/workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:458\ndrop_glue<prism_int::secret::SecretInt<22>>\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:825\nadmit<prism_field::p248::P248, 11, 22>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:234"
+    }
+   ]
+  },
+  "trace p324": {
+   "cases": 99,
+   "verdicts": {
+    "ok": 79,
+    "reject-admission": 12,
+    "marked": 8
+   },
+   "admit_classes": [
+    {
+     "hash": "1b42ed86b40f3a93",
+     "n": 87,
+     "verdicts": [
+      "marked",
+      "ok"
+     ],
+     "example": "corpus:rand0-N194b"
+    },
+    {
+     "hash": "dce18b8be3969ced",
+     "n": 9,
+     "verdicts": [
+      "reject-admission"
+     ],
+     "example": "corpus:rand6-N149b"
+    },
+    {
+     "hash": "57a86ed851596901",
+     "n": 3,
+     "verdicts": [
+      "reject-admission"
+     ],
+     "example": "corpus:wrong-ideal-root"
+    }
+   ],
+   "intersection_classes": [
+    {
+     "hash": "c13d92683e86732a",
+     "pcs": 5689412,
+     "n": 87,
+     "verdicts": [
+      "marked",
+      "ok"
+     ],
+     "example": "corpus:rand0-N194b"
+    }
+   ],
+   "admit_count": [
+    495951,
+    495953
+   ],
+   "total_count": [
+    495961,
+    6185365
+   ],
+   "divergences": [
+    {
+     "segment": "admit",
+     "a": [
+      "corpus:rand0-N194b",
+      "ok"
+     ],
+     "b": [
+      "corpus:rand6-N149b",
+      "reject-admission"
+     ],
+     "index": 495935,
+     "pc_a": "4381cc",
+     "pc_b": "437a40",
+     "site_a": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:37\nadmit<prism_field::p324::P324, 14, 28>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "site_b": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:?",
+     "previous": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235"
+    },
+    {
+     "segment": "admit",
+     "a": [
+      "corpus:rand0-N194b",
+      "ok"
+     ],
+     "b": [
+      "corpus:wrong-ideal-root",
+      "reject-admission"
+     ],
+     "index": 495931,
+     "pc_a": "437d04",
+     "pc_b": "437580",
+     "site_a": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "site_b": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "previous": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p324::P324, 14, 28>>::admit\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2194\nvolatile_write<u64>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:763\nzeroize<u64>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:302\nzeroize<u64>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:387\nzeroize<u64, 28>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:374\nwipe<28>\n/workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:486\ndrop<28>\n/workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:458\ndrop_glue<prism_int::secret::SecretInt<28>>\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:825\nadmit<prism_field::p324::P324, 14, 28>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:234"
+    }
+   ]
+  },
+  "trace p376": {
+   "cases": 99,
+   "verdicts": {
+    "ok": 79,
+    "reject-admission": 12,
+    "marked": 8
+   },
+   "admit_classes": [
+    {
+     "hash": "719a62e1e0d80bd2",
+     "n": 87,
+     "verdicts": [
+      "marked",
+      "ok"
+     ],
+     "example": "corpus:rand0-N223b"
+    },
+    {
+     "hash": "9093609bc39dee40",
+     "n": 9,
+     "verdicts": [
+      "reject-admission"
+     ],
+     "example": "corpus:rand6-N177b"
+    },
+    {
+     "hash": "966b1fe52a31c320",
+     "n": 3,
+     "verdicts": [
+      "reject-admission"
+     ],
+     "example": "corpus:wrong-ideal-root"
+    }
+   ],
+   "intersection_classes": [
+    {
+     "hash": "58a010cfcae8a440",
+     "pcs": 7783872,
+     "n": 87,
+     "verdicts": [
+      "marked",
+      "ok"
+     ],
+     "example": "corpus:rand0-N223b"
+    }
+   ],
+   "admit_count": [
+    645377,
+    645379
+   ],
+   "total_count": [
+    645388,
+    8429251
+   ],
+   "divergences": [
+    {
+     "segment": "admit",
+     "a": [
+      "corpus:rand0-N223b",
+      "ok"
+     ],
+     "b": [
+      "corpus:rand6-N177b",
+      "reject-admission"
+     ],
+     "index": 645358,
+     "pc_a": "43ce84",
+     "pc_b": "43c5dc",
+     "site_a": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:37\nadmit<prism_field::p376::P376, 16, 32>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "site_b": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:?",
+     "previous": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235"
+    },
+    {
+     "segment": "admit",
+     "a": [
+      "corpus:rand0-N223b",
+      "ok"
+     ],
+     "b": [
+      "corpus:wrong-ideal-root",
+      "reject-admission"
+     ],
+     "index": 645353,
+     "pc_a": "43c8f8",
+     "pc_b": "43c058",
+     "site_a": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "site_b": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "previous": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p376::P376, 16, 32>>::admit\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2194\nvolatile_write<u64>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:763\nzeroize<u64>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:302\nzeroize<u64>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:387\nzeroize<u64, 32>\n/home/box/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.8.2/src/lib.rs:374\nwipe<32>\n/workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:486\ndrop<32>\n/workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:458\ndrop_glue<prism_int::secret::SecretInt<32>>\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:825\nadmit<prism_field::p376::P376, 16, 32>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:234"
+    }
+   ]
+  },
+  "trace p500": {
+   "cases": 99,
+   "verdicts": {
+    "ok": 79,
+    "reject-admission": 12,
+    "marked": 8
+   },
+   "admit_classes": [
+    {
+     "hash": "ff06bfdb3ef37589",
+     "n": 87,
+     "verdicts": [
+      "marked",
+      "ok"
+     ],
+     "example": "corpus:rand0-N284b"
+    },
+    {
+     "hash": "81e97662d289f568",
+     "n": 9,
+     "verdicts": [
+      "reject-admission"
+     ],
+     "example": "corpus:rand6-N238b"
+    },
+    {
+     "hash": "5224318e20fc5c5d",
+     "n": 3,
+     "verdicts": [
+      "reject-admission"
+     ],
+     "example": "corpus:wrong-ideal-root"
+    }
+   ],
+   "intersection_classes": [
+    {
+     "hash": "7c4caf9a2c1152ce",
+     "pcs": 16005994,
+     "n": 87,
+     "verdicts": [
+      "marked",
+      "ok"
+     ],
+     "example": "corpus:rand0-N284b"
+    }
+   ],
+   "admit_count": [
+    1098353,
+    1098354,
+    1098355
+   ],
+   "total_count": [
+    1098366,
+    1098367,
+    17104347
+   ],
+   "divergences": [
+    {
+     "segment": "admit",
+     "a": [
+      "corpus:rand0-N284b",
+      "ok"
+     ],
+     "b": [
+      "corpus:rand6-N238b",
+      "reject-admission"
+     ],
+     "index": 1098275,
+     "pc_a": "4402c8",
+     "pc_b": "43fee8",
+     "site_a": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:?\nadmit<prism_field::p500::P500, 21, 42>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "site_b": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:?",
+     "previous": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:37\nadmit<prism_field::p500::P500, 21, 42>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235"
+    },
+    {
+     "segment": "admit",
+     "a": [
+      "corpus:rand0-N284b",
+      "ok"
+     ],
+     "b": [
+      "corpus:wrong-ideal-root",
+      "reject-admission"
+     ],
+     "index": 1098265,
+     "pc_a": "440240",
+     "pc_b": "43fe68",
+     "site_a": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:?",
+     "site_b": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit\n/workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:?",
+     "previous": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p500::P500, 21, 42>>::admit\n/workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:187\nadmit<prism_field::p500::P500, 21, 42>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235"
+    }
+   ]
+  },
+  "trace p664": {
+   "cases": 99,
+   "verdicts": {
+    "ok": 79,
+    "reject-admission": 12,
+    "marked": 8
+   },
+   "admit_classes": [
+    {
+     "hash": "70e730ea61cbdcbd",
+     "n": 87,
+     "verdicts": [
+      "marked",
+      "ok"
+     ],
+     "example": "corpus:rand0-N366b"
+    },
+    {
+     "hash": "b00f54a99d91ff2a",
+     "n": 9,
+     "verdicts": [
+      "reject-admission"
+     ],
+     "example": "corpus:rand6-N320b"
+    },
+    {
+     "hash": "e232328254f00c32",
+     "n": 3,
+     "verdicts": [
+      "reject-admission"
+     ],
+     "example": "corpus:wrong-ideal-root"
+    }
+   ],
+   "intersection_classes": [
+    {
+     "hash": "7b8bc0960ee45700",
+     "pcs": 32900117,
+     "n": 87,
+     "verdicts": [
+      "marked",
+      "ok"
+     ],
+     "example": "corpus:rand0-N366b"
+    }
+   ],
+   "admit_count": [
+    1778481,
+    1778483,
+    1778484
+   ],
+   "total_count": [
+    1778497,
+    1778498,
+    34678598
+   ],
+   "divergences": [
+    {
+     "segment": "admit",
+     "a": [
+      "corpus:rand0-N366b",
+      "ok"
+     ],
+     "b": [
+      "corpus:rand6-N320b",
+      "reject-admission"
+     ],
+     "index": 1778403,
+     "pc_a": "443164",
+     "pc_b": "442c9c",
+     "site_a": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:?\nadmit<prism_field::p664::P664, 27, 54>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235",
+     "site_b": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:?",
+     "previous": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/bool.rs:37\nadmit<prism_field::p664::P664, 27, 54>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235"
+    },
+    {
+     "segment": "admit",
+     "a": [
+      "corpus:rand0-N366b",
+      "ok"
+     ],
+     "b": [
+      "corpus:wrong-ideal-root",
+      "reject-admission"
+     ],
+     "index": 1778393,
+     "pc_a": "4430cc",
+     "pc_b": "442c0c",
+     "site_a": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:?",
+     "site_b": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit\n/workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:?",
+     "previous": "<shekyl_prism::hazmat::ideal::GuardedIdeal<prism_field::p664::P664, 27, 54>>::admit\n/workspace/wt-dev-fcca2ea/prism-int/src/secret.rs:187\nadmit<prism_field::p664::P664, 27, 54>\n/workspace/wt-dev-fcca2ea/shekyl-prism/src/ideal/mod.rs:235"
+    }
+   ]
+  },
+  "public p248": {
+   "cases": 4,
+   "verdicts": {
+    "ok": 4
+   },
+   "admit_classes": [
+    {
+     "hash": "18d15986182e0954",
+     "n": 4,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public0"
+    }
+   ],
+   "intersection_classes": [
+    {
+     "hash": "cee73673887193f6",
+     "pcs": 2797055,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public0"
+    },
+    {
+     "hash": "4b3e12086950319e",
+     "pcs": 2817913,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public1"
+    },
+    {
+     "hash": "88c74f0fb3a8a152",
+     "pcs": 2789015,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public2"
+    },
+    {
+     "hash": "9e29d690827f49bf",
+     "pcs": 2876432,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public3"
+    }
+   ],
+   "admit_count": [
+    307264
+   ],
+   "total_count": [
+    3096279,
+    3104319,
+    3125177,
+    3183696
+   ],
+   "divergences": [
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public1",
+      "ok"
+     ],
+     "index": 318272,
+     "pc_a": "4b2840",
+     "pc_b": "4b26b8",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    },
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public2",
+      "ok"
+     ],
+     "index": 318320,
+     "pc_a": "4b2840",
+     "pc_b": "4b26b8",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    },
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public3",
+      "ok"
+     ],
+     "index": 318288,
+     "pc_a": "4b26b8",
+     "pc_b": "4b2840",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    }
+   ]
+  },
+  "public p324": {
+   "cases": 4,
+   "verdicts": {
+    "ok": 4
+   },
+   "admit_classes": [
+    {
+     "hash": "1b42ed86b40f3a93",
+     "n": 4,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public0"
+    }
+   ],
+   "intersection_classes": [
+    {
+     "hash": "c13d92683e86732a",
+     "pcs": 5689412,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public0"
+    },
+    {
+     "hash": "e371068512f6d090",
+     "pcs": 5607394,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public1"
+    },
+    {
+     "hash": "9c61dbf3dfac37fc",
+     "pcs": 5688130,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public2"
+    },
+    {
+     "hash": "f8256b30b9c92d7e",
+     "pcs": 5651182,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public3"
+    }
+   ],
+   "admit_count": [
+    495953
+   ],
+   "total_count": [
+    6103347,
+    6147135,
+    6184083,
+    6185365
+   ],
+   "divergences": [
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public1",
+      "ok"
+     ],
+     "index": 507454,
+     "pc_a": "4b26b0",
+     "pc_b": "4b2608",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:2011\ncmp<prism_field::width::DegreeLimbs<16>>\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:86\npartial_cmp<prism_field::width::DegreeLimbs<16>>\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:97\nge<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>, prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:1465\nadd_mod<prism_field::width::DegreeLimbs<16>>\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:2011\ncmp<prism_field::width::DegreeLimbs<16>>\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:86\npartial_cmp<prism_field::width::DegreeLimbs<16>>\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:97\nge<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>, prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>\n/home/box/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:1465\nadd_mod<prism_field::width::DegreeLimbs<16>>\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    },
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public2",
+      "ok"
+     ],
+     "index": 507494,
+     "pc_a": "4b2840",
+     "pc_b": "4b26b8",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    },
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public3",
+      "ok"
+     ],
+     "index": 507533,
+     "pc_a": "4b2840",
+     "pc_b": "4b26b8",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    }
+   ]
+  },
+  "public p376": {
+   "cases": 4,
+   "verdicts": {
+    "ok": 4
+   },
+   "admit_classes": [
+    {
+     "hash": "719a62e1e0d80bd2",
+     "n": 4,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public0"
+    }
+   ],
+   "intersection_classes": [
+    {
+     "hash": "58a010cfcae8a440",
+     "pcs": 7783872,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public0"
+    },
+    {
+     "hash": "b0b0cc351d3c8380",
+     "pcs": 7779191,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public1"
+    },
+    {
+     "hash": "d3f7755a1e02aa05",
+     "pcs": 7850375,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public2"
+    },
+    {
+     "hash": "0f932e56d1ede327",
+     "pcs": 8025125,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public3"
+    }
+   ],
+   "admit_count": [
+    645379
+   ],
+   "total_count": [
+    8424570,
+    8429251,
+    8495754,
+    8670504
+   ],
+   "divergences": [
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public1",
+      "ok"
+     ],
+     "index": 657502,
+     "pc_a": "4b2840",
+     "pc_b": "4b26b8",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    },
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public2",
+      "ok"
+     ],
+     "index": 657502,
+     "pc_a": "4b2840",
+     "pc_b": "4b26b8",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    },
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public3",
+      "ok"
+     ],
+     "index": 657514,
+     "pc_a": "4b26b8",
+     "pc_b": "4b2840",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    }
+   ]
+  },
+  "public p500": {
+   "cases": 4,
+   "verdicts": {
+    "ok": 4
+   },
+   "admit_classes": [
+    {
+     "hash": "ff06bfdb3ef37589",
+     "n": 4,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public0"
+    }
+   ],
+   "intersection_classes": [
+    {
+     "hash": "7c4caf9a2c1152ce",
+     "pcs": 16005994,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public0"
+    },
+    {
+     "hash": "4b3434b8075de42a",
+     "pcs": 15951072,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public1"
+    },
+    {
+     "hash": "5c838df7e5f643c6",
+     "pcs": 16112049,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public2"
+    },
+    {
+     "hash": "332dc012f1c4bb3b",
+     "pcs": 15993561,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public3"
+    }
+   ],
+   "admit_count": [
+    1098353
+   ],
+   "total_count": [
+    17049425,
+    17091914,
+    17104347,
+    17210402
+   ],
+   "divergences": [
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public1",
+      "ok"
+     ],
+     "index": 1109410,
+     "pc_a": "4b2840",
+     "pc_b": "4b26b8",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    },
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public2",
+      "ok"
+     ],
+     "index": 1109410,
+     "pc_a": "4b2840",
+     "pc_b": "4b26b8",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    },
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public3",
+      "ok"
+     ],
+     "index": 1109426,
+     "pc_a": "4b26b8",
+     "pc_b": "4b2840",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:?",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<16>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    }
+   ]
+  },
+  "public p664": {
+   "cases": 4,
+   "verdicts": {
+    "ok": 4
+   },
+   "admit_classes": [
+    {
+     "hash": "70e730ea61cbdcbd",
+     "n": 4,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public0"
+    }
+   ],
+   "intersection_classes": [
+    {
+     "hash": "7b8bc0960ee45700",
+     "pcs": 32900117,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public0"
+    },
+    {
+     "hash": "b035d58ed7077277",
+     "pcs": 32888335,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public1"
+    },
+    {
+     "hash": "67398755096b4b72",
+     "pcs": 32542542,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public2"
+    },
+    {
+     "hash": "05c2ed9525d87851",
+     "pcs": 32833684,
+     "n": 1,
+     "verdicts": [
+      "ok"
+     ],
+     "example": "public3"
+    }
+   ],
+   "admit_count": [
+    1778481
+   ],
+   "total_count": [
+    34321023,
+    34612165,
+    34666816,
+    34678598
+   ],
+   "divergences": [
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public1",
+      "ok"
+     ],
+     "index": 1798522,
+     "pc_a": "4b3264",
+     "pc_b": "4b33c0",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:255",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    },
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public2",
+      "ok"
+     ],
+     "index": 1798426,
+     "pc_a": "4b3264",
+     "pc_b": "4b33c0",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:255",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    },
+    {
+     "segment": "intersection",
+     "a": [
+      "public0",
+      "ok"
+     ],
+     "b": [
+      "public3",
+      "ok"
+     ],
+     "index": 1798426,
+     "pc_a": "4b3264",
+     "pc_b": "4b33c0",
+     "site_a": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:253",
+     "site_b": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:255",
+     "previous": "<prism_verify::prime::Nat<prism_field::width::DegreeLimbs<21>>>::add_mod\n/workspace/wt-dev-fcca2ea/prism-verify/src/prime/mod.rs:248"
+    }
+   ]
+  }
+ }
+}

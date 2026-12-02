@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """dev vs a5a6f60 directly: the same fixture's samples from a dev run and an
 a5a6f60 run on the same board and core (separate processes, minutes apart, so
 any difference mixes code with time). Welch t and RTLF only.

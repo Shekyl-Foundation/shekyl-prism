@@ -1,3 +1,8 @@
+// Copyright (c) 2025-2026, The Shekyl Foundation
+//
+// All rights reserved.
+// BSD-3-Clause
+
 //! SplitMix64: a small deterministic generator for tests and benchmarks.
 
 /// SplitMix64 state.

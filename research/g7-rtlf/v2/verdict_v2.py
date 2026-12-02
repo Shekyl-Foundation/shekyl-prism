@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Apply RULE-v2 to extracted v2 contrasts and RTLF results.
 
   verdict_v2.py WORKDIR OUTDIR RUN [RERUN]

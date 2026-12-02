@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Cross-check of the committed Stage 2c reducer fixtures (prototype vectors/*.txt, read from
 the merged tree on origin/dev) and ideal corpora (ideals/*.txt) against the oracle.
 Fixture rows: class t u0..u3 v0..v3 expected(12) = reduced u, reduced v, normalized form.

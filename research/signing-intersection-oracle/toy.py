@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Exhaustive toy-prime sweep: every left O0-ideal of norm N (prime N by enumeration of
 O0*N + O0*alpha over all alpha mod N) against every generic left ideal of norm q.
 Compares, lattice for lattice, the specialised construction against four independent

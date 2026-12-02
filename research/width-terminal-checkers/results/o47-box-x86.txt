@@ -1,0 +1,59 @@
+CPU(s):                                  8
+Model name:                              Intel(R) Xeon(R) Processor
+6.12.113+
+fcca2ea47952bd14316c4e53c8696d40baf2b269
+stage2d p248 secret_steps=22 guarded_intersections=6
+stage2c p248 limbs=11 guarded=267 generic=280 bases=11
+o47,p248,prefixes,checked=6026,flagged=2590,first_terminal=sign-generic:166/280 sign-generic:169/280 sign-generic:13/280 sign-generic:13/280 sign-generic:12/280 prered-guard256:146/267 prered-guard256:146/267 prered-guard256:152/267 prered-guard256:155/267 prered-guard256:155/267 prered-guard256:168/267
+o47,p248,corruption,ProjectionPlusA,of=11,off=0,gram=11,full=11
+o47,p248,corruption,ProjectionAtHalf,of=11,off=0,gram=11,full=11
+o47,p248,corruption,DiagonalSwap,of=11,off=0,gram=11,full=11
+o47,p248,corruption,VectorOnly,of=11,off=0,gram=0,full=11
+o47,p248,corruption,UnimodularVectorOnly,of=11,off=0,gram=0,full=11
+o47,p248,corruption,ConsistentUnreduced,of=11,off=0,gram=11,full=11
+o47,p248,cost,prered-guard256,steps=267,samples=201,reduce_off_ns=673777,reduce_gram_ns=676090,reduce_full_ns=692951,test_gram_ns=138,test_full_ns=15717,gram_pct=0.0205,full_pct=2.3327
+o47,p248,cost,sign-generic,steps=280,samples=201,reduce_off_ns=670285,reduce_gram_ns=670445,reduce_full_ns=686118,test_gram_ns=131,test_full_ns=14934,gram_pct=0.0195,full_pct=2.2280
+stage2d p324 secret_steps=22 guarded_intersections=6
+stage2c p324 limbs=14 guarded=347 generic=360 bases=11
+o47,p324,prefixes,checked=7786,flagged=3408,first_terminal=sign-generic:225/360 sign-generic:216/360 sign-generic:14/360 sign-generic:10/360 sign-generic:16/360 prered-guard256:206/347 prered-guard256:213/347 prered-guard256:201/347 prered-guard256:198/347 prered-guard256:202/347 prered-guard256:203/347
+o47,p324,corruption,ProjectionPlusA,of=11,off=0,gram=11,full=11
+o47,p324,corruption,ProjectionAtHalf,of=11,off=0,gram=11,full=11
+o47,p324,corruption,DiagonalSwap,of=11,off=0,gram=11,full=11
+o47,p324,corruption,VectorOnly,of=11,off=0,gram=0,full=11
+o47,p324,corruption,UnimodularVectorOnly,of=11,off=0,gram=0,full=11
+o47,p324,corruption,ConsistentUnreduced,of=11,off=0,gram=11,full=11
+o47,p324,cost,prered-guard256,steps=347,samples=201,reduce_off_ns=1054867,reduce_gram_ns=1055809,reduce_full_ns=1082521,test_gram_ns=182,test_full_ns=24361,gram_pct=0.0173,full_pct=2.3094
+o47,p324,cost,sign-generic,steps=360,samples=201,reduce_off_ns=1043262,reduce_gram_ns=1051110,reduce_full_ns=1080197,test_gram_ns=177,test_full_ns=23888,gram_pct=0.0170,full_pct=2.2897
+stage2d p376 secret_steps=23 guarded_intersections=6
+stage2c p376 limbs=16 guarded=402 generic=415 bases=11
+o47,p376,prefixes,checked=8996,flagged=3882,first_terminal=sign-generic:248/415 sign-generic:241/415 sign-generic:14/415 sign-generic:16/415 sign-generic:14/415 prered-guard256:227/402 prered-guard256:239/402 prered-guard256:233/402 prered-guard256:237/402 prered-guard256:238/402 prered-guard256:234/402
+o47,p376,corruption,ProjectionPlusA,of=11,off=0,gram=11,full=11
+o47,p376,corruption,ProjectionAtHalf,of=11,off=0,gram=11,full=11
+o47,p376,corruption,DiagonalSwap,of=11,off=0,gram=11,full=11
+o47,p376,corruption,VectorOnly,of=11,off=0,gram=0,full=11
+o47,p376,corruption,UnimodularVectorOnly,of=11,off=0,gram=0,full=11
+o47,p376,corruption,ConsistentUnreduced,of=11,off=0,gram=11,full=11
+o47,p376,cost,prered-guard256,steps=402,samples=201,reduce_off_ns=1292437,reduce_gram_ns=1293592,reduce_full_ns=1323874,test_gram_ns=193,test_full_ns=30210,gram_pct=0.0149,full_pct=2.3374
+o47,p376,cost,sign-generic,steps=415,samples=201,reduce_off_ns=1292259,reduce_gram_ns=1289345,reduce_full_ns=1321637,test_gram_ns=194,test_full_ns=30379,gram_pct=0.0150,full_pct=2.3508
+stage2d p500 secret_steps=22 guarded_intersections=6
+stage2c p500 limbs=21 guarded=533 generic=546 bases=11
+o47,p500,prefixes,checked=11878,flagged=5258,first_terminal=sign-generic:324/546 sign-generic:326/546 sign-generic:17/546 sign-generic:18/546 sign-generic:18/546 prered-guard256:331/533 prered-guard256:318/533 prered-guard256:330/533 prered-guard256:319/533 prered-guard256:310/533 prered-guard256:318/533
+o47,p500,corruption,ProjectionPlusA,of=11,off=0,gram=11,full=11
+o47,p500,corruption,ProjectionAtHalf,of=11,off=0,gram=11,full=11
+o47,p500,corruption,DiagonalSwap,of=11,off=0,gram=11,full=11
+o47,p500,corruption,VectorOnly,of=11,off=0,gram=0,full=11
+o47,p500,corruption,UnimodularVectorOnly,of=11,off=0,gram=0,full=11
+o47,p500,corruption,ConsistentUnreduced,of=11,off=0,gram=11,full=11
+o47,p500,cost,prered-guard256,steps=533,samples=201,reduce_off_ns=2426916,reduce_gram_ns=2418602,reduce_full_ns=2468415,test_gram_ns=267,test_full_ns=51484,gram_pct=0.0110,full_pct=2.1214
+o47,p500,cost,sign-generic,steps=546,samples=201,reduce_off_ns=2380494,reduce_gram_ns=2378496,reduce_full_ns=2426680,test_gram_ns=265,test_full_ns=51194,gram_pct=0.0111,full_pct=2.1506
+stage2d p664 secret_steps=24 guarded_intersections=6
+stage2c p664 limbs=27 guarded=706 generic=719 bases=11
+o47,p664,prefixes,checked=15684,flagged=6842,first_terminal=sign-generic:427/719 sign-generic:425/719 sign-generic:19/719 sign-generic:19/719 sign-generic:18/719 prered-guard256:419/706 prered-guard256:417/706 prered-guard256:411/706 prered-guard256:413/706 prered-guard256:422/706 prered-guard256:431/706
+o47,p664,corruption,ProjectionPlusA,of=11,off=0,gram=11,full=11
+o47,p664,corruption,ProjectionAtHalf,of=11,off=0,gram=11,full=11
+o47,p664,corruption,DiagonalSwap,of=11,off=0,gram=11,full=11
+o47,p664,corruption,VectorOnly,of=11,off=0,gram=0,full=11
+o47,p664,corruption,UnimodularVectorOnly,of=11,off=0,gram=0,full=11
+o47,p664,corruption,ConsistentUnreduced,of=11,off=0,gram=11,full=11
+o47,p664,cost,prered-guard256,steps=706,samples=201,reduce_off_ns=3646812,reduce_gram_ns=3632922,reduce_full_ns=3732837,test_gram_ns=385,test_full_ns=81173,gram_pct=0.0106,full_pct=2.2259
+o47,p664,cost,sign-generic,steps=719,samples=201,reduce_off_ns=3708724,reduce_gram_ns=3679132,reduce_full_ns=3793340,test_gram_ns=390,test_full_ns=81792,gram_pct=0.0105,full_pct=2.2054

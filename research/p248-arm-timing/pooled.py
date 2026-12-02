@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Pooled G7-mode contrasts at P248 over many processes: median paired diff and a
 bootstrap (over processes) CI of the mean of 5%-trimmed per-process means.
 Usage: pooled.py FILE... (G7 `timing` csvs, one per process)"""

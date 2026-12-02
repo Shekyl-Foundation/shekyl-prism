@@ -1,0 +1,354 @@
+diff --git a/shekyl-prism/examples/stage2c/driver.rs b/shekyl-prism/examples/stage2c/driver.rs
+index e2d8333..e57e3bd 100644
+--- a/shekyl-prism/examples/stage2c/driver.rs
++++ b/shekyl-prism/examples/stage2c/driver.rs
+@@ -3,7 +3,9 @@
+ // All rights reserved.
+ // BSD-3-Clause
+ 
+-use crate::reducer::{self, Basis, Bounds, Class, Reduced, ReductionSet, Scalar, Schedule, Vector};
++use crate::reducer::{
++    self, Basis, Bounds, Class, Corruption, Reduced, ReductionSet, Scalar, Schedule, Terminal, Vector,
++};
+ use prism_int::{Int, SecretError, SecretInt};
+ use shekyl_prism::hazmat::ideal;
+ use std::hint::black_box;
+@@ -252,6 +254,9 @@ pub enum Mode {
+     Check,
+     Bench,
+     Timing { repeats: usize },
++    /// Research (exp/width-terminal-checkers, O47): the terminal test's
++    /// correctness on the corpus, prefixes and corruptions, and its cost.
++    Terminal { samples: usize },
+ }
+ 
+ pub fn mode() -> Mode {
+@@ -267,7 +272,10 @@ pub fn mode() -> Mode {
+             );
+             Mode::Timing { repeats }
+         }
+-        _ => panic!("expected no arguments, bench, or timing REPEATS"),
++        [mode, samples] if mode == "terminal" => Mode::Terminal {
++            samples: samples.parse().expect("sample count"),
++        },
++        _ => panic!("expected no arguments, bench, timing REPEATS, or terminal SAMPLES"),
+     }
+ }
+ 
+@@ -400,6 +408,7 @@ pub fn run<S: ReductionSet<W, D>, const W: usize, const D: usize>(corpus: &str,
+     );
+     match mode {
+         Mode::Check => {}
++        Mode::Terminal { samples } => terminal_research::<S, W, D>(&fixtures, &bounds, samples),
+         Mode::Timing { repeats } => {
+             for class in [Class::Guarded, Class::Generic] {
+                 contrasts(S::NAME, &of_class(&fixtures, class), &bounds, repeats);
+@@ -436,3 +445,150 @@ pub fn run<S: ReductionSet<W, D>, const W: usize, const D: usize>(corpus: &str,
+         }
+     }
+ }
++
++/// Whether every output of a reduction is marked.
++fn all_marked<const W: usize>(r: &Reduced<W>) -> bool {
++    r.u.iter()
++        .chain(&r.v)
++        .chain(&r.form)
++        .all(|x| x.declassify() == Err(SecretError::Overflowed))
++}
++
++fn same<const W: usize>(x: &Reduced<W>, y: &Reduced<W>) -> bool {
++    x.u.iter()
++        .chain(&x.v)
++        .chain(&x.form)
++        .zip(y.u.iter().chain(&y.v).chain(&y.form))
++        .all(|(a, b)| a.ct_eq(b).declassify() == Ok(true))
++}
++
++fn median(mut x: Vec<u128>) -> u128 {
++    x.sort();
++    x[x.len() / 2]
++}
++
++/// Research (O47). Prints `o47,...` rows; panics on any disagreement.
++fn terminal_research<S: ReductionSet<W, D>, const W: usize, const D: usize>(
++    fixtures: &[Fixture<W>],
++    bounds: &Bounds<W, D>,
++    samples: usize,
++) {
++    let p = bounds.prime();
++    let modes = [Terminal::Off, Terminal::Gram, Terminal::Full];
++    // 1. No false refusal: every fixture at its full schedule, both tests,
++    //    same outputs as `reduce`, and none marked.
++    for f in fixtures {
++        let reference = f.input(bounds).reduce(Schedule::Reviewed);
++        let steps = f.input(bounds).step_count(Schedule::Reviewed);
++        for terminal in modes {
++            let r = f.input(bounds).run_steps(steps).finish(terminal, &f.t, p);
++            assert!(same(&r, &reference), "{terminal:?} changed an output");
++            f.check(&r);
++        }
++    }
++    // 2. Every prefix of every schedule: the test passes exactly when the
++    //    prefix's output already equals the full schedule's (a fixed point
++    //    cannot move, so this is the only correct answer).
++    let mut checked = 0;
++    let mut flagged = 0;
++    let mut first_terminal = Vec::new();
++    for f in fixtures {
++        let steps = f.input(bounds).step_count(Schedule::Reviewed);
++        let full = f.input(bounds).reduce(Schedule::Reviewed);
++        let mut basis = f.input(bounds);
++        let mut first = None;
++        for k in 0..=steps {
++            for terminal in [Terminal::Gram, Terminal::Full] {
++                let bit = basis.terminal_bit(terminal, &f.t, p).declassify().unwrap();
++                let done = same(&basis.clone().finish(Terminal::Off, &f.t, p), &full);
++                assert_eq!(bit, done, "{} {terminal:?} prefix {k}", f.class.token());
++                let marked = all_marked(&basis.clone().finish(terminal, &f.t, p));
++                assert_eq!(marked, !done, "mark not folded at prefix {k}");
++                checked += 1;
++                flagged += usize::from(!bit);
++            }
++            if first.is_none() && same(&basis.clone().finish(Terminal::Off, &f.t, p), &full) {
++                first = Some(k);
++            }
++            basis = basis.run_steps(1);
++        }
++        first_terminal.push(format!("{}:{}/{steps}", f.class.token(), first.unwrap()));
++    }
++    println!(
++        "o47,{},prefixes,checked={checked},flagged={flagged},first_terminal={}",
++        S::NAME,
++        first_terminal.join(" ")
++    );
++    // 3. Corruptions of a reduced basis.
++    let corruptions = [
++        Corruption::ProjectionPlusA,
++        Corruption::ProjectionAtHalf,
++        Corruption::DiagonalSwap,
++        Corruption::VectorOnly,
++        Corruption::UnimodularVectorOnly,
++        Corruption::ConsistentUnreduced,
++    ];
++    for corruption in corruptions {
++        let mut caught = [0usize; 3];
++        for f in fixtures {
++            let steps = f.input(bounds).step_count(Schedule::Reviewed);
++            let mut basis = f.input(bounds).run_steps(steps);
++            basis.corrupt(corruption);
++            for (i, terminal) in modes.into_iter().enumerate() {
++                let marked = all_marked(&basis.clone().finish(terminal, &f.t, p));
++                let bit = basis.terminal_bit(terminal, &f.t, p).declassify();
++                if terminal != Terminal::Off {
++                    assert_eq!(marked, bit == Ok(false));
++                }
++                caught[i] += usize::from(marked);
++            }
++        }
++        println!(
++            "o47,{},corruption,{corruption:?},of={},off={},gram={},full={}",
++            S::NAME,
++            fixtures.len(),
++            caught[0],
++            caught[1],
++            caught[2]
++        );
++    }
++    // 4. Cost. Whole reduction (constructor, schedule, ending) with each
++    //    ending, interleaved in a rotating order; then the test alone.
++    for class in [Class::Guarded, Class::Generic] {
++        let f = fixtures.iter().find(|f| f.class == class).unwrap();
++        let steps = f.input(bounds).step_count(Schedule::Reviewed);
++        let mut times = [Vec::new(), Vec::new(), Vec::new()];
++        for i in 0..samples {
++            for j in 0..3 {
++                let m = (i + j) % 3;
++                let input = black_box((f.t.clone(), f.u.clone(), f.v.clone()));
++                let started = Instant::now();
++                let (t, u, v) = input;
++                let basis = Basis::from_intersection(&t, u, v, class, bounds).run_steps(steps);
++                drop(black_box(basis.finish(modes[m], &t, p)));
++                times[m].push(started.elapsed().as_nanos());
++            }
++        }
++        let reduced = f.input(bounds).run_steps(steps);
++        let mut alone = [Vec::new(), Vec::new()];
++        const INNER: u32 = 1000;
++        for _ in 0..samples {
++            for (j, terminal) in [Terminal::Gram, Terminal::Full].into_iter().enumerate() {
++                let started = Instant::now();
++                for _ in 0..INNER {
++                    drop(black_box(black_box(&reduced).terminal_bit(terminal, &f.t, p)));
++                }
++                alone[j].push(started.elapsed().as_nanos() / u128::from(INNER));
++            }
++        }
++        let [off, gram, full] = times.map(median);
++        let [g, fu] = alone.map(median);
++        println!(
++            "o47,{},cost,{},steps={steps},samples={samples},reduce_off_ns={off},reduce_gram_ns={gram},reduce_full_ns={full},test_gram_ns={g},test_full_ns={fu},gram_pct={:.4},full_pct={:.4}",
++            S::NAME,
++            class.token(),
++            100.0 * g as f64 / off as f64,
++            100.0 * fu as f64 / off as f64,
++        );
++    }
++}
+diff --git a/shekyl-prism/examples/stage2c/reducer.rs b/shekyl-prism/examples/stage2c/reducer.rs
+index b1c176c..a858479 100644
+--- a/shekyl-prism/examples/stage2c/reducer.rs
++++ b/shekyl-prism/examples/stage2c/reducer.rs
+@@ -399,6 +399,153 @@ impl<const W: usize> Basis<W> {
+     }
+ }
+ 
++/// Research (exp/width-terminal-checkers, ledger O47): the terminal test
++/// [`Basis::finish`] folds into the mark. Not on `dev`.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum Terminal {
++    /// Today's `reduce_steps`: overflow marks only.
++    Off,
++    /// `A ≤ C` and `−A ≤ 2·hⱼ < A` on the carried Gram.
++    Gram,
++    /// `Gram`, and the carried Gram equals the vectors' own:
++    /// `N4(U) = 2T·A`, `D(V, U) = 2T·h`, `N4(V) = 2T·C` at `2W` limbs.
++    Full,
++}
++
++/// Research: a corruption applied to a basis before [`Basis::finish`].
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum Corruption {
++    /// `h₀ += A`: one projection out of range, Gram otherwise intact.
++    ProjectionPlusA,
++    /// `2·h₁ = A` exactly: the first value outside the half-open range.
++    ProjectionAtHalf,
++    /// `A` and `C` exchanged, vectors kept: `C < A` on the Gram.
++    DiagonalSwap,
++    /// `U₀ += 2`: a vector changed and the Gram not (parity kept).
++    VectorOnly,
++    /// `V ← V − U` with the Gram not updated: the same lattice.
++    UnimodularVectorOnly,
++    /// `V ← V + U` and the Gram updated with it: a consistent basis of the
++    /// same lattice that is not a fixed point.
++    ConsistentUnreduced,
++}
++
++impl<const W: usize> Clone for Gram<W> {
++    fn clone(&self) -> Self {
++        Self {
++            a: self.a.clone(),
++            c: self.c.clone(),
++            h: self.h.clone(),
++        }
++    }
++}
++
++impl<const W: usize> Clone for Basis<W> {
++    fn clone(&self) -> Self {
++        Self {
++            steps: self.steps,
++            u: self.u.clone(),
++            v: self.v.clone(),
++            gram: self.gram.clone(),
++            ok: self.ok.and(&self.ok),
++        }
++    }
++}
++
++impl<const W: usize> Basis<W> {
++    /// Research: the public step count of this basis's class and schedule.
++    pub fn step_count(&self, schedule: Schedule) -> usize {
++        self.steps.count(schedule)
++    }
++
++    /// Research: `steps` exact-schedule steps, keeping the basis.
++    pub fn run_steps(mut self, steps: usize) -> Self {
++        for _ in 0..steps {
++            self.step();
++        }
++        self
++    }
++
++    /// Research (O47): whether the carried state is a fixed point of the
++    /// exact step, as one secret bit. Every comparison is computed; nothing
++    /// branches on a secret. `t` is the carried norm and `p` the field prime
++    /// at `2W` limbs (`Full` only).
++    pub fn terminal_bit<const D: usize>(
++        &self,
++        terminal: Terminal,
++        t: &Scalar<W>,
++        p: &SecretInt<D>,
++    ) -> SecretBit {
++        let Gram { a, c, h } = &self.gram;
++        let mut ok = c.ct_lt(a).not();
++        let minus_a = a.neg();
++        for x in h {
++            let twice = x.shl(1);
++            ok = ok.and(&twice.ct_lt(&minus_a).not()).and(&twice.ct_lt(a));
++        }
++        if terminal == Terminal::Full {
++            let two_t = t.resize::<D>().shl(1);
++            let wide_u = self.u.each_ref().map(Scalar::resize);
++            let wide_v = self.v.each_ref().map(Scalar::resize);
++            let (h0, h1) = geometry::hermitian(&wide_v, &wide_u, p);
++            let nu = geometry::hermitian(&wide_u, &wide_u, p).0;
++            let nv = geometry::hermitian(&wide_v, &wide_v, p).0;
++            for (wide, carried) in [(&nu, a), (&nv, c), (&h0, &h[0]), (&h1, &h[1])] {
++                ok = ok.and(&two_t.mul(&carried.resize()).ct_eq(wide));
++            }
++        }
++        ok
++    }
++
++    /// Research: apply one corruption (see [`Corruption`]).
++    pub fn corrupt(&mut self, corruption: Corruption) {
++        let g = &mut self.gram;
++        match corruption {
++            Corruption::ProjectionPlusA => g.h[0] = g.h[0].add(&g.a),
++            Corruption::ProjectionAtHalf => g.h[1] = g.a.shr(1),
++            Corruption::DiagonalSwap => std::mem::swap(&mut g.a, &mut g.c),
++            Corruption::VectorOnly => self.u[0] = self.u[0].add(&Scalar::from_u64(2)),
++            Corruption::UnimodularVectorOnly => {
++                for (v, u) in self.v.iter_mut().zip(&self.u) {
++                    *v = v.sub(u);
++                }
++            }
++            Corruption::ConsistentUnreduced => {
++                // V + U: h ← h + A (real part), C ← C + 2h₀ + A, in doubled units.
++                for (v, u) in self.v.iter_mut().zip(&self.u) {
++                    *v = v.add(u);
++                }
++                g.c = g.c.add(&g.h[0].shl(1)).add(&g.a);
++                g.h[0] = g.h[0].add(&g.a);
++            }
++        }
++    }
++
++    /// Research: `reduce_steps`' ending with the terminal test folded into
++    /// the existing mark. With [`Terminal::Off`] it is today's ending.
++    pub fn finish<const D: usize>(
++        self,
++        terminal: Terminal,
++        t: &Scalar<W>,
++        p: &SecretInt<D>,
++    ) -> Reduced<W> {
++        let ok = match terminal {
++            Terminal::Off => self.ok.and(&self.ok),
++            _ => self.ok.and(&self.terminal_bit(terminal, t, p)),
++        };
++        let mut basis = self;
++        basis.ok = ok;
++        basis.reduce_steps(0)
++    }
++}
++
++impl<const W: usize, const D: usize> Bounds<W, D> {
++    /// Research: the field prime at `2W` limbs, for [`Basis::terminal_bit`].
++    pub fn prime(&self) -> &SecretInt<D> {
++        &self.p
++    }
++}
++
+ pub struct Reduced<const W: usize> {
+     pub u: Vector<W>,
+     pub v: Vector<W>,

@@ -2,6 +2,10 @@
 
 Rick's t57u review of `REPORT.md`, task SHE-32, branch `exp/g7-rule-v2`. The rule is `RULE-v2.md`; this report applies it to one new run. Times are America/New_York (EST).
 
+## Erratum (2026-11-28)
+
+**The phase labelled "admission" in this report did not time admission.** It timed the reducer's constructor (`Basis::from_intersection`) and its drop. `GuardedIdeal::admit`, the eleven checks of SIGNER_SPEC 2.2.3, was never called by the harness, so this run gives no timing evidence for admission (dev ledger O46; SIGNER_SPEC section 0, "What that run is not"). Read every "admission" below as "the reducer constructor". The pass stated here covers three phases only: the constructor, the three Hermitian products, and the full path (constructor plus reduction). It says nothing about `admit`. The data, statistics and r limits are unchanged.
+
 ## Verdict
 
 - **The generic admission/Hermitian lead did not reproduce. It is not a candidate under RULE-v2, so no 4× re-run was launched.** Across 3 valid processes and 5 fixtures, no identity contrast flagged in admission, Hermitian or the full path (0 of 45 under the rule). Medians differ by 0 ns in admission and Hermitian, by at most ±148 ns in the full path (3.1 ticks at 18.5 ns; its sign changes between processes), and |t| ≤ 2.5 throughout. The earlier shift of at most 0.44 µs would have been detected: the control floor here is about 0.22 µs. The earlier lead was seen on a noisy node and was absent on the quiet node; this quiet-node run agrees with the quiet one.

@@ -1,0 +1,60 @@
+p664: mirror agrees with dev's 6 ideals, 6 guarded fixtures, 5 controls each, and the boundary shear 28
+p664: 993 admitted adversarial inputs at N = 2^367 - small
+p664: 6 adversarial intersections (200 roots sampled per key and degree)
+p664	admit.H.image	ordinary	54	3456	687	689	689	2767	N=367b root#3
+p664	admit.H.m	ordinary	54	3456	668	668	668	2788	corpus
+p664	admit.H.m_times	ordinary	54	3456	687	689	689	2767	N=367b root#3
+p664	admit.H.twice	ordinary	54	3456	351	356	356	3100	N=367b root#2
+p664	admit.N4	ordinary	54	3456	708	712	712	2744	N=367b root#1
+p664	admit.N4.mul	ordinary	54	3456	702	711	712	2744	N=367b root#2
+p664	admit.N4.sum	ordinary	54	3456	703	712	712	2744	N=367b root#0
+p664	admit.N4.times_p	ordinary	54	3456	708	712	712	2744	N=367b root#1
+p664	admit.det	ordinary	54	3456	368	368	377	3079	N=367b root#0
+p664	admit.det.abs2	ordinary	54	3456	736	736	736	2720	N=367b root#0
+p664	admit.det.mul	ordinary	54	3456	368	376	377	3079	N=367b root#1
+p664	admit.det.sum	ordinary	54	3456	368	376	377	3079	N=367b root#3
+p664	admit.guard.cap	ordinary	54	3456	377	377	377	3079	N=367b root#0
+p664	admit.guard.cap2	ordinary	54	3456	754	754	754	2702	N=367b root#0
+p664	admit.guard.lhs	ordinary	54	3456	1415	1423	1423	2033	N=367b root#1
+p664	admit.guard.rhs	ordinary	54	3456	1422	1423	1423	2033	N=367b root#0
+p664	admit.hnf_index	ordinary	54	3456	736	736	736	2720	N=367b root#0
+p664	admit.index	ordinary	54	3456	736	736	736	2720	N=367b root#0
+p664	admit.input	ordinary	27	1728	368	368	368	1360	N=367b root#0
+p664	admit.inverse.complement	modular	54	3456	3456	3456			corpus
+p664	admit.inverse.diff	modular	54	3456	3456	3456			corpus
+p664	admit.inverse.x	modular	54	3456	3456	3456			corpus
+p664	admit.member.H.cross	ordinary	54	3456	707	711	711	2745	N=367b root#1
+p664	admit.member.H.cross.mul	ordinary	54	3456	707	710	711	2745	N=367b root#3
+p664	admit.member.H.cross.sum	ordinary	54	3456	707	711	711	2745	N=367b root#1
+p664	admit.member.H.dividend.mul	ordinary	54	3456	1074	1079	1079	2377	N=367b root#1
+p664	admit.member.H.dividend.sum	ordinary	54	3456	1074	1079	1079	2377	N=367b root#1
+p664	admit.member.H.multiply_back	ordinary	54	3456	1072	1077	1077	2379	N=367b root#1
+p664	admit.member.H.quotient	modular	54	3456	339	343			N=367b root#1
+p664	admit.member.hnf.cross	ordinary	54	3456	388	390	725	2731	N=367b root#0
+p664	admit.member.hnf.cross.mul	ordinary	54	3456	388	390	725	2731	N=367b root#3
+p664	admit.member.hnf.cross.sum	ordinary	54	3456	388	390	725	2731	N=367b root#0
+p664	admit.member.hnf.dividend.mul	ordinary	54	3456	755	758	1093	2363	N=367b root#0
+p664	admit.member.hnf.dividend.sum	ordinary	54	3456	755	758	1093	2363	N=367b root#0
+p664	admit.member.hnf.multiply_back	ordinary	54	3456	753	756	1091	2365	N=367b root#0
+p664	admit.member.hnf.quotient	modular	54	3456	20	22			N=367b root#0
+p664	admit.n2	ordinary	54	3456	734	734	734	2722	N=367b root#0
+p664	isect.centered	ordinary	27	1728	1323	1323	1323	405	s=1631 best-g0
+p664	isect.first	ordinary	27	1728	1674	1679	1679	49	s=1631 best-g0
+p664	isect.gamma	ordinary	27	1728	1322	1322	1322	406	s=1631 best-g0
+p664	isect.gamma_times_coordinate	ordinary	27	1728	1673	1678	1678	50	s=1631 best-g0
+p664	isect.mont.difference	ordinary	54	3456	3051	3051	3051	405	s=1631 best-g0
+p664	isect.mont.lo	modular	27	1728	1728	1728			s=1631 best-g0
+p664	isect.mont.product	ordinary	54	3456	2646	2646	2646	810	s=1631 best-g1
+p664	isect.mont.q_lo	ordinary	54	3456	3051	3051	3051	405	s=1631 best-g0
+p664	isect.mont.reduced	ordinary	27	1728	1324	1324	1324	404	corpus
+p664	isect.norm	ordinary	27	1728	1690	1690	1690	38	s=1631 best-g0
+p664	isect.ring.add	ordinary	27	1728	1324	1324	1324	404	corpus
+p664	isect.ring.sub	ordinary	27	1728	1324	1324	1324	404	s=1631 best-g1
+p664	isect.second	ordinary	27	1728	1673	1678	1679	49	s=1631 best-g1
+p664	isect.second.partial	ordinary	27	1728	1673	1678	1678	50	s=1631 best-g0
+p664	isect.setup.inverse.complement	modular	27	1728	1728	1728			corpus
+p664	isect.setup.inverse.diff	modular	27	1728	1728	1728			corpus
+p664	isect.setup.inverse.x	modular	27	1728	1728	1728			corpus
+p664	isect.setup.r2	ordinary	27	1728	1324	1324	1324	404	corpus
+FAIL p664 isect.norm: proven 1690 b + slack 39 exceeds 1728 b
+verdict: FAIL (55 site rows)
