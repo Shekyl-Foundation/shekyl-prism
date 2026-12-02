@@ -18,6 +18,8 @@ import stat
 import sys
 import tarfile
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -75,7 +77,15 @@ def install(tool: str) -> None:
     url, expect = row
     with tempfile.TemporaryDirectory() as tmp:
         archive = Path(tmp) / "tool.tar.gz"
-        urllib.request.urlretrieve(url, archive)
+        try:
+            urllib.request.urlretrieve(url, archive)
+        except urllib.error.HTTPError as error:
+            if error.code != 618:
+                raise
+            error.close()
+            # GitHub can serve a cached redirect whose signed asset URL expired.
+            # Ask the original release endpoint for a fresh redirect once.
+            urllib.request.urlretrieve(f"{url}?retry={time.time_ns()}", archive)
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
         if digest != expect:
             raise SystemExit(f"{tool}: sha256 {digest} != {expect}")

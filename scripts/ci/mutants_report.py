@@ -568,9 +568,9 @@ def selftest() -> int:
     if json.loads(full["mutants_shards"]) != list(range(24)) or full["mutants_of"] != "24":
         failures.append("plan did not deal mutants into twenty-four")
     if json.loads(full["front_shards"]) != list(range(4)) or full["front_of"] != "4":
-        failures.append("plan did not deal mutants-front into two")
+        failures.append("plan did not deal mutants-front into four")
     if json.loads(full["int_shards"]) != list(range(8)) or full["int_of"] != "8":
-        failures.append("plan did not deal mutants-int into four")
+        failures.append("plan did not deal mutants-int into eight")
     if full["other_jobs"] != "true" or full["mutants_run"] != "true" or full["front_run"] != "true":
         failures.append("an empty dispatch does not run the nightly")
     if (full["signer_run"] != "true" or json.loads(full["signer_shards"]) != list(range(6))

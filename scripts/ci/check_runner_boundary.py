@@ -27,10 +27,8 @@ hardware. So:
    the nightly is such a workflow. A check that found none would be
    reading the wrong files.
 
-The files are read as text, as `check_action_pins.py` reads them: the
-standard library has no YAML, and these files keep to a plain shape (a
-block `on:`, jobs at two spaces, `runs-on:` and `uses:` at four). A file
-that does not have that shape is refused.
+PyYAML reads the workflow structure. Each job must name its execution
+environment directly or call a local workflow whose runners can be inspected.
 
 `--selftest` plants a breach of each rule in copies of the real files.
 """
@@ -38,6 +36,9 @@ that does not have that shape is refused.
 import re
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / ".github" / "workflows"
@@ -48,73 +49,72 @@ HOSTED = {"ubuntu-latest", "ubuntu-24.04-arm"}
 TRUSTED_TRIGGERS = {"schedule", "workflow_dispatch"}
 CALL = "workflow_call"
 NIGHTLY = "nightly.yml"
-LOCAL_USE = re.compile(r"^    uses:\s*\./\.github/workflows/([A-Za-z0-9_.-]+\.yml)\s*$")
+LOCAL_USE = re.compile(r"\./\.github/workflows/([A-Za-z0-9_.-]+\.ya?ml)")
 
 
-def code_lines(text):
-    """The lines that are not comments, with trailing comments kept: a
-    `#` inside a value is rare here and a label never has one."""
-    return [line for line in text.splitlines() if not line.lstrip().startswith("#")]
+class WorkflowLoader(yaml.BaseLoader):
+    """Keep event names such as 'on' as strings. Refuse ambiguous mappings."""
+
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for key, _ in node.value:
+            if not isinstance(key, yaml.ScalarNode):
+                raise ValueError("workflow keys must be scalars")
+            name = key.value.casefold()
+            if name == "<<" or name in seen:
+                raise ValueError(f"merged or duplicate workflow key: {key.value}")
+            seen.add(name)
+        return super().construct_mapping(node, deep=deep)
 
 
-def triggers(name, text):
-    """The events of the `on:` block."""
-    lines = code_lines(text)
-    starts = [index for index, line in enumerate(lines) if re.match(r"^on:\s*$", line)]
-    if len(starts) != 1:
-        raise SystemExit(f"{name}: expected one block `on:` at the left margin")
-    found = set()
-    for line in lines[starts[0] + 1:]:
-        if line.strip() and not line.startswith(" "):
-            break
-        match = re.match(r"^  ([a-z_]+):", line)
-        if match:
-            found.add(match.group(1))
-    if not found:
-        raise SystemExit(f"{name}: the `on:` block names no event")
-    return found
-
-
-def runners(name, text):
-    """Every `runs-on:` value, and every value of a matrix `runner:`."""
-    labels, matrix = [], []
-    for line in code_lines(text):
-        match = re.match(r"^\s*runs-on:\s*(.+?)\s*$", line)
-        if match:
-            labels.append(match.group(1))
-        match = re.match(r"^\s*-?\s*runner:\s*(.+?)\s*$", line)
-        if match:
-            matrix.append(match.group(1))
-    return labels, matrix
-
-
-def calls(text):
-    """The workflows of this repository that this one calls."""
-    return {
-        match.group(1)
-        for line in code_lines(text)
-        if (match := LOCAL_USE.match(line))
-    }
+def inspect_workflow(name, text):
+    workflow = yaml.load(text, Loader=WorkflowLoader)
+    if not isinstance(workflow, dict) or not isinstance(workflow.get("jobs"), dict):
+        raise ValueError(f"{name}: expected a jobs mapping")
+    trigger = workflow.get("on")
+    events = [trigger] if isinstance(trigger, str) else trigger
+    if not isinstance(events, (list, dict)) or not events or not all(isinstance(e, str) for e in events):
+        raise ValueError(f"{name}: expected one or more workflow triggers")
+    owned = False
+    calls = set()
+    for job_name, job in workflow["jobs"].items():
+        where = f"{name}: job {job_name}"
+        if not isinstance(job, dict):
+            raise ValueError(f"{where}: expected a job mapping")
+        if "uses" in job:
+            call = LOCAL_USE.fullmatch(str(job["uses"]))
+            if not call or "runs-on" in job:
+                raise ValueError(f"{where}: expected a local reusable workflow")
+            calls.add(call[1])
+            continue
+        label = job.get("runs-on")
+        if label == ["self-hosted", "shekyl-gate"]:
+            owned = True
+        elif label == MATRIX:
+            strategy = job.get("strategy")
+            matrix = strategy.get("matrix") if isinstance(strategy, dict) else None
+            if not isinstance(matrix, dict) or set(matrix) != {"include"}:
+                raise ValueError(f"{where}: expected explicit matrix runner legs")
+            legs = matrix["include"]
+            if not isinstance(legs, list) or not legs or not all(
+                isinstance(leg, dict) and isinstance(leg.get("runner"), str) and leg["runner"] in HOSTED
+                for leg in legs
+            ):
+                raise ValueError(f"{where}: unrecognized matrix runner")
+        elif not isinstance(label, str) or label not in HOSTED:
+            raise ValueError(f"{where}: runs-on {label!r} is not a label this check knows")
+    if not workflow["jobs"]:
+        raise ValueError(f"{name}: empty jobs mapping")
+    return set(events), owned, calls
 
 
 def fault(files):
-    """The first breach, or None. `files` maps a file name to its text."""
-    owned = set()
-    for name, text in sorted(files.items()):
-        labels, matrix = runners(name, text)
-        if not labels and not calls(text):
-            return f"{name}: no `runs-on:` and no called workflow"
-        for label in matrix:
-            if label not in HOSTED:
-                return f"{name}: matrix runner `{label}` is not a GitHub-hosted label this check knows"
-        for label in labels:
-            if label == OWNED:
-                owned.add(name)
-            elif label == MATRIX:
-                if not matrix:
-                    return f"{name}: `{MATRIX}` with no matrix `runner:` values"
-            elif label not in HOSTED:
-                return f"{name}: `runs-on: {label}` is not a label this check knows"
+    """Validate all runner selections and trace local workflow calls to their triggers."""
+    try:
+        workflows = {n: inspect_workflow(n, text) for n, text in files.items()}
+    except (ValueError, yaml.YAMLError) as error:
+        return str(error)
+    owned = {name for name, (_, uses_owned, _) in workflows.items() if uses_owned}
     if not owned:
         return "no job is on the owned runners: this check has no subject"
     if NIGHTLY not in files:
@@ -126,8 +126,8 @@ def fault(files):
     changed = True
     while changed:
         changed = False
-        for name, text in files.items():
-            for called in calls(text):
+        for name, (_, _, calls) in workflows.items():
+            for called in calls:
                 if called not in files:
                     return f"{name}: calls {called}, which is not among the workflows"
                 if called in reaches and name not in reaches:
@@ -136,7 +136,7 @@ def fault(files):
     if NIGHTLY not in reaches:
         return f"{NIGHTLY} has no job on the owned runners"
     for name in sorted(reaches):
-        events = triggers(name, files[name])
+        events = workflows[name][0]
         if CALL in events:
             if events != {CALL}:
                 other = ", ".join(sorted(events - {CALL}))
@@ -154,8 +154,9 @@ def fault(files):
     return None
 
 
-def read():
-    return {path.name: path.read_text() for path in sorted(WORKFLOWS.glob("*.yml"))}
+def read(directory=WORKFLOWS):
+    return {p.name: p.read_text() for p in sorted(directory.iterdir())
+            if p.suffix in {".yaml", ".yml"} and p.is_file()}
 
 
 def selftest(files):
@@ -212,6 +213,16 @@ def selftest(files):
                      "uses: ./.github/workflows/absent.yml"),
              "not among the workflows"),
     }
+    annotated = changed(ci, "\njobs:\n", "\njobs:\n  borrowed:\n    uses: ./.github/workflows/shard.yaml # shared shard\n")
+    annotated["shard.yaml"] = files[shard]
+    plants["annotated call with alternate extension"] = (annotated, "starts on pull_request")
+    plants["quoted event key"] = (changed(NIGHTLY, "on:\n", "on:\n  'pull_request' :\n"), "starts on pull_request")
+    plants["block labels"] = (changed(ci, "runs-on: ubuntu-latest", "runs-on:\n      - self-hosted\n      - shekyl-gate"), "starts on pull_request")
+    plants["duplicate runner field"] = (changed(ci, "runs-on: ubuntu-latest", "runs-on: ubuntu-latest\n    runs-on: ubuntu-latest"), "duplicate workflow key")
+    with TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        (directory / "extra.yaml").write_text(files[shard].replace("workflow_call:", "pull_request:"))
+        plants["alternate workflow extension on disk"] = ({**files, **read(directory)}, "starts on pull_request")
     for name, (planted, expected) in plants.items():
         found = fault(planted)
         if found is None:
@@ -232,7 +243,7 @@ def main():
     if found:
         raise SystemExit(found)
     owned = sorted(
-        name for name, text in files.items() if OWNED in runners(name, text)[0]
+        name for name, text in files.items() if inspect_workflow(name, text)[1]
     )
     print(
         f"{len(files)} workflows: jobs on the owned runners in {', '.join(owned)}, "

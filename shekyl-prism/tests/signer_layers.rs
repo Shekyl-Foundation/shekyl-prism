@@ -8,14 +8,11 @@
 //! (`required-features` in the manifest), and CI's step that asks for it
 //! requires the log to show each of these tests ran.
 
-#[path = "signer_layers/ideal_lattice.rs"]
-mod ideal_lattice;
-
 use shekyl_prism::hazmat::ideal::geometry::{
     degree_bits, secret_norm_bits, DEGREE_EXPONENT, DEGREE_SHIFT, ORDER_DENOMINATOR_BITS,
     Q4_SLACK_BITS,
 };
-#[path = "support/signer_fixtures.rs"]
+#[path = "../../prism-ideal/tests/support/signer_fixtures.rs"]
 mod signer_fixtures;
 use shekyl_prism::hazmat::ideal::GenericHnf;
 use shekyl_prism::hazmat::int::{Int, SecretBit, SecretInt};
@@ -37,7 +34,7 @@ fn the_integers_are_under_hazmat() {
 /// through `check_bit`, the fixture exit the treatment table counts.
 #[test]
 fn the_ideal_layer_is_under_hazmat() {
-    assert_eq!(degree_bits(8), DEGREE_EXPONENT * 8 - DEGREE_SHIFT);
+    assert_eq!(degree_bits(8), Some(DEGREE_EXPONENT * 8 - DEGREE_SHIFT));
     assert_eq!(secret_norm_bits(10), 10u32.div_ceil(2) + Q4_SLACK_BITS);
     let norm = SecretInt::<4>::from_u64(5);
     let root = [SecretInt::from_u64(2), SecretInt::from_u64(1)];
