@@ -54,15 +54,21 @@ def stat(x, y):
 
 def main():
     out, run, files = sys.argv[1], sys.argv[2], sys.argv[3:]
+    stems = [os.path.splitext(os.path.basename(path))[0] for path in files]
+    if not stems or len(stems) != len(set(stems)):
+        raise ValueError("expected process files with distinct output names")
     os.makedirs(out + "/inputs", exist_ok=True)
     man = []
     campaign_phases = None
     for path in files:
         base = os.path.splitext(os.path.basename(path))[0]
         meta = {}; cells = collections.defaultdict(dict)
+        positions = collections.defaultdict(set)
         for line in open(path):
             p = line.strip().split(",")
             if p[0] == "v2meta":
+                if meta or p[1:2] != ["p248"]:
+                    raise ValueError(f"{path}: expected one P248 metadata record")
                 meta = dict(kv.split("=", 1) for kv in p[2:] if "=" in kv); meta["set"] = p[1]
             elif p[0] == "v2":
                 if len(p) != 8 or p[1:3] != ["p248", "sign-generic"]:
@@ -71,10 +77,19 @@ def main():
                 rnd = int(p[5])
                 if rnd in data:
                     raise ValueError(f"{path}: duplicate cell in round {rnd}")
-                data[rnd] = int(p[7])
-        ref = "f" + meta["reference"].lstrip("f")
+                pos, ns = int(p[6]), int(p[7])
+                if pos in positions[rnd] or ns < 0:
+                    raise ValueError(f"{path}: duplicate position or negative duration")
+                positions[rnd].add(pos)
+                data[rnd] = ns
+        ref = meta.get("reference")
+        if ref not in {"f0", "f1", "f2", "f3", "f4"}:
+            raise ValueError(f"{path}: missing or unknown reference fixture")
         arms = sorted({a for a, _ in cells})
         phases = phase_layout(cells)
+        complete = set(range(len(P248_ARMS) * len(phases)))
+        if any(order != complete for order in positions.values()):
+            raise ValueError(f"{path}: invalid position grid")
         if campaign_phases is not None and campaign_phases != phases:
             raise ValueError("cannot mix historical and admission processes in one run")
         campaign_phases = phases

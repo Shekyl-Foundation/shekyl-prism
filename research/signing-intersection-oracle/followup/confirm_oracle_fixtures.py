@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Run the prototype (origin/dev 470d537, local harness) on the oracle-only fixtures and compare.
 For `ok` rows: Rust's carried norm equals the fixture T, and the canonical column HNF (PARI mathnf) of the lattice
 spanned by Rust's U, JU, V, JV equals the fixture matrix entry for entry.  Verdicts must match as well:

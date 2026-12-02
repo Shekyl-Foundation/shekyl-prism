@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Write committed-ready fixtures: fixtures/<set>.tsv from the structured corpus, with expected values
 that the Rust prototype (merged origin/dev code, extraction harness) and the oracle both produce, and
 fixtures/toy_p3.txt for the p = 3, T = 5 case and a small hand-checkable intersection.

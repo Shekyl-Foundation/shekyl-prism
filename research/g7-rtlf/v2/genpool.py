@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Random admitted generic keys for P248: lines `n x y` (hex).
 
 n is a random prime in [2^157, 2^158) (the corpus norms are 158-bit primes) and

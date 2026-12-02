@@ -1,3 +1,8 @@
+// Copyright (c) 2025-2026, The Shekyl Foundation
+//
+// All rights reserved.
+// BSD-3-Clause
+
 //! Hill-climb for inputs needing many divsteps (δ₀ = 1/2), at each bit
 //! bound of the report; prints the worst found next to the 2026 bound.
 //! Variable-time counter: an instrument, not the routine under test.

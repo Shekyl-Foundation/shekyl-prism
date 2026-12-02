@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Exact-integer checks of the inequalities the equivalence argument and the width claims rest on."""
 from sage.all import isqrt, ZZ
 from gen_corpus import SETS, params

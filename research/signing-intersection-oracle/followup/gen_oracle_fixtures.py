@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Oracle-only fixtures (t49u item 1).  Run this BEFORE the Rust harness is built or run.
 
 For each case the inputs (source ideal = norm + root, Gaussian basis, challenge scalar + root) come from the

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Synthetic positive control: a known delay added to one side of a true null.
 
   posctl.py OUTDIR LABEL=SPLITCSV...

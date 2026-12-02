@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Rick's corpus shape: 55 dev vectors (11 per set), each of the returned (reduced) columns, 4 rotations of V by Gaussian units
 (Rick's 'orientations') -- reproduced here as 4 unit twists of V, plus our beta = eps*u orientations."""
 import json

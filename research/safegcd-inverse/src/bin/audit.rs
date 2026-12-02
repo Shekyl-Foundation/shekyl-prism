@@ -1,3 +1,8 @@
+// Copyright (c) 2025-2026, The Shekyl Foundation
+//
+// All rights reserved.
+// BSD-3-Clause
+
 //! Non-inlined instances of the CT inverse for the asm audit
 //! (`objdump -d --no-show-raw-insn target/release/audit`, symbols `audit_inv_*`).
 use safegcd_inverse::*;

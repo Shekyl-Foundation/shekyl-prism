@@ -1,3 +1,8 @@
+// Copyright (c) 2025-2026, The Shekyl Foundation
+//
+// All rights reserved.
+// BSD-3-Clause
+
 //! Cost of the fixed-count divstep inverse against the two inverses the
 //! code base has today, at every set:
 //!   - `prism_int::Int::inv_mod` (Euclid, variable time), at the signer width W;
