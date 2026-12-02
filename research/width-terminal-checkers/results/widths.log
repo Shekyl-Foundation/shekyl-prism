@@ -1,0 +1,16 @@
+p248: mirror agrees with dev's 6 ideals, 6 guarded fixtures, 5 controls each, and the boundary shear 33
+p248: 11841 admitted adversarial inputs at N = 2^158 - small
+p248: 36 adversarial intersections (4000 roots sampled per key and degree)
+p324: mirror agrees with dev's 6 ideals, 6 guarded fixtures, 5 controls each, and the boundary shear 27
+p324: 11857 admitted adversarial inputs at N = 2^195 - small
+p324: 36 adversarial intersections (4000 roots sampled per key and degree)
+p376: mirror agrees with dev's 6 ideals, 6 guarded fixtures, 5 controls each, and the boundary shear 22
+p376: 11861 admitted adversarial inputs at N = 2^224 - small
+p376: 36 adversarial intersections (4000 roots sampled per key and degree)
+p500: mirror agrees with dev's 6 ideals, 6 guarded fixtures, 5 controls each, and the boundary shear 39
+p500: 11860 admitted adversarial inputs at N = 2^285 - small
+p500: 36 adversarial intersections (4000 roots sampled per key and degree)
+p664: mirror agrees with dev's 6 ideals, 6 guarded fixtures, 5 controls each, and the boundary shear 28
+p664: 11865 admitted adversarial inputs at N = 2^367 - small
+p664: 36 adversarial intersections (4000 roots sampled per key and degree)
+

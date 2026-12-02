@@ -2,6 +2,8 @@
 
 At P500 the normalized Rust reducer with the shorter schedule took **1.421 ms** including setup. The same O0 reducer carrying the raw Gram matrix took **2.010 ms** on the PR #45 schedule. Both use exp64, the shared divisor and the same coordinate updates. The new certificate lowers the generic signing count from 609 to 596 while retaining the any-basis allowance for large quotients. The fixed-width implementation in this experiment covers the generic HNF constructor. The certificate also covers the other four native input classes. [Stage 2c spec at measurement](https://github.com/Shekyl-Foundation/shekyl-prism/blob/84a798a/docs/SIGNER_SPEC.md)
 
+These figures preserve the schedule measured at `0cd52ac`. The [subsequent certificate](../tail-proof-and-search/REPORT.md) supports the adopted 546-step generic P500 schedule.
+
 ## Gram units and setup
 
 Let the O0 numerator columns be (2T,0,0,0) and (x,y,1,0). Their raw Gram entries are (4T², x²+y²+p, 2Tx, 2Ty), with determinant 4pT². Dividing every entry by four gives the reduced-norm determinant pT²/4. Dividing every **raw** entry by 2T instead gives the integral class Gram
