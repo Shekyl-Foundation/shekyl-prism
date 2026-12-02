@@ -118,3 +118,44 @@ python3 -B scripts/ci/stage2c_stack.py DIRECTORY
 ```
 
 The published timing run used `REPEATS=512`. The stack command needs Linux with GDB, Valgrind, and binutils. It writes disassembly and program counters into `DIRECTORY`. The committed stack log is the script's stdout. CI archives that stdout together with those listings. The x86-64 Memcheck gate still covers the full corpus. These observations belong to the measured builds and are repeated after code-generation changes.
+
+### P248 G7 harness and archived runV2
+
+The archived runV2 token `adm` meant the reducer constructor
+(`Basis::from_intersection`) and its drop. The current example emits
+`reducer_constructor`. The additional `admission` phase calls
+`GuardedIdeal::admit` and drops the result inside the interval. The public
+norm, generic HNF and reduced pair are prepared and checked before timing.
+The HNF is borrowed from the common slot. Warm-up and measured calls use the
+same input and address for each arm.
+
+Run `python3 -B -S scripts/ci/g7_smoke.py` for two rounds of split, matched
+and v2 on the development machine. For the original pool use:
+
+```sh
+git show 1cc5d26:research/g7-rtlf/v2/keypool_p248.txt.xz | xz -dc > /tmp/p248-g7-pool.txt
+STAGE2C_KEYPOOL=/tmp/p248-g7-pool.txt cargo run --release --locked -p prism-ideal --example stage2c -- v2 2 29
+```
+
+Each v2 round emits one row per arm and phase, with the round number, shuffled
+position and nanoseconds. The metadata records the shuffle seed, padding,
+fixture permutation, reference and pool size. For each phase, compare each
+fixture with the pooled other fixtures, and `kfix` with `krand`. The null and
+three delay arms repeat the process reference. The constructor, Hermitian
+and admission controls add 100, 200 or 400 ns. Full reduction uses 1,600,
+3,200 or 6,400 ns. Admission levels are provisional smoke settings.
+
+Fixture identity is phase-specific. Reducer phases retain the five historical
+generic signing bases (including adversarial reduction cases). Admission
+takes the generic HNFs of rows 2 through 6 of `ideals/p248.txt` in order
+as f0 through f4. Each pair comes from the key-generation reduction.
+Row 1 is the fixed key. Each random cell draws from the supplied admitted
+pool. A refused fixture or pool row aborts preparation. All data here are
+public test inputs. The archived extractor at `1cc5d26` enumerates the three
+historical phases explicitly.
+
+The floor-device session and its admission resolution require separate
+authorization. Other parameter sets and x86-64 evidence need independent
+calibration. The guarded class needs its own key generator. Refused imports
+have a fixed check shape covered by trace and taint testing and are outside
+the admitted secret-key timing class.
