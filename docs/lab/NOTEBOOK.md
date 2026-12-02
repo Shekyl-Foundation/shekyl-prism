@@ -1096,3 +1096,9 @@ The reviewer read the crate and asked for two fixes. Rick ruled on the three dec
 **Not run.** The comparison with the reference's `ibz_*` functions was not run again on a build VM: no result of the crate changed, and CI's `c-vectors` job runs it. aarch64 is CI's. `cargo fmt --check` and `cargo clippy` were run on the development machine.
 
 Who. Rick ruled D1 to D3. The reviewer found the two faults and wrote the recommendations. The coding agent (Claude Code, `claude-fable-5-2`) made the changes and ran them; the session's advisor model reviewed the plan first, and its points on the swallowed error in `sqrt_exact`, the unnamed temporaries of the comparison, and the broken documentation link in a default build are in what was built.
+
+## 2026-12-01 — Account for research fixtures in the repository checks
+
+At research revision `442a973`, the copyright checker identified 51 unheaded source files and the secret-exit checker found four unlisted declassifications. Codex traced one to the signing-intersection oracle and three to the structural timing probe. All four consume public test data. The treatment table identifies the values and how each fixture handles a marked result.
+
+**Ran.** At `48d6c75`, `python3 scripts/ci/check_copyright.py --selftest` passed across 425 files. Both `python3 scripts/ci/check_secret_exits.py --selftest` and the actual scan passed. This check accounts for fixture output and makes no timing claim.
