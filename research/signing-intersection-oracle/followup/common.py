@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Shared helpers for the follow-up (t49u).  Imports the earlier oracle (oracle.py, gen_corpus.py in the
 parent directory, merged at d5acb8e); nothing from the prototype."""
 import os, sys

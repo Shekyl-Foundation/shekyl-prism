@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Case files for the structural-ct probe (standard library only).
 
 For each set writes, into OUT:

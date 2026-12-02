@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Compare the prototype's admission + signing intersection with the oracle.
 
 usage: python check.py SET [RUST_DUMP_BINARY] [corpus-file]

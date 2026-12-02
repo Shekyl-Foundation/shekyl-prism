@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Independent exact-integer oracle for the specialized signing intersection.
 
 Written from the mathematics and the public spec text only. It imports nothing

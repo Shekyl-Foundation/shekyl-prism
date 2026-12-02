@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Turn the P248 raw CSVs into two-class RTLF inputs, with the t statistics.
 
   extract.py OUTDIR RUN=GLOB...      (RUN is a label, GLOB the raw CSVs)

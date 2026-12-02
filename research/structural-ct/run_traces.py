@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Control-flow trace equality of the structural-ct probe under QEMU user mode.
 
 Each case runs `inter` (admission, then the intersection with its Fermat

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Vectorised port of the RTLF decision procedure, for bulk runs.
 
 Same algorithm as the pinned rtlf.R (tls-attacker/RTLF 2497d66): for each of

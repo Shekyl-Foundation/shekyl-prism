@@ -1,3 +1,8 @@
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+
 """Exhaustive toy-prime check: every left O0-ideal of norm N <= NMAX (as O0*N + O0*alpha, alpha over O0/N O0),
 for toy primes p = 3 mod 4, including N even, composite, p | N.  Per ideal: several Z[i]-bases (Gaussian-Euclid,
 reduced, random unimodular twists, unit twists), all 4 orientations of beta = eps*u, beta = v, and the

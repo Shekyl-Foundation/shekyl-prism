@@ -1,3 +1,8 @@
+// Copyright (c) 2025-2026, The Shekyl Foundation
+//
+// All rights reserved.
+// BSD-3-Clause
+
 /* Reads a QEMU `-d nochain,exec` log on stdin and reports the translation
  * block PCs executed between the first entry to START and the first entry
  * to END. Every entry to MARK (if given) is reported as a segment boundary.

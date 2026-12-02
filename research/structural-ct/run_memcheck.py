@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
 """Memcheck secret-taint run of the structural-ct probe (x86-64).
 
 For each case the probe prints its secret buffer; vgdb marks every byte
