@@ -1097,10 +1097,16 @@ The reviewer read the crate and asked for two fixes. Rick ruled on the three dec
 
 Who. Rick ruled D1 to D3. The reviewer found the two faults and wrote the recommendations. The coding agent (Claude Code, `claude-fable-5-2`) made the changes and ran them; the session's advisor model reviewed the plan first, and its points on the swallowed error in `sqrt_exact`, the unnamed temporaries of the comparison, and the broken documentation link in a default build are in what was built.
 
-## 2026-12-01 — Can a second member join after the first signs offline?
+## 2026-11-27 — Can a second member join after the first signs offline?
 
 Rick proposed an asynchronous PRISM quorum with an offline file option. The experiment at `d2eb0fb` asks whether one approval can authorize a payment with either of the other two enrolled members. Its fixed-pair control signs the identities of both members. The Rust collector, fixtures and private onion replay are recorded in the [experiment report](../../research/quorum-approval/REPORT.md).
 
 **Ran.** From `research/quorum-approval`, `cargo test --release --locked` accepts both replacements at P248, P376 and P500. Changing the named partner invalidates the fixed-pair control. All five sets exercise refusal of synthetic approvals. The recorded P500 private-network run produced identical 1,682-byte witnesses through file import and onion delivery. **Open.** Honest signing at P324 and P664, private receiving, and delivery through a private invitation remain open. The onion result covers public test frames on a loopback test network.
 
-Rick proposed the experiment. Codex implemented the research prototype and replayed the Rust fixture tests during PR review. The report gives the original transport run and its reproduction procedure.
+Rick proposed the experiment. Codex implemented the research prototype and replayed the Rust fixture tests during PR review. Review replay on 2026-12-01 used the committed fixtures. The report gives the original transport run and its reproduction procedure.
+
+## 2026-12-01 — Account for research fixtures in the repository checks
+
+At research revision `442a973`, the copyright checker identified 51 unheaded source files and the secret-exit checker found four unlisted declassifications. Codex traced one to the signing-intersection oracle and three to the structural timing probe. All four consume public test data. The treatment table identifies the values and how each fixture handles a marked result.
+
+**Ran.** At `48d6c75`, `python3 scripts/ci/check_copyright.py --selftest` passed across 425 files. Both `python3 scripts/ci/check_secret_exits.py --selftest` and the actual scan passed. This check accounts for fixture output and makes no timing claim.
