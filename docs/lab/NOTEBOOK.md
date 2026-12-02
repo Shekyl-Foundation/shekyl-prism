@@ -1319,6 +1319,14 @@ The self-test passed 60 named cases, including all seven historical regressions,
 
 **Additional re-run check, 2026-11-28 (Ran).** A synthetic repeat cleared one candidate and raised a new candidate on a different fixture. The new fixture needs its own follow-up. Two added cases check the exit status and the affected contrast, bringing the suite to 62 named cases. The runV2 replay is unchanged.
 
+### Follow-up, 2026-12-01 — P248 admission timing harness (G7-2)
+
+**Question and prediction.** Can the example measure key admission on every planned arm while preserving the three archived reducer intervals? A two-round v2 smoke should contain 88 cells.
+
+**Ran.** Dev base `7e3371a`, release build on an x86-64 Core i9-11950H. `python3 -B -S scripts/ci/g7_smoke.py` accounted for 156 split cells, 22 matched pairs and 88 v2 cells. A second `v2 2 29` with the complete 32,768-row pool from `1cc5d26` admitted every key. Its ten unmodified fixture admission intervals ranged from 96,257 to 98,635 ns, median 98,463.5 ns.
+
+**Derived.** Historical generic signing bases include composite-norm and adversarial reducer inputs. Admission uses its own five generic key HNFs and the corresponding key-generation reduced pairs. **Open.** The floor device has no new run or admission resolution. **Who.** Codex ported the research harness, checked the arm census and ran the development smoke.
+
 ## 2026-11-28 — The re-run keeps an open candidate
 
 **Question and expectation.** A re-run that flags the same contrast in the opposite direction was reported as not reproduced, and the gate cleared. The same held for one re-run process flagged by both tests. A refused input was also printing a partial process list. The exhaustive comparison covered three processes while a larger plan was accepted.
@@ -1462,11 +1470,3 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 **Derived.** The digest establishes which bytes PRISM carries. Cargo's resolved target establishes which file the signer dependency builds. The existing compiled-consumer checks continue to cover the register barrier on x86-64 and AArch64.
 
 **Who.** Rick designated shekyl-core as canonical on 2026-11-29. The PR introduced the copy at `04f0e43`. Codex reviewed the gate, implemented the target and push-range checks, and verified both. Copilot identified the missing notebook record.
-
-## 2026-12-01 — P248 admission timing harness (G7-2)
-
-**Question and prediction.** Can the example measure key admission on every planned arm while preserving the three archived reducer intervals? A two-round v2 smoke should contain 88 cells.
-
-**Ran.** Dev base `7e3371a`, release build on an x86-64 Core i9-11950H. `python3 -B -S scripts/ci/g7_smoke.py` accounted for 156 split cells, 22 matched pairs and 88 v2 cells. A second `v2 2 29` with the complete 32,768-row pool from `1cc5d26` admitted every key. Its ten unmodified fixture admission intervals ranged from 96,257 to 98,635 ns, median 98,463.5 ns.
-
-**Derived.** Historical generic signing bases include composite-norm and adversarial reducer inputs. Admission uses its own five generic key HNFs and the corresponding key-generation reduced pairs. **Open.** The floor device has no new run or admission resolution. **Who.** Codex ported the research harness, checked the arm census and ran the development smoke.
