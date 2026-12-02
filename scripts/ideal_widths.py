@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+# Copyright (c) 2025-2026, The Shekyl Foundation
+#
+# All rights reserved.
+# BSD-3-Clause
+"""Recompute SIGNER_SPEC §§2.2.4, 2.3 and 2.4.1 from the integer parameters.
+
+D1 checks the arithmetic consequences of W1–W4. D16 separates ordinary
+full products on accepted inputs from intentionally modular inverse products.
+"""
+import re
+from math import isqrt
+
+from int_vectors import WIDTHS as INTEGER_VECTOR_WIDTHS
+from stage2c_fixtures import SET_WIDTHS
+from stage2c_oracle import ROOT, signer_parameters
+
+WORD_BITS = 64
+GUARD_FACTOR = 256
+NORM_FACTOR = 4 * GUARD_FACTOR
+
+
+def ceil_root(n):
+    return 1 + isqrt(n - 1)
+
+
+def limbs(bits):
+    return (bits + WORD_BITS - 1) // WORD_BITS
+
+
+def widths(name):
+    exponent, prime, fixed_norm = signer_parameters(name)
+    norm_bits = (prime.bit_length() + 1) // 2 + 32
+    norm_limit = 1 << norm_bits
+    degree_bits = 2 * exponent - 5
+    degree_limit = 1 << degree_bits
+    signing_limit = norm_limit * degree_limit
+    root_prime = ceil_root(prime)
+    generic = 4 * signing_limit + prime // 2 + 1
+    guarded = 2 * GUARD_FACTOR * root_prime * (degree_limit + 3)
+    classes = [
+        (signing_limit, generic),
+        (norm_limit, 4 * norm_limit + prime // 2 + 1),
+        (degree_limit, 4 * degree_limit + prime // 2 + 1),
+        (fixed_norm + 1, 4 * fixed_norm + prime // (2 * fixed_norm) + 1),
+        (signing_limit, guarded),
+    ]
+    gram = max(9 * diagonal for _, diagonal in classes)
+    coordinate = max(4 * ceil_root(2 * norm * diagonal) for norm, diagonal in classes)
+    largest_norm = max(norm for norm, _ in classes)
+    constructor = max(max(8 * norm**2 + prime, 2 * norm * diagonal, diagonal**2)
+                      for norm, diagonal in classes)
+    narrow = limbs(max(gram, coordinate, largest_norm - 1).bit_length())
+    bits = WORD_BITS * narrow
+    radix = 1 << bits
+    multiply_back = radix * largest_norm  # exclusive limit as printed in §2.3
+    wide = limbs(max(constructor, multiply_back).bit_length())
+    c = ceil_root(NORM_FACTOR * root_prime * norm_limit)
+    guard = prime * (NORM_FACTOR * norm_limit)**2
+    membership = 32 * ((prime + 1) // 2 + 1) * c**2 * norm_limit
+    norm_form_bits = (2 * norm_limit - 1).bit_length()
+    carried_bits = (signing_limit - 1).bit_length()
+    intersection_bits = ((degree_limit - 1) * c).bit_length()
+    # q is odd, so each centred coefficient is at most (q-1)/2.
+    assert intersection_bits == c.bit_length() + degree_bits
+    assert max(degree_limit, signing_limit, (degree_limit - 1) * c) < radix
+    assert degree_limit <= radix // 4
+    assert max(guard, membership, (degree_limit - 1) * radix) < radix**2
+    # Exact integer comparison for the two tighter A4 and A8 bounds.
+    a4 = NORM_FACTOR * ceil_root(prime + 1) * norm_limit**2
+    a8 = ceil_root(4 * norm_limit**2 * (8 * norm_limit**2 + prime) *
+                   NORM_FACTOR * norm_limit // isqrt(prime) + 1)
+    assert a8 < a4 < guard
+    assert wide == 2 * narrow
+    admission = [narrow, wide, norm_bits, norm_form_bits, c.bit_length(),
+                 guard.bit_length(), membership.bit_length(), wide * WORD_BITS]
+    margins = [degree_bits, carried_bits, bits - carried_bits, intersection_bits,
+               bits - intersection_bits]
+    reduction = [generic.bit_length(), guarded.bit_length(), gram.bit_length(),
+                 coordinate.bit_length(), carried_bits, (narrow, bits),
+                 constructor.bit_length(), multiply_back.bit_length(), (wide, wide * WORD_BITS)]
+    intersection = [degree_bits, carried_bits, intersection_bits, bits,
+                    ((degree_limit - 1) * radix).bit_length(), wide * WORD_BITS]
+    return admission, margins, reduction, intersection
+
+
+def check_table(section, anchor, values, names):
+    """Require the named table, column identities, complete row count and every cell."""
+    start = section.index(anchor)
+    header = section.rindex("\n| |", 0, start)
+    lines = section[header:].strip().split("\n\n", 1)[0].splitlines()
+    assert re.findall(r"p\d+", lines[0]) == names, lines[0]
+    for line, row in zip(lines[2:], zip(*values, strict=True), strict=True):
+        cells = line.split("|")[2:-1]
+        for name, cell, expected in zip(names, cells, row, strict=True):
+            actual = tuple(map(int, re.findall(r"\d+", cell.replace(",", ""))))
+            want = expected if isinstance(expected, tuple) else (expected,)
+            assert actual == want, (name, line.split("|")[1], actual, want)
+
+
+def main():
+    if not __debug__:
+        raise SystemExit("width checks require assertions")
+    names = list(SET_WIDTHS)
+    results = [widths(name) for name in names]
+    spec = (ROOT / "docs/SIGNER_SPEC.md").read_text()
+    tables = ["| `W`, limbs", "| The carried norm: `B +", "| `M₀`, generic signing",
+              "| A Montgomery product before reduction"]
+    for table, values in zip(tables, zip(*results, strict=True), strict=True):
+        check_table(spec, table, values, names)
+    rust = (ROOT / "prism-ideal/src/lib.rs").read_text()
+    actual = re.findall(r"impl IdealSet<(\d+), (\d+)> for (P\d+) \{\}", rust)
+    expected = [(str(result[0][0]), str(result[0][1]), name.upper())
+                for name, result in zip(names, results, strict=True)]
+    assert actual == expected, (actual, expected)
+    general = INTEGER_VECTOR_WIDTHS[2:]  # one- and two-word primitive tests precede the signer widths
+    for name, (admission, _, _, _), capacity in zip(names, results, general, strict=True):
+        narrow, wide = admission[:2]
+        assert narrow == SET_WIDTHS[name] and wide <= capacity
+        print(f"{name}: coordinate {narrow} limbs, constructor {wide} limbs")
+
+
+if __name__ == "__main__":
+    main()

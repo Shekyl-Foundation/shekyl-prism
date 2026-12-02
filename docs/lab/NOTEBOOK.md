@@ -1348,6 +1348,14 @@ The self-test passed 60 named cases, including all seven historical regressions,
 
 **Additional re-run check, 2026-11-28 (Ran).** A synthetic repeat cleared one candidate and raised a new candidate on a different fixture. The new fixture needs its own follow-up. Two added cases check the exit status and the affected contrast, bringing the suite to 62 named cases. The runV2 replay is unchanged.
 
+### Follow-up, 2026-12-01 — P248 admission timing harness (G7-2)
+
+**Question and prediction.** Can the example measure key admission on every planned arm while preserving the three archived reducer intervals? A two-round v2 smoke should contain 88 cells.
+
+**Ran.** Dev base `7e3371a`, release build on an x86-64 Core i9-11950H. `python3 -B -S scripts/ci/g7_smoke.py` accounted for 156 split cells, 22 matched pairs and 88 v2 cells. A second `v2 2 29` with the complete 32,768-row pool from `1cc5d26` admitted every key. Its ten unmodified fixture admission intervals ranged from 96,257 to 98,635 ns, median 98,463.5 ns.
+
+**Derived.** Historical generic signing bases include composite-norm and adversarial reducer inputs. Admission uses its own five generic key HNFs and the corresponding key-generation reduced pairs. **Open.** The floor device has no new run or admission resolution. **Who.** Codex ported the research harness, checked the arm census and ran the development smoke.
+
 ## 2026-11-28 — The re-run keeps an open candidate
 
 **Question and expectation.** A re-run that flags the same contrast in the opposite direction was reported as not reproduced, and the gate cleared. The same held for one re-run process flagged by both tests. A refused input was also printing a partial process list. The exhaustive comparison covered three processes while a larger plan was accepted.
@@ -1472,6 +1480,14 @@ Every fixture still leaves input words on the stack; spill erasure is as open as
 
 Who. Rick ruled the name and relayed the brief and its amendments. The reviewing sessions wrote the brief. The coding agent (Claude Code, `claude-fable-5-2`) built this part; the session's advisor model's points on probing the terminal test before the text, on the units, and on the before-figures are in it.
 
+## 2026-12-01 — Recompute the five ideal widths (D1, D2, D16)
+
+**Question and prediction.** Do the five parameter files reproduce the magnitude and capacity tables in §§2.2.4, 2.3 and 2.4.1, including the corrected intersection coordinates?
+
+**Ran.** On dev base `7e3371a`, `python3 -B -S scripts/ideal_widths.py` gave 11/22, 14/28, 16/32, 21/42 and 27/54 limbs. Changing P248's loose membership row from 706 to 705 in memory failed the table comparison. `python3 -B -S scripts/exp64_words.py` checked 200,440 operand pairs including half ties and quotient-window boundaries.
+
+**Derived.** The multiply-back row counts the bits of an exclusive limit. At P500 the limit occupies one bit more than any product below it. The constructor type has the specified 42 limbs. **Open.** The W1–W4 reduction lemmas still require independent proof. Sampling W5 checks the word model. **Who.** Codex ported the research checks at `35c59c6` and compared the admission arithmetic with the 2026-11-28 review.
+
 ## 2026-12-01 — Verify the signer uses the canonical value barrier
 
 **Question and expectation.** After the canonical barrier moved to shekyl-core, would PRISM detect both a changed copy and a Cargo manifest that points its library at a different file? The three canonical files should match, and Cargo should select the audited source even though PRISM maintains its own package manifest.
@@ -1491,3 +1507,13 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 **Derived.** The digest establishes which bytes PRISM carries. Cargo's resolved target establishes which file the signer dependency builds. The existing compiled-consumer checks continue to cover the register barrier on x86-64 and AArch64.
 
 **Who.** Rick designated shekyl-core as canonical on 2026-11-29. The PR introduced the copy at `04f0e43`. Codex reviewed the gate, implemented the target and push-range checks, and verified both. Copilot identified the missing notebook record.
+
+## 2026-12-01 — Stage 3 norm-equation design round
+
+**Question and prediction.** Can the five-set model support a joint bound for key generation and repeated signing? Correlated blocks and a key-conditioned small-norm tail should remain explicit obligations.
+
+**Read.** Compared §1 items 20–26 and `git show 53e2eb4:research/qlapoti-redesign/REPORT.md` with the native decisions on dev at `7e3371a`. Section 3 records both model schedules and the cost denominator.
+
+**Derived.** Four contributions of at most 2⁻⁶⁶ would meet the invocation target by a union bound. **Open.** Independent design review, conditional probability bounds and native cost measurements. **Who.** Codex prepared the review draft.
+
+**Review check.** The pinned Qlapoti test at `87fad7d` checks the sum against 2^(t−1) for transformed witnesses. Section 3 now gives both cases explicitly. The pinned keygen retries translation with no outer cap. The Section 5 exporter permits up to 16 attempts. A one-call native budget requires a caller contract.

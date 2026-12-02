@@ -65,7 +65,7 @@ The exception permits one dependency-free `no_std` crate with a safe value/mask 
 
 ### The timing procedure (G7)
 
-This is the test procedure for timing evidence under G7. It replaces the paired-t contrast of `docs/benchmarks/stage2c/README.md` as the rule; that record stays as data. It was adopted after the review of 2026-11-27, which made three changes to the first draft: a persistent candidate fails the gate until it is explained; a pass must meet a stated largest resolution, measured in the same session; and a class of a fixed secret against random secrets is added. The harness and statistics extraction are on `research`. The verdict checker is `scripts/g7_verdict.py` (D15 of 2.5). [Rule as run](https://github.com/Shekyl-Foundation/shekyl-prism/blob/1cc5d2650cb017ddf2bab7587b404b58db05f8c8/research/g7-rtlf/RULE-v2.md) · [The run that set the resolutions](https://github.com/Shekyl-Foundation/shekyl-prism/blob/1cc5d2650cb017ddf2bab7587b404b58db05f8c8/research/g7-rtlf/REPORT-v2.md)
+This is the test procedure for timing evidence under G7. It replaces the paired-t contrast of `docs/benchmarks/stage2c/README.md` as the rule; that record stays as data. It was adopted after the review of 2026-11-27, which made three changes to the first draft: a persistent candidate fails the gate until it is explained; a pass must meet a stated largest resolution, measured in the same session; and a class of a fixed secret against random secrets is added. The P248 harness is the `prism-ideal` example `stage2c`. Statistics extraction and the archived campaign are on `research`. The verdict checker is `scripts/g7_verdict.py` (D15 of 2.5). [Rule as run](https://github.com/Shekyl-Foundation/shekyl-prism/blob/1cc5d2650cb017ddf2bab7587b404b58db05f8c8/research/g7-rtlf/RULE-v2.md) · [The run that set the resolutions](https://github.com/Shekyl-Foundation/shekyl-prism/blob/1cc5d2650cb017ddf2bab7587b404b58db05f8c8/research/g7-rtlf/REPORT-v2.md)
 
 **Timing is supporting evidence.** The primary evidence for G7 is structural: identical control-flow traces across the public corpus, the secret-dependent branch and address checks, the taint run, and the assembly scan of the release code. A timing result can add an objection or state a resolution. It cannot close G7, and a timing pass never stands in for a structural check that failed or was not run.
 
@@ -89,6 +89,7 @@ This is the test procedure for timing evidence under G7. It replaces the paired-
 | The reducer's constructor (`Basis::from_intersection`) and its drop | 0.25 µs |
 | The three Hermitian products | 0.25 µs |
 | The full path: that constructor and the reduction | 2.0 µs |
+| Key admission (`GuardedIdeal::admit`) and its drop | Open pending floor-device calibration |
 
 **Measured**: these were set on the floor device (a Raspberry Pi 4, Cortex-A72) at P248, generic class, three processes of 8,192 rounds, null arm clean in all three. The lowest injected level was detected every time, so they are upper bounds on what the instrument resolves. They are stated for that set, class and board only; another set, the guarded class or another board states its own before it can pass. The t-test never sets a resolution: it did not reach the control at these levels.
 
@@ -127,8 +128,8 @@ A fixture or key contrast that is a leak in any phase fails G7's timing. The con
 
 **What that run is not** (the review of 2026-11-28).
 
-- **It did not time admission.** The harness's first phase was called "admission" in the first version of this procedure. It times the reducer's constructor, which checks its own invariants. `GuardedIdeal::admit`, the eleven checks of 2.2.3, is never called by the harness. No timing evidence exists for A1 to A11, and a phase that times them is owed.
-- **Scope of the checker.** The pinned R reference computes the decile test and the research extractor supplies the other statistics. The checker consumes these records. It cannot establish that the plan preceded collection, the machine was quiet, the inputs shared a buffer, the launches were independent or the harness timed the specified operation. The runV2 replay is a historical observation. G7 timing citations await the admission harness in O46.
+- **Historical runV2.** The archived `adm` phase timed the reducer constructor and its drop. The example now names it `reducer_constructor`. Its separate `admission` phase times the eleven checks of 2.2.3 and drops the result. No floor-device admission measurement exists.
+- **Scope of the checker.** The pinned R reference computes the decile test and the research extractor supplies the other statistics. The checker consumes these records. It cannot establish that the plan preceded collection, the machine was quiet, the inputs shared a buffer, the launches were independent or the harness timed the specified operation. The runV2 replay is a historical observation. Admission timing citations await the authorized floor-device measurement in O46.
 - **A pass at `r` describes a session.** It is the observation that no planned contrast flagged while a constant delay of that size was detected in every process. It is not a bound excluding timing differences of size `r`, and three detections in three processes give little confidence about a fourth.
 - Replaced void processes are a selection. Their number is stated and capped before the run.
 
@@ -521,7 +522,7 @@ The budget below was written on 2026-11-21, before stages 2b to 2d were designed
 
 | Consumer | Code on `dev` | Width, limbs | The bound, and its standing |
 | --- | --- | --- | --- |
-| A norm, a coordinate, an entry of a normal form, a residue modulo `q` (2b, 2d) | `prism-ideal` | `W`: 11, 14, 16, 21, 27 | 2.2.4 and 2.4.1. Unproved: argued there, no checker (ledger O39) |
+| A norm, a coordinate, an entry of a normal form, a residue modulo `q` (2b, 2d) | `prism-ideal` | `W`: 11, 14, 16, 21, 27 | 2.2.4 and 2.4.1. Reviewed bounds and checked table arithmetic (D16, ledger O39) |
 | A product inside admission or the intersection (2b, 2d) | the same | `2W`: 22, 28, 32, 42, 54 | The same |
 | The normalized Gram form, a coordinate and the carried norm in the reduction (2c) | `prism-ideal`, module `reduce` | `W` | 2.3, W1 to W4. Unproved lemmas, argued there; their arithmetic is checked on research (`widths.py`) and the observed maxima measured (`bounds_ng.py`) |
 | The reducer's constructor: a numerator before the division by `T`, and the check of that division (2c) | the same | `2W` | 2.3. The same |
@@ -541,7 +542,7 @@ So **no code on `dev` uses the general width today.** The integer crate is gener
 | Q2 | **In use** | The norm is carried by the admitted ideal, by the intersection and by the reducer, and is never recovered from an index. Its second sentence, on a generator reduced modulo `N·O0`, is stage 3's and is not built |
 | Q3 | **Kept as a test oracle.** Superseded on the signing path, 2026-11-28 | The eight-generator sum is what `guarded_intersections_match_the_coprime_lattice_sum` computes in unbounded integers to check the guarded intersection. On the signing path a normal form at the modulus `2·N₁·N₂` would need 31 to 80 limbs, and the formula needs coprime norms where 2.4.1 needs only a unit |
 | Q4 | **In use**, and moved: it is tested by admission (2.2.3, A2), at generation and at import, not first at stage 5 | The bound itself, `B = ⌈L/2⌉ + 32`, is still the provisional rule of "the secret norm" below. How often key generation meets it is measured only on simulated ideals (2.3), and it is ruled at stage 5 against real key generation |
-| Q5 | **Open** (ledger O33). Stated, not reviewed | 2.3 states the largest intermediate as a formula for the exact step and for exp64, with lemmas W1 to W5. W1 to W4 are unproved; W5 and the arithmetic to the widths are checked on research (D1 to D3 of 2.5) |
+| Q5 | **Open** (ledger O33). Stated, not reviewed | 2.3 states the largest intermediate as a formula for the exact step and for exp64, with lemmas W1 to W5. W1 to W4 are unproved; W5 is sampled and the arithmetic to the widths is checked in CI (D1 and D2 of 2.5) |
 
 ##### What the reference reaches (Ran)
 
@@ -998,10 +999,10 @@ The layer has two widths for each set, both public and fixed by the type `IdealS
 | A loose bound on a dividend of the membership test, never attained (see below), bits | 706 | 893 | 1,036 | 1,342 | 1,751 |
 | Width of `2W` limbs, bits | 1,408 | 1,792 | 2,048 | 2,688 | 3,456 |
 
-**What the coordinate width must hold beyond admission (the two bounds are Unproved, argued here; the arithmetic from them to the margins is Checked on dev: `geometry::tests::the_widths_hold_the_carried_norm_and_the_intersection`).** Two values of 2.4.1 are products with the challenge degree `q`, which has exactly `2e − 5` bits, and are held in `W` limbs:
+**What the coordinate width must hold beyond admission (the bounds were reviewed under O39; D16 checks the table arithmetic, including the margins also tested by `geometry::tests::the_widths_hold_the_carried_norm_and_the_intersection`).** Two values of 2.4.1 are products with the challenge degree `q`, which has exactly `2e − 5` bits, and are held in `W` limbs:
 
 - the carried norm `T = N·q`, below `2^(B + 2e − 5)`;
-- a coordinate of the intersection, at most `c·(q + 1)` in magnitude (`first = q·v`; `second = u + γ·v`, with each component of `γ` at most `q/2` in magnitude and two products added to a coordinate of `u`), so below `2^(bl(c) + 2e − 5)`, with `c` the coordinate bound of the table above.
+- a coordinate of the intersection, at most `c·q` in magnitude (`first = q·v`; `second = u + γ·v`, with each component of `γ` at most `(q − 1)/2` in magnitude since `q` is odd and two products added to a coordinate of `u`), so below `2^(bl(c) + 2e − 5)`, with `c` the coordinate bound of the table above.
 
 | | `p248` | `p324` | `p376` | `p500` | `p664` |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -1013,7 +1014,7 @@ The layer has two widths for each set, both public and fixed by the type `IdealS
 
 The test computes both sums from the code's constants at each set and asserts these margins. It does not show that a coordinate is below `c` or that the two values are below their bounds: the first is the table's row above, under ledger O39, and the second is the sentence above. It bounds the inputs of the reduction; the reduction's own intermediates are 2.3's (W1 to W4). The modular arithmetic of 2.4.1 needs `q < 2^(64·W − 2)`, that is `2e − 5 ≤ 64·W − 2`; the same test asserts it, and the margin is at least 211 bits.
 
-**Which product is largest (Unproved; reviewed, and corrected 2026-11-28).** The first version of this paragraph said the largest ordinary product is in A4. It is not: it is A11's own comparison, `p·(1024·N)²`, the guard row of the table.
+**Which product is largest (reviewed and corrected 2026-11-28; arithmetic checked by D16).** The first version of this paragraph said the largest ordinary product is in A4. It is not: it is A11's own comparison, `p·(1024·N)²`, the guard row of the table.
 
 - *A4.* For numerator vectors `X` and `Y`, `|det(X, Y)| ≤ √(N4(X)·N4(Y)/p)`. `N4(H·u) = (p+1)·N4(u)/4`, and a rotation keeps `N4`. With `N4 ≤ 1024·√p·N` for both vectors and `|d| = 2N`, a dividend of A4's membership test is at most `1024·√(p+1)·N²`: 452, 563, 650, 833 and 1,079 bits at the five sets.
 - *A8.* Here one vector is a column of the normal form, which the guard does not bound: its `N4` can reach `8N² + p`. The same inequality gives a dividend of at most `2N·√((8N² + p)·1024·N/√p)`: 340, 414, 472, 594 and 758 bits. That is below A4's bound.
@@ -1025,7 +1026,7 @@ So capacity is settled by an upper bound: every ordinary product on an admitted 
 
 **What the bound is for.** The bound covers an input that passes. An input that does not pass needs none: a product that does not fit sets the overflow mark, and a marked verdict is a refusal. The only reduction modulo a power of two in admission is the multiplication by the inverse of `N²`, and its result is multiplied back and compared at full width. So no overflow can turn a refusal into an admission, and by the table none can turn an admission into a refusal.
 
-The row "largest product" was 2.3's sentence "these bounds fit the double width at every set" until 2026-11-28. That sentence had no source: the research report it was linked to states that it proves no bound inside `admit` or `intersection`. The derivation above is offered in its place and is **Unproved**: nobody has reviewed it and no script computes it (D16 of 2.5; ledger O39). If it is wrong for some valid key, admission refuses that key. The mark makes that fail closed, so it is not a wrong signature, but it is a valid key the signer will not use and a refusal that depends on the key. The ideal layer does not leave prototype status until this is proved with a checker on `dev`, or refuted.
+The row "largest product" was 2.3's sentence "these bounds fit the double width at every set" until 2026-11-28. That sentence had no source: the research report it was linked to states that it proves no bound inside `admit` or `intersection`. Two reviewers derived the capacity bound on 2026-11-28 (O39). D16 recomputes its arithmetic on all five sets. Actual maxima on keys remain unknown.
 
 #### 2.2.5 What is secret
 
@@ -1247,7 +1248,7 @@ The constructor refuses, by the mark, a start whose `A` or `C` exceeds its class
 
 The magnitudes are signed, and the sign is held beside the limbs (2.1.3), so a magnitude needs no bit for it. The narrowest margin is 32 bits, the Gram form at `p664`.
 
-The figures of this table were recomputed for this section from `prism-vectors/data/signer/<set>.txt` and agree with `research/stage2c-design-notes/results/widths.txt` (checker `widths.py`, which also asserts that `2W` limbs are fewer than the general `LIMBS` of 2.1.2). On `dev` the widths are literals (`IdealSet`, `scripts/stage2c_fixtures.py`, `scripts/int_vectors.py`) and nothing derives them: `widths.py` and `check_exp64_words.py` are on part D's list.
+The figures of this table were recomputed for this section from `prism-vectors/data/signer/<set>.txt` and agree with `research/stage2c-design-notes/results/widths.txt` (checker `widths.py`, which also asserts that `2W` limbs are fewer than the general `LIMBS` of 2.1.2). D1 checks these table entries and the Rust widths. At P500 the exclusive multiply-back limit itself needs 2,625 bits. A product strictly below it needs at most 2,624. The table uses the former convention at every set.
 
 **What this does to an overflow.** For a start the constructor accepts, W1 to W5 say no mark is set by the reduction. W1 to W4 are unproved and not reviewed, so O33 stays open and the exits keep their present treatment (2.1.3). The older paragraph on the exact step's `3M` bound, above, concerns the oracle's unbounded integers and is not what the widths rest on.
 
@@ -1304,7 +1305,7 @@ The Gaussian determinant of the result is `−q·det(u, v)`, of squared magnitud
 
 The primality predicate is the verifier's, a probable-prime test. The multiply-back certifies that the value used is an inverse of `ρ(v)·conj(ρ(v))`; it is not a test of primality, and a composite `q` can pass it (the residue 1 does, in any modulus). (Corrected 2026-11-28: this said a composite `q` would fail it.) What it gives is soundness of the construction for whatever `q` was accepted: the theorem needs a unit, and a verified inverse is one. What is proved unreachable is narrower, and its two hypotheses are carried forward to the signing boundary: **for a prime `q` and a root that is a root**, neither secret failure can happen on an admitted key. For a probable prime that is not prime, or a wrong root, a marked result and a refused signature are possible, and the refusal is observable. Stage 5 states which of the two it assumes of `q`.
 
-**Arithmetic and widths (Unproved).** The residues are computed in Montgomery form modulo the public `q`, with `R = 2^(64W)`. All values are of the secret type and the modulus is public.
+**Arithmetic and widths (reviewed; arithmetic checked by D16).** The residues are computed in Montgomery form modulo the public `q`, with `R = 2^(64W)`. All values are of the secret type and the modulus is public.
 
 | | `p248` | `p324` | `p376` | `p500` | `p664` |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -1315,7 +1316,7 @@ The primality predicate is the verifier's, a probable-prime test. The multiply-b
 | A Montgomery product before reduction: below `q·R`, bits | 1,195 | 1,539 | 1,771 | 2,339 | 3,051 |
 | Width of `2W` limbs, bits | 1,408 | 1,792 | 2,048 | 2,688 | 3,456 |
 
-`q < R/4` at every set, which the one conditional correction after a Montgomery reduction needs. A coordinate of the key is folded into a residue bit by bit, so it may have either sign and any length up to `W` limbs. The research report states that it proved no bound inside the function. The rows above are offered as that bound and are **Unproved**, under the same condition as 2.2.4's (D16 of 2.5; ledger O39).
+`q < R/4` at every set, which the one conditional correction after a Montgomery reduction needs. A coordinate of the key is folded into a residue bit by bit, so it may have either sign and any length up to `W` limbs. The research report states that it proved no bound inside the function. O39 records the subsequent review. D16 checks these rows from the parameter files.
 
 **Tests.**
 
@@ -1378,8 +1379,8 @@ Most of these scripts need a Sage environment (Sage, cypari2, gmpy2, sympy), and
 
 | # | Supports | Bring (path on `research`, commit) | Depends on | On `dev` today |
 | --- | --- | --- | --- | --- |
-| D1 | 2.3 widths: `W = 11, 14, 16, 21, 27` and `2W` from `M₀`, `9·M₀`, the coordinate bound, the constructor's numerators and the division check | `stage2c-design-notes/widths.py` @`35c59c6` | Standard library | Literals only (`IdealSet`, `stage2c_fixtures.py`, `int_vectors.py`) |
-| D2 | 2.3 W5, the word-level bounds of the shared division, on 200,440 operand pairs | `stage2c-design-notes/check_exp64_words.py` @`35c59c6` | Standard library | Part: `test_exp64_window_is_half_up`, `test_exp64_large_quotient_progress` |
+| D1 | 2.3 widths: `W = 11, 14, 16, 21, 27` and `2W` from `M₀`, `9·M₀`, the coordinate bound, the constructor's numerators and the division check | `stage2c-design-notes/widths.py` @`35c59c6` | Standard library | `scripts/ideal_widths.py` compares the derived widths with the specification and Rust types in CI |
+| D2 | 2.3 W5, the word-level bounds of the shared division, on 200,440 operand pairs | `stage2c-design-notes/check_exp64_words.py` @`35c59c6` | Standard library | `scripts/exp64_words.py` checks the shared-division word model in CI, alongside the Rust quotient tests |
 | D3 | 2.3 W1 to W4: the statement, and the check of every observed category against its factor of `M₀` | `normalized-gram/REPORT.md` section 4, `bounds_ng.py`, `ngram.py` @`35c59c6` (a directory the specification did not cite before 2026-11-28) | gmpy2, `q5common.py`, `results/gen_p*.json` | No |
 | D4 | 2.3 schedule: the 8,758 cells, depth 14, `g ≥ 1`, the largest potential, the main ratio and every band ratio down to `2⁻⁸` | `tighter-progress-certificate/results/cert_2685.txt` @`df92507` (data) and `certificate-review/cellcheck.py` @`c9a92cd` | gmpy2. The command for the `2⁻¹⁰`, `2⁻⁹` and `2⁻⁸` bands is not recorded and must be reconstructed | Its outputs, as the literals `BANDS`, `MAIN_RATIO`, `MAX_POTENTIAL` |
 | D5 | 2.3 schedule: at most four further swaps from every state with `λ ≥ 2⁻⁹` | `certificate-review/tailcert.c`, `results/tail_s*.txt` @`c9a92cd` | A C compiler with `-frounding-math`. Three of the runs' command lines are recorded; the rest are named only by their result files | The literals `TAIL_THRESHOLD`, `TAIL_SLOTS` |
@@ -1392,13 +1393,13 @@ Most of these scripts need a Sage environment (Sage, cypari2, gmpy2, sympy), and
 | D12 | 2.4.1: the theorem checked exhaustively at toy primes and on a medium sweep, and the corpus regenerated | `signing-intersection-oracle/oracle.py`, `toy.py`, `medium.py`, `gen_corpus.py`, `make_fixtures.py`, `check.py`, `check_fixtures.py`, `rust_harness/sio_dump.rs` @`0a696a4` | Sage, PARI, the harness binary built on `dev` | The corpus itself, and the Rust replays. No independent generator |
 | D13 | 2.4.1: the second corpus, generated by the oracle alone; composite norms; comaximal against coprime | `signing-intersection-oracle/followup/common.py`, `gen_oracle_fixtures.py`, `confirm_oracle_fixtures.py`, `composite_sweep.py`, `shared_factor_toy.py` @`0a696a4`. No command line is recorded | `../oracle.py`, Sage | The corpus itself; one hand case (`comaximal_ideals_can_have_equal_norms`) |
 | D14 | 2.4.1: the corpora's checksums and the definition of their columns | `signing-intersection-oracle/fixtures/MANIFEST.txt`, `followup/fixtures_oracle/README.md` @`0a696a4` | — | No |
-| D15 | Section 0, the timing procedure: the harness, the key pool and its generator, the verdict script, the pinned RTLF reference and the run that set the largest resolutions | `g7-rtlf/RULE-v2.md`, `v2/harness-v2.patch`, `v2/genpool.py`, `v2/keypool_p248.txt.xz`, `v2/extract_v2.py`, `v2/verdict_v2.py`, `rtlf_batch.R`, `pin.txt`, `v2/results/runV2/` at the tip | R with the pinned RTLF; the harness is a patch against `dev` at `470d537` and must be rebased | `scripts/g7_verdict.py`, its CI self-test and `scripts/g7_replay_runv2.py` implement the verdict and replay. The admission harness is open (O46). `docs/benchmarks/stage2c/` holds the earlier paired-t record |
+| D15 | Section 0, the timing procedure: the harness, the key pool and its generator, the verdict script, the pinned RTLF reference and the run that set the largest resolutions | `g7-rtlf/RULE-v2.md`, `v2/harness-v2.patch`, `v2/genpool.py`, `v2/keypool_p248.txt.xz`, `v2/extract_v2.py`, `v2/verdict_v2.py`, `rtlf_batch.R`, `pin.txt`, `v2/results/runV2/` at the tip | R with the pinned RTLF; research retains the original instrument and pool | `scripts/g7_verdict.py`, its CI self-test and `scripts/g7_replay_runv2.py` implement the verdict and replay. The `prism-ideal` example runs split, matched and v2. CI checks cell coverage, including admission. O46 tracks calibration. `docs/benchmarks/stage2c/` holds the earlier paired-t record |
 
-**New, written or brought by part D** (D16 to D18 exist nowhere; D24 exists outside the repository):
+**New, written or brought by part D** (D17 and D18 remain to be written; D24 exists outside the repository):
 
 | # | Supports | What to write |
 | --- | --- | --- |
-| D16 | 2.2.4 and 2.4.1: the tables of admission's and the intersection's widths | A script that recomputes both tables from the parameter files and asserts each row below its width |
+| D16 | 2.2.4 and 2.4.1: the tables of admission's and the intersection's widths | `scripts/ideal_widths.py` recomputes the tables and checks ordinary product and Montgomery capacities in CI |
 | D17 | 2.2.3: the "what would pass" column | A model of the eleven checks at toy primes that confirms each example fails its one check and no other |
 | D18 | 2.3: the `2⁻⁹` form of the boundary inequality of D7 | The inequality restated and checked at the split the table uses |
 | D24 | 2.2 to 2.4: the statements the review of 2026-11-28 derived | The review's own script, brought to `dev` as a separate review script and not merged with the generators it checks (Rick, 2026-11-28). A label moves to *checked on dev* only where the script reproduces the statement |
@@ -1414,3 +1415,92 @@ Most of these scripts need a Sage environment (Sage, cypari2, gmpy2, sympy), and
 | D23 | Section 0: the barrier's build matrix and timing maxima; the stage 3 cost model | `ct-barrier-policy/` and `qlapoti-redesign/` @`53e2eb4` |
 
 Several of these directories read files from research directories that no section cites: `lagrange-tour-bound` (`certify.py`), `rust-lagrange-ct` (vectors), `fixed-schedule-norm-equation` and `keygen-precompute`. Part D follows each import.
+
+## 3. Norm equation design for review (O29)
+
+The input is the reduced ideal and its norm form from §2.4.3. An invocation
+must accept both parities of its norm. A successful output supplies the
+equivalent ideals and the endomorphism data for the translation, with the
+square-root-chain theta postcondition (odd `d1`). For selected exponent
+`t` and a secret bit `b` equal to one for a transformed output and zero
+otherwise, require `Norm(I₁) + Norm(I₂) = 2^(t − b)`. Stage 4 receives
+the corresponding `t − b` chain length under a mask.
+[Pinned witness test](https://github.com/mariascrs/PRISM_v2/blob/87fad7da5f12f79112521677f4f5530672afe9ba/src/quaternion/ref/generic/test/qlapoti.c#L764-L769)
+Stage 4 must consume both cases on one public
+schedule. Native schedules use exponent `e`. The test-only reference replay
+uses `e − 2`.
+
+### 3.1 Fixed work and failure accounting
+
+Use the two-stage Qlapoti search of the experiment. Draw a public count of
+generators, compact valid generators obliviously, and visit the same public
+block of prime multipliers for each retained generator. Sieve all slots
+before compacting survivors into the fixed expensive-stage capacity. Each
+expensive slot performs stripping, primality testing, Cornacchia and the
+theta check. Mask dummy slots and select the first valid witness. Capacity,
+iteration bounds and memory addresses depend only on the parameter set.
+Candidate coordinates, occupancy, parity, success position and the
+transformation bit stay secret. Keep intermediates in owned, zeroizing secret
+types. Exhaustion returns one failure after the complete schedule.
+
+For review, allocate four disjoint first-failure events per invocation. Give
+each an upper bound of 2⁻⁶⁶. Their sum is 2⁻⁶⁴. The figures are proposed
+obligations. The experiment did not establish them.
+
+| First failed condition | Evidence needed at each set |
+| --- | --- |
+| Input falls outside the supported small-norm envelope | Bound the mass under key generation and the distribution induced by signing with an accepted key. An entire key class can lie outside the envelope. |
+| The generator pool supplies too few usable generators | Lower-bound conditional generator validity, including composite even norms with small factors, and bound the tail at the chosen draw cap. |
+| No eligible witness among the multiplier blocks | Bound joint failure under a shared ideal and within-generator correlations. Include the theta mask and primality-test error in the analysis. |
+| A witness is lost to compaction or an arithmetic iteration cap | Bound survivor overflow and truncation, including nearest-plane and Cornacchia bounds. Prove that every returned witness satisfies the algebraic postconditions. |
+
+Write `K` and `S` for the public maxima of norm-equation invocations per
+key generation and per signature, including retries. For one key generation
+and `m` signatures the contribution is at most
+`min(1, (K + m·S)·2⁻⁶⁴)` if each invocation satisfies the bound conditional
+on the allowed history. With one translation each and no retries, one
+key/sign pair therefore costs at most 2⁻⁶³ in the budget. The pinned key generator may call the
+translation once per attempt in an uncapped loop. The Section 5 exporter
+allows at most 16 translation attempts per signature, each with one
+norm-equation call. Its 64 sampling draws precede translation. A native
+design using one invocation for each operation would need a public cap
+and a defined exhaustion outcome at its caller.
+[Pinned key generation](https://github.com/mariascrs/PRISM_v2/blob/87fad7da5f12f79112521677f4f5530672afe9ba/src/signature/ref/lvlx/keygen.c#L29-L41)
+· [Section 5 exporter](../scripts/c/export_s5_vectors.c#L429-L442)
+
+Other keygen and
+signer failure sources require their own allocation. If a proof instead
+excludes a set of bad keys of mass δ, charge δ once per generated key, then
+apply the conditional bounds on the remaining keys. Measure repeated
+signatures on the same keys and adversarially selected supported messages.
+A marginal fit on independent ideals cannot certify these conditional tails.
+
+### 3.2 Cost and review gate
+
+Modelled work is in millions of the experiment's units. Factors use the
+mean reference work at `e − 2` for that set. The 99.9% schedule gives a cost
+comparison. The 2⁻⁶⁴ schedule is the starting point for sizing and must be
+recomputed against the joint allocation above.
+
+| Set | Work, 99.9% | Factor | Work, 2⁻⁶⁴ | Factor | Multiplier slots | Expensive slots |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| P248 | 3.5 | 11.1 | 20.2 | 64.5 | 12,544 | 3,229 |
+| P324 | 5.1 | 10.0 | 29.3 | 57.5 | 16,288 | 4,152 |
+| P376 | 25.4 | 34.6 | 145 | 198 | 91,392 | 18,994 |
+| P500 | 19.5 | 15.5 | 112 | 88.6 | 53,312 | 12,400 |
+| P664 | 24.2 | 11.4 | 139 | 65.4 | 51,648 | 12,325 |
+
+At P500 the model draws 28,538 generators for 833 blocks of 64 multipliers.
+The pinned reference uses a 20,000-multiple bound with up to 20 times that
+many passes and uncapped inner searches (§1 item 26). Compare observed
+reference work at its three sets, and report extrapolations at P324 and
+P664 separately. The odd-norm Qlapoty comparison excludes stuck first
+loops. Its adoption requires a bounded equivalence map for every accepted
+input. [Five-set model and assumptions](https://github.com/Shekyl-Foundation/shekyl-prism/blob/53e2eb4fdd772ff8a53708ba60314c3dabea9d05/research/qlapoti-redesign/REPORT.md)
+
+Independent review must check the input distribution, witness contract,
+invocation counts, cap allocation and model assumptions before implementation.
+O29 remains open for justified distributional bounds and measured work on
+all five sets. Subsequent implementation evidence must include both parities,
+transformed outputs, exhaustion, cross-set native verification and pinned
+byte replay.
