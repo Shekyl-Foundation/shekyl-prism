@@ -73,6 +73,11 @@ def encode_basis(values, width):
     """Encode nine signed inputs the way `scripts/ci/stage2c/probe.rs` reads them."""
     if len(values) != BASIS_INPUTS:
         raise ValueError(f"a basis input has {BASIS_INPUTS} integers, not {len(values)}")
+    return encode_scalars(values, width)
+
+
+def encode_scalars(values, width):
+    """Fixed-width signed-magnitude scalars for the native probe."""
     limb_width = width * LIMB_BYTES
     encoded = bytearray()
     for value in values:

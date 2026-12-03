@@ -1316,7 +1316,7 @@ The primality predicate is the verifier's, a probable-prime test. The multiply-b
 | A Montgomery product before reduction: below `q·R`, bits | 1,195 | 1,539 | 1,771 | 2,339 | 3,051 |
 | Width of `2W` limbs, bits | 1,408 | 1,792 | 2,048 | 2,688 | 3,456 |
 
-`q < R/4` at every set, which the one conditional correction after a Montgomery reduction needs. A coordinate of the key is folded into a residue bit by bit, so it may have either sign and any length up to `W` limbs. The research report states that it proved no bound inside the function. O39 records the subsequent review. D16 checks these rows from the parameter files.
+`q < R/4` at every set, which the one conditional correction after a Montgomery reduction needs. A coordinate of the key is folded into a residue bit by bit, so it may have either sign and any length up to `W` limbs. The loop reads each magnitude bit by public index, then applies the sign after the fold. The common secret zero predicate uses the audited register barrier. The release taint probe marks the admitted key after admission, runs the real intersection and checks the compiled path at every set on x86-64 (O49). The research report states that it proved no bound inside the function. O39 records the subsequent review. D16 checks these rows from the parameter files.
 
 **Tests.**
 

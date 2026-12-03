@@ -13,7 +13,8 @@
 #![forbid(unsafe_code)]
 // The reducer is the library's: the probe links `prism-ideal` and measures
 // the code a signer would link.
-use prism_ideal::reduce as reducer;
+use prism_field::ParameterSet;
+use prism_ideal::{reduce as reducer, GenericHnf, GuardedIdeal};
 
 #[cfg(stage2c_set = "p248")]
 use prism_field::P248 as Selected;
@@ -62,6 +63,7 @@ const _: () = assert!(CANARY_BYTES % LIMB_BYTES == 0);
 const _: () = assert!(CANARY_BYTES < INPUT_STRIDE);
 
 type Scalar = SecretInt<LIMBS>;
+type Key = GuardedIdeal<Selected, LIMBS, { 2 * LIMBS }>;
 
 #[inline(never)]
 fn shift_probe(input: u64, count: u64) {
@@ -141,15 +143,21 @@ fn probe_end() {
 // Memcheck's external monitor marks the actual buffer undefined before the
 // consumer reads it. The probe exchanges only its address, length and an ack.
 fn prepare(bytes: &mut [u8], resume: Option<&Path>) {
+    taint(bytes.as_ptr(), bytes.len(), resume);
+    black_box(bytes);
+}
+
+// Each subject stays in place across the debugger handshake. Only its
+// shadow bits are changed, so no mutable reference to the key is needed.
+fn taint<T>(address: *const T, length: usize, resume: Option<&Path>) {
     if let Some(resume) = resume {
-        println!("{:p} {}", bytes.as_ptr(), bytes.len());
+        println!("{address:p} {length}");
         io::stdout().flush().unwrap();
         // Stay schedulable so vgdb can deliver its monitor command without
         // ptrace privileges. The parent creates this file after marking.
         while !resume.exists() {
             std::thread::sleep(Duration::from_millis(1));
         }
-        black_box(bytes);
     }
 }
 
@@ -158,6 +166,8 @@ fn print_instruments() {
     println!("guard {STACK_GUARD_BYTES}");
     println!("canary {CANARY_BYTES}");
     println!("stride {INPUT_STRIDE}");
+    println!("key {}", std::mem::size_of::<Key>());
+    println!("scalar {}", Selected::S_LEN);
 }
 
 struct BasisFile {
@@ -221,6 +231,43 @@ fn run_reduce(args: &[String]) {
     reducer_probe(&basis.encoded, basis.class, &bounds);
 }
 
+fn run_intersection(args: &[String]) {
+    assert!(
+        args.len() == 2 || args.len() == 3,
+        "expected intersection FILE [RESUME]"
+    );
+    let bytes = std::fs::read(&args[1]).unwrap();
+    let stride = LIMBS * LIMB_BYTES + SIGN_BYTES;
+    // The first eleven values describe the key. The last two are the
+    // challenge root, followed by the public scalar at its on-wire width.
+    const ROOT_COMPONENTS: usize = 2;
+    let (coordinates, challenge) = bytes.split_at((BASIS_INPUTS + 2 * ROOT_COMPONENTS) * stride);
+    assert_eq!(challenge.len(), Selected::S_LEN);
+    let mut values = coordinates.chunks_exact(stride).map(read_scalar);
+    let norm = values.next().unwrap();
+    let hnf =
+        GenericHnf::from_norm_and_root(&norm, &[values.next().unwrap(), values.next().unwrap()]);
+    let key = Key::admit(
+        norm,
+        hnf.columns(),
+        std::array::from_fn(|_| values.next().unwrap()),
+        std::array::from_fn(|_| values.next().unwrap()),
+    )
+    .expect("the fixture passed admission");
+    let root = [values.next().unwrap(), values.next().unwrap()];
+    // Admission has one deliberate declassification. Mark the admitted
+    // object after that exit, so every later branch is checked normally.
+    taint(
+        std::ptr::from_ref(&key),
+        std::mem::size_of_val(&key),
+        args.get(2).map(Path::new),
+    );
+    let result = black_box(&key)
+        .intersection(black_box(challenge), black_box(&root))
+        .expect("fixture has a valid public challenge");
+    black_box(result);
+}
+
 fn run_retain(args: &[String], canary: bool) {
     assert_eq!(args.len(), 3, "expected {} FILE CLASS", args[0]);
     let basis = read_basis(&args[1], &args[2], 1);
@@ -250,7 +297,9 @@ fn run_profile(args: &[String]) {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        panic!("expected constants, control, probe, reduce, stack, canary, or profile");
+        panic!(
+            "expected constants, control, probe, reduce, intersection, stack, canary, or profile"
+        );
     }
     match args[0].as_str() {
         "constants" => {
@@ -259,6 +308,7 @@ fn main() {
         }
         "control" | "probe" => run_shift(&args),
         "reduce" => run_reduce(&args),
+        "intersection" => run_intersection(&args),
         "stack" => run_retain(&args, false),
         "canary" => run_retain(&args, true),
         "profile" => run_profile(&args),

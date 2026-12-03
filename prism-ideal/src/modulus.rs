@@ -72,14 +72,9 @@ impl<const W: usize, const D: usize> Modulus<W, D> {
     pub(crate) fn encode(&self, x: &Scalar<W>) -> Scalar<W> {
         // Encoded coordinates can be wider than q. Fold all W limbs before REDC.
         let mut r = Scalar::zero();
-        let magnitude = x.abs();
-        for bit in (0..(W * 64) as u32).rev() {
+        for bit in (0..W * u64::BITS as usize).rev() {
             r = self.add(&r, &r);
-            r = Scalar::select(
-                &r,
-                &self.add(&r, &Scalar::one()),
-                &magnitude.shr(bit).is_odd(),
-            );
+            r = Scalar::select(&r, &self.add(&r, &Scalar::one()), &x.magnitude_bit(bit));
         }
         let r = Scalar::select(&r, &self.sub(&Scalar::zero(), &r), &x.is_negative());
         self.mul(&r, &self.r2)

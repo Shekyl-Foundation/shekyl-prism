@@ -17,7 +17,7 @@
 use core::fmt;
 use core::ops::{Deref, DerefMut};
 
-use prism_ct_barrier::mask_from_bit;
+use prism_ct_barrier::{mask_from_bit, value_barrier_u64};
 use zeroize::Zeroize;
 
 use crate::error::SecretError;
@@ -29,7 +29,10 @@ mod steps;
 
 /// 1 when the limb is zero, else 0, without a branch.
 fn is_zero(limb: u64) -> u8 {
-    (((limb | limb.wrapping_neg()) >> 63) as u8) ^ 1
+    // Keep the unsigned zero test opaque before LLVM can fuse it with
+    // a consumer's sign normalization or mask into a branch.
+    let sign = value_barrier_u64(limb | limb.wrapping_neg());
+    ((sign >> (u64::BITS - 1)) as u8) ^ 1
 }
 
 /// Writes `if_set` to `out` when `bit` is 1 and `if_clear` when it is 0,

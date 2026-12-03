@@ -79,6 +79,17 @@ impl<const N: usize> SecretInt<N> {
         }
     }
 
+    /// The magnitude bit at a public index. Bits above the width are zero.
+    /// The result carries the input's overflow mark.
+    pub fn magnitude_bit(&self, index: usize) -> SecretBit {
+        let limb_bits = u64::BITS as usize;
+        let limb = self.limbs.get(index / limb_bits).copied().unwrap_or(0);
+        SecretBit {
+            bit: ((limb >> (index % limb_bits)) & 1) as u8,
+            overflowed: self.overflowed,
+        }
+    }
+
     /// Whether the low public number of bits (0 through 64) are all zero.
     pub fn low_bits_zero(&self, bits: u32) -> SecretBit {
         assert!(bits <= 64);

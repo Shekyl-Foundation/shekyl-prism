@@ -1488,3 +1488,9 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 **Derived.** Four contributions of at most 2⁻⁶⁶ would meet the invocation target by a union bound. **Open.** Independent design review, conditional probability bounds and native cost measurements. **Who.** Codex prepared the review draft.
 
 **Review check.** The pinned Qlapoti test at `87fad7d` checks the sum against 2^(t−1) for transformed witnesses. Section 3 now gives both cases explicitly. The pinned keygen retries translation with no outer cap. The Section 5 exporter permits up to 16 attempts. A one-call native budget requires a caller contract.
+
+## 2026-12-03 — Keep Montgomery encoding independent of coordinate length
+
+The structural timing report recorded a conditional branch in x86-64 P248 sign normalization during Montgomery encoding. The encoder needs a bit of the magnitude at each public index. Read that bit directly and retain the input's mark. The sign is used once, after folding all limbs. Use the audited value barrier in the integer zero predicate so that other users of sign normalization also receive an opaque zero result.
+
+The release probe taints the admitted key after the single admission exit. It confirms those shadow bits before calling the real signing intersection with each of the six committed fixtures per set. Its control must flag a known branch. The probe did not reproduce the original branch in its pre-fix build. The structural timing report records the compiler context in which the branch appeared.

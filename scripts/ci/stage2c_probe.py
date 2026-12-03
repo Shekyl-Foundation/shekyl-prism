@@ -23,7 +23,7 @@ from stage2c_fixtures import LIMB_BYTES
 
 PROBE_SOURCE = Path(__file__).resolve().parent / "stage2c" / "probe.rs"
 ARCH = platform.machine()
-INSTRUMENT_KEYS = ("paint", "guard", "canary", "stride")
+INSTRUMENT_KEYS = ("paint", "guard", "canary", "stride", "key", "scalar")
 
 
 def run(*args):
@@ -110,4 +110,6 @@ def instrument_constants(binary):
         raise ValueError(f"canary length {values['canary']} is not a run of limbs")
     if values["stride"] <= values["canary"]:
         raise ValueError("canary does not fit in one basis input")
+    if min(values["key"], values["scalar"]) <= 0:
+        raise ValueError("probe has no key or challenge scalar")
     return values
