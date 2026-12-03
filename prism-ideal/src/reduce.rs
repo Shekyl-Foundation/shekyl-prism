@@ -217,15 +217,17 @@ struct Gram<const W: usize> {
 
 /// A Gaussian pair with its normalized Gram form, before or during
 /// reduction, and the validity bit its constructor computed.
-pub struct Basis<const W: usize> {
+pub struct Basis<const W: usize, const D: usize> {
     steps: Steps,
     u: Vector<W>,
     v: Vector<W>,
     gram: Gram<W>,
     ok: SecretBit,
+    norm: Scalar<W>,
+    prime: Scalar<D>,
 }
 
-impl<const W: usize> Basis<W> {
+impl<const W: usize, const D: usize> Basis<W, D> {
     /// The four Gram entries after the initial ordering.
     ///
     /// The oracle records the input order. The constructor orders the
@@ -239,7 +241,7 @@ impl<const W: usize> Basis<W> {
     /// `t`, checking the class's shape, the exact divisions, the
     /// determinant and the starting bounds. A failed check is carried in
     /// the validity bit and marks every output of the reduction.
-    pub fn from_intersection<const D: usize>(
+    pub fn from_intersection(
         t: &Scalar<W>,
         u: Vector<W>,
         v: Vector<W>,
@@ -325,6 +327,8 @@ impl<const W: usize> Basis<W> {
             v,
             gram: Gram { a, c, h },
             ok,
+            norm: t.clone(),
+            prime: bounds.p.clone(),
         };
         result.order();
         if matches!(class, Class::Guarded) {
@@ -375,18 +379,18 @@ impl<const W: usize> Basis<W> {
     /// is returned only together with the [`GuardedIdeal`] that
     /// [`GuardedIdeal::admit`] produced from that same HNF. Q4, the guard,
     /// and every other admission predicate are that one verdict.
-    pub fn secret_candidate<S: ReductionSet<W, D>, const D: usize>(
+    pub fn secret_candidate<S: ReductionSet<W, D>>(
         norm: &Scalar<W>,
         root: &Gaussian<W>,
         bounds: &Bounds<W, D>,
     ) -> Option<(GuardedIdeal<S, W, D>, Reduced<W>)> {
-        Self::candidate(norm, root, bounds, S::SECRET_IDEAL_STEPS)
+        Self::candidate::<S>(norm, root, bounds, S::SECRET_IDEAL_STEPS)
     }
 
     /// [`Self::secret_candidate`] at a given count. A count that leaves the
     /// basis short of its terminal state marks the pair, and admission
     /// refuses a marked pair.
-    pub(crate) fn candidate<S: ReductionSet<W, D>, const D: usize>(
+    pub(crate) fn candidate<S: ReductionSet<W, D>>(
         norm: &Scalar<W>,
         root: &Gaussian<W>,
         bounds: &Bounds<W, D>,
@@ -418,10 +422,33 @@ impl<const W: usize> Basis<W> {
         self.finish()
     }
 
-    /// Whether the stored form is the exact step's fixed point
+    /// Whether the stored form is the exact step's fixed point and agrees with
+    /// the returned vectors before normalization of the diagonals
     /// (`docs/SIGNER_SPEC.md` 2.3, "The terminal test").
     pub(crate) fn is_terminal(&self) -> SecretBit {
+        let Gram { a, c, h: [h0, h1] } = &self.gram;
+        let u = self.u.each_ref().map(Scalar::resize::<D>);
+        let v = self.v.each_ref().map(Scalar::resize::<D>);
+        let two_t = self
+            .norm
+            .resize::<D>()
+            .shl(geometry::ORDER_DENOMINATOR_BITS);
+        let (real, imag) = geometry::hermitian(&v, &u, &self.prime);
         terminal(&self.gram)
+            .and(&a.low_bits_zero(DOUBLED_DIAGONAL_BITS))
+            .and(&c.low_bits_zero(DOUBLED_DIAGONAL_BITS))
+            .and(
+                &a.resize::<D>()
+                    .mul(&two_t)
+                    .ct_eq(&geometry::hermitian(&u, &u, &self.prime).0),
+            )
+            .and(
+                &c.resize::<D>()
+                    .mul(&two_t)
+                    .ct_eq(&geometry::hermitian(&v, &v, &self.prime).0),
+            )
+            .and(&h0.resize::<D>().mul(&two_t).ct_eq(&real))
+            .and(&h1.resize::<D>().mul(&two_t).ct_eq(&imag))
     }
 
     /// Test the terminal state, halve the diagonal and mark the outputs.
@@ -521,7 +548,7 @@ mod half_tie {
     /// The toy ideal of norm 5 at `p = 3` of the specification's
     /// "Executable acceptance cases". The field prime is replaced by 3 so
     /// the toy determinant matches.
-    fn tie_fixture<S: ReductionSet<W, D>, const W: usize, const D: usize>() -> Basis<W> {
+    fn tie_fixture<S: ReductionSet<W, D>, const W: usize, const D: usize>() -> Basis<W, D> {
         let mut bounds = Bounds::new::<S>().expect("the set's bounds");
         bounds.p = SecretInt::<D>::from_u64(3);
         Basis::from_intersection(
@@ -578,6 +605,28 @@ mod half_tie {
                 result.u.iter().chain(&result.v).chain(&result.form),
                 FIRST.into_iter().chain(SECOND).chain([1, 1, 0, -1]),
             );
+        }
+    }
+
+    #[test]
+    fn terminal_bookkeeping_cannot_hide_a_changed_output_vector() {
+        for change_first in [true, false] {
+            let mut basis = tie_fixture::<P248, 11, 22>();
+            basis.step();
+            basis.step();
+            check_bit(basis.is_terminal(), true);
+            let vector = if change_first {
+                &mut basis.u
+            } else {
+                &mut basis.v
+            };
+            vector[0] = vector[0].add(&Scalar::one());
+            check_bit(super::terminal(&basis.gram), true);
+            check_bit(basis.is_terminal(), false);
+            let result = basis.finish();
+            for value in result.u.iter().chain(&result.v).chain(&result.form) {
+                check_invalid(value);
+            }
         }
     }
 

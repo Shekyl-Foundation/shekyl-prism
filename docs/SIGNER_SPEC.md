@@ -1130,22 +1130,25 @@ The subtraction and swap are invertible changes of Gaussian basis. At the fixed 
 
 The reducer runs a public number of steps. Whether that number is enough is what the step table's certificate says, and the certificate is a proposal. So the reducer tests the state it stops in, and does not rest on the count.
 
-**The test.** After the last scheduled step, before the diagonal is halved and before the outputs are marked, on the stored normalized form `A`, `C`, `h₀`, `h₁` of "Widths of the reduction":
+**The test.** After the last scheduled step, before the diagonal is halved and before the outputs are marked, the stored normalized form must satisfy the exact-step fixed-point inequalities on `A`, `C`, `h₀`, `h₁` of "Widths of the reduction":
 
     A ≤ C,   and   0 ≤ 2·hⱼ + A < 2·A   for j = 0 and 1.
 
 `2·hⱼ + A` is the quantity `X` of the quotient's correction with an estimate of zero, so the test and the correction read the same value.
 
+The reducer also recomputes the numerator Hermitian entries from the returned vectors at constructor width. It checks that the real parts for `(U,U)` and `(V,V)` and both components for `(V,U)` equal `2T·(A,C,h₀,h₁)` entrywise. Each diagonal must be even before it is halved for the consumer form. Multiplication by the same positive `2T` preserves the inequalities. This catches a coordinate update that disagrees with the carried form even when the form itself passes the fixed-point test. For a valid output, each numerator norm is at most `2T·M₀` by W1 and the coordinate/form invariant. Cauchy–Schwarz also bounds the dot products and their partial sums by this quantity. The full products use the existing constructor-width budget. An inconsistent output that overflows this recomputation is marked.
+
 **It is the terminal state of the exact step (Unproved: argued here; its consequences are Checked on dev).** The stored values are the numerator values divided by `2T` in both classes: `A = N4(U)/(2T)`, `C = N4(V)/(2T)`, `hⱼ` the two inner products over `2T`, each division exact and checked by the constructor, and `T > 0`. So `A ≤ C` is `N4(U) ≤ N4(V)`, and `0 ≤ 2·hⱼ + A < 2·A` is `−A ≤ 2·hⱼ < A`, in either unit. That is the fixed point of "Exact step and terminal state": a state passes exactly when one more exact step would change nothing. The halved form the reducer returns satisfies the same inequalities in its own unit. `A` and `C` are even throughout: the constructor stores twice an exact quotient in the guarded class and `2T` and twice an exact quotient in the generic class, a step changes `C` by `2·m·h − m²·A`, which is even when `A` is, and a swap exchanges the two. So the halves are exact, `A/2 ≤ C/2`, and `−A/2 ≤ hⱼ < A/2` is the same statement as `−A ≤ 2·hⱼ < A`.
 
-**What a failure does.** The result is folded into the validity bit the constructor began, so a state that is not terminal marks every output: both vectors and the four entries of the form. The test has a fixed shape: three doublings, two additions and five comparisons, whatever the values. An overflow inside it sets the mark as any overflow does, which is the right outcome. No bit of the test leaves on its own.
+**What a failure does.** The result is folded into the validity bit the constructor began, so a state that is not terminal marks every output: both vectors and the four entries of the form. The recomputation, multiply-back, parity checks and fixed-point comparisons run once after the public schedule for every input. An overflow inside it sets the mark as any overflow does, which is the right outcome. No bit of the test leaves on its own.
 
 **What the test is for.** It is the defence if the certificate is wrong, or if an input is outside the class its count was derived for. It is not the design: for an input of its class the count is meant to suffice, and then the test passes. If it ever fails on a real key, that key's signing is refused, and whether it is refused depends on the key. That is a secret-dependent refusal with the same standing as an overflow in ledger O33: reachable only if a stated bound is false, fail-closed, and a channel if it is reached. In key generation the same mark refuses a candidate whose pre-reduction did not finish in the "secret ideal" row's count, and the candidate is drawn again (2.2.3).
 
-**There is one variant.** The full test runs in every build and for every caller. The library has no switch that weakens it or leaves it out.
+**Full variant (ruled 2026-11-28).** Every build and caller checks both the fixed point and agreement with the returned vectors.
 
 **Tests (Checked on dev).** In `prism-ideal`:
 
+- `reduce::half_tie::terminal_bookkeeping_cannot_hide_a_changed_output_vector`: change either vector of a terminal pair while preserving the carried Gram. The fixed-point check still passes and the full check marks every output.
 - `reduce::half_tie::both_half_ties_at_every_set`: the tie fixture of "Executable acceptance cases" after one step is not terminal and every output is marked; after two and three steps it is clean, with the values the oracle gives. The intermediate state after one step is read through the reducer's internal step, which does not go through the test.
 - `corpus::every_row_reduces_to_the_oracles_basis_on_both_schedules`: every row of the reduction corpus, both classes, both schedules, at the full count: clean, with the reduced coordinates and form the oracle recorded.
 - `corpus::a_count_one_short_of_terminal_is_marked`: at each set, each row of the corpus is run for one step fewer than the first count at which its state is terminal: marked. At that count it is the oracle's basis.

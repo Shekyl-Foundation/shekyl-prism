@@ -81,10 +81,10 @@ pub struct Bounds<const W: usize, const D: usize>
 impl<const W: usize, const D: usize> Bounds<W, D>
     pub fn steps(&self, class: Class) -> Steps
     pub fn new<S: ReductionSet<W, D>>() -> Option<Self>
-pub struct Basis<const W: usize>
-impl<const W: usize> Basis<W>
-    pub fn from_intersection<const D: usize>(t: &Scalar<W>, u: Vector<W>, v: Vector<W>, class: Class, bounds: &Bounds<W, D>) -> Self
-    pub fn secret_candidate<S: ReductionSet<W, D>, const D: usize>(norm: &Scalar<W>, root: &Gaussian<W>, bounds: &Bounds<W, D>) -> Option<(GuardedIdeal<S, W, D>, Reduced<W>)>
+pub struct Basis<const W: usize, const D: usize>
+impl<const W: usize, const D: usize> Basis<W, D>
+    pub fn from_intersection(t: &Scalar<W>, u: Vector<W>, v: Vector<W>, class: Class, bounds: &Bounds<W, D>) -> Self
+    pub fn secret_candidate<S: ReductionSet<W, D>>(norm: &Scalar<W>, root: &Gaussian<W>, bounds: &Bounds<W, D>) -> Option<(GuardedIdeal<S, W, D>, Reduced<W>)>
     pub fn reduce(self, schedule: Schedule) -> Reduced<W>
 pub struct Reduced<const W: usize>
         pub u: Vector<W>

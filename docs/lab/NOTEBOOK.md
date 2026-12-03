@@ -1451,6 +1451,12 @@ Every fixture still leaves input words on the stack; spill erasure is as open as
 
 Who. Rick ruled the name and relayed the brief and its amendments. The reviewing sessions wrote the brief. The coding agent (Claude Code, `claude-fable-5-2`) built this part; the session's advisor model's points on probing the terminal test before the text, on the units, and on the before-figures are in it.
 
+### Follow-up, 2026-12-03 — Check the returned vectors at the reduction exit
+
+The reviewer found that #59 only checked the carried form against the fixed-point inequalities. Rick's full variant also requires the form to agree with the output coordinates. Recompute the numerator entries at constructor width, compare by multiplying by `2T`, and validate that the halved diagonals are exact. The negative fixture leaves the carried form at the fixed point and alters one coordinate of either returned vector. The full check marks both vectors and every form entry.
+
+The same review identified four heap collections of admission predicates. Their fixed-shape loops now fold directly into three secret accumulators for triangularity, residues and membership. The eleven named predicates, their aggregate exit and the separate pivot product retain their meaning. O47 tracks the full terminal check through merge.
+
 ## 2026-12-01 — Recompute the five ideal widths (D1, D2, D16)
 
 **Question and prediction.** Do the five parameter files reproduce the magnitude and capacity tables in §§2.2.4, 2.3 and 2.4.1, including the corrected intersection coordinates?

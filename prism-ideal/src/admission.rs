@@ -131,12 +131,6 @@ impl<const D: usize> Span<D> {
     }
 }
 
-/// The conjunction of a run of bits. `None` for an empty run, which the
-/// fixed shapes here never give.
-fn all(bits: impl IntoIterator<Item = SecretBit>) -> Option<SecretBit> {
-    bits.into_iter().reduce(|all, bit| all.and(&bit))
-}
-
 /// How many checks admission makes (`docs/SIGNER_SPEC.md` 2.2.3).
 const CHECKS: usize = 11;
 
@@ -187,7 +181,7 @@ impl Checks {
     /// All eleven hold. This is the one bit that leaves.
     fn verdict(&self) -> SecretBit {
         let [first, rest @ ..] = self.each();
-        rest.iter()
+        rest.into_iter()
             .fold(first.and(first), |all, check| all.and(check))
     }
 }
@@ -259,26 +253,23 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
         let pair_in_order = u_in_order.and(&v_in_order);
         let closed_under_h = span.contains(&image_u).and(&span.contains(&image_v));
         let mut pivots = Scalar::<D>::one();
-        let mut positive = Vec::new();
-        let mut below = Vec::new();
-        let mut above = Vec::new();
-        let mut members = Vec::new();
+        let zero = Scalar::zero();
+        let mut triangular = zero.ct_eq(&zero);
+        let mut residues_reduced = zero.ct_eq(&zero);
+        let mut columns_in_span = zero.ct_eq(&zero);
         for (j, col) in hnf.iter().enumerate() {
-            positive.push(Scalar::zero().ct_lt(&col[j]));
+            triangular = triangular.and(&zero.ct_lt(&col[j]));
             pivots = pivots.mul(&col[j].resize());
-            for (i, x) in col.iter().enumerate() {
-                if i < j {
-                    above.push(x.is_negative().not().and(&x.ct_lt(&hnf[i][i])));
-                }
-                if i > j {
-                    below.push(x.ct_eq(&Scalar::zero()));
-                }
+            for (i, x) in col[..j].iter().enumerate() {
+                residues_reduced =
+                    residues_reduced.and(&x.is_negative().not().and(&x.ct_lt(&hnf[i][i])));
             }
-            members.push(span.contains(&col.each_ref().map(Scalar::resize)));
+            for x in &col[j + 1..] {
+                triangular = triangular.and(&x.ct_eq(&zero));
+            }
+            columns_in_span =
+                columns_in_span.and(&span.contains(&col.each_ref().map(Scalar::resize)));
         }
-        let triangular = all(positive.into_iter().chain(below))?;
-        let residues_reduced = all(above)?;
-        let columns_in_span = all(members)?;
         let pivot_product = pivots.ct_eq(&index);
 
         let weight = |w: &Vector<D>| hermitian(w, w, &p).0;
