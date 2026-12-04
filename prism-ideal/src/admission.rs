@@ -252,23 +252,33 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
         let (image_v, v_in_order) = action(&span.v);
         let pair_in_order = u_in_order.and(&v_in_order);
         let closed_under_h = span.contains(&image_u).and(&span.contains(&image_v));
-        let mut pivots = Scalar::<D>::one();
+        // A6 and A8 for one column: its pivot is positive and the entries
+        // below it are zero, and the column is in the pair's span.
         let zero = Scalar::zero();
-        let mut triangular = zero.ct_eq(&zero);
-        let mut residues_reduced = zero.ct_eq(&zero);
-        let mut columns_in_span = zero.ct_eq(&zero);
-        for (j, col) in hnf.iter().enumerate() {
-            triangular = triangular.and(&zero.ct_lt(&col[j]));
+        let column = |j: usize, col: &Vector<W>| {
+            let triangular = col[j + 1..]
+                .iter()
+                .fold(zero.ct_lt(&col[j]), |all, x| all.and(&x.ct_eq(&zero)));
+            let in_span = span.contains(&col.each_ref().map(Scalar::resize));
+            (triangular, in_span)
+        };
+        // A7 for one entry above a pivot.
+        let reduced = |x: &Scalar<W>, pivot: &Scalar<W>| x.is_negative().not().and(&x.ct_lt(pivot));
+        // Each accumulator starts from a predicate of its own check: the
+        // first column for A6 and A8, and for A7 the one entry above the
+        // second pivot, which the loop then tests again.
+        let [first, rest @ ..] = hnf;
+        let (mut triangular, mut columns_in_span) = column(0, first);
+        let mut residues_reduced = reduced(&rest[0][0], &first[0]);
+        let mut pivots = first[0].resize::<D>();
+        for (j, col) in rest.iter().enumerate().map(|(k, col)| (k + 1, col)) {
+            let (below, in_span) = column(j, col);
+            triangular = triangular.and(&below);
+            columns_in_span = columns_in_span.and(&in_span);
             pivots = pivots.mul(&col[j].resize());
             for (i, x) in col[..j].iter().enumerate() {
-                residues_reduced =
-                    residues_reduced.and(&x.is_negative().not().and(&x.ct_lt(&hnf[i][i])));
+                residues_reduced = residues_reduced.and(&reduced(x, &hnf[i][i]));
             }
-            for x in &col[j + 1..] {
-                triangular = triangular.and(&x.ct_eq(&zero));
-            }
-            columns_in_span =
-                columns_in_span.and(&span.contains(&col.each_ref().map(Scalar::resize)));
         }
         let pivot_product = pivots.ct_eq(&index);
 
