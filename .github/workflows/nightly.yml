@@ -35,8 +35,9 @@
 # (`scripts/ci/require_tools.sh`).
 #
 # The orchestration, reporting and independent checks stay on GitHub's
-# runners. `big-endian` needs Docker for `cross`. `ct-barrier-copy`
-# verifies the canonical source. `dispatch`, `mutants-summary` and
+# runners. `big-endian` needs Docker for `cross`. `ct-barrier-copy` and
+# `estate-copy` verify copies against their canonical source in shekyl-core.
+# `dispatch`, `mutants-summary` and
 # `report-red` must not wait in the queue of the
 # runners whose absence or failure they are there to report. If no owned
 # runner is online, the jobs above wait and are then cancelled, and
@@ -474,9 +475,33 @@ jobs:
           python3 scripts/ci/check_estate_manifest.py --set ct-barrier --root prism-ct-barrier \
             --against "$RUNNER_TEMP/core-ct-barrier-manifest"
 
+  # The estate copies against shekyl-core dev, daily: core can change an
+  # estate rule or gate with no pull request here. The same check runs on
+  # every pull request in ci.yml's lint job.
+  estate-copy:
+    name: estate-copy
+    needs: dispatch
+    if: ${{ needs.dispatch.result == 'success' && needs.dispatch.outputs.other_jobs == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: The estate copies match shekyl-core dev
+        run: |
+          set -euo pipefail
+          core=$(git ls-remote https://github.com/Shekyl-Foundation/shekyl-core.git refs/heads/dev | cut -f1)
+          test -n "$core"
+          echo "shekyl-core dev at ${core}"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/core-estate-manifest" \
+            "https://raw.githubusercontent.com/Shekyl-Foundation/shekyl-core/${core}/.cursor/rules/ESTATE_MANIFEST"
+          python3 scripts/ci/check_estate_manifest.py --against "$RUNNER_TEMP/core-estate-manifest"
+
   report-red:
     name: report-red
-    needs: [dispatch, fuzz, differential-prime, big-endian, c-vectors-full, mutants, mutants-front, mutants-signer, mutants-int, mutants-summary, coverage, ct-barrier-copy]
+    needs: [dispatch, fuzz, differential-prime, big-endian, c-vectors-full, mutants, mutants-front, mutants-signer, mutants-int, mutants-summary, coverage, ct-barrier-copy, estate-copy]
     # `failure()` is false for a job its own time limit cancelled. A
     # cancelled job is red and is reported.
     if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && (github.event_name == 'schedule' || inputs.report) }}

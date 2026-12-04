@@ -19,7 +19,8 @@ hardware. So:
    both its schedule and maintainer dispatch. Any other workflow that
    reaches the owned runners is callable only through `workflow_call`.
 3. The nightly reaches at least one owned job. Its orchestration,
-   reporting, s390x and barrier-copy jobs exist and run on GitHub's runners.
+   reporting, s390x, barrier-copy and estate-copy jobs exist and run on
+   GitHub's runners.
    Those jobs must remain available when no owned runner is available.
 
 PyYAML reads the workflow structure. Each job must name its execution
@@ -44,7 +45,7 @@ HOSTED_LABELS = {"ubuntu-latest", "ubuntu-24.04-arm"}
 NIGHTLY_EVENTS = {"schedule", "workflow_dispatch"}
 CALL_EVENT = "workflow_call"
 NIGHTLY = "nightly.yml"
-NIGHTLY_HOSTED_JOBS = {"dispatch", "big-endian", "ct-barrier-copy", "mutants-summary", "report-red"}
+NIGHTLY_HOSTED_JOBS = {"dispatch", "big-endian", "ct-barrier-copy", "estate-copy", "mutants-summary", "report-red"}
 LOCAL_USE = re.compile(r"\./\.github/workflows/([A-Za-z0-9_.-]+\.ya?ml)")
 
 
