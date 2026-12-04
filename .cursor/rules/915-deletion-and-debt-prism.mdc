@@ -1,0 +1,26 @@
+---
+description: "shekyl-prism's part of deletion and debt (15): prism may keep code longer than core, for alternatives and branches of research; a model another researcher may want to use or check stays, compiled under the oracle feature and out of a default build."
+alwaysApply: true
+scope: prism
+---
+
+# Deletion and debt: shekyl-prism's part
+
+Estate rule [`15-deletion-and-debt`](15-deletion-and-debt.mdc) holds in every
+Shekyl repository. This rule holds the part only shekyl-prism has. The
+model's two sentences come from `docs/lab/NOTEBOOK.md`, the entry of
+2026-11-19, *Library part 5b: the documentation standard on `prism-isogeny`,
+its surface, and its square roots*, in its addition "Reviewer's requests at
+`a14ed24` (2026-11-20)".
+
+- Prism may keep code longer than core, because it may be testing
+  alternatives or two branches of research (Rick, 2026-11-19, confirmed
+  2026-12-04; `docs/lab/NOTEBOOK.md` 2026-12-04, *The rules: the estate set
+  from shekyl-core, prism's own series, and their gates in CI*, "Rulings
+  confirmed by Rick, 2026-12-04").
+- The 2-isogeny model stays. This is also a research library: another
+  researcher may want to use or check it, and it keeps the link to what the
+  engine was first imagined as (Rick, 2026-11-20; that addition, "Ruled").
+- The model is compiled under the `oracle` feature and not in a default
+  build, and its tests run in the crate's test build (the same ruling; that
+  addition, "The model under `oracle`").

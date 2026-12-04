@@ -1,0 +1,37 @@
+---
+description: The library's shape. Three tiers, the front crate shekyl-prism, the hazmat module, typed keys and signatures, and the accept list as a required argument with no default. Read before adding a crate, a public item or a re-export.
+globs:
+  - Cargo.toml
+  - shekyl-prism/**
+  - prism-*/**
+scope: prism
+---
+
+# The library's shape
+
+These are the rulings of the library design round (Rick, 2026-11-16, all
+accepted as recommended). They are recorded in `docs/lab/NOTEBOOK.md`,
+2026-11-16, *The test vectors become one public crate, and leave the
+verifier's API*, in its paragraph "Added after the merge (2026-11-16): the
+design round this part came from". Each item below names its ruling, L1 to
+L5. L6 and L7 are in [`950-testing-prism`](950-testing-prism.mdc) and
+[`903-api-documentation`](903-api-documentation.mdc). The goals the shape
+serves are [`901-two-goals`](901-two-goals.mdc).
+
+- **Three tiers (L1).** The interface is one front crate. The layer crates
+  (`prism-field`, `prism-isogeny`, `prism-verify`) are public, documented,
+  and re-exported from it under one named module. The supporting crates
+  (vectors, tools, instrumentation) are in neither API.
+- **The front crate is `shekyl-prism` (L2).**
+- **The low-level module is `hazmat` (L3).** It states that its functions
+  assume invariants only the interface checks in full, and that it may
+  change between versions.
+- **Typed keys and signatures are the main API (L4).** `PublicKey<S>` and
+  `Signature<S>`, so a key is decoded once and a key of one set cannot be
+  asked to verify a signature of another. The byte-slice `verify::<L>`
+  stays unchanged as the low-level entry and the regression anchor, and a
+  test holds the two equal over the whole corpus.
+- **The accept list is a required argument (L5).** It has no default and no
+  constructor that means "all". A set identifier is `(e, f)`, stating
+  `p = f·2^e − 1`. A tagged key or signature is the identifier followed by
+  the bare encoding.

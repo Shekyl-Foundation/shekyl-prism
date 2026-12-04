@@ -1,0 +1,94 @@
+---
+description: Rust formatting and lint gates. Run cargo fmt and cargo clippy before any Rust commit.
+globs:
+  - "**/*.rs"
+  - "**/Cargo.toml"
+  - "**/rustfmt.toml"
+  - "**/clippy.toml"
+scope: estate
+repos: [core, gui, prism]
+---
+
+# Rust lint checks
+
+Every Rust workspace in the Shekyl ecosystem (`shekyl-core/rust/`,
+`shekyl-gui-wallet/src-tauri/`, vendored `rust/shekyl-oxide/`, the
+`shekyl-prism` workspace, and any future Rust tree) enforces formatting and clippy gates. CI rejects
+violations; agents must run them locally before claiming a Rust change is
+done.
+
+## Pre-commit gates
+
+Before finalizing any edit to a `.rs` file:
+
+1. Run `cargo fmt` from the relevant workspace root.
+2. Run `cargo clippy --all-targets -- -D warnings` from the same root.
+3. Run `cargo build --all-targets` to confirm no warnings outside clippy's
+   scope.
+
+A change that compiles but fails fmt or clippy is not done.
+
+## CI parity
+
+CI runs:
+
+- `cargo fmt --check` (formatting drift fails the build)
+- `cargo clippy --all-targets -- -D warnings` (any warning fails the build)
+- `cargo test --workspace` (per `50-testing.mdc`)
+- `cargo audit` on `Cargo.lock` changes (per the repository's
+  Rust-architecture rule; shekyl-core's is [`125-rust-architecture`](https://github.com/Shekyl-Foundation/shekyl-core/blob/dev/.cursor/rules/125-rust-architecture.mdc))
+
+Agents do not "fix CI later" — local runs must match.
+
+## Configuration
+
+- Use the project's `rustfmt.toml` and `clippy.toml` if present; otherwise
+  rely on defaults. **Do not introduce a `rustfmt.toml` to silence a
+  formatting disagreement** — fix the code instead.
+- Do not edit existing `rustfmt.toml` / `clippy.toml` outside a dedicated
+  PR with rationale.
+
+## Suppressing warnings
+
+`#[allow(...)]` is permitted only when:
+
+1. A specific lint produces a false positive, AND
+2. The attribute is **scoped as narrowly as possible** (item-level, not
+   crate-level), AND
+3. A `// SAFETY:` or `// CLIPPY:` comment immediately precedes it
+   explaining *which* invariant makes the lint inappropriate.
+
+Crate-level `#![allow(...)]` requires explicit review and a `FOLLOWUPS.md`
+entry to revisit.
+
+## `unsafe`
+
+Every crate root carries
+`#![deny(unsafe_code)]`. Logic does not need `unsafe`. An exception is a
+reviewed, scoped block with a `SAFETY` comment: code that must call the
+operating system or a C library allows `unsafe_code` on the item or module
+that makes the call, never on the crate, with a `// SAFETY:` comment on each
+`unsafe` block and a `# Safety` section on each `unsafe fn`.
+
+shekyl-core's two crate-level exceptions are core rule
+[`145-rust-lint-checks-core`](https://github.com/Shekyl-Foundation/shekyl-core/blob/dev/.cursor/rules/145-rust-lint-checks-core.mdc). No other crate in any repository joins them.
+
+## Patterns clippy will catch that matter
+
+These show up often in CryptoNote-derived code and are real bugs, not
+style:
+
+- `clippy::indexing_slicing` on untrusted input → use `.get()` and propagate
+  `Option`/`Result` (shekyl-core's [`125-rust-architecture`](https://github.com/Shekyl-Foundation/shekyl-core/blob/dev/.cursor/rules/125-rust-architecture.mdc),
+  §"Decoding untrusted bytes").
+- `clippy::arithmetic_side_effects` on amount math → use
+  `checked_add`/`checked_mul`: an overflow on an amount is a financial bug.
+- `clippy::needless_collect`, `clippy::redundant_clone` → often a sign that
+  a secret is being copied unnecessarily; check whether the type should be
+  `Zeroizing<T>` first.
+- `clippy::missing_safety_doc` on an `unsafe fn` → the safety contract must
+  be documented in a `# Safety` section; the caller's obligations are the
+  audit surface.
+
+If clippy flags one of these, the fix is the actual change, not an
+`#[allow]`.

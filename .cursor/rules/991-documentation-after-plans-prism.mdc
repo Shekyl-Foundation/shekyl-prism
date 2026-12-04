@@ -1,0 +1,19 @@
+---
+description: "shekyl-prism's part of documentation after plans (91): every pull request adds its own dated entry to the lab notebook and updates the ledger rows whose evidence it changes."
+alwaysApply: true
+scope: prism
+---
+
+# Documentation after plans: shekyl-prism's part
+
+Estate rule [`91-documentation-after-plans`](91-documentation-after-plans.mdc)
+holds in every Shekyl repository. This rule holds the part only shekyl-prism
+has. Its text was prism's addition to its copy of 91 (Rick, 2026-11-13,
+commit `e35d1d3`; `docs/lab/NOTEBOOK.md`, 2026-11-13, *Lab notes started;
+the backfill checked against the tree*), moved here unchanged when the copy
+became the estate text.
+
+- **Lab notes, every pull request:** each pull request adds its own dated
+  entry to `docs/lab/NOTEBOOK.md` and updates the rows of
+  `docs/lab/LEDGER.md` whose evidence it changes, in the same pull request.
+  The entry format and the rules for it are in `docs/lab/README.md`.
