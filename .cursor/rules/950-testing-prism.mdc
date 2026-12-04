@@ -5,8 +5,10 @@ globs:
   - prism-testkit/**
   - "**/tests/**"
   - docs/lab/MUTANTS.toml
+  - .github/workflows/nightly.yml
   - .github/workflows/mutants-shard.yml
   - scripts/ci/mutants_report.py
+  - scripts/ci/mutants_scope.py
   - scripts/ci/check_no_upward_edge.py
 scope: prism
 ---
