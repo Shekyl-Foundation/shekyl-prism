@@ -348,7 +348,9 @@ jobs:
   test-x86_64:
     name: test-x86_64
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The Memcheck taint check adds about two minutes. The job ran in
+    # 18m39s with it, and a slow package install alone has cost ten.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -377,6 +379,11 @@ jobs:
         run: bash scripts/ci/apt_install.sh qemu-user valgrind
       - name: Inspect release instructions and compare secret-shift traces
         run: python3 scripts/ci/check_ct_shift.py --assembly stage2c-x86_64.asm
+      # Admission and the signing intersection on undefined inputs, in a
+      # binary Cargo builds with the release profile, with two planted
+      # branches that must be reported (docs/SIGNER_SPEC.md 2.4.1).
+      - name: Run admission and the intersection under Memcheck taint
+        run: python3 -B scripts/ci/check_ct_taint.py
       - name: Measure reducer stack and inspect the full release path
         run: |
           set -euo pipefail
@@ -458,9 +465,14 @@ jobs:
           python3 -B -S scripts/stage2c_fixtures.py --native-log stage2c-native.log
           python3 -B -S scripts/stage2d_fixtures.py --native-log stage2c-native.log
       - name: Install compiled-code inspection tools
-        run: bash scripts/ci/apt_install.sh qemu-user
+        run: bash scripts/ci/apt_install.sh qemu-user valgrind
       - name: Inspect release instructions and compare secret-shift traces
         run: python3 scripts/ci/check_ct_shift.py --assembly stage2c-aarch64.asm
+      # Admission and the signing intersection on undefined inputs, in a
+      # binary Cargo builds with the release profile, with two planted
+      # branches that must be reported (docs/SIGNER_SPEC.md 2.4.1).
+      - name: Run admission and the intersection under Memcheck taint
+        run: python3 -B scripts/ci/check_ct_taint.py
       - name: Measure reducer stack and inspect the full release path
         run: |
           set -euo pipefail
