@@ -1521,3 +1521,31 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 **Derived.** Four contributions of at most 2⁻⁶⁶ would meet the invocation target by a union bound. **Open.** Independent design review, conditional probability bounds and native cost measurements. **Who.** Codex prepared the review draft.
 
 **Review check.** The pinned Qlapoti test at `87fad7d` checks the sum against 2^(t−1) for transformed witnesses. Section 3 now gives both cases explicitly. The pinned keygen retries translation with no outer cap. The Section 5 exporter permits up to 16 attempts. A one-call native budget requires a caller contract.
+
+## 2026-12-04 — The rules: the estate set from shekyl-core, prism's own series, and their gates in CI
+
+**Question.** The estate rules are canonical in shekyl-core and copied verbatim into the GUI and here; this repository's own rules are 901 to 999 (Rick, 2026-11-19; a vacated number is never reused). Can prism carry core's estate set byte for byte, keep everything of its old copies that is its own, and hold both in CI?
+
+**Expected.** That the old copies would be core's text of about 2026-11-07 with little of prism's own in them.
+
+**Found first.** The 45 old rule files sat in `.cursor/` itself. Cursor loads rules from `.cursor/rules/`, and `AGENTS.md` points there, so none of them was loaded as a rule. They now sit in `.cursor/rules/`.
+
+**Done.** Four commits on the branch `rules/prism-estate-4c`:
+
+1. `480e45a`: the 35 files of shekyl-core's `.cursor/rules/ESTATE_MANIFEST` at `b021af2f7f`, byte for byte (31 estate rules, `vacated-numbers.tsv`, and the three gates). `check_estate_manifest.py` replaces this repository's older copy, and the barrier check runs unchanged with it.
+2. `06001db`: the fourteen old copies that are not estate rules are deleted. Two are retired in core, two are ruled core-only (2026-11-27), and ten were tested against this repository; the pull request gives each verdict, and Rick rules them before the merge.
+3. `bfdac3e`: twelve rules of prism's own series, each sentence citing its ruling by date and the record here that holds it: 901, 902, 903, 904, 906, 912, 913, 915, 916, 930, 950 and 991.
+4. `36af80a`: the three gates in `ci.yml`'s `lint` job on every pull request, and the estate compare daily as the nightly's `estate-copy` job.
+
+**Ran** (dev box, at `36af80a`):
+
+- Every hunk of the 31 old copies of estate rules against core's text, by `diff -U0`: 129 hunks. Each line an old copy had and the estate text does not was searched for in the history of core's `.cursor/` on `dev`. Every line but one was there: 128 hunks are core's older text, replaced by the estate text, ten of them with the core-only part now in a core companion. The one that was not is the lab-notes item Rick added to the copy of 91 on 2026-11-13 (`e35d1d3`); it moved unchanged to `991-documentation-after-plans-prism`. No text only prism had was better than core's.
+- `python3 scripts/ci/check_estate_manifest.py --against` core dev's manifest at `b021af2f7f`: "OK: 35 estate files match shekyl-core dev." `--set ct-barrier`: "OK: 3 barrier files match shekyl-core dev."
+- `check_rule_scope.py --repo prism`: "OK: 43 rules load (31 estate, 12 prism); every estate rule attaches where it says." `check_vacated_rule_numbers.py --repo prism`: "OK: no citation of the 16 vacated rule numbers in 762 tracked text files." Each self-test passes. The three steps take 2.5 s.
+- `check_runner_boundary.py` and its self-test, `check_action_pins.py`, `check_copyright.py`, `check_commit_trailers.py` and `actionlint` pass.
+
+**Derived.** Every glob of a prism rule matches a tracked file, by the scope gate's own matcher. Opening `prism-field/src/lib.rs` attaches 32 rules, and `prism-signer/src/lib.rs` 33 (the pull request lists them). This was computed with that matcher, not observed in Cursor.
+
+**Open.** Rulings named in the brief that this repository does not record, or records in part, are listed in the pull request and not written as rules. No ledger row's evidence changes.
+
+**Who.** Rick wrote the brief and rules on the verdicts and the rule text. The coding agent (Claude Code, `claude-opus-5-5`) made the copy, the classification, the rules and the CI change, and ran the checks; the session's advisor model reviewed the plan before the rules were written. Not yet reviewed.
