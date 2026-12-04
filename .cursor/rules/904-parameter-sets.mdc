@@ -1,0 +1,42 @@
+---
+description: Parameter sets. A set is a prime, not a level; the five primes; all five first-class in the library; which sets a consumer accepts is the consumer's policy. Read before naming, adding or choosing a set.
+globs:
+  - prism-field/**
+  - shekyl-prism/**
+  - prism-vectors/**
+  - docs/PARAMETER_SETS.md
+scope: prism
+---
+
+# Parameter sets
+
+`NOTEBOOK` is `docs/lab/NOTEBOOK.md` and `LEDGER` is `docs/lab/LEDGER.md`,
+cited by an entry's date and title or a row's name.
+
+- A parameter set is a prime, and there are five: `5·2^248 − 1`,
+  `3·2^324 − 1`, `65·2^376 − 1`, `27·2^500 − 1` and `17·2^664 − 1`. There is
+  one algorithm (Rick, 2026-11-14; NOTEBOOK 2026-11-14, *Parameter sets by
+  prime: the label leaves the code*, "Rulings"; `docs/PARAMETER_SETS.md`;
+  LEDGER O12).
+- The NIST level is documentation, not a mathematical fact, and it is not
+  coded. In Rick's words: "The NIST level is an assessment that moves with
+  research. … The levels collide; the math does not." (the same ruling and
+  record).
+- Shekyl's authorization uses the 500-bit prime, `p500` (the same ruling and
+  record).
+- The prime is chosen at key generation and carried in the key; a
+  mismatch at signing is an error (Rick, 2026-11-14, confirmed 2026-12-04;
+  NOTEBOOK 2026-12-04, *The rules: the estate set from shekyl-core, prism's
+  own series, and their gates in CI*, "Rulings confirmed by Rick,
+  2026-12-04").
+- The set identifier goes in key and signature containers and in the
+  caller's message, and the challenge transcript is unchanged (the same
+  ruling and record; P4 as amended, NOTEBOOK 2026-11-17, *The set
+  identifier, tagged containers and the accept list*, "Rulings in force").
+- All five sets are first-class in the library, and which sets a consumer
+  accepts is the consumer's policy and lives with the consumer. "Approved" is
+  an assessment that moves with research, so the library does not encode it
+  (the amendment to S3, confirmed by Rick 2026-11-16; NOTEBOOK 2026-11-16,
+  *The test vectors become one public crate, and leave the verifier's API*,
+  the design-round paragraph added after the merge;
+  `docs/PARAMETER_SETS.md`, "Which sets a system accepts").

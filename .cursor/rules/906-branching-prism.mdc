@@ -1,0 +1,35 @@
+---
+description: "shekyl-prism's part of the branch policy (06): one part per pull request, each merged before the next is briefed; the specification section first; alpha on dev, and a beta to main only with a solid verifier and signer in Rust."
+alwaysApply: true
+scope: prism
+---
+
+# Branch policy: shekyl-prism's part
+
+Estate rule [`06-branching`](06-branching.mdc) holds in every Shekyl
+repository. This rule holds the part only shekyl-prism has: how its work is
+sequenced into pull requests, and what goes to `main`. `NOTEBOOK` is
+`docs/lab/NOTEBOOK.md` and `LEDGER` is `docs/lab/LEDGER.md`, cited by an
+entry's date and title or a row's name.
+
+## One part at a time
+
+- The work goes one part at a time, each merged before the next is briefed:
+  "Get it right, not get it now." (Rick, 2026-11-14; NOTEBOOK 2026-11-14,
+  *Parameter sets by prime: the label leaves the code*, "Rulings").
+- A design round's parts are one pull request each, in order, and each
+  needs its own brief (the library design round, Rick, 2026-11-16; NOTEBOOK
+  2026-11-16, *The test vectors become one public crate, and leave the
+  verifier's API*, the design-round paragraph added after the merge).
+- Specification first: each signer stage's pull request opens with that
+  layer's section of `docs/SIGNER_SPEC.md`, reviewed before code is written
+  (ruling G3, Rick, 2026-11-21; LEDGER, "Rulings on the signer";
+  `docs/SIGNER_SPEC.md`, "Rulings (Rick, 2026-11-21)").
+
+## What goes to `main`
+
+- The repository is in alpha on `dev` until it has a solid verifier and a
+  signer in Rust. A beta then goes to `main`. Until then the interface can
+  change from one change to the next (Rick stated the release posture,
+  2026-11-16; NOTEBOOK 2026-11-16, *A front crate, and keys and signatures
+  as typed values*, "Who"; the posture's text is in `README.md`).
