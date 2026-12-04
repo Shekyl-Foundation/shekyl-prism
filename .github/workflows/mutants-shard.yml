@@ -77,7 +77,10 @@ permissions:
 jobs:
   shard:
     name: ${{ inputs.job }} (${{ inputs.shard }}/${{ inputs.of }})
-    runs-on: ubuntu-latest
+    # The Foundation's own runners. Only the nightly calls this file, and
+    # `scripts/ci/check_runner_boundary.py` refuses a call from a workflow
+    # that a pull request can start.
+    runs-on: [self-hosted, shekyl-gate]
     timeout-minutes: 90
     steps:
       - name: The shard is one of the dealing
@@ -254,6 +257,14 @@ jobs:
           cargo mutants "${args[@]}" > mutants.txt
           echo "code=$?" >> "$GITHUB_OUTPUT"
           tail -n 3 mutants.txt
+      # These are cumulative cgroup counters read after the mutation step.
+      # They describe the job container and include setup and any control.
+      - name: Runner cgroup CPU counters
+        if: ${{ always() && steps.run.outcome != 'skipped' }}
+        run: |
+          if ! grep -sE '^(usage_usec|nr_periods|nr_throttled|throttled_usec) ' /sys/fs/cgroup/cpu.stat; then
+            echo "no cgroup CPU counters on this runner"
+          fi
       # The three steps below run whenever the tool was started: after it
       # finished, after its limit stopped it, and after the job was
       # cancelled while it ran. What it had written by then is kept, the

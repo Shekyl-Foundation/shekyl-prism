@@ -1207,6 +1207,39 @@ The first run of the new CLI tests exposed an s390x harness failure. Cargo ran t
 
 Across all 24 verifier artifacts, `degree_check` had 25 catches, one equivalent nibble mutation and two unviable. `even_basis` caught all 14, `s5_challenge` caught 11 with one unviable, and `verify_bytes` caught all eight. This accounts for all 62 current binary candidates. The verifier's 34 misses consist of the six existing equivalents, the 27 configuration-specific entries and the equivalent nibble mutation. Both verifier timeouts have existing records. The longest of the 36 shards was an integer shard at 41m 40s. [Hosted run and mutation artifacts](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/45928328234)
 
+## 2026-11-27 — The nightly's working jobs move to the Foundation's own runners
+
+Rick ruled (2026-11-23, relayed through the session that keeps the runners): the nightly moves to the Foundation's own runners once the storage under them is rebuilt, and everything a pull request starts stays on GitHub's. The floor-device measurement stays a manual run.
+
+**Changed.** `fuzz`, `differential-prime`, `c-vectors-full`, `coverage` and the called workflow of the four mutants jobs have `runs-on: [self-hosted, shekyl-gate]`. `big-endian` stays on GitHub's runners (it needs Docker). So do `dispatch`, `mutants-summary` and `report-red`: this is narrower than "the nightly moves", and it is for Rick to reverse. They take seconds, and a reporter that waits in the queue of the runners it reports on says nothing on the night those runners are down. `fuzz` and `c-vectors-full` no longer install packages, which a job there cannot do; `scripts/ci/require_tools.sh` requires the programs and prints their versions. `scripts/ci/apt_install.sh` is kept for the hosted jobs that use it.
+
+**A gate for the rule the header states.** `scripts/ci/check_runner_boundary.py`, in `lint`: a workflow that reaches the owned runners, by a job of its own or through a workflow it calls, starts on a schedule or a dispatch and on nothing else. The called shard workflow was otherwise a way round the header's sentence: any workflow could have called it. Twelve planted breaches, each refused for its own reason.
+
+**Validated by a full dispatch (2026-11-28).** The [full nightly from this branch](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/46100849922) at `93d10f2` passed: 55 jobs succeeded and the failure reporter was skipped, as it is on a green run. The commits after `93d10f2` on this branch change `docs/` only. Two earlier dispatches at `bc4fae6` ([one](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/46089172812), [two](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/46089175029)) ran single jobs and gave the shard times that the new shard counts were chosen from.
+
+| Job | Shards | Caught | Missed | Timed out | Unviable | Total | Slowest shard | Sum of shards | Periods held back |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Verifier layers | 24 | 496 | 34 | 1 | 245 | 776 | 46m | 674m | 15.7% |
+| Verifier front | 4 | 78 | 0 | 0 | 29 | 107 | 38m | 133m | 2.7% |
+| Signer ideals | 6 | 35 | 1 | 0 | 104 | 140 | 6m | 28m | 29.1% |
+| Signer integers | 8 | 584 | 30 | 0 | 96 | 710 | 33m | 244m | 24.1% |
+
+The signer job caught its control. Against the [hosted nightly at `9503917`](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/46088154963) every count is equal but one: the mutant `replace + with * in Nat<W>::bit_len` in `prism-verify/src/prime/mod.rs` timed out there and was caught here, so the verifier layers show 496 caught and one timeout against 495 and two. The summary lists its recorded reason as an entry that matched no mutant. That is the record of a timeout depending on the machine; the record is left as it is while the hosted runners remain the reference.
+
+**It is slower, not faster.** The run took 7 hours 5 minutes of wall time against 1 hour 53 minutes hosted. The runners are three and take one job each; the jobs that ran on them sum to about 21 hours, so the run's length is that sum over three and nothing waited on anything but a free runner. Per shard the runners are also slower: the verifier's slowest shard took 46 minutes against 25 hosted, with the same 24 shards. With the front crate in four shards and the integer crate in eight, no shard passed the 60-minute target; the slowest job of the run was `coverage`, at 60 minutes.
+
+**The CPU allowance.** The last column is the share of the job's scheduler periods in which the runner's allowance held its processes back, read from the job's own cgroup record at the end of the mutation step (the counters start at zero for each job). The short signer shards are held back most and the front shards least. A held-back share of a quarter says the tool starts more work at once than the allowance covers; lowering the number of mutants at once on these runners is the change to try, and was not tried here.
+
+**What the run does not show.** The runner image is built where the runners are kept and has no registry digest, so the run cannot be repeated from a pulled image; its Rust toolchain is the pinned 1.97.1 and the mutation tool is the pinned build the workflow installs. The scheduled trigger was not exercised, only the dispatch. One run is one sample of the times.
+
+**Owed from the part before this one.** The times of the integer crate's mutation runs in the entry of 2026-11-22 (97 minutes for the whole crate, about 49 a shard) were taken on a shared build VM under load, and the storage under it was found degraded the next day. They are upper figures and were never a measurement of a runner.
+
+Who. Rick ruled what moves. The session that keeps the runners probed the image and relayed the ruling. The coding agent (Claude Code, `claude-fable-5-2`) made the change; the session's advisor model's points on the reporter's queue and on the called workflow as a way round the rule are in it.
+
+### Follow-up, 2026-12-02 — Check the nightly entry point and its reporting jobs
+
+Codex reviewed PR #66 against current `dev`. The runner-policy self-test checks that the schedule remains present, a second workflow cannot create its own entry point, and the failure reporter stays hosted. The mutation shard logs cumulative container CPU counters after the tool step. They include setup and any control run, and unavailable counters do not affect the mutation verdict. The recorded dispatch figures above retain their original scope.
+
 ## 2026-11-28 — The signer control's test filter reaches the script as one word
 
 The [first nightly on the merged tree](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/46033925322) at `8232184` failed. Signer shard zero stopped before testing anything:
