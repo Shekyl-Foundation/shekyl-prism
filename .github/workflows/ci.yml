@@ -187,6 +187,18 @@ jobs:
           python3 -B -S scripts/stage2c_oracle.py
           python3 -B -S scripts/stage2c_fixtures.py
           python3 -B -S scripts/stage2d_fixtures.py
+      # This repository is public, and a pull request runs its author's
+      # code. No workflow a pull request can start has a job on the
+      # Foundation's own runners, directly or through a workflow it calls:
+      # only the nightly reaches them, from its schedule or a dispatch.
+      # Every runner label is one the check knows. The self-test plants
+      # each breach. It checks both supported workflow extensions.
+      - name: No pull request starts a job on the Foundation's own runners
+        run: |
+          set -euo pipefail
+          bash scripts/ci/apt_install.sh python3-yaml
+          /usr/bin/python3 scripts/ci/check_runner_boundary.py --selftest
+          /usr/bin/python3 scripts/ci/check_runner_boundary.py
       # A node that only verifies builds no signer code: the front crate's
       # `signer` feature is off by default, its default build graph holds
       # none of the integer crate, `zeroize` or `prism-ct-barrier`, and the graph
