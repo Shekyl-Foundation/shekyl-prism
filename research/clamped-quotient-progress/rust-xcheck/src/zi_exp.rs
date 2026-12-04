@@ -9,7 +9,7 @@
 //!
 //! Per step, always both paths, selected by a mask:
 //!  * window (e = max bl(|h_j|) - bl(nu) <= 60): the prototype's 64-bit
-//!    quotient, then an exact +-1 fix from X = 2h + nu - 2 m nu, so the
+//!    truncated quotient, then an exact +-1 fix from X = 2h + nu - 2 m nu, so the
 //!    step is the exact round-half-up step;
 //!  * big (e > 60): s = e - 60, qtop_j = floor((|h_j| >> (kA + s)) / ns),
 //!    m_j = sign(h_j) (qtop_j - 1) if qtop_j >= 2 else 0, applied as
@@ -17,7 +17,7 @@
 //! No exact cleanup step.
 
 use crate::ct::*;
-use crate::zi::{nrd, quotient, Vec4};
+use crate::zi::{nrd, Vec4};
 
 pub const T0: i64 = 60;
 
@@ -25,7 +25,7 @@ pub const T0: i64 = 60;
 #[inline(always)]
 pub fn shl<const L: usize>(a: &[u64; L], k: u64) -> [u64; L] {
     let ls = k >> 6;
-    let bs = (k & 63) as u32;
+    let scale = u128::from(bit_scale(k & 63));
     let mut x = *a;
     let mut j = 0u32;
     while (1usize << j) < L {
@@ -38,9 +38,11 @@ pub fn shl<const L: usize>(a: &[u64; L], k: u64) -> [u64; L] {
         j += 1;
     }
     let mut r = [0u64; L];
+    let mut carry = 0;
     for i in 0..L {
-        let prev = if i > 0 { x[i - 1] } else { 0 };
-        r[i] = (x[i] << bs) | ((prev >> 1) >> (63 - bs));
+        let wide = u128::from(x[i]) * scale;
+        r[i] = wide as u64 | carry;
+        carry = (wide >> 64) as u64;
     }
     r
 }
@@ -53,6 +55,9 @@ fn abs_of<const N: usize>(h: &[u64; N]) -> ([u64; N], u64) {
     (a, s)
 }
 
+/// Both paths use the same unsigned truncated quotient. In the window its
+/// signed value is within one integer of the half-up answer. Outside the
+/// window it is precisely the leading quotient used for the undershoot.
 /// Returns (m0, m1, s, big).
 #[inline(always)]
 pub fn quotient_exp<const N: usize>(h0: &[u64; N], h1: &[u64; N], nu: &[u64; N]) -> (i64, i64, u64, u64) {
@@ -72,8 +77,11 @@ pub fn quotient_exp<const N: usize>(h0: &[u64; N], h1: &[u64; N], nu: &[u64; N])
     add_assign(&mut two_nu, nu);
     let mut out = [0i64; 2];
     for (j, (h, a, sg)) in [(h0, &a0, s0), (h1, &a1, s1)].into_iter().enumerate() {
-        // window: prototype quotient, then the exact +-1 fix
-        let mw = quotient(h, nu);
+        let num = shr(a, ka.wrapping_add(s), false);
+        let numl = num[0] as u128 | ((num[1] as u128) << 64);
+        let qtop = div_u128_64q(numl, ns);
+        // Apply the sign after truncation. Exact residual comparisons resolve ties.
+        let mw = ((qtop ^ sg).wrapping_sub(sg)) as i64;
         let mn = mul_scalar(nu, mw);
         let mut x = *h;
         add_assign(&mut x, h);
@@ -86,9 +94,7 @@ pub fn quotient_exp<const N: usize>(h0: &[u64; N], h1: &[u64; N], nu: &[u64; N])
         let hi = 1 ^ (sign_mask(&t) & 1);
         let mw = mw.wrapping_sub(lo as i64).wrapping_add(hi as i64);
         // big: undershoot by one unit of 2^s
-        let num = shr(a, ka.wrapping_add(s), false);
-        let numl = num[0] as u128 | ((num[1] as u128) << 64);
-        let qtop = div_u128_64q(numl, ns);
+
         let ge2 = 1 ^ is_zero(qtop >> 1);
         let mag = select(mask(ge2), qtop.wrapping_sub(1), 0);
         let mb = ((mag ^ sg).wrapping_sub(sg)) as i64;
@@ -114,12 +120,24 @@ fn herm<const C: usize, const N: usize, const PL: usize>(
     (h0, h1)
 }
 
+/// Update one projection h to r = h - m*A, with m = mantissa * 2^s.
+/// Its contribution to the decrease in the second norm is m*(h+r).
 #[inline(always)]
-fn step_exp<const C: usize, const N: usize, const PL: usize>(
-    u: &mut Vec4<C>, v: &mut Vec4<C>, nu: &mut [u64; N], nv: &mut [u64; N], p: &[u64; PL],
+fn update_projection<const N: usize>(
+    h: &mut [u64; N], a: &[u64; N], mantissa: i64, s: u64,
+) -> [u64; N] {
+    let mut sum = *h;
+    sub_assign(h, &shl(&mul_scalar(a, mantissa), s));
+    add_assign(&mut sum, h);
+    shl(&mul_scalar(&sum, mantissa), s)
+}
+
+#[inline(always)]
+pub(crate) fn step_exp<const C: usize, const N: usize>(
+    u: &mut Vec4<C>, v: &mut Vec4<C>, nu: &mut [u64; N], nv: &mut [u64; N],
+    h0: &mut [u64; N], h1: &mut [u64; N],
 ) -> u64 {
-    let (h0, h1) = herm::<C, N, PL>(v, u, p);
-    let (m0, m1, s, big) = quotient_exp(&h0, &h1, nu);
+    let (m0, m1, s, big) = quotient_exp(h0, h1, nu);
     let mut a0 = mul_scalar(&u[0], m0);
     sub_assign(&mut a0, &mul_scalar(&u[1], m1));
     let mut a1 = mul_scalar(&u[1], m0);
@@ -132,12 +150,14 @@ fn step_exp<const C: usize, const N: usize, const PL: usize>(
     sub_assign(&mut v[1], &shl(&a1, s));
     sub_assign(&mut v[2], &shl(&a2, s));
     sub_assign(&mut v[3], &shl(&a3, s));
-    *nv = nrd::<C, N, PL>(v, p);
+    sub_assign(nv, &update_projection(h0, nu, m0, s));
+    sub_assign(nv, &update_projection(h1, nu, m1, s));
     let m = mask(lt_unsigned(nv, nu));
     for r in 0..4 {
         cswap(m, &mut u[r], &mut v[r]);
     }
     cswap(m, nu, nv);
+    cond_neg(h1, m); // Swapping the vectors conjugates the Hermitian product.
     big
 }
 
@@ -158,9 +178,10 @@ pub fn reduce_exp<const C: usize, const N: usize, const PL: usize>(
         cswap(m, &mut u[r], &mut v[r]);
     }
     cswap(m, &mut nu, &mut nv);
+    let (mut h0, mut h1) = herm::<C, N, PL>(&v, &u, p);
     let mut nbig = 0u64;
     for _ in 0..steps {
-        nbig += step_exp::<C, N, PL>(&mut u, &mut v, &mut nu, &mut nv, p);
+        nbig += step_exp(&mut u, &mut v, &mut nu, &mut nv, &mut h0, &mut h1);
     }
     (u, nu, nbig)
 }

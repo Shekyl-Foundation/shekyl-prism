@@ -1011,6 +1011,10 @@ Not done. The crate: it waits for the section's review. A CI step that holds the
 
 Who. The reviewer wrote the brief. The coding agent (Claude Code, `claude-fable-5-2`) wrote the patch, the scripts and the section, and ran the measurement; a research agent it started read `sqisign-rs`; the session's advisor model reviewed the plan before the run.
 
+### Follow-up, 2026-11-25 — Native reducer operand widths
+
+Rick proposed carrying an integral Gram matrix through reduction. At `0cd52ac` the research harness compared the raw and normalized forms on 330 native lifts at five sets. The [experiment record](../../research/reduction-alternatives/NORMALIZED.md) gives the commands, operand bounds and timing samples. During the December 1 preservation review, Codex regenerated the lifts and replayed `native_gram` against the oracle. All 66 comparisons per set matched. The recorded P500 time of 1.421 ms used the historical 596-step schedule. The [later certificate](../../research/tail-proof-and-search/REPORT.md) supplies the current comparison.
+
 ## 2026-11-22 — Signer stage 2a, step 1: the review's six corrections to section 2.1
 
 The reviewer read section 2.1 at `8524255` and approved it with six corrections, all to 2.1.2 and 2.1.3. Each was a gap in what the draft said, and none changes a width or a number.

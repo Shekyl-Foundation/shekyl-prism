@@ -23,6 +23,13 @@ Read `REPORT.md`. Files:
 | `verify_o0_counts.py` | Runs O0 inputs and Rolletschek chains at the O0 bound against the recomputed O0 counts |
 | `gen_vectors.py`, `rust-xcheck/` | The exp64 rule on the `rust-lagrange-ct` prototype's arithmetic (standalone crate, outside the workspace): bit-exact check against the model, and cycles against the prototype |
 
+The Rust timings and assembly in this report use the baseline at `1db834dd9d315a095d9ba06fbd6b691f8bca9519`. To repeat them, create a separate checkout from the repository root and run the commands below there. Later [reduction experiments](../reduction-alternatives/REPORT.md) changed both the exp64 implementation and its prototype control.
+
+```bash
+git worktree add --detach ../prism-exp64-baseline 1db834dd9d315a095d9ba06fbd6b691f8bca9519
+cd ../prism-exp64-baseline/research/clamped-quotient-progress
+```
+
 Reproduce (Python from `/workspace/mamba/envs/sage`):
 
 ```bash
