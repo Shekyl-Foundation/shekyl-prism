@@ -1,0 +1,21 @@
+---
+description: "shekyl-prism's part of deletion and debt (15): this is also a research library, so a model another researcher may want to use or check stays, compiled under the oracle feature and out of a default build."
+alwaysApply: true
+scope: prism
+---
+
+# Deletion and debt: shekyl-prism's part
+
+Estate rule [`15-deletion-and-debt`](15-deletion-and-debt.mdc) holds in every
+Shekyl repository. This rule holds the part only shekyl-prism has, from a
+ruling recorded in `docs/lab/NOTEBOOK.md`: the entry of 2026-11-19, *Library
+part 5b: the documentation standard on `prism-isogeny`, its surface, and its
+square roots*, in its addition "Reviewer's requests at `a14ed24`
+(2026-11-20)".
+
+- The 2-isogeny model stays. This is also a research library: another
+  researcher may want to use or check it, and it keeps the link to what the
+  engine was first imagined as (Rick, 2026-11-20; that addition, "Ruled").
+- The model is compiled under the `oracle` feature and not in a default
+  build, and its tests run in the crate's test build (the same ruling; that
+  addition, "The model under `oracle`").

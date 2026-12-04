@@ -1,0 +1,34 @@
+---
+description: "shekyl-prism's part of cryptography (30): constant-time feasibility before an algorithm is chosen (G7), hardening as the last stage inside the beta gate (G4), and signer crates that forbid unsafe code except the audited barrier."
+globs:
+  - shekyl-prism/**
+  - prism-signer/**
+  - prism-int/**
+  - prism-ideal/**
+  - prism-ct-barrier/**
+  - docs/SIGNER_SPEC.md
+scope: prism
+---
+
+# Cryptography: shekyl-prism's part
+
+Estate rule [`30-cryptography`](30-cryptography.mdc) holds in every Shekyl
+repository that lists it. This rule holds the part only shekyl-prism has:
+the signer's constant-time rulings. `LEDGER` is `docs/lab/LEDGER.md`, cited
+by a row's name; each ruling's text is also in `docs/SIGNER_SPEC.md`.
+
+- The first signer is correct, wipes its secrets, and classifies every step
+  as secret or public. It makes no constant-time claim (ruling S6, Round 0,
+  2026-11-14; `docs/SIGNER_SPEC.md`, "Rulings that stand over 2.1").
+- Constant-time hardening is inside the beta gate and is the last stage,
+  with no timeline (ruling G4, Rick, 2026-11-21; LEDGER, "Rulings on the
+  signer", G4).
+- Before the Stage 2c reduction or the Stage 3 norm equation and ideal
+  sampling is finalized, constant-time feasibility is established under
+  section 0 of `docs/SIGNER_SPEC.md`. G4 remains the final full-signer
+  hardening gate (ruling G7, 2026-11-25, confirmed by Rick 2026-11-26;
+  LEDGER G7). Its timing procedure is section 0's, with the clarifications
+  Rick confirmed on 2026-11-28 (LEDGER G7).
+- Signer crates forbid unsafe code, with one exception for the audited
+  register barrier in `prism-ct-barrier` (ruling G2, amended 2026-11-25 and
+  confirmed by Rick 2026-11-26; LEDGER G2).

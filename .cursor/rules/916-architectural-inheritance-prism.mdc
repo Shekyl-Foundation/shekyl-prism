@@ -1,0 +1,29 @@
+---
+description: "shekyl-prism's part of architectural inheritance (16): the pinned C reference is an oracle for values, not a source of structure; the signer is written in Rust from the mathematics, not transcribed."
+globs:
+  - external/**
+  - scripts/c/**
+  - prism-signer/**
+  - prism-int/**
+  - prism-ideal/**
+  - docs/C_REFERENCE.md
+  - docs/SIGNER_SPEC.md
+scope: prism
+---
+
+# Architectural inheritance: shekyl-prism's part
+
+Estate rule [`16-architectural-inheritance`](16-architectural-inheritance.mdc)
+holds in every Shekyl repository. This rule holds the part only shekyl-prism
+has: what it takes from the PRISM C reference and other code bases.
+`NOTEBOOK` is `docs/lab/NOTEBOOK.md` and `LEDGER` is `docs/lab/LEDGER.md`,
+cited by an entry's date and title or a row's name.
+
+- The signer is written in Rust from the mathematics, not transcribed from
+  the C (Rick, 2026-11-14; NOTEBOOK 2026-11-14, *Parameter sets by prime:
+  the label leaves the code*, "Rulings").
+- Other code bases are oracles for values and not sources of structure
+  (Round 0, 2026-11-14; `docs/SIGNER_SPEC.md`, "Standing from Round 0").
+- `prism-signer`, the signer that wraps the C reference, becomes the
+  reference oracle at cutover (ruling G1, Rick, 2026-11-21; LEDGER, "Rulings
+  on the signer", G1).

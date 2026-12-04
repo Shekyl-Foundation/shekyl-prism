@@ -1,0 +1,45 @@
+---
+description: "shekyl-prism's part of testing (50): the test vectors in their own public crate, each test in the lowest crate that holds what it exercises, and mutation coverage that is report-only for missed mutants and timeouts."
+globs:
+  - prism-vectors/**
+  - prism-testkit/**
+  - "**/tests/**"
+  - docs/lab/MUTANTS.toml
+  - .github/workflows/mutants-shard.yml
+  - scripts/ci/mutants_report.py
+  - scripts/ci/check_no_upward_edge.py
+scope: prism
+---
+
+# Testing: shekyl-prism's part
+
+Estate rule [`50-testing`](50-testing.mdc) holds in every Shekyl repository.
+This rule holds the part only shekyl-prism has. `NOTEBOOK` is
+`docs/lab/NOTEBOOK.md` and `LEDGER` is `docs/lab/LEDGER.md`, cited by an
+entry's date and title or a row's name. `CI_DESIGN` is
+`docs/PRISM_CI_DESIGN.md`, cited by its section.
+
+## Where tests and their data live
+
+- The test vectors are in their own public crate, `prism-vectors`, out of
+  the verifier's API (ruling L6 of the library design round, Rick,
+  2026-11-16; NOTEBOOK 2026-11-16, *The test vectors become one public crate,
+  and leave the verifier's API*).
+- The tests go in the best position, with no dependency loop, and available
+  where they are needed (Rick, 2026-11-17; NOTEBOOK 2026-11-17, *Where the
+  tests live: a testkit, and no edge that points up*, "Ruling").
+- The standing rule from that part: a test lives in the lowest crate that
+  contains everything it exercises; shared test inputs are a library,
+  documented like one; and every dependency edge, dev edges included, points
+  down. `scripts/ci/check_no_upward_edge.py` holds the order (the same
+  record, "Standing rule from this part").
+
+## Mutation coverage
+
+- Each new signer crate has a place in nightly mutation testing from its
+  first commit (ruling G2, Rick, 2026-11-21, amended 2026-11-25 and
+  confirmed 2026-11-26; LEDGER, "Rulings on the signer", G2).
+- A mutation shard is red when the tool did not test its mutants. Missed
+  mutants and timeouts stay report-only (Rick ruled the brief of
+  2026-11-17; NOTEBOOK 2026-11-18, *Mutation coverage of the front crate,
+  and a nightly that keeps what the tool found*; CI_DESIGN, "What is red").

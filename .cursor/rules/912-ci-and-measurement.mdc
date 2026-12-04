@@ -1,0 +1,45 @@
+---
+description: What CI measures and where it runs. The operation count as the machine-independent cost signal, the floor-device run on the Raspberry Pi 4 as a manual run, and the Foundation's own runners for the nightly's working jobs only.
+globs:
+  - .github/**
+  - scripts/ci/**
+  - scripts/bench_floor.sh
+  - scripts/op_counts.sh
+  - docs/PRISM_CI_DESIGN.md
+  - docs/BENCHMARKING.md
+  - docs/benchmarks/**
+scope: prism
+---
+
+# CI and measurement
+
+`NOTEBOOK` is `docs/lab/NOTEBOOK.md`, cited by an entry's date and title.
+`CI_DESIGN` is `docs/PRISM_CI_DESIGN.md`, cited by its section.
+
+## The operation count
+
+- An operation count is CI's machine-independent cost signal (Rick,
+  2026-11-08; CI_DESIGN, "The floor-device gate").
+- The operation-count metric was approved as a metric, not a gate (Rick;
+  NOTEBOOK 2026-11-09, *The identification problem*, "Also").
+- Shared-runner wall time stays printed and unjudged (Rick, 2026-11-08;
+  CI_DESIGN, "The floor-device gate").
+
+## The floor device
+
+- The floor-device run on the Raspberry Pi 4 is manual, and its output is
+  committed with the commit SHA. No self-hosted runner runs it (Rick,
+  2026-11-08; NOTEBOOK 2026-11-08, *PR #1 and #2*, "Rulings"; CI_DESIGN,
+  "The floor-device gate").
+- The Pi run measures cycles per operation once, which turns the counts
+  into a Pi estimate between manual runs (the same ruling; CI_DESIGN, "The
+  floor-device gate").
+
+## Where the nightly runs
+
+- The nightly's working jobs run on the Foundation's own runners, and
+  everything a pull request can start stays on GitHub's (Rick, 2026-11-23;
+  CI_DESIGN, "Where the nightly runs"; NOTEBOOK 2026-11-27, *The nightly's
+  working jobs move to the Foundation's own runners*).
+- The floor-device measurement stays a manual run, and the runners of the
+  nightly do not run it (the same ruling and records).

@@ -1,0 +1,21 @@
+---
+description: What shekyl-prism is for. A pure-Rust reference that researchers can use and extend, and a complete signature implementation for Shekyl. Read before a design choice that serves one goal at the other's cost.
+alwaysApply: true
+scope: prism
+---
+
+# The two goals
+
+Estate rule [`00-mission`](00-mission.mdc) holds here. This rule holds the
+part only shekyl-prism has: the two goals its work serves. Each sentence
+cites the ruling it comes from and where this repository records it. It adds
+no policy. `NOTEBOOK` is `docs/lab/NOTEBOOK.md`, cited by an entry's date and
+title.
+
+- This repository has two goals: a robust pure-Rust reference that any
+  researcher can use and extend, and a complete implementation for Shekyl
+  (Rick, 2026-11-16; NOTEBOOK 2026-11-16, *The test vectors become one public
+  crate, and leave the verifier's API*, "Why now").
+- Both goals need a library whose structure says what each piece is (the
+  same ruling and record). How the library is shaped is
+  [`902-library-shape`](902-library-shape.mdc).
