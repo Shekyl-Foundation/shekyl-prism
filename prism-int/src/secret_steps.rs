@@ -4,7 +4,7 @@
 // BSD-3-Clause
 
 //! Secret arithmetic for normalized Gaussian reduction.
-use super::{is_zero, limbs, Scratch, SecretBit, SecretInt};
+use super::{is_zero, limbs, opaque_bit, Scratch, SecretBit, SecretInt};
 use prism_ct_barrier::mask_from_bit;
 
 fn blend(current: u64, other: u64, mask: u64) -> u64 {
@@ -241,7 +241,7 @@ impl SecretInt<2> {
                 | divisor.overflowed
                 | self.negative
                 | divisor.negative
-                | u8::from(self.limbs[1] >= *d),
+                | opaque_bit(u64::from(self.limbs[1] >= *d)),
         )
     }
 }

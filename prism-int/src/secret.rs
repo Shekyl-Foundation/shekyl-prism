@@ -35,6 +35,14 @@ fn is_zero(limb: u64) -> u8 {
     ((sign >> (u64::BITS - 1)) as u8) ^ 1
 }
 
+/// A carry or the result of a comparison, 0 or 1, behind the value
+/// barrier. It is then safe to combine with a flag: the compiler cannot
+/// turn the combination into a branch on how the bit was made
+/// (`docs/SIGNER_SPEC.md` 2.1.3, "The barrier rule").
+fn opaque_bit(bit: u64) -> u8 {
+    (value_barrier_u64(bit) & 1) as u8
+}
+
 /// Writes `if_set` to `out` when `bit` is 1 and `if_clear` when it is 0,
 /// limb by limb. The caller owns `out`, so nothing selected is left in a
 /// place this function made.
@@ -573,7 +581,7 @@ impl<const N: usize> SecretInt<N> {
         Self::from_parts(
             &magnitude,
             select_flag(*difference_sign, self.negative, *same_sign),
-            self.overflowed | rhs.overflowed | (*same_sign & *carry as u8),
+            self.overflowed | rhs.overflowed | (*same_sign & opaque_bit(*carry)),
         )
     }
 
