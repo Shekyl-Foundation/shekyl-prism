@@ -77,10 +77,12 @@ impl Steps
         const GENERIC: Steps
         const SECRET_IDEAL_STEPS: usize
 impl ReductionSet<$width, { 2 * $width }> for $set
+impl<const W: usize> Limits<W>
 pub struct Bounds<const W: usize, const D: usize>
 impl<const W: usize, const D: usize> Bounds<W, D>
     pub fn steps(&self, class: Class) -> Steps
     pub fn new<S: ReductionSet<W, D>>() -> Option<Self>
+impl TerminalChecks
 pub struct Basis<const W: usize, const D: usize>
 impl<const W: usize, const D: usize> Basis<W, D>
     pub fn from_intersection(t: &Scalar<W>, u: Vector<W>, v: Vector<W>, class: Class, bounds: &Bounds<W, D>) -> Self
