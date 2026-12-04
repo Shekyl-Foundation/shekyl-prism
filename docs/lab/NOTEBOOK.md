@@ -1528,7 +1528,7 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 
 **Expected.** That the old copies would be core's text of about 2026-11-07 with little of prism's own in them.
 
-**Found first.** The 45 old rule files sat in `.cursor/` itself. Cursor loads rules from `.cursor/rules/`, and `AGENTS.md` points there, so none of them was loaded as a rule. They now sit in `.cursor/rules/`.
+**Found first (Derived).** The 45 old rule files sat in `.cursor/` itself. Cursor loads rules from `.cursor/rules/`, which is also where `AGENTS.md` points, so by that reading none of them was loaded as a rule; this was not observed in Cursor. They now sit in `.cursor/rules/`.
 
 **Done.** Four commits on the branch `rules/prism-estate-4c`:
 
@@ -1539,7 +1539,7 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 
 **Ran** (dev box, at `36af80a`):
 
-- Every hunk of the 31 old copies of estate rules against core's text, by `diff -U0`: 129 hunks. Each line an old copy had and the estate text does not was searched for in the history of core's `.cursor/` on `dev`. Every line but one was there: 128 hunks are core's older text, replaced by the estate text, ten of them with the core-only part now in a core companion. The one that was not is the lab-notes item Rick added to the copy of 91 on 2026-11-13 (`e35d1d3`); it moved unchanged to `991-documentation-after-plans-prism`. No text only prism had was better than core's.
+- Every hunk of the 31 old copies of estate rules against core's text, by `diff -U0`: 129 hunks. Each line an old copy had and the estate text does not was searched for in the history of core's `.cursor/` on `dev`. Every line but one was there: 128 hunks are core's older text, replaced by the estate text, 13 of them with the core-only part now in a core companion. The fourteen deleted copies were put to the same test, and every line of them is core's text (one paragraph of the copy of core's sub-PR design rule is in its successor, `126-sub-pr-design-discipline`, line 135). The one that was not is the lab-notes item Rick added to the copy of 91 on 2026-11-13 (`e35d1d3`); it moved unchanged to `991-documentation-after-plans-prism`. No text only prism had was better than core's.
 - `python3 scripts/ci/check_estate_manifest.py --against` core dev's manifest at `b021af2f7f`: "OK: 35 estate files match shekyl-core dev." `--set ct-barrier`: "OK: 3 barrier files match shekyl-core dev."
 - `check_rule_scope.py --repo prism`: "OK: 43 rules load (31 estate, 12 prism); every estate rule attaches where it says." `check_vacated_rule_numbers.py --repo prism`: "OK: no citation of the 16 vacated rule numbers in 762 tracked text files." Each self-test passes. The three steps take 2.5 s.
 - `check_runner_boundary.py` and its self-test, `check_action_pins.py`, `check_copyright.py`, `check_commit_trailers.py` and `actionlint` pass.
