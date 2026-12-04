@@ -199,6 +199,36 @@ jobs:
           bash scripts/ci/apt_install.sh python3-yaml
           /usr/bin/python3 scripts/ci/check_runner_boundary.py --selftest
           /usr/bin/python3 scripts/ci/check_runner_boundary.py
+      # The estate rules (00-99), vacated-numbers.tsv and the three rule
+      # gates are shekyl-core's, copied here byte for byte and held to core
+      # dev's ESTATE_MANIFEST on every pull request, with no path filter: a
+      # change in core reddens the next pull request here, not only the
+      # nightly. The fix for a failure is to copy the files again from
+      # shekyl-core, never to edit a copy. The manifest is read at the
+      # commit `git ls-remote` names, so the line that prints the commit and
+      # the file compared are the same. Each self-test plants its gate's
+      # violations first. The scope gate reads each rule's frontmatter with
+      # the PyYAML installed above.
+      - name: The estate copies match shekyl-core dev
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/check_estate_manifest.py --selftest
+          core=$(git ls-remote https://github.com/Shekyl-Foundation/shekyl-core.git refs/heads/dev | cut -f1)
+          test -n "$core"
+          echo "shekyl-core dev at ${core}"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/core-estate-manifest" \
+            "https://raw.githubusercontent.com/Shekyl-Foundation/shekyl-core/${core}/.cursor/rules/ESTATE_MANIFEST"
+          python3 scripts/ci/check_estate_manifest.py --against "$RUNNER_TEMP/core-estate-manifest"
+      - name: Every rule loads, in its series, and attaches where it says
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 scripts/ci/check_rule_scope.py --repo prism --selftest
+          /usr/bin/python3 scripts/ci/check_rule_scope.py --repo prism
+      - name: No vacated rule number is cited or reused
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/check_vacated_rule_numbers.py --repo prism --selftest
+          python3 scripts/ci/check_vacated_rule_numbers.py --repo prism
       # A node that only verifies builds no signer code: the front crate's
       # `signer` feature is off by default, its default build graph holds
       # none of the integer crate, `zeroize` or `prism-ct-barrier`, and the graph

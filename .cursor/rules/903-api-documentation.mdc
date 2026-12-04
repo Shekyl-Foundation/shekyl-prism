@@ -1,0 +1,24 @@
+---
+description: The documentation standard of the library crates. The missing-docs lint, crate documentation with a doc-tested example, cargo doc with warnings denied in CI, and each low-level function stating the invariant it assumes.
+globs:
+  - shekyl-prism/**
+  - prism-*/**
+scope: prism
+---
+
+# The documentation standard
+
+`NOTEBOOK` is `docs/lab/NOTEBOOK.md` and `LEDGER` is `docs/lab/LEDGER.md`,
+cited by an entry's date and title or a row's name.
+
+- The documentation standard is the missing-docs lint, crate documentation
+  with an example that runs as a doc test, `cargo doc` with warnings denied
+  in CI, and each low-level function stating the invariant it assumes
+  (ruling L7 of the library design round, Rick, 2026-11-16; NOTEBOOK
+  2026-11-16, *The test vectors become one public crate, and leave the
+  verifier's API*, the design-round paragraph added after the merge).
+- The vectors crate has `#![deny(missing_docs)]` from its first commit (L7
+  as applied to that part; the same entry, "Why now").
+- Each new signer crate documents its public surface from its first commit
+  (ruling G2, amended 2026-11-25 and confirmed by Rick 2026-11-26; LEDGER,
+  "Rulings on the signer", G2).

@@ -1,0 +1,25 @@
+---
+description: Publication. The lab notes are the research record; AI participation is disclosed in full; the salt comparison is published with and without the salt; the paper waits for a fully viable signature system and a usable repository.
+globs:
+  - docs/**
+scope: prism
+---
+
+# Publication
+
+`NOTEBOOK` is `docs/lab/NOTEBOOK.md`, cited by an entry's date and title.
+How each pull request keeps the lab notes is
+[`991-documentation-after-plans-prism`](991-documentation-after-plans-prism.mdc).
+
+- `docs/lab/` is the research record, kept so that the work can be
+  published with an accurate account of what was tried, what failed, who did
+  what, and how every figure is reproduced (started by Rick, 2026-11-13;
+  NOTEBOOK 2026-11-13, *Lab notes started; the backfill checked against the
+  tree*; `docs/lab/README.md`).
+- AI participation is disclosed in full (Rick, 2026-11-13; NOTEBOOK
+  2026-11-13, *Comparison results*, "Rulings"; `docs/lab/CONTRIBUTIONS.md`).
+- The paper waits for a fully viable signature system and a repository
+  other researchers can use for testing and analysis (Rick, 2026-11-13; the
+  same records; `docs/lab/README.md`, "Publication bar").
+- The salt comparison is published with and without the salt (Rick,
+  2026-11-12; NOTEBOOK 2026-11-12, *The salt*, "Conclusion").
