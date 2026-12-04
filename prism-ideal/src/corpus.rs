@@ -47,7 +47,7 @@ impl<const W: usize> Fixture<W> {
         Self { class, row }
     }
 
-    pub(crate) fn input<const D: usize>(&self, bounds: &Bounds<W, D>) -> Basis<W> {
+    pub(crate) fn input<const D: usize>(&self, bounds: &Bounds<W, D>) -> Basis<W, D> {
         Basis::from_intersection(
             &self.row.norm,
             self.row.u.clone(),
@@ -154,7 +154,7 @@ fn check_key<S: ReductionSet<W, D>, const W: usize, const D: usize>(
     } = key;
     let hnf = GenericHnf::from_norm_and_root(n, root);
     let (generated_key, generated) =
-        Basis::secret_candidate::<S, D>(n, root, bounds).expect("admitted candidate");
+        Basis::secret_candidate::<S>(n, root, bounds).expect("admitted candidate");
     for (got, want) in generated
         .u
         .iter()
@@ -245,7 +245,7 @@ fn check_key<S: ReductionSet<W, D>, const W: usize, const D: usize>(
         root_column,
     )
     .is_none());
-    assert!(Basis::secret_candidate::<S, D>(&excessive, root, bounds).is_none());
+    assert!(Basis::secret_candidate::<S>(&excessive, root, bounds).is_none());
 }
 
 fn keys_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
@@ -290,7 +290,10 @@ fn invalid_starts_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
 }
 
 /// Steps until `basis` first tests terminal, looking no further than `limit`.
-fn steps_to_terminal<const W: usize>(mut basis: Basis<W>, limit: usize) -> usize {
+fn steps_to_terminal<const W: usize, const D: usize>(
+    mut basis: Basis<W, D>,
+    limit: usize,
+) -> usize {
     let mut steps = 0;
     while !public_bit(basis.is_terminal()) {
         assert!(steps < limit, "not terminal within {limit} steps");
@@ -326,7 +329,7 @@ fn short_candidates_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() 
         let needed = steps_to_terminal(start, S::SECRET_IDEAL_STEPS);
         assert!(needed > 0, "a generic start is reduced");
         let candidate =
-            |steps| Basis::candidate::<S, D>(&key.norm, &key.root, &bounds, steps).is_some();
+            |steps| Basis::candidate::<S>(&key.norm, &key.root, &bounds, steps).is_some();
         assert!(!candidate(needed - 1));
         assert!(candidate(needed));
     }
