@@ -77,7 +77,7 @@ def encode_basis(values, width):
 
 
 def encode_scalars(values, width):
-    """Fixed-width signed-magnitude scalars for the native probe."""
+    """Fixed-width signed-magnitude scalars, as the native executables read them."""
     limb_width = width * LIMB_BYTES
     encoded = bytearray()
     for value in values:

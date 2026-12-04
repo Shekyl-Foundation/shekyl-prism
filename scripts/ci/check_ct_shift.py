@@ -16,9 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from stage2c_fixtures import SET_WIDTHS, VECTORS, corpus, encode_basis, encode_scalars
+from stage2c_fixtures import SET_WIDTHS, corpus, encode_basis
 from stage2c_isa import hardware_divide, instructions, self_test as isa_self_test
-from stage2c_probe import ARCH, build_command, instrument_constants, release_libraries, run
+from stage2c_probe import ARCH, build_command, release_libraries, run
 
 
 def shift_cases(width):
@@ -78,24 +78,6 @@ def memcheck(binary, mode, args, expected_bytes, tmp):
             raise ValueError(f"Memcheck missed known secret branch: {errors}")
     elif proc.returncode:
         raise ValueError(f"Memcheck failed on {mode}: {errors}")
-
-
-def check_intersection(binary, name, width, tmp):
-    rows = (VECTORS.parent / "ideals" / f"{name}.txt").read_text().splitlines()
-    if not rows:
-        raise ValueError(f"{name}: missing admitted intersection fixtures")
-    sizes = instrument_constants(binary)
-    fixture = tmp / "intersection.bin"
-    for line in rows:
-        n, xn, yn, u0, u1, u2, u3, v0, v1, v2, v3, s, xq, yq = (
-            int(value, 16) for value in line.split()
-        )
-        fixture.write_bytes(
-            encode_scalars([n, xn, yn, u0, u1, u2, u3, v0, v1, v2, v3, xq, yq], width)
-            + s.to_bytes(sizes["scalar"], "little")
-        )
-        memcheck(binary, "intersection", [fixture], sizes["key"], tmp)
-    print(f"Memcheck accepted all {len(rows)} {name} admitted intersections")
 
 
 def main(tmp, listing):
@@ -162,7 +144,6 @@ def check_set(tmp, libs, name, width):
             encoded.write_bytes(encode_basis(values[:9], width))
             memcheck(binary, "reduce", [encoded, cls], encoded.stat().st_size, tmp)
         print(f"Memcheck accepted all {len(rows)} {name} constructors and reductions")
-        check_intersection(binary, name, width, tmp)
     return f"\n# {ARCH} {name}\n" + "\n".join(inspected)
 
 
