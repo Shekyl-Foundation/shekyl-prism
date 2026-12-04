@@ -1,0 +1,47 @@
+---
+description: Never introduce a MONERO_* identifier; frozen domain separators that spell "Monero" are not identifiers and never change.
+globs:
+  - "rust/**"
+  - "contrib/**"
+  - "scripts/**"
+  - ".github/**"
+  - "src/**"
+  - "src-tauri/**"
+  - "prism-*/**"
+  - "shekyl-prism/**"
+scope: estate
+repos: [core, gui, prism]
+---
+
+# Legacy symbol naming
+
+Shekyl has diverged from Monero. No `MONERO_*` identifier remains in the
+tree's code, and none is introduced.
+
+## The rule: never `MONERO_*`
+
+Any identifier a PR introduces (an environment variable, a constant, a
+build flag, a build variable, a feature name, a workflow variable) uses
+`SHEKYL_*` or a Shekyl name from the start.
+
+- There is no cherry-picking path from Monero that justifies a Monero name.
+- A reviewer flags a new `MONERO_*` regardless of context. That covers an
+  environment variable a contributor is tempted to match to a Monero
+  convention ("`MONERO_LOGS` syntax is familiar") as much as a constant.
+- An upstream project's name is a proper noun, not a legacy identifier:
+  `UPSTREAM_MONERO_OXIDE_COMMIT` names the monero-oxide commit the vendored `shekyl-oxide` tracks (shekyl-core's
+  [`110-shekyl-first`](https://github.com/Shekyl-Foundation/shekyl-core/blob/dev/.cursor/rules/110-shekyl-first.mdc)), and stays.
+
+## Not governed: frozen crypto domain separators
+
+This rule governs *identifiers*. It does **not** govern hash-input byte
+strings. Some literals containing `"Monero"` (for example
+`b"Monero Generator T"`) are **consensus-frozen domain separators**:
+hashed to derive generator points, so changing a byte moves the point and
+silently breaks proofs. A rebrand sweep skips them. They carry inline
+`// FROZEN DST` markers and are enumerated in
+shekyl-core's [`docs/FROZEN_DOMAIN_SEPARATORS.md`](https://github.com/Shekyl-Foundation/shekyl-core/blob/dev/docs/FROZEN_DOMAIN_SEPARATORS.md),
+backstopped by a release KAT on the derived points. An identifier that
+merely *binds* a frozen point (an import alias, a constant's name) is
+still governed by the rule: name the binding for Shekyl; the bytes stay
+frozen.
