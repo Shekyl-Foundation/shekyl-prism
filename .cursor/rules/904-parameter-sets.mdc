@@ -24,6 +24,11 @@ cited by an entry's date and title or a row's name.
   record).
 - Shekyl's authorization uses the 500-bit prime, `p500` (the same ruling and
   record).
+- The prime is chosen at key generation and carried in the key; a
+  mismatch at signing is an error (Rick, 2026-11-14, confirmed 2026-12-04;
+  NOTEBOOK 2026-12-04, *The rules: the estate set from shekyl-core, prism's
+  own series, and their gates in CI*, "Rulings confirmed by Rick,
+  2026-12-04").
 - The set identifier goes in key and signature containers and in the
   caller's message, and the challenge transcript is unchanged (the same
   ruling and record; P4 as amended, NOTEBOOK 2026-11-17, *The set

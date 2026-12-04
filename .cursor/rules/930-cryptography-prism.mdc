@@ -17,6 +17,10 @@ repository that lists it. This rule holds the part only shekyl-prism has:
 the signer's constant-time rulings. `LEDGER` is `docs/lab/LEDGER.md`, cited
 by a row's name; each ruling's text is also in `docs/SIGNER_SPEC.md`.
 
+- The signer is hardened for constant time whether or not Shekyl needs it
+  (Rick, 2026-11-19, confirmed 2026-12-04; `docs/lab/NOTEBOOK.md`
+  2026-12-04, *The rules: the estate set from shekyl-core, prism's own
+  series, and their gates in CI*, "Rulings confirmed by Rick, 2026-12-04").
 - The first signer is correct, wipes its secrets, and classifies every step
   as secret or public. It makes no constant-time claim (ruling S6, Round 0,
   2026-11-14; `docs/SIGNER_SPEC.md`, "Rulings that stand over 2.1").

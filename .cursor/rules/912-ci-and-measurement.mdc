@@ -1,5 +1,5 @@
 ---
-description: What CI measures and where it runs. The operation count as the machine-independent cost signal, the floor-device run on the Raspberry Pi 4 as a manual run, and the Foundation's own runners for the nightly's working jobs only.
+description: What CI measures and where it runs. The operation count as the machine-independent cost signal, the floor-device run on the Raspberry Pi 4 as a manual run whose p500 count gates PRISM as an authorization leg, and the Foundation's own runners for the nightly's working jobs only.
 globs:
   - .github/**
   - scripts/ci/**
@@ -22,6 +22,12 @@ scope: prism
   2026-11-08; CI_DESIGN, "The floor-device gate").
 - The operation-count metric was approved as a metric, not a gate (Rick;
   NOTEBOOK 2026-11-09, *The identification problem*, "Also").
+- The count never refuses a change for costing more, and CI refuses a
+  change whose fresh counts differ from the committed records, so a change
+  in cost is committed with the code that caused it (Rick, 2026-12-04,
+  reading the rulings of 2026-11-08 and 2026-11-09; NOTEBOOK 2026-12-04,
+  *The rules: the estate set from shekyl-core, prism's own series, and
+  their gates in CI*, "Rulings confirmed by Rick, 2026-12-04").
 - Shared-runner wall time stays printed and unjudged (Rick, 2026-11-08;
   CI_DESIGN, "The floor-device gate").
 
@@ -31,6 +37,11 @@ scope: prism
   committed with the commit SHA. No self-hosted runner runs it (Rick,
   2026-11-08; NOTEBOOK 2026-11-08, *PR #1 and #2*, "Rulings"; CI_DESIGN,
   "The floor-device gate").
+- The Pi 4 verification count at `p500` must exist before PRISM is
+  treated as an authorization leg; counts from other machines are not that
+  gate (Rick, 2026-11-07, confirmed 2026-12-04; NOTEBOOK 2026-12-04, *The
+  rules: the estate set from shekyl-core, prism's own series, and their
+  gates in CI*, "Rulings confirmed by Rick, 2026-12-04").
 - The Pi run measures cycles per operation once, which turns the counts
   into a Pi estimate between manual runs (the same ruling; CI_DESIGN, "The
   floor-device gate").

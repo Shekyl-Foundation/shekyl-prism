@@ -19,6 +19,11 @@ has: what it takes from the PRISM C reference and other code bases.
 `NOTEBOOK` is `docs/lab/NOTEBOOK.md` and `LEDGER` is `docs/lab/LEDGER.md`,
 cited by an entry's date and title or a row's name.
 
+- The C reference is a pinned submodule that the Rust crates do not link
+  (Rick, 2026-11-07, confirmed 2026-12-04; NOTEBOOK 2026-12-04, *The rules:
+  the estate set from shekyl-core, prism's own series, and their gates in
+  CI*, "Rulings confirmed by Rick, 2026-12-04"; the pin is in
+  `docs/C_REFERENCE.md`).
 - The signer is written in Rust from the mathematics, not transcribed from
   the C (Rick, 2026-11-14; NOTEBOOK 2026-11-14, *Parameter sets by prime:
   the label leaves the code*, "Rulings").

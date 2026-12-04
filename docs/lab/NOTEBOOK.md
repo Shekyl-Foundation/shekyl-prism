@@ -1546,6 +1546,17 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 
 **Derived.** Every glob of a prism rule matches a tracked file, by the scope gate's own matcher. Opening `prism-field/src/lib.rs` attaches 32 rules, and `prism-signer/src/lib.rs` 33 (the pull request lists them). This was computed with that matcher, not observed in Cursor.
 
-**Open.** Rulings named in the brief that this repository does not record, or records in part, are listed in the pull request and not written as rules. No ledger row's evidence changes.
+**Rulings confirmed by Rick, 2026-12-04.** The brief named rulings this repository had not recorded. Rick confirmed them on the review of `f4d1e5b`, each with its original date, and each is now one cited sentence of a rule:
+
+- 2026-11-19: prism may keep code longer than core, because it may be testing alternatives or two branches of research (915).
+- 2026-11-19: the signer is hardened for constant time whether or not Shekyl needs it (930).
+- 2026-11-14: the prime is chosen at key generation and carried in the key; a mismatch at signing is an error (904).
+- 2026-11-07: the C reference is a pinned submodule the Rust crates do not link (916).
+- 2026-11-07: the Pi 4 verification count at `p500` must exist before PRISM is treated as an authorization leg; counts from other machines are not that gate (912).
+- 2026-12-04, reading the rulings of 2026-11-08 and 2026-11-09: the operation count never refuses a change for costing more, and CI refuses a change whose fresh counts differ from the committed records, so a change in cost is committed with the code that caused it (912). The `op-counts` job does not change.
+
+On the same review: the ten verdicts on the copies that are not estate rules are accepted; the reading of G2 in 903 is confirmed; the recorded dates stand (the runners ruling is 2026-11-23, the operation-count rulings 2026-11-08 and 2026-11-09). "All five sets are always compiled" is not written: it was amended on 2026-11-16, and 904 carries the amended form. Core's section on decoding untrusted bytes gets no prism rule; it becomes an estate rule through a core pull request after this one.
+
+**Open.** No ledger row's evidence changes.
 
 **Who.** Rick wrote the brief and rules on the verdicts and the rule text. The coding agent (Claude Code, `claude-opus-5-5`) made the copy, the classification, the rules and the CI change, and ran the checks; the session's advisor model reviewed the plan before the rules were written. Not yet reviewed.
