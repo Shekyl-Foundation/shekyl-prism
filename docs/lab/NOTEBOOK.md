@@ -1560,3 +1560,21 @@ On the same review: the ten verdicts on the copies that are not estate rules are
 **Open.** No ledger row's evidence changes.
 
 **Who.** Rick wrote the brief and rules on the verdicts and the rule text. The coding agent (Claude Code, `claude-opus-5-5`) made the copy, the classification, the rules and the CI change, and ran the checks; the session's advisor model reviewed the plan before the rules were written. Not yet reviewed.
+
+## 2026-12-05 — Estate rule 44 and the new rule 45 copied from shekyl-core `fe153f6243`
+
+**Question.** The 2026-12-04 entry left core's section on decoding untrusted bytes to become an estate rule through a core pull request. That pull request (core #1627) merged as estate rule `44-decoding-untrusted-bytes`, and it changed rule 45's `indexing_slicing` line to cite 44. Does this repository's copy still match core's estate set byte for byte?
+
+**Expected.** Two files differ from core's manifest at `fe153f6243`: rule 44 is missing and rule 45 is the older text. Nothing else.
+
+**Done.** One commit on the branch `rules/estate-44-untrusted-bytes`, `0d3edc1`: `.cursor/rules/44-decoding-untrusted-bytes.mdc` added and `.cursor/rules/45-rust-lint-checks.mdc` replaced, both copied verbatim from core's `fe153f6243`. No other file changes; no prism rule cites 44.
+
+**Ran** (dev box, at `0d3edc1`):
+
+- `cmp` of both files against `git show fe153f6243:<file>` in core: identical.
+- `python3 scripts/ci/check_estate_manifest.py --against` core's manifest at `fe153f6243`: "OK: 36 estate files match shekyl-core dev." Its self-test passes.
+- `check_rule_scope.py --repo prism`: "OK: 44 rules load (32 estate, 12 prism); every estate rule attaches where it says." `check_vacated_rule_numbers.py --repo prism`: "OK: no citation of the 16 vacated rule numbers in 763 tracked text files." Each self-test passes.
+
+**Open.** No ledger row's evidence changes.
+
+**Who.** Rick ruled the estate rule in core. The coding agent (Claude Code, `claude-opus-5-5`) made the copy and ran the checks. Not yet reviewed.
