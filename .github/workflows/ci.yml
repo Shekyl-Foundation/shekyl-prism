@@ -379,10 +379,9 @@ jobs:
         run: bash scripts/ci/apt_install.sh qemu-user valgrind
       - name: Inspect release instructions and compare secret-shift traces
         run: python3 scripts/ci/check_ct_shift.py --assembly stage2c-x86_64.asm
-      # Admission and the signing intersection on undefined inputs, in a
-      # binary Cargo builds with the release profile, with two planted
-      # branches that must be reported (docs/SIGNER_SPEC.md 2.4.1).
-      - name: Run admission and the intersection under Memcheck taint
+      # Cargo release with line tables. All three planted branches must
+      # be reported at every parameter set (docs/SIGNER_SPEC.md 2.4.1).
+      - name: Run admission, intersection and reduction under Memcheck taint
         run: python3 -B scripts/ci/check_ct_taint.py
       - name: Measure reducer stack and inspect the full release path
         run: |
@@ -468,10 +467,9 @@ jobs:
         run: bash scripts/ci/apt_install.sh qemu-user valgrind
       - name: Inspect release instructions and compare secret-shift traces
         run: python3 scripts/ci/check_ct_shift.py --assembly stage2c-aarch64.asm
-      # Admission and the signing intersection on undefined inputs, in a
-      # binary Cargo builds with the release profile, with two planted
-      # branches that must be reported (docs/SIGNER_SPEC.md 2.4.1).
-      - name: Run admission and the intersection under Memcheck taint
+      # Cargo release with line tables. All three planted branches must
+      # be reported at every parameter set (docs/SIGNER_SPEC.md 2.4.1).
+      - name: Run admission, intersection and reduction under Memcheck taint
         run: python3 -B scripts/ci/check_ct_taint.py
       - name: Measure reducer stack and inspect the full release path
         run: |
