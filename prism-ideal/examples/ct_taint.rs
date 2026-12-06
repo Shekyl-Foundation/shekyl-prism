@@ -3,7 +3,7 @@
 // All rights reserved.
 // BSD-3-Clause
 
-//! Admission and the signing intersection on secret inputs, for a run under
+//! Admission, signing intersection and guarded reduction on secret inputs under
 //! Memcheck (`scripts/ci/check_ct_taint.py`, `docs/SIGNER_SPEC.md` 2.4).
 //!
 //! Cargo builds this example with the release profile, so each generic
@@ -25,7 +25,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use prism_field::{P248, P324, P376, P500, P664};
-use prism_ideal::{GenericHnf, GuardedIdeal, IdealSet};
+use prism_ideal::reduce::{Basis, Bounds, Class, ReductionSet, Schedule};
+use prism_ideal::{GenericHnf, GuardedIdeal};
 use prism_int::SecretInt;
 
 /// Bytes of one limb of an input magnitude.
@@ -62,7 +63,10 @@ fn read_scalar<const W: usize>(bytes: &[u8]) -> SecretInt<W> {
     SecretInt::select(&n, &n.neg(), &negative)
 }
 
-fn run<S: IdealSet<W, D>, const W: usize, const D: usize>(bytes: &mut [u8], resume: Option<&Path>) {
+fn run<S: ReductionSet<W, D>, const W: usize, const D: usize>(
+    bytes: &mut [u8],
+    resume: Option<&Path>,
+) {
     let stride = W * LIMB_BYTES + SIGN_BYTES;
     let (secret, scalar) = bytes.split_at_mut(SECRET_INPUTS * stride);
     assert_eq!(scalar.len(), S::S_LEN, "one public challenge scalar");
@@ -84,7 +88,15 @@ fn run<S: IdealSet<W, D>, const W: usize, const D: usize>(bytes: &mut [u8], resu
     let intersection = black_box(&key)
         .intersection(black_box(scalar), black_box(&challenge_root))
         .expect("the fixture's challenge is valid");
-    black_box(intersection);
+    let bounds = Bounds::<W, D>::new::<S>().expect("the set's reduction bounds fit");
+    let basis = Basis::from_intersection(
+        &intersection.norm,
+        intersection.u,
+        intersection.v,
+        Class::Guarded,
+        &bounds,
+    );
+    black_box(basis.reduce(Schedule::StepTable));
 }
 
 fn main() {

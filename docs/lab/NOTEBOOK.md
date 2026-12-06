@@ -1632,3 +1632,9 @@ Who. Rick relayed the brief of 2026-12-04 from two reviews. The coding agent (Cl
 **Open.** No ledger row's evidence changes. The copies lagged core's merges by most of a day, which kept the estate check red on every pull request here and in the GUI wallet. A core-side guard against that is with Rick.
 
 **Who.** Rick ruled the estate rules in core. The coding agent (Claude Code, `claude-opus-5-5`) made the copy and ran the checks. Not yet reviewed.
+
+### Follow-up, 2026-12-06 — Carry the intersection through the checked reducer
+
+The reviewer reproduced the two P248 encode reports at `aa56eb8` and observed only the expected admission exit at `356deb0` with both original controls. The reviewer also ran guarded reduction of the tainted intersection through `Schedule::StepTable` on x86-64. It produced no additional reports across all five sets.
+
+Codex extended the CI example to run that same path. The third control tests that Memcheck reports a conditional branch on a basis coordinate inside `Basis::step`. The checker builds the example with line tables and passes Cargo an explicit target directory, so an inherited `CARGO_TARGET_DIR` cannot redirect the binary away from the expected path.

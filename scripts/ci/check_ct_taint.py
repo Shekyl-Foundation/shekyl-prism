@@ -4,7 +4,7 @@
 # All rights reserved.
 # BSD-3-Clause
 
-"""Admission and the signing intersection under Memcheck taint.
+"""Admission, signing intersection and guarded reduction under Memcheck taint.
 
 The subject is `prism-ideal/examples/ct_taint.rs`, built by Cargo with the
 release profile. Generic code is compiled in the crate that uses it, so
@@ -23,10 +23,10 @@ the example's own test of the returned value may be reported too; in the
 builds seen so far the compiler merges it into the exit. A report
 anywhere else fails the check.
 
-Two controls run on a copy of the tree with one planted branch each: on a
-coordinate of the key inside `Modulus::encode`, and on the challenge root
-at the top of `GuardedIdeal::intersection`. Each must be reported at its
-planted line, at every set.
+Three controls run on a copy of the tree with one planted branch each:
+on a key coordinate in `Modulus::encode`, on the challenge root in
+`GuardedIdeal::intersection`, and on a basis coordinate in `Basis::step`.
+Each must be reported at its planted line at every set.
 
 `--tree PATH` checks another checkout with this script: the way to show
 what the check reports on a tree that has a branch.
@@ -53,6 +53,7 @@ EXAMPLE_SOURCE = Path("prism-ideal/examples/ct_taint.rs")
 ADMISSION_SOURCE = Path("prism-ideal/src/admission.rs")
 MODULUS_SOURCE = Path("prism-ideal/src/modulus.rs")
 INTERSECTION_SOURCE = Path("prism-ideal/src/intersection.rs")
+REDUCTION_SOURCE = Path("prism-ideal/src/reduce.rs")
 KEYS = Path("prism-ideal/examples/stage2c/ideals")
 
 # `prism-field`: CHALLENGE_BITS = e - 3.
@@ -93,6 +94,9 @@ PLANTS = (
     ("challenge root in intersection", INTERSECTION_SOURCE,
      "    pub fn intersection(&self, scalar: &[u8], root: &Gaussian<W>) -> Option<Intersection<W>> {",
      plant("root[0].is_odd()"), None),
+    ("basis coordinate in reduction", REDUCTION_SOURCE,
+     "    pub(crate) fn step(&mut self) {",
+     plant("self.u[0].is_odd()"), None),
 )
 
 
@@ -152,12 +156,12 @@ def exit_sites(tree):
 
 def build(tree, target):
     env = dict(os.environ, CARGO_PROFILE_RELEASE_DEBUG="line-tables-only")
-    if target:
-        env["CARGO_TARGET_DIR"] = str(target)
+    target = (target if target is not None else tree / "target").resolve()
     subprocess.run(
-        ["cargo", "build", "--release", "--locked", "-p", "prism-ideal", "--example", EXAMPLE],
+        ["cargo", "build", "--release", "--locked", "-p", "prism-ideal", "--example", EXAMPLE,
+         "--target-dir", target],
         cwd=tree, env=env, check=True)
-    binary = Path(target or tree / "target") / "release" / "examples" / EXAMPLE
+    binary = target / "release" / "examples" / EXAMPLE
     if not binary.is_file():
         raise ValueError(f"cargo did not write {binary}")
     return binary
