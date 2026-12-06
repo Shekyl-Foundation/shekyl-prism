@@ -1578,3 +1578,22 @@ On the same review: the ten verdicts on the copies that are not estate rules are
 **Open.** No ledger row's evidence changes.
 
 **Who.** Rick ruled the estate rule in core. The coding agent (Claude Code, `claude-opus-5-5`) made the copy and ran the checks. Not yet reviewed.
+
+## 2026-12-06 — Estate rules 30, 45 and 93 copied from shekyl-core `c4867437c4`
+
+**Question.** shekyl-core's first-party round (core #1629 and #1631) moved its cryptography crates first-party and deleted the vendored `shekyl-oxide`. Three estate rules changed with it: `b8f1e29161` (30, 45 and 93: nothing is vendored), `1b38b6935c` (30: the serai crates are cryptography under its globs) and `4b90f627f0` (the core rule 145 that 45 points to). Rick ruled in `b8f1e29161` that the copies follow. Does this repository's copy still match core's estate set byte for byte?
+
+**Expected.** Three files differ from core's manifest: rule 30's globs, rule 45's workspace list and its pointer to core rule 145, and rule 93's upstream example. Nothing else.
+
+**Done.** One commit on the branch `chore/estate-rules-30-45-93`, `9093cfe`: the three files replaced, each copied verbatim from core dev. No other rule file changes. No prism rule or document names the vendored `shekyl-oxide`, core's crate-level `unsafe_code` exceptions or `UPSTREAM_MONERO_OXIDE_COMMIT` (`git grep`, no match), so nothing here leaned on the old text.
+
+**Ran** (dev box, at `9093cfe`, core dev at `c4867437c4`):
+
+- `cmp` of the three files against `git show c4867437c4:<file>` in core: identical.
+- `python3 scripts/ci/check_estate_manifest.py --against` core's live manifest at `c4867437c4`: "OK: 36 estate files match shekyl-core dev." Its self-test passes.
+- `check_rule_scope.py --repo prism`: "OK: 44 rules load (32 estate, 12 prism); every estate rule attaches where it says." `check_vacated_rule_numbers.py --repo prism`: "OK: no citation of the 16 vacated rule numbers in 763 tracked text files." Each self-test passes.
+- `check_commit_trailers.py --base origin/dev --head HEAD`: "No AI-attribution trailer in the range."
+
+**Open.** No ledger row's evidence changes. The copies lagged core's merges by most of a day, which kept the estate check red on every pull request here and in the GUI wallet. A core-side guard against that is with Rick.
+
+**Who.** Rick ruled the estate rules in core. The coding agent (Claude Code, `claude-opus-5-5`) made the copy and ran the checks. Not yet reviewed.
