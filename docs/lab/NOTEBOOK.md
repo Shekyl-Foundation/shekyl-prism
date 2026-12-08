@@ -1126,3 +1126,5 @@ At research revision `442a973`, the copyright checker identified 51 unheaded sou
 ## 2026-12-07 — Track independent structural validation after the encode fix
 
 The research ledger's **Structural timing rerun after PR #69** entry tracks review of Memcheck taint, QEMU control-flow traces and the assembly scan. The rerun adds guarded reduction to admission and the signing intersection. Rick requested an explicit closure criterion. Codex recorded the Cargo release build settings, the five-set scope and the evidence the reviewer must confirm. The rerun awaits the merged revision.
+
+The review pins the experiment to the merge commit of PR #70 so the run exercises both fixes. The research ledger records the work as `research:structural-ct-rerun`. Closure requires a dated section in the structural report with per-method results for all five sets on each architecture used, the controls and every difference from the original run.
