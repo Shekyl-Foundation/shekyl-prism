@@ -1122,3 +1122,7 @@ At research revision `442a973`, the copyright checker identified 51 unheaded sou
 **Ran.** On research base `cf4f32e`, ran `research/g7-rtlf/v2/extract_v2.py` on the three CSVs in `raw_core3.tar.xz` using run label `runV2`. All 198 manifest records matched the archive (file basenames compared, numerical statistics within 10⁻¹² absolute or relative tolerance). The two-round development log from `3e3b66e` gave 56 whole-run contrasts across four phases. Removing the admission phase failed the layout check.
 
 **Open.** Admission calibration on the floor device remains a separate decision. **Who.** Codex adapted the phase list and compared both layouts.
+
+## 2026-12-07 — Track independent structural validation after the encode fix
+
+The research ledger's **Structural timing rerun after PR #69** entry tracks review of Memcheck taint, QEMU control-flow traces and the assembly scan. The rerun adds guarded reduction to admission and the signing intersection. Rick requested an explicit closure criterion. Codex recorded the Cargo release build settings, the five-set scope and the evidence the reviewer must confirm. The rerun awaits the merged revision.
