@@ -266,7 +266,7 @@ impl<const W: usize> Admission<W> {
         let [norm, x, y] = fields.map(scalar::<W>);
         let root = [x, y];
         let hnf = GenericHnf::from_norm_and_root(&norm, &root);
-        let (_, pair) = Basis::secret_candidate::<S, D>(&norm, &root, bounds)
+        let (_, pair) = Basis::secret_candidate::<S>(&norm, &root, bounds)
             .expect("fixture or pool key failed admission");
         Self {
             hnf,

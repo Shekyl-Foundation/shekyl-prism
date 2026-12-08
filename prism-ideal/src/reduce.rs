@@ -22,6 +22,10 @@ const QUOTIENT_WINDOW: u64 = 60;
 /// The reducer's diagonal stores `A' = 2 · nrd(U) / T` until the form is halved.
 const DOUBLED_DIAGONAL_BITS: u32 = 1;
 
+/// The guarded diagonal bound is `2^(DOUBLED_DIAGONAL_BITS + GUARD_BITS)`
+/// times `√p·q`.
+const GUARDED_DIAGONAL_SHIFT: u32 = DOUBLED_DIAGONAL_BITS + geometry::GUARD_BITS;
+
 /// Slack on `q` in the guarded diagonal bound. The schedule's `C0` uses `q + 1`.
 const GUARDED_DIAGONAL_SLACK: u64 = 3;
 
@@ -129,6 +133,49 @@ reduction_set!(P376, 16, guarded: 402 / 448, generic: 415 / 463, secret_ideal: 2
 reduction_set!(P500, 21, guarded: 533 / 594, generic: 546 / 609, secret_ideal: 22);
 reduction_set!(P664, 27, guarded: 706 / 787, generic: 719 / 803, secret_ideal: 24);
 
+/// The integers [`Bounds`] is made of, as public values: the prime, the
+/// exclusive bound `q` on a challenge degree, and the largest norm and
+/// starting diagonal of each class.
+struct Limits<const W: usize> {
+    p: Int<W>,
+    q: Int<W>,
+    max_norm: Int<W>,
+    guarded_diagonal: Int<W>,
+    generic_diagonal: Int<W>,
+}
+
+impl<const W: usize> Limits<W> {
+    fn new<S: ReductionSet<W, D>, const D: usize>() -> Option<Self> {
+        let one = Int::<W>::one();
+        let p = field_prime::<S, W, D>()?;
+        let q = one.shl(geometry::degree_bits(S::E)?).ok()?;
+        let secret_norm_bits = geometry::secret_norm_bits(p.bit_length());
+        let max_norm = q.shl(secret_norm_bits).ok()?;
+        let root = p.sqrt_floor().ok()?.add(&one).ok()?;
+        // A' ≤ 2^GUARDED_DIAGONAL_SHIFT · √p · (q + slack).
+        let slack = Int::from_u64(GUARDED_DIAGONAL_SLACK);
+        let guarded_diagonal = root
+            .shl(GUARDED_DIAGONAL_SHIFT)
+            .ok()?
+            .mul(&q.add(&slack).ok()?)
+            .ok()?;
+        let generic_diagonal = max_norm
+            .shl(GENERIC_DIAGONAL_SHIFT)
+            .ok()?
+            .add(&p.shr(1))
+            .ok()?
+            .add(&one)
+            .ok()?;
+        Some(Self {
+            p,
+            q,
+            max_norm,
+            guarded_diagonal,
+            generic_diagonal,
+        })
+    }
+}
+
 /// The public bounds of a set: step counts, the prime, and the largest
 /// norm and starting diagonal of each class.
 pub struct Bounds<const W: usize, const D: usize> {
@@ -155,33 +202,25 @@ impl<const W: usize, const D: usize> Bounds<W, D> {
     /// not of any input: the five sets bound here all give a value
     /// (`docs/SIGNER_SPEC.md` 2.3, "Widths of the reduction").
     pub fn new<S: ReductionSet<W, D>>() -> Option<Self> {
-        let one = Int::<W>::one();
-        let p = field_prime::<S, W, D>()?;
-        let q = one.shl(geometry::degree_bits(S::E)?).ok()?;
-        let secret_norm_bits = geometry::secret_norm_bits(p.bit_length());
-        let max_norm = q.shl(secret_norm_bits).ok()?;
-        let root = p.sqrt_floor().ok()?.add(&one).ok()?;
-        // A' ≤ 2^{DOUBLED_DIAGONAL_BITS + GUARD_BITS} · √p · (q + slack).
-        let guard_shift = DOUBLED_DIAGONAL_BITS + geometry::GUARD_BITS;
-        let slack = Int::from_u64(GUARDED_DIAGONAL_SLACK);
-        let guarded = root.shl(guard_shift).ok()?.mul(&q.add(&slack).ok()?).ok()?;
-        let generic = max_norm
-            .shl(GENERIC_DIAGONAL_SHIFT)
-            .ok()?
-            .add(&p.shr(1))
-            .ok()?
-            .add(&one)
-            .ok()?;
-        let q = Scalar::<W>::from_public(&q).resize::<D>().shl(guard_shift);
+        let Limits {
+            p,
+            q,
+            max_norm,
+            guarded_diagonal,
+            generic_diagonal,
+        } = Limits::new::<S, D>()?;
+        let q = Scalar::<W>::from_public(&q)
+            .resize::<D>()
+            .shl(GUARDED_DIAGONAL_SHIFT);
         Some(Self {
             guarded_steps: S::GUARDED,
             generic_steps: S::GENERIC,
             p: Scalar::<W>::from_public(&p).resize(),
             max_norm: Scalar::<W>::from_public(&max_norm),
-            guarded_diagonal: Scalar::<W>::from_public(&guarded),
-            // A' = 2 nrd(U)/T ≤ 2^{DOUBLED_DIAGONAL_BITS + GUARD_BITS} √p · q.
+            guarded_diagonal: Scalar::<W>::from_public(&guarded_diagonal),
+            // A' = 2 nrd(U)/T ≤ 2^GUARDED_DIAGONAL_SHIFT · √p · q.
             guarded_first_squared: q.mul(&q).mul(&Scalar::<W>::from_public(&p).resize()),
-            generic_diagonal: Scalar::<W>::from_public(&generic),
+            generic_diagonal: Scalar::<W>::from_public(&generic_diagonal),
         })
     }
 }
@@ -209,6 +248,50 @@ fn divide_form_entry<const W: usize, const D: usize>(
     (result, exact.and(&n.low_bits_zero(bits)))
 }
 
+/// How many checks the terminal test makes.
+const TERMINAL_CHECKS: usize = 7;
+
+/// The checks of the terminal test, in the order of
+/// `docs/SIGNER_SPEC.md` 2.3. Each is secret. Only their conjunction is
+/// used, folded into the mark of every output.
+struct TerminalChecks {
+    /// T1. `A ≤ C` and `0 ≤ 2·hⱼ + A < 2·A` for both `j`.
+    fixed_point: SecretBit,
+    /// T2. `A` is even.
+    first_diagonal_even: SecretBit,
+    /// T3. `C` is even.
+    second_diagonal_even: SecretBit,
+    /// T4. `2T·A = N4(U)`.
+    first_norm: SecretBit,
+    /// T5. `2T·C = N4(V)`.
+    second_norm: SecretBit,
+    /// T6. `2T·h₀` is the real part of the product of `V` with `U`.
+    cross_real: SecretBit,
+    /// T7. `2T·h₁` is its imaginary part.
+    cross_imaginary: SecretBit,
+}
+
+impl TerminalChecks {
+    fn each(&self) -> [&SecretBit; TERMINAL_CHECKS] {
+        [
+            &self.fixed_point,
+            &self.first_diagonal_even,
+            &self.second_diagonal_even,
+            &self.first_norm,
+            &self.second_norm,
+            &self.cross_real,
+            &self.cross_imaginary,
+        ]
+    }
+
+    /// All seven hold.
+    fn verdict(&self) -> SecretBit {
+        let [first, rest @ ..] = self.each();
+        rest.into_iter()
+            .fold(first.and(first), |all, check| all.and(check))
+    }
+}
+
 struct Gram<const W: usize> {
     a: Scalar<W>,
     c: Scalar<W>,
@@ -217,15 +300,17 @@ struct Gram<const W: usize> {
 
 /// A Gaussian pair with its normalized Gram form, before or during
 /// reduction, and the validity bit its constructor computed.
-pub struct Basis<const W: usize> {
+pub struct Basis<const W: usize, const D: usize> {
     steps: Steps,
     u: Vector<W>,
     v: Vector<W>,
     gram: Gram<W>,
     ok: SecretBit,
+    norm: Scalar<W>,
+    prime: Scalar<D>,
 }
 
-impl<const W: usize> Basis<W> {
+impl<const W: usize, const D: usize> Basis<W, D> {
     /// The four Gram entries after the initial ordering.
     ///
     /// The oracle records the input order. The constructor orders the
@@ -239,7 +324,7 @@ impl<const W: usize> Basis<W> {
     /// `t`, checking the class's shape, the exact divisions, the
     /// determinant and the starting bounds. A failed check is carried in
     /// the validity bit and marks every output of the reduction.
-    pub fn from_intersection<const D: usize>(
+    pub fn from_intersection(
         t: &Scalar<W>,
         u: Vector<W>,
         v: Vector<W>,
@@ -325,6 +410,8 @@ impl<const W: usize> Basis<W> {
             v,
             gram: Gram { a, c, h },
             ok,
+            norm: t.clone(),
+            prime: bounds.p.clone(),
         };
         result.order();
         if matches!(class, Class::Guarded) {
@@ -375,18 +462,18 @@ impl<const W: usize> Basis<W> {
     /// is returned only together with the [`GuardedIdeal`] that
     /// [`GuardedIdeal::admit`] produced from that same HNF. Q4, the guard,
     /// and every other admission predicate are that one verdict.
-    pub fn secret_candidate<S: ReductionSet<W, D>, const D: usize>(
+    pub fn secret_candidate<S: ReductionSet<W, D>>(
         norm: &Scalar<W>,
         root: &Gaussian<W>,
         bounds: &Bounds<W, D>,
     ) -> Option<(GuardedIdeal<S, W, D>, Reduced<W>)> {
-        Self::candidate(norm, root, bounds, S::SECRET_IDEAL_STEPS)
+        Self::candidate::<S>(norm, root, bounds, S::SECRET_IDEAL_STEPS)
     }
 
     /// [`Self::secret_candidate`] at a given count. A count that leaves the
     /// basis short of its terminal state marks the pair, and admission
     /// refuses a marked pair.
-    pub(crate) fn candidate<S: ReductionSet<W, D>, const D: usize>(
+    pub(crate) fn candidate<S: ReductionSet<W, D>>(
         norm: &Scalar<W>,
         root: &Gaussian<W>,
         bounds: &Bounds<W, D>,
@@ -418,10 +505,33 @@ impl<const W: usize> Basis<W> {
         self.finish()
     }
 
-    /// Whether the stored form is the exact step's fixed point
+    /// The seven checks of the terminal test on the state as it stands
     /// (`docs/SIGNER_SPEC.md` 2.3, "The terminal test").
+    fn terminal_checks(&self) -> TerminalChecks {
+        let Gram { a, c, h: [h0, h1] } = &self.gram;
+        let u = self.u.each_ref().map(Scalar::resize::<D>);
+        let v = self.v.each_ref().map(Scalar::resize::<D>);
+        let two_t = self
+            .norm
+            .resize::<D>()
+            .shl(geometry::ORDER_DENOMINATOR_BITS);
+        let carried = |entry: &Scalar<W>| entry.resize::<D>().mul(&two_t);
+        let (real, imaginary) = geometry::hermitian(&v, &u, &self.prime);
+        TerminalChecks {
+            fixed_point: terminal(&self.gram),
+            first_diagonal_even: a.low_bits_zero(DOUBLED_DIAGONAL_BITS),
+            second_diagonal_even: c.low_bits_zero(DOUBLED_DIAGONAL_BITS),
+            first_norm: carried(a).ct_eq(&geometry::hermitian(&u, &u, &self.prime).0),
+            second_norm: carried(c).ct_eq(&geometry::hermitian(&v, &v, &self.prime).0),
+            cross_real: carried(h0).ct_eq(&real),
+            cross_imaginary: carried(h1).ct_eq(&imaginary),
+        }
+    }
+
+    /// Whether the stored form is the exact step's fixed point and is the
+    /// form of the vectors beside it.
     pub(crate) fn is_terminal(&self) -> SecretBit {
-        terminal(&self.gram)
+        self.terminal_checks().verdict()
     }
 
     /// Test the terminal state, halve the diagonal and mark the outputs.
@@ -510,18 +620,18 @@ fn quotient<const W: usize>(g: &Gram<W>) -> ([Word; 2], Word) {
 
 #[cfg(test)]
 mod half_tie {
-    use super::{Basis, Bounds, Class, ReductionSet};
+    use super::{Basis, Bounds, Class, Gram, ReductionSet, TERMINAL_CHECKS};
     use prism_field::{P248, P324, P376, P500, P664};
     use prism_int::SecretInt;
 
-    use crate::signer_fixtures::{check_bit, check_invalid};
+    use crate::signer_fixtures::{check_bit, check_invalid, fixture_bit};
 
     type Scalar<const W: usize> = SecretInt<W>;
 
     /// The toy ideal of norm 5 at `p = 3` of the specification's
     /// "Executable acceptance cases". The field prime is replaced by 3 so
     /// the toy determinant matches.
-    fn tie_fixture<S: ReductionSet<W, D>, const W: usize, const D: usize>() -> Basis<W> {
+    fn tie_fixture<S: ReductionSet<W, D>, const W: usize, const D: usize>() -> Basis<W, D> {
         let mut bounds = Bounds::new::<S>().expect("the set's bounds");
         bounds.p = SecretInt::<D>::from_u64(3);
         Basis::from_intersection(
@@ -578,6 +688,147 @@ mod half_tie {
                 result.u.iter().chain(&result.v).chain(&result.form),
                 FIRST.into_iter().chain(SECOND).chain([1, 1, 0, -1]),
             );
+        }
+    }
+
+    /// A state set directly, at `p = 3` and norm 5, so `2T = 10`. The
+    /// vectors need not be a basis of anything: the terminal test reads
+    /// the state and nothing else.
+    fn state<S: ReductionSet<W, D>, const W: usize, const D: usize>(
+        u: [i64; 4],
+        v: [i64; 4],
+        [a, c, h0, h1]: [i64; 4],
+    ) -> Basis<W, D> {
+        let bounds = Bounds::<W, D>::new::<S>().expect("the set's bounds");
+        let zero = Scalar::<W>::zero();
+        Basis {
+            steps: bounds.steps(Class::Generic),
+            u: u.map(Scalar::from_i64),
+            v: v.map(Scalar::from_i64),
+            gram: Gram {
+                a: Scalar::from_i64(a),
+                c: Scalar::from_i64(c),
+                h: [h0, h1].map(Scalar::from_i64),
+            },
+            ok: zero.ct_eq(&zero),
+            norm: Scalar::from_u64(5),
+            prime: SecretInt::from_u64(3),
+        }
+    }
+
+    /// `N4(U) = 100`, `N4(V) = 4 + 4 + 3·64 = 200`, and the product of `V`
+    /// with `U` is `20 + 20i`: the form `(10, 20, 2, 2)` over `2T = 10`.
+    const U: [i64; 4] = [10, 0, 0, 0];
+    const V: [i64; 4] = [2, 2, 8, 0];
+    const FORM: [i64; 4] = [10, 20, 2, 2];
+    /// Orthogonal to `U` and to `(1, 3, 0, 0)`, with `N4 = 300`.
+    const ACROSS: [i64; 4] = [0, 0, 10, 0];
+
+    /// Each case passes every check but the one at its index, in the order
+    /// of `TerminalChecks`.
+    const ONE_FALSE: [([i64; 4], [i64; 4], [i64; 4]); TERMINAL_CHECKS] = [
+        // The pair in the wrong order, with the form of that order.
+        (ACROSS, U, [30, 10, 0, 0]),
+        // N4(U) = 1 + 9 = 10, so A = 1.
+        ([1, 3, 0, 0], ACROSS, [1, 30, 0, 0]),
+        // N4(V) = 3·(1 + 49) = 150, so C = 15.
+        (U, [0, 0, 1, 7], [10, 15, 0, 0]),
+        // The stored A is not the first vector's.
+        (U, V, [8, 20, 2, 2]),
+        // The stored C is not the second vector's.
+        (U, V, [10, 22, 2, 2]),
+        // The second vector with one coordinate negated keeps its norm and
+        // the imaginary part, and negates the real part.
+        (U, [-2, 2, 8, 0], FORM),
+        // And the other coordinate, for the imaginary part.
+        (U, [2, -2, 8, 0], FORM),
+    ];
+
+    fn checks_at<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
+        let passes = |basis: &Basis<W, D>| {
+            basis
+                .terminal_checks()
+                .each()
+                .map(|bit| fixture_bit(bit.and(bit)) == Ok(true))
+        };
+        let clean = state::<S, W, D>(U, V, FORM);
+        assert_eq!(passes(&clean), [true; TERMINAL_CHECKS]);
+        check_bit(clean.is_terminal(), true);
+        for (index, (u, v, form)) in ONE_FALSE.into_iter().enumerate() {
+            let basis = state::<S, W, D>(u, v, form);
+            let mut expected = [true; TERMINAL_CHECKS];
+            expected[index] = false;
+            assert_eq!(passes(&basis), expected, "case {index}");
+            check_bit(basis.is_terminal(), false);
+            let result = basis.finish();
+            for value in result.u.iter().chain(&result.v).chain(&result.form) {
+                check_invalid(value);
+            }
+        }
+    }
+
+    #[test]
+    fn each_terminal_check_fails_alone_at_every_set() {
+        checks_at::<P248, 11, 22>();
+        checks_at::<P324, 14, 28>();
+        checks_at::<P376, 16, 32>();
+        checks_at::<P500, 21, 42>();
+        checks_at::<P664, 27, 54>();
+    }
+
+    /// The second vector times the unit `−1` keeps both norms and negates
+    /// the product: the two cross checks fail and nothing else does.
+    #[test]
+    fn a_unit_multiple_of_one_vector_fails_the_cross_checks_alone() {
+        let basis = state::<P248, 11, 22>(U, [-2, -2, -8, 0], FORM);
+        let passes = basis
+            .terminal_checks()
+            .each()
+            .map(|bit| fixture_bit(bit.and(bit)) == Ok(true));
+        assert_eq!(passes, [true, true, true, true, true, false, false]);
+        check_bit(basis.is_terminal(), false);
+    }
+
+    /// Bits of the wide width left above `2T·M₀`, the bound on each
+    /// product the terminal test recomputes, in the guarded and the
+    /// generic class (`docs/SIGNER_SPEC.md` 2.3, "The terminal test").
+    fn terminal_margins<S: ReductionSet<W, D>, const W: usize, const D: usize>() -> [u32; 2] {
+        let limits = super::Limits::<W>::new::<S, D>().expect("the set's limits");
+        let wide = u32::try_from(64 * D).unwrap();
+        // 2T is below twice the largest norm, so one bit longer than it.
+        let two_t = limits.max_norm.bit_length() + super::geometry::ORDER_DENOMINATOR_BITS;
+        [limits.guarded_diagonal, limits.generic_diagonal]
+            .map(|diagonal| wide - (two_t + diagonal.bit_length()))
+    }
+
+    #[test]
+    fn the_wide_width_holds_the_products_of_the_terminal_test() {
+        assert_eq!(terminal_margins::<P248, 11, 22>(), [131, 105]);
+        assert_eq!(terminal_margins::<P324, 14, 28>(), [137, 111]);
+        assert_eq!(terminal_margins::<P376, 16, 32>(), [127, 101]);
+        assert_eq!(terminal_margins::<P500, 21, 42>(), [149, 123]);
+        assert_eq!(terminal_margins::<P664, 27, 54>(), [97, 71]);
+    }
+
+    #[test]
+    fn terminal_bookkeeping_cannot_hide_a_changed_output_vector() {
+        for change_first in [true, false] {
+            let mut basis = tie_fixture::<P248, 11, 22>();
+            basis.step();
+            basis.step();
+            check_bit(basis.is_terminal(), true);
+            let vector = if change_first {
+                &mut basis.u
+            } else {
+                &mut basis.v
+            };
+            vector[0] = vector[0].add(&Scalar::one());
+            check_bit(super::terminal(&basis.gram), true);
+            check_bit(basis.is_terminal(), false);
+            let result = basis.finish();
+            for value in result.u.iter().chain(&result.v).chain(&result.form) {
+                check_invalid(value);
+            }
         }
     }
 

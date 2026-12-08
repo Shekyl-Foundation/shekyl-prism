@@ -1484,6 +1484,36 @@ Every fixture still leaves input words on the stack; spill erasure is as open as
 
 Who. Rick ruled the name and relayed the brief and its amendments. The reviewing sessions wrote the brief. The coding agent (Claude Code, `claude-fable-5-2`) built this part; the session's advisor model's points on probing the terminal test before the text, on the units, and on the before-figures are in it.
 
+### Follow-up, 2026-12-03 — Check the returned vectors at the reduction exit
+
+The reviewer found that #59 only checked the carried form against the fixed-point inequalities. Rick's full variant also requires the form to agree with the output coordinates. Recompute the numerator entries at constructor width, compare by multiplying by `2T`, and validate that the halved diagonals are exact. The negative fixture leaves the carried form at the fixed point and alters one coordinate of either returned vector. The full check marks both vectors and every form entry.
+
+The same review identified four heap collections of admission predicates. Their fixed-shape loops now fold directly into three secret accumulators for triangularity, residues and membership. The eleven named predicates, their aggregate exit and the separate pivot product retain their meaning. O47 tracks the full terminal check through merge.
+
+### Follow-up, 2026-12-04 — One test for each check of the terminal test, and the stack
+
+**Question.** Two reviews of the follow-up above found that its regression changed one coordinate, which the two norm comparisons catch, so four of the six new conjuncts could be deleted with every test passing (run: both deletions, all tests green). Can each conjunct be made the only false one?
+
+**Did.** The terminal test is now seven named bits (`TerminalChecks`), as admission's eleven are. `each_terminal_check_fails_alone_at_every_set` sets seven states directly at `p = 3`, norm 5, and requires six bits true and one false in each. The cross checks are isolated by negating one coordinate of the second vector, which keeps its norm; `−1` times the vector fails both and nothing else. A parity check can be the only false one only for vectors that are not numerators of the order: with `u₀ ≡ u₃` and `u₁ ≡ u₂` mod 2 and `p ≡ 3` mod 4, `N4(u) ≡ 0` mod 4, and `T` is odd, so `A = N4(u)/(2T)` is even whenever the norm check holds. The parity checks stay, because the terminal test does not check that the vectors are of the order.
+
+**The three accumulators of admission** start from a predicate of their own check and no longer from a constant true bit, which the secret bit type does not offer on purpose.
+
+**Width (Checked on dev).** `the_wide_width_holds_the_products_of_the_terminal_test`: bits of the `2W`-limb width above `2T·M₀`, guarded and generic: 131/105, 137/111, 127/101, 149/123, 97/71 at the five sets. The bound itself rests on W1, which is unproved.
+
+**Stack (Measured, a build VM, x86-64, `scripts/ci/stage2c_stack.py`, first fixture of each class; bytes).**
+
+| | `p248` generic | `p248` guarded | `p664` generic | `p664` guarded |
+| --- | ---: | ---: | ---: | ---: |
+| dev at `68d6477` (pull-request CI) | 12,554 | 14,016 | 28,376 | 31,952 |
+| This branch with the recomputation removed (the two new fields only) | 13,098 | 14,560 | 29,704 | 33,280 |
+| This branch | 14,192 | 14,560 | 32,608 | 33,280 |
+
+The two fields `norm` and `prime` that `Basis` now carries cost 544 bytes at `p248` and 1,328 at `p664` in both classes: `W + 2W` limbs, held twice on the deepest path. The recomputation costs nothing more in the guarded class, whose constructor already computes the same wide Hermitian products and sets the peak. In the generic class the constructor does not compute them, so the terminal test becomes the deepest frame: 1,094 bytes more at `p248` and 2,904 at `p664`. Residual input words fall where the recomputation runs last, because its frames overwrite what the steps left: `p248` generic 6 of 30 words remain, against 30 of 30 with the recomputation removed. That is an accident of frame layout and not a wipe.
+
+**Not validated.** Spill erasure is as open as it was. The first row is from CI's runner and the other two from a build VM; the byte counts are of the same compiler and profile.
+
+Who. Rick relayed the brief of 2026-12-04 from the two reviews. The coding agent (Claude Code, `claude-fable-5-2`) built this follow-up.
+
 ## 2026-12-01 — Recompute the five ideal widths (D1, D2, D16)
 
 **Question and prediction.** Do the five parameter files reproduce the magnitude and capacity tables in §§2.2.4, 2.3 and 2.4.1, including the corrected intersection coordinates?
