@@ -309,3 +309,15 @@ fn limbs_past_the_width_must_be_zero() {
         "-0x8000000000000000"
     );
 }
+
+#[test]
+fn a_magnitude_bit_uses_a_public_index_and_preserves_the_mark() {
+    let value = Secret::from_i64(-5).shl(63);
+    for index in [0, 62, 63, 64, 65, 66, 127, 128, usize::MAX] {
+        assert_eq!(
+            value.magnitude_bit(index).declassify(),
+            Ok(matches!(index, 63 | 65))
+        );
+        assert!(bit_is_marked(&marked_small().magnitude_bit(index)));
+    }
+}

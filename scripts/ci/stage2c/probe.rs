@@ -10,6 +10,14 @@
 //! shifts. `reduce` is the Memcheck subject. `stack` and `canary` bracket
 //! a call with the retention markers. `profile` reduces every input in a
 //! concatenated basis file so one Callgrind run sees the whole class.
+//!
+//! What this executable does not certify: it is compiled by a bare `rustc`
+//! call with its own flags, and generic code is compiled in the crate that
+//! uses it. The same source built by Cargo's release profile can come out
+//! differently, and did: a branch on a secret in `Modulus::encode` was in
+//! Cargo's build at P248 and not in this one (ledger O49). Admission and
+//! the intersection are checked in a Cargo build by
+//! `scripts/ci/check_ct_taint.py`.
 #![forbid(unsafe_code)]
 // The reducer is the library's: the probe links `prism-ideal` and measures
 // the code a signer would link.

@@ -1561,6 +1561,41 @@ On the same review: the ten verdicts on the copies that are not estate rules are
 
 **Who.** Rick wrote the brief and rules on the verdicts and the rule text. The coding agent (Claude Code, `claude-opus-5-5`) made the copy, the classification, the rules and the CI change, and ran the checks; the session's advisor model reviewed the plan before the rules were written. Not yet reviewed.
 
+## 2026-12-03 — Keep Montgomery encoding independent of coordinate length
+
+The structural timing report recorded a conditional branch in x86-64 P248 sign normalization during Montgomery encoding. The encoder needs a bit of the magnitude at each public index. Read that bit directly and retain the input's mark. The sign is used once, after folding all limbs. Use the audited value barrier in the integer zero predicate so that other users of sign normalization also receive an opaque zero result.
+
+The release probe taints the admitted key after the single admission exit. It confirms those shadow bits before calling the real signing intersection with each of the six committed fixtures per set. Its control must flag a known branch. The probe did not reproduce the original branch in its pre-fix build. The structural timing report records the compiler context in which the branch appeared.
+
+## 2026-12-04 — A check that sees the encode branch, and the barrier rule
+
+**Question and prediction.** The entry above says the release probe did not reproduce the branch it was written for. Two reviews asked why, and for a check that does. Prediction: the probe is compiled by a bare `rustc` call, generic code is compiled in the crate that uses it, and Cargo's release build of the same source has the branch.
+
+**Did.** On a build VM (x86-64, rustc 1.97.1), `dev` at `aa56eb8`: `cargo test --release -p prism-ideal --lib --test ideal_lattice --no-run`, then the disassembly of every instance of `Modulus::encode`. Both test binaries have `or %rdi,%rsi; je` in `Modulus<11, 22>::encode` and no such pair in the other four instances. So the prediction held and a Cargo build shows the branch.
+
+The new check is `scripts/ci/check_ct_taint.py` on the example `prism-ideal/examples/ct_taint.rs` (`docs/SIGNER_SPEC.md` 2.4.1). It marks the key's norm, root and pair and the challenge root undefined, runs admission and the intersection under Memcheck, and accepts a report only at the admission exit.
+
+**Measured** (the same VM, the six committed keys of each set):
+
+| Tree | `p248` | The other four sets |
+| --- | --- | --- |
+| `dev` at `aa56eb8` (`--tree`) | Reported at all six keys, in two places: `secret.rs:472` under `shr` under `Modulus<11, 22>::encode`, called for the challenge root (`intersection.rs:39`) and for the key's coordinates (`modulus.rs:92`) | The exit alone |
+| This branch | The exit alone | The exit alone |
+| This branch with the encoder back to the shift (the barrier alone) | The exit alone | The exit alone |
+| This branch with the zero test's barrier removed (`magnitude_bit` alone) | The exit alone | The exit alone |
+
+Each half of the fix removes the branch by itself in this build. At the exit Memcheck reports `SecretBit::declassify` and `bool::then_some` under `GuardedIdeal::admit`; the example's own test of the returned value is merged into them by the compiler and is not reported separately.
+
+**Controls.** One planted branch on `x.is_odd()` at the top of `Modulus::encode`, required to be reported from inside `Modulus::residue`; one on `root[0].is_odd()` at the top of `GuardedIdeal::intersection`. Both were reported at their planted lines at all five sets, and nothing else was. The probe's intersection mode of the entry above accepted the second plant at all five sets, because it marked the key and not the root; that mode is removed and the probe's header says what the probe does not certify.
+
+**The barrier rule.** The audit read `secret.rs`, `secret_steps.rs` and `limbs.rs` in full for every 0 or 1 and every mask made from secret limbs. Two had no barrier and were combined with a flag: the carry of `add_signed` and the last comparison of `div_word`. Both now pass `opaque_bit`. The table is in 2.1.3.
+
+**Cost.** The whole check, 30 keys and 10 control runs with two rebuilds of the planted copy, took 199 seconds on the VM while another lane's test suite held most of its cores. Interleaved runs of the reduction bench on one core showed no difference between `dev`, the earlier head of this branch and that head without the barrier (best medians at `p248`: 1.527, 1.517 and 1.510 ms).
+
+**Not validated.** The research lane's three methods have not been re-run at this head. AArch64 Memcheck has run only in CI. The check sees the committed keys, one binary an architecture, and branches and addresses only.
+
+Who. Rick relayed the brief of 2026-12-04 from two reviews. The coding agent (Claude Code, `claude-fable-5-2`) built the check and the audit.
+
 ## 2026-12-05 — Estate rule 44 and the new rule 45 copied from shekyl-core `fe153f6243`
 
 **Question.** The 2026-12-04 entry left core's section on decoding untrusted bytes to become an estate rule through a core pull request. That pull request (core #1627) merged as estate rule `44-decoding-untrusted-bytes`, and it changed rule 45's `indexing_slicing` line to cite 44. Does this repository's copy still match core's estate set byte for byte?
@@ -1597,3 +1632,9 @@ On the same review: the ten verdicts on the copies that are not estate rules are
 **Open.** No ledger row's evidence changes. The copies lagged core's merges by most of a day, which kept the estate check red on every pull request here and in the GUI wallet. A core-side guard against that is with Rick.
 
 **Who.** Rick ruled the estate rules in core. The coding agent (Claude Code, `claude-opus-5-5`) made the copy and ran the checks. Not yet reviewed.
+
+### Follow-up, 2026-12-06 — Carry the intersection through the checked reducer
+
+The reviewer reproduced the two P248 encode reports at `aa56eb8` and observed only the expected admission exit at `356deb0` with both original controls. The reviewer also ran guarded reduction of the tainted intersection through `Schedule::StepTable` on x86-64. It produced no additional reports across all five sets.
+
+Codex extended the CI example to run that same path. The third control tests that Memcheck reports a conditional branch on a basis coordinate inside `Basis::step`. The checker builds the example with line tables and passes Cargo an explicit target directory, so an inherited `CARGO_TARGET_DIR` cannot redirect the binary away from the expected path.

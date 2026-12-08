@@ -123,6 +123,7 @@ impl<const N: usize> SecretInt<N>
     pub fn abs(&self) -> Self
     pub fn is_negative(&self) -> SecretBit
     pub fn is_odd(&self) -> SecretBit
+    pub fn magnitude_bit(&self, index: usize) -> SecretBit
     pub fn low_bits_zero(&self, bits: u32) -> SecretBit
     pub fn truncate<const M: usize>(&self) -> SecretInt<M>
     pub fn resize<const M: usize>(&self) -> SecretInt<M>
