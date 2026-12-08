@@ -4,7 +4,7 @@
 // BSD-3-Clause
 
 //! Secret arithmetic for normalized Gaussian reduction.
-use super::{is_zero, limbs, Scratch, SecretBit, SecretInt};
+use super::{is_zero, limbs, opaque_bit, Scratch, SecretBit, SecretInt};
 use prism_ct_barrier::mask_from_bit;
 
 fn blend(current: u64, other: u64, mask: u64) -> u64 {
@@ -75,6 +75,17 @@ impl<const N: usize> SecretInt<N> {
     pub fn is_odd(&self) -> SecretBit {
         SecretBit {
             bit: (self.limbs[0] & 1) as u8,
+            overflowed: self.overflowed,
+        }
+    }
+
+    /// The magnitude bit at a public index. Bits above the width are zero.
+    /// The result carries the input's overflow mark.
+    pub fn magnitude_bit(&self, index: usize) -> SecretBit {
+        let limb_bits = u64::BITS as usize;
+        let limb = self.limbs.get(index / limb_bits).copied().unwrap_or(0);
+        SecretBit {
+            bit: ((limb >> (index % limb_bits)) & 1) as u8,
             overflowed: self.overflowed,
         }
     }
@@ -230,7 +241,7 @@ impl SecretInt<2> {
                 | divisor.overflowed
                 | self.negative
                 | divisor.negative
-                | u8::from(self.limbs[1] >= *d),
+                | opaque_bit(u64::from(self.limbs[1] >= *d)),
         )
     }
 }

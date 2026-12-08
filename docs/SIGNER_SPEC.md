@@ -790,6 +790,26 @@ Signing accumulates admission failures without a new exit. At the existing signa
 
 **Both types are wiped, and why this is more than the brief asked.** The brief asks that the secret type be wiped on drop. But in the first signer a declassified value is still a secret: it is a copy of one, held in the public type so that a variable-time routine may take it. If the public type were not wiped, S6's "wipes its secrets" would fail at every row of the table. So the proposal is that `Int<N>` is wiped on drop too. The cost is one pass over the limbs at each drop. A wipe on drop clears the place a value was dropped from. It does not clear the bytes a move left behind on the stack, and without `unsafe` nothing here can; step 2 states what its tests can show of this and what they cannot. What then separates the types is what S6 and plan 2.4 ask of them: which operations exist, and what may be printed or compared.
 
+**The barrier rule.** A 0 or 1 that is made from secret limbs by a zero test, a comparison or a carry passes the register barrier of `prism-ct-barrier` before it is combined with another bit, and every mask is made by `mask_from_bit`, which is behind the same barrier. A bit that is read from a limb by a shift and a mask, or that is a stored sign or mark, needs no barrier of its own: it is not the result of a test, and the compiler has no comparison to turn into a branch. The rule exists because of ledger O49. The sign of a result is `negative & (magnitude is not zero)`. The zero test was written without a branch and had no barrier, and at P248 on x86-64 the compiler joined the test and the `&` into a conditional jump on the magnitude. The rule is the defence that does not depend on the build: a compiled-code check sees the builds it is run on and no others (2.4.1, "The compiled code").
+
+Every place in `prism-int` that makes such a bit or a mask from secret limbs, and what it does (**Checked on dev** for the three paths the Memcheck check of 2.4.1 runs: admission, signing intersection and guarded reduction; **Unproved** elsewhere: the table was made by reading `secret.rs`, `secret_steps.rs` and `limbs.rs` in full, and no script checks it):
+
+| Where | The bit or mask | Barrier, or why none |
+| --- | --- | --- |
+| `is_zero` | Whether a limb, or the OR of several, is zero | Barrier, inside the function. Its callers are the sign of every result (`from_parts`, `resize`), equality, `low_bits_zero`, the bit length, and the overflow mark of a product, a left shift, a word product, a secret shift, a narrowing and an import of bytes |
+| `opaque_bit` in `add_signed` | The carry out of the sum of two magnitudes, combined with "same sign" into the overflow mark | Barrier |
+| `opaque_bit` in `div_word` | Whether the high word is at least the divisor, which is the quotient's overflow | Barrier |
+| `select_limbs`, `select_flag` | The mask of every selection, swap, signed addition and comparison | `mask_from_bit` |
+| `shift` | The masks of each stage of a shift by a secret count, and of a count past the width | `mask_from_bit` |
+| `bit_length` | Whether a limb is not zero, as the mask that keeps its length | `is_zero`, then `mask_from_bit` |
+| `div_word` | The quotient bit `take` of each of the 64 steps | `mask_from_bit` where it masks the subtraction. Where it is shifted into the quotient it is data and selects nothing |
+| `add_signed`, `ct_lt` | The borrows of the two differences | None of their own: each is used only as the selector or as an operand of `select_limbs` or `select_flag`, whose mask is behind the barrier |
+| `is_odd`, `magnitude_bit`, `is_negative` | One bit of a limb, or the stored sign | None: read by a shift and a mask, with no test |
+| `SecretBit::and`, `or`, `not`; `mark_if`; the OR of marks in every operation | Bits already made | None: `&`, `\|` and `^` of stored bits. A bit that came from a test passed the barrier where it was made |
+| `limbs::add`, `sub`, `mul`, `shl` | Carries and borrows between limbs, and the lost high part | None inside the loops: each is added or ORed into the next limb as data. The carry and the lost part that leave the function pass the barrier in the caller (rows 1 and 2) or are used only through a mask (row 8) |
+
+The three exits branch on a secret by design and are the rows of the secret-treatment table above, not of this one.
+
 **What is not claimed.** This part does not claim constant time. The secret type's operations are *shaped* for it: no branch and no index on a secret limb is written. Whether the compiled code keeps that shape is measured at the last stage (ledger O6), where the claim is made or not.
 
 #### 2.1.4 Operations and conventions
@@ -1330,7 +1350,19 @@ The primality predicate is the verifier's, a probable-prime test. The multiply-b
 | A Montgomery product before reduction: below `q·R`, bits | 1,195 | 1,539 | 1,771 | 2,339 | 3,051 |
 | Width of `2W` limbs, bits | 1,408 | 1,792 | 2,048 | 2,688 | 3,456 |
 
-`q < R/4` at every set, which the one conditional correction after a Montgomery reduction needs. A coordinate of the key is folded into a residue bit by bit, so it may have either sign and any length up to `W` limbs. The research report states that it proved no bound inside the function. O39 records the subsequent review. D16 checks these rows from the parameter files.
+`q < R/4` at every set, which the one conditional correction after a Montgomery reduction needs. A coordinate of the key is folded into a residue bit by bit, so it may have either sign and any length up to `W` limbs. The loop reads each magnitude bit by public index (`SecretInt::magnitude_bit`) and applies the sign once, after the fold, so the loop makes no zero test. The research report states that it proved no bound inside the function. O39 records the subsequent review. D16 checks these rows from the parameter files.
+
+**The compiled code (ledger O49).** `scripts/ci/check_ct_taint.py` runs admission, the signing intersection and the guarded reduction under Memcheck, in the example `prism-ideal/examples/ct_taint.rs`.
+
+- *Which binary.* Cargo builds the example with the release profile, with line tables added so that a report names its source line. Generic code is compiled in the crate that uses it, so this is the code a signer that links the library gets from the same compiler and profile. It is not every build: another crate, profile, compiler or target can compile the same source differently, and the check says nothing of those. The barrier rule of 2.1.3 is the defence there.
+- *What is secret in it.* Before the example reads them, the runner marks undefined the key's norm, its root, the pair `(u, v)` and the challenge root `r`. The challenge scalar is public and is not marked. So the normal form built from the norm and root, all of admission, the intersection and the reduction run on undefined values. The reducer takes the intersection as a guarded basis and runs `Schedule::StepTable` with the public bounds for the set.
+- *What may be reported.* One place must be: the admission exit, which is the statement of `GuardedIdeal::admit` that declassifies the verdict (2.1.3, row 3) and what that statement calls. The runner finds it by its source line. A run with no report there fails, because then nothing was secret. Memcheck keeps the verdict undefined after the exit, so the example's own test of the returned value is allowed as well. A report anywhere else fails the check.
+- *Controls, in every run.* The runner copies the tree and plants one branch at a time: on a coordinate of the key at the top of `Modulus::encode`, which must be reported from inside `Modulus::residue`, on the challenge root at the top of `GuardedIdeal::intersection`, and on a basis coordinate in `Basis::step`. Each must be reported at its planted line at every set, and nothing else may be.
+- *Where it runs.* Both test jobs of the pull-request CI, x86-64 and AArch64, on every committed key of every set: six keys a set.
+
+**Measured** (NOTEBOOK 2026-12-04): on the tree before the fix the check reports `Modulus<11, 22>::encode` at P248, at the sign of the shifted magnitude, for the challenge root and for the key's coordinates, at all six keys, and nothing at the other four sets. With the fix it reports the exit alone at all five. The bare-`rustc` probe of `check_ct_shift.py` compiled the same source without the branch and never reported it, which is why this check does not use that probe.
+
+**Unproved:** that the compiled code is free of other secret-dependent timing. Memcheck reports branches and addresses that depend on an undefined value. It does not report an instruction whose time depends on its operands, and it sees only the inputs it is run on.
 
 **Tests.**
 
