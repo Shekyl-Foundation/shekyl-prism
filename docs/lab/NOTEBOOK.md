@@ -1638,7 +1638,3 @@ Who. Rick relayed the brief of 2026-12-04 from two reviews. The coding agent (Cl
 The reviewer reproduced the two P248 encode reports at `aa56eb8` and observed only the expected admission exit at `356deb0` with both original controls. The reviewer also ran guarded reduction of the tainted intersection through `Schedule::StepTable` on x86-64. It produced no additional reports across all five sets.
 
 Codex extended the CI example to run that same path. The third control tests that Memcheck reports a conditional branch on a basis coordinate inside `Basis::step`. The checker builds the example with line tables and passes Cargo an explicit target directory, so an inherited `CARGO_TARGET_DIR` cannot redirect the binary away from the expected path.
-
-### Follow-up, 2026-12-07 — Keep direct magnitude-bit reads in the encoder
-
-Rick ruled that `SecretInt::magnitude_bit` stays public in `prism-int`. The encoder reads the magnitude at public indices and applies the sign once after the fold. This removes the normalization zero test from the loop. The common zero predicate keeps its audited barrier. The reviewer confirmed the three-path taint run and all fifteen controls at `8a95179`. The `prism-int` mutation run at `990ec4f` still applies to the same library sources.
