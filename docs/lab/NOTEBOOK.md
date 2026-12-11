@@ -1668,3 +1668,42 @@ Who. Rick relayed the brief of 2026-12-04 from two reviews. The coding agent (Cl
 The reviewer reproduced the two P248 encode reports at `aa56eb8` and observed only the expected admission exit at `356deb0` with both original controls. The reviewer also ran guarded reduction of the tainted intersection through `Schedule::StepTable` on x86-64. It produced no additional reports across all five sets.
 
 Codex extended the CI example to run that same path. The third control tests that Memcheck reports a conditional branch on a basis coordinate inside `Basis::step`. The checker builds the example with line tables and passes Cargo an explicit target directory, so an inherited `CARGO_TARGET_DIR` cannot redirect the binary away from the expected path.
+
+## 2026-12-11 — Estate rules 44 and 45 copied from shekyl-core #1799 (`f7734ef34a`), and prism held to them
+
+**Question.** Core #1799 rewrote estate rules 44 and 45 (Rick, 2026-12-11). Rule 45 now asks each workspace to set `unsafe_code` in its manifest and each crate that carries `unsafe` to repeat `deny` at its root. Each `unsafe` block carries a `// SAFETY:` comment. Rule 44 now asks a decoder to convert an input value with `from` or `try_from`, never `as`. Rick ruled that each copy lists the decoders rule 44 covers in its repository and every `as` on an input value in them, each fixed there or recorded for that repository's lane. Does prism meet the new text?
+
+**Expected.** The workspace already forbids `unsafe_code`, and `prism-ct-barrier` already repeats its deny. `prism-bench` might lack its root line, and the fuzz package, being its own workspace, might set no level. Casts would appear in the integer arithmetic rather than in the decoders.
+
+**Done.**
+- `48a32bc` copies the two files verbatim from core's `f7734ef34a`, then:
+  - adds `#![deny(unsafe_code)]` and a `// SAFETY:` comment on each of `prism-bench`'s two `unsafe` blocks;
+  - sets `unsafe_code = "forbid"` in `fuzz/Cargo.toml`, and refreshes `fuzz/Cargo.lock`, which had been stale since `prism-verify` took `prism-prime`;
+  - replaces `research_bytes`'s `bits as usize` with `usize::try_from(bits).ok()?`;
+  - opens `docs/FOLLOWUPS.md` with the casts it did not fix.
+- `aa34626` moves the sources digest in the three op-count records. CI's count showed that line was the only difference, because the cast fix changed `prism-verify`'s bytes.
+- The decoders surveyed:
+  - the default verifier's key, signature and response decoders, and the field, prime and isogeny layers under them;
+  - `prism-int` and `prism-ideal`, behind the `signer` feature;
+  - the parsers in `prism-signer`, `prism-compare`, `prism-vectors` and `prism-testkit`.
+  
+  Pull request #75 lists them by name. Each decoder widens input bytes with `u64::from` or `from_le_bytes`. `research_bytes` was the one `as` inside a listed decoder.
+
+**Ran** (dev box, at `48a32bc`, core #1799 at `f7734ef34a`):
+
+- `cargo fmt --all --check` and the fuzz package's fmt: clean.
+- `cargo clippy --workspace --all-targets --locked -- -D warnings`: clean. Also clean with `research-reduced-width` on `prism-verify`, and for the fuzz package's bins with the forbid.
+- `python3 scripts/ci/check_estate_manifest.py --against` #1799's manifest: "OK: 36 estate files match shekyl-core dev."
+- `check_rule_scope.py --repo prism`: 44 rules (32 estate, 12 prism). `check_vacated_rule_numbers.py --repo prism`: clean.
+- `check_copyright.py`, `check_research_boundary.py`, and `check_commit_trailers.py --base origin/dev --head HEAD`: pass.
+- In CI, the aarch64 op-count job compared the records with a fresh count. They differed only in the sources line, which `aa34626` updates.
+
+**Open.**
+- About 50 `as` casts sit past the decoders, in the limb, carry, Montgomery and division arithmetic that an input reaches. They are recorded in `docs/FOLLOWUPS.md` for the prism lane. None loses a value the arithmetic needs.
+- The estate check here stays red until core #1799 merges.
+- No ledger row's evidence changes:
+  - C10 and C13 cite `op-counts.txt` and `op-counts-typed.txt`, whose counts did not move.
+  - O17's `research_bytes` mutants are keyed by operator, and the fix adds none.
+- The aarch64 `// SAFETY:` comment was compiled only by CI's aarch64 legs.
+
+**Who.** Rick ruled the estate text in core and ruled that the copies follow. The coding agent (Claude Code, `claude-opus-5-5`) made the copy and the fixes, surveyed the decoders, and ran the checks. Copilot's review asked for this entry. Not yet reviewed.
