@@ -35,6 +35,8 @@
 //! `docs/benchmarks/op-counts.txt` these turn a count into an estimate for
 //! the machine the run was on.
 
+#![deny(unsafe_code)]
+
 use std::fmt;
 use std::process::ExitCode;
 use std::time::Instant;
@@ -438,12 +440,16 @@ fn counter_name() -> &'static str {
 #[allow(unsafe_code)]
 fn counter() -> u64 {
     #[cfg(target_arch = "aarch64")]
+    // SAFETY: `mrs` of `cntvct_el0` reads the virtual counter into a
+    // register and touches no memory; Linux enables it for user space.
     unsafe {
         let mut value: u64;
         core::arch::asm!("mrs {}, cntvct_el0", out(reg) value);
         value
     }
     #[cfg(target_arch = "x86_64")]
+    // SAFETY: `rdtsc` reads the time-stamp counter, which every x86_64
+    // processor has, and touches no memory.
     unsafe {
         core::arch::x86_64::_rdtsc()
     }
