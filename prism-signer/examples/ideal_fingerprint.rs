@@ -52,7 +52,12 @@ fn run<L: Committed>(
     let seed = SecretSeed::from_bytes(bytes);
     let session = Session::<L>::open(program, &seed)?;
     let pk = hex(session.public_key());
-    for i in 0..count {
+    // FP_START offsets the message index, for a fresh replication batch.
+    let start: u32 = std::env::var("FP_START")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    for i in start..start + count {
         let mut message = [0u8; 32];
         xof(
             &[b"message", &key.to_le_bytes(), &i.to_le_bytes()],

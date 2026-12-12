@@ -1,0 +1,144 @@
+{
+ "level": "lvl3",
+ "keyed": {
+  "n_train": 2000,
+  "n_test": 1600,
+  "chance": 0.25,
+  "raw": {
+   "logistic_regression": {
+    "accuracy": 0.254375,
+    "binom_p": 0.35219883914104805
+   },
+   "knn_15": {
+    "accuracy": 0.259375,
+    "binom_p": 0.20084688565625644
+   },
+   "random_forest_100": {
+    "accuracy": 0.24875,
+    "binom_p": 0.5555175712149869
+   }
+  },
+  "j": {
+   "logistic_regression": {
+    "accuracy": 0.264375,
+    "binom_p": 0.09751008310125808
+   },
+   "knn_15": {
+    "accuracy": 0.264375,
+    "binom_p": 0.09751008310125808
+   },
+   "random_forest_100": {
+    "accuracy": 0.241875,
+    "binom_p": 0.7815758071437832
+   }
+  },
+  "all": {
+   "logistic_regression": {
+    "accuracy": 0.27125,
+    "binom_p": 0.027330622898432553
+   },
+   "knn_15": {
+    "accuracy": 0.24375,
+    "binom_p": 0.7267960713455677
+   },
+   "random_forest_100": {
+    "accuracy": 0.2525,
+    "binom_p": 0.4181318674335289
+   }
+  }
+ },
+ "public": {
+  "n_train": 2000,
+  "n_test": 1600,
+  "chance": 0.25,
+  "raw": {
+   "logistic_regression": {
+    "accuracy": 0.258125,
+    "binom_p": 0.23453842347749604
+   },
+   "knn_15": {
+    "accuracy": 0.27,
+    "binom_p": 0.035298952119379626
+   },
+   "random_forest_100": {
+    "accuracy": 0.2425,
+    "binom_p": 0.7640427912496641
+   }
+  },
+  "j": {
+   "logistic_regression": {
+    "accuracy": 0.249375,
+    "binom_p": 0.5326047090790924
+   },
+   "knn_15": {
+    "accuracy": 0.251875,
+    "binom_p": 0.4407610794707889
+   },
+   "random_forest_100": {
+    "accuracy": 0.270625,
+    "binom_p": 0.031103224653627574
+   }
+  },
+  "all": {
+   "logistic_regression": {
+    "accuracy": 0.250625,
+    "binom_p": 0.4865683919321153
+   },
+   "knn_15": {
+    "accuracy": 0.251875,
+    "binom_p": 0.4407610794707889
+   },
+   "random_forest_100": {
+    "accuracy": 0.24875,
+    "binom_p": 0.5555175712149869
+   }
+  }
+ },
+ "keyed+leak": {
+  "n_train": 2000,
+  "n_test": 1600,
+  "chance": 0.25,
+  "raw": {
+   "logistic_regression": {
+    "accuracy": 0.283125,
+    "binom_p": 0.0013751563588305558
+   },
+   "knn_15": {
+    "accuracy": 0.304375,
+    "binom_p": 5.019095611905059e-07
+   },
+   "random_forest_100": {
+    "accuracy": 0.295,
+    "binom_p": 2.4781757160885624e-05
+   }
+  },
+  "j": {
+   "logistic_regression": {
+    "accuracy": 0.30125,
+    "binom_p": 1.977413351831765e-06
+   },
+   "knn_15": {
+    "accuracy": 0.270625,
+    "binom_p": 0.031103224653627574
+   },
+   "random_forest_100": {
+    "accuracy": 0.276875,
+    "binom_p": 0.007529736078339538
+   }
+  },
+  "all": {
+   "logistic_regression": {
+    "accuracy": 0.27625,
+    "binom_p": 0.008787382012397439
+   },
+   "knn_15": {
+    "accuracy": 0.2525,
+    "binom_p": 0.4181318674335289
+   },
+   "random_forest_100": {
+    "accuracy": 0.300625,
+    "binom_p": 2.579167518595712e-06
+   }
+  }
+ }
+}

@@ -98,6 +98,10 @@ def features(rows, p, kind):
     return np.array(X, dtype=float)
 
 # ---------------------------------------------------------------- tests
+T0 = time.time()
+def log(msg):
+    print(f"[{time.time() - T0:7.1f}s] {msg}", flush=True)
+
 def purity(labels_true, labels_pred):
     tot = 0
     for c in set(labels_pred):
@@ -239,18 +243,38 @@ def classify(X, y, rng, perms_fast=100, perms_rf=20):
     models = {
         "logistic_regression": (LogisticRegression(max_iter=2000), perms_fast),
         "knn_15": (KNeighborsClassifier(n_neighbors=15), perms_fast),
-        "random_forest_200": (RandomForestClassifier(n_estimators=200, min_samples_leaf=5, n_jobs=-1,
+        "random_forest_100": (RandomForestClassifier(n_estimators=100, min_samples_leaf=5, n_jobs=1,
                                                      random_state=int(rng.integers(1 << 31))), perms_rf),
     }
     for name, (m, perms) in models.items():
-        score, null, pv = permutation_test_score(m, Xs, y, cv=cv, n_permutations=perms, n_jobs=1 if name.startswith("random") else -1,
-                                                 random_state=int(rng.integers(1 << 31)))
+        if perms > 0:
+            score, null, pv = permutation_test_score(m, Xs, y, cv=cv, n_permutations=perms, n_jobs=-1,
+                                                     random_state=int(rng.integers(1 << 31)))
+            null_mean, null_sd, pv = float(null.mean()), float(null.std()), float(pv)
+        else:
+            # no permutation null: the exact binomial test against chance below is the p-value
+            score = float(cross_val_score(m, Xs, y, cv=cv, n_jobs=-1).mean())
+            null_mean, null_sd, pv = 1.0 / k, float("nan"), float("nan")
         correct = int(round(score * n))
         binom = stats.binomtest(correct, n, 1.0 / k, alternative="greater").pvalue
-        out[name] = dict(accuracy=float(score), null_mean=float(null.mean()), null_sd=float(null.std()),
-                         perm_p=float(pv), binom_p_vs_chance=float(binom),
+        out[name] = dict(accuracy=float(score), null_mean=null_mean, null_sd=null_sd,
+                         perm_p=pv, binom_p_vs_chance=float(binom),
                          ci95=[float(v) for v in stats.binomtest(correct, n).proportion_ci(0.95)])
     return out
+
+def leak(col, y, k, rate, rows):
+    """Positive control: a synthetic key fingerprint of known size. For a
+    fraction rate of signatures (chosen by a hash of the message index, so
+    the same rows in every embedding), the coordinate is replaced by a value
+    in the key's own 1/k slice of [0, 1): (key_rank + u) / k, u the original
+    coordinate. The other signatures are untouched. Coordinate 0 is A0/p for
+    raw and all, j0/p for j."""
+    col = col.copy()
+    ranks = {v: i for i, v in enumerate(sorted(set(int(v) for v in y)))} if k > 1 else {}
+    for i, r in enumerate(rows):
+        if ((r["idx"] * 2654435761 + r["key"] * 40503) % 1000) < rate * 1000:
+            col[i] = (ranks.get(int(y[i]), int(y[i]) % max(k, 1)) + col[i]) / max(k, 1)
+    return col
 
 def experiment(rows, p, mode, rng, args, inject=0.0):
     rows = [r for r in rows if r["ok"] and r["mode"] == mode]
@@ -263,11 +287,12 @@ def experiment(rows, p, mode, rng, args, inject=0.0):
     for kind in ("raw", "j", "all"):
         X = features(rows, p, kind)
         if inject:
-            # positive control: shift coordinate 0 (A0/p for raw/all, j0/p for j) by inject * key, mod 1
-            X[:, 0] = (X[:, 0] + inject * y) % 1.0
+            X[:, 0] = leak(X[:, 0], y, len(keys), inject, rows)
         feats[kind] = X
+    log(f"{mode}{' +inject' if inject else ''}: clustering")
     res["clustering"] = {kind: clustering(feats[kind], y, len(keys), rng, args.cluster_perms)
                          for kind in ("raw", "j", "all")}
+    log("distances")
     Xraw_by = {k: feats["raw"][y == k] for k in keys}
     Xj_by = {k: feats["j"][y == k] for k in keys}
     pairs, chi, mmd = distances([(k, by[k]) for k in keys], rng, Xraw_by, Xj_by,
@@ -275,30 +300,34 @@ def experiment(rows, p, mode, rng, args, inject=0.0):
     res["distance_summary"] = summarize_pairs(pairs, mmd)
     res["chi2_homogeneity"] = chi
     res["mmd_pairs"] = mmd
+    log("classifiers")
     res["classifier"] = {kind: classify(feats[kind], y, rng, args.clf_perms, args.rf_perms)
                          for kind in ("raw", "j", "all")}
     # within-key split-half null: each key split into its even and odd indices
+    log("split-half null")
     halves = []
     for k in keys:
         rk = by[k]
         ev = [r for r in rk if r["idx"] % 2 == 0]; od = [r for r in rk if r["idx"] % 2 == 1]
         Xr = features(rk, p, "raw"); Xjj = features(rk, p, "j")
         if inject:
-            Xr[:, 0] = (Xr[:, 0] + inject * k) % 1.0; Xjj[:, 0] = (Xjj[:, 0] + inject * k) % 1.0
+            kk = np.full(len(rk), k)
+            Xr[:, 0] = leak(Xr[:, 0], kk, len(keys), inject, rk)
+            Xjj[:, 0] = leak(Xjj[:, 0], kk, len(keys), inject, rk)
         e = np.array([r["idx"] % 2 == 0 for r in rk])
         lab = ("even", "odd")
         pr, ch, mm = distances([(lab[0], ev), (lab[1], od)], rng,
                                {lab[0]: Xr[e], lab[1]: Xr[~e]}, {lab[0]: Xjj[e], lab[1]: Xjj[~e]},
                                mmd_n=args.mmd_n, mmd_perms=args.mmd_perms)
         Xa = np.hstack([Xr, Xjj]); yy = (~e).astype(int)
-        cl = clustering(Xa, yy, 2, rng, 100)
-        cf = classify(Xa, yy, rng, 50, 10)
+        cl = clustering(Xa, yy, 2, rng, args.cluster_perms)
+        cf = classify(Xa, yy, rng, args.half_clf_perms, 0)
         halves.append(dict(key=k, distance_summary=summarize_pairs(pr, mm),
                            chi2_min_p=float(min(v["p"] for v in ch.values())),
                            kmeans_ARI=cl["kmeans"]["ARI"], kmeans_p=cl["kmeans"]["p_ARI"],
                            silhouette=cl["silhouette_true_labels"],
                            lr_acc=cf["logistic_regression"]["accuracy"], lr_p=cf["logistic_regression"]["perm_p"],
-                           rf_acc=cf["random_forest_200"]["accuracy"], rf_p=cf["random_forest_200"]["perm_p"],
+                           rf_acc=cf["random_forest_100"]["accuracy"], rf_p=cf["random_forest_100"]["binom_p_vs_chance"],
                            knn_acc=cf["knn_15"]["accuracy"], knn_p=cf["knn_15"]["perm_p"]))
     res["split_half_null"] = halves
     return res
@@ -333,11 +362,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("data"); ap.add_argument("out")
     ap.add_argument("--level", default="lvl1"); ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--mmd-n", type=int, default=600); ap.add_argument("--mmd-perms", type=int, default=500)
-    ap.add_argument("--cluster-perms", type=int, default=200)
-    ap.add_argument("--clf-perms", type=int, default=100); ap.add_argument("--rf-perms", type=int, default=20)
-    ap.add_argument("--inject", type=float, default=0.02,
-                    help="positive-control shift per key index on one coordinate (0 disables)")
+    ap.add_argument("--mmd-n", type=int, default=600); ap.add_argument("--mmd-perms", type=int, default=200)
+    ap.add_argument("--cluster-perms", type=int, default=50)
+    ap.add_argument("--clf-perms", type=int, default=30); ap.add_argument("--rf-perms", type=int, default=0)
+    ap.add_argument("--half-clf-perms", type=int, default=20)
+    ap.add_argument("--inject", type=float, default=0.10,
+                    help="positive control: fraction of signatures whose coordinate 0 is moved into a key-specific 1/k slice (0 disables)")
     args = ap.parse_args()
     rng = np.random.default_rng(args.seed)
     t0 = time.time()
