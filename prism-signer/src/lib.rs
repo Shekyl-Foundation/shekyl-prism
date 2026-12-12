@@ -155,12 +155,30 @@ impl<'a, L: Committed> Session<'a, L> {
     /// `scalar` is little-endian and at most [`ParameterSet::S_LEN`] bytes. The
     /// backend receives it padded to that width. The caller verifies.
     pub fn candidate(&self, scalar: &[u8], salt: L::Salt) -> Result<Vec<u8>, CandidateError> {
+        self.candidate_from(scalar, salt, StreamSource::Keyed)
+    }
+
+    fn candidate_from(
+        &self,
+        scalar: &[u8],
+        salt: L::Salt,
+        source: StreamSource,
+    ) -> Result<Vec<u8>, CandidateError> {
         if scalar.len() > L::S_LEN {
             return Err(CandidateError::Malformed);
         }
         let mut canonical = scalar.to_vec();
         canonical.resize(L::S_LEN, 0);
-        let stream = stream(&self.seed.0, L::LABEL, b"sign", &canonical);
+        let stream = match source {
+            StreamSource::Keyed => stream(&self.seed.0, L::LABEL, b"sign", &canonical),
+            #[cfg(feature = "research-fingerprint")]
+            StreamSource::Public => stream(
+                &research::PUBLIC_STREAM_SEED,
+                L::LABEL,
+                b"sign-public-research",
+                &canonical,
+            ),
+        };
         let text = self
             .backend
             .sign_scalar(&backend::decimal(&canonical), &stream)?;
@@ -199,8 +217,23 @@ impl<'a, L: Committed> Session<'a, L> {
         &self,
         message: &[u8],
         randomness: &[u8; limits::CALLER_RANDOMNESS_LEN],
+        challenge: F,
+        accept: V,
+    ) -> Result<SigningReport, Error>
+    where
+        F: FnMut(L::Salt) -> Attempt,
+        V: FnMut(&[u8]) -> bool,
+    {
+        self.search_from(message, randomness, challenge, accept, StreamSource::Keyed)
+    }
+
+    fn search_from<F, V>(
+        &self,
+        message: &[u8],
+        randomness: &[u8; limits::CALLER_RANDOMNESS_LEN],
         mut challenge: F,
         mut accept: V,
+        source: StreamSource,
     ) -> Result<SigningReport, Error>
     where
         F: FnMut(L::Salt) -> Attempt,
@@ -221,7 +254,7 @@ impl<'a, L: Committed> Session<'a, L> {
                 return Err(Error::Malformed);
             }
             report.prime_candidates += 1;
-            let signature = match self.candidate(&scalar, salt) {
+            let signature = match self.candidate_from(&scalar, salt, source) {
                 Ok(signature) => signature,
                 Err(CandidateError::Backend) => {
                     report.backend_errors += 1;
@@ -239,6 +272,62 @@ impl<'a, L: Committed> Session<'a, L> {
             report.verification_rejections += 1;
         }
         Err(Error::Exhausted)
+    }
+}
+
+/// Where the native backend's 48-byte signing stream comes from. The stream
+/// seeds the backend RNG that samples the random ideal of norm q
+/// (`quat_sampling_random_ideal_O0_given_norm`) and every later random
+/// choice in the ideal-to-isogeny step.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum StreamSource {
+    /// Production: cSHAKE of the secret seed, the set, `"sign"` and the scalar.
+    Keyed,
+    /// Research only (feature `research-fingerprint`): the same derivation
+    /// from a fixed public seed, so the sampled ideal is a public function of
+    /// the challenge scalar. Never use this to sign anything of value.
+    #[cfg(feature = "research-fingerprint")]
+    Public,
+}
+
+/// Research-only entry points for the ideal-class fingerprint experiment
+/// (branch `experiment/ideal-class-fingerprint`). Not built without the feature.
+#[cfg(feature = "research-fingerprint")]
+pub mod research {
+    use super::*;
+
+    /// The public seed for [`StreamSource::Public`]: all zeros, deliberately.
+    pub const PUBLIC_STREAM_SEED: [u8; limits::STREAM_LEN] = [0u8; limits::STREAM_LEN];
+
+    impl<L: Committed> Session<'_, L> {
+        /// [`Session::sign`] with the native stream taken from `source`.
+        /// The salt, and so the challenge degree, stays keyed in both modes:
+        /// the same message and randomness give the same degree q, and only
+        /// the backend's random ideal of norm q differs.
+        pub fn sign_with_stream(
+            &self,
+            message: &[u8],
+            randomness: &[u8; limits::CALLER_RANDOMNESS_LEN],
+            source: StreamSource,
+        ) -> Result<SigningReport, Error> {
+            let public_key = self.public_key.clone();
+            let identity = KeyIdentity::<L>::decode(&public_key).map_err(|_| Error::Malformed)?;
+            self.search_from(
+                message,
+                randomness,
+                |salt| {
+                    let scalar = ChallengeScalar::derive(&identity, message, salt);
+                    if scalar.degree_is_prime::<L>() {
+                        Attempt::Prime(scalar.as_bytes().to_vec())
+                    } else {
+                        Attempt::Composite
+                    }
+                },
+                |signature| verify::<L>(&public_key, message, signature).is_ok(),
+                source,
+            )
+        }
     }
 }
 

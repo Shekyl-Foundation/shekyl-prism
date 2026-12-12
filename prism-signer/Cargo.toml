@@ -13,5 +13,13 @@ prism-verify.workspace = true
 sha3.workspace = true
 zeroize = "=1.8.2"
 
+[features]
+# Research only: the ideal-class fingerprint experiment's public-stream baseline.
+research-fingerprint = []
+
+[[example]]
+name = "ideal_fingerprint"
+required-features = ["research-fingerprint"]
+
 [lints]
 workspace = true
