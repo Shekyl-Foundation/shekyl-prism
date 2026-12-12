@@ -86,7 +86,7 @@ impl ChallengeScalar {
     pub(crate) fn research_bytes<L: ParameterSet>(bytes: &[u8], bits: u32) -> Option<Self> {
         if bits == 0
             || bits > L::CHALLENGE_BITS
-            || bytes.len() != (bits as usize).div_ceil(8)
+            || bytes.len() != usize::try_from(bits).ok()?.div_ceil(8)
             || bytes.first()? & 1 == 0
             || bytes.last()? & !top_byte_mask(bits) != 0
         {

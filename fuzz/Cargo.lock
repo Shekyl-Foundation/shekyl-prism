@@ -161,6 +161,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "prism-prime"
+version = "0.1.0"
+dependencies = [
+ "prism-field",
+]
+
+[[package]]
 name = "prism-vectors"
 version = "0.1.0"
 dependencies = [
@@ -173,6 +180,7 @@ version = "0.1.0"
 dependencies = [
  "prism-field",
  "prism-isogeny",
+ "prism-prime",
  "sha3",
 ]
 

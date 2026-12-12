@@ -22,6 +22,12 @@ prism-isogeny = { version = "0.1.0", path = "../prism-isogeny", features = ["ora
 # Own workspace, so the parent workspace does not try to build libFuzzer.
 [workspace]
 
+# Rule 45. This package is its own workspace, so it sets `unsafe_code` itself,
+# at the parent workspace's level (../Cargo.toml, [workspace.lints.rust]): no
+# target here carries `unsafe`.
+[lints.rust]
+unsafe_code = "forbid"
+
 [[bin]]
 name = "verify_level_1"
 path = "fuzz_targets/verify_level_1.rs"
