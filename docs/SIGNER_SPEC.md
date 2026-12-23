@@ -802,7 +802,7 @@ Every place in `prism-int` that makes such a bit or a mask from secret limbs, an
 | `select_limbs`, `select_flag` | The mask of every selection, swap, signed addition and comparison | `mask_from_bit` |
 | `shift` | The masks of each stage of a shift by a secret count, and of a count past the width | `mask_from_bit` |
 | `bit_length` | Whether a limb is not zero, as the mask that keeps its length | `is_zero`, then `mask_from_bit` |
-| `div_word` | The quotient bit `take` of each of the 64 steps | `mask_from_bit` where it masks the subtraction. Where it is shifted into the quotient it is data and selects nothing |
+| `div_word` | Each of the 64 steps computes `take` with one comparison of the 65-bit numerator (held in a `u128`) with the divisor. | `mask_from_bit` masks the subtraction. The bit shifted into the quotient is data. The source gives no guarantee that the comparison compiles without a branch. The taint check and assembly scan check the compiled code. At `8cab078` the reviewer found `cmp`, `sbb`, `setae` on x86-64, with only the loop counter branching. |
 | `add_signed`, `ct_lt` | The borrows of the two differences | None of their own: each is used only as the selector or as an operand of `select_limbs` or `select_flag`, whose mask is behind the barrier |
 | `is_odd`, `magnitude_bit`, `is_negative` | One bit of a limb, or the stored sign | None: read by a shift and a mask, with no test. `magnitude_bit` stays public in `prism-int` ([Rick’s ruling](lab/NOTEBOOK.md#2026-12-22--integer-step-contracts-and-signer-rulings)). |
 | `SecretBit::and`, `or`, `not`; `mark_if`; the OR of marks in every operation | Bits already made | None: `&`, `\|` and `^` of stored bits. A bit that came from a test passed the barrier where it was made |
