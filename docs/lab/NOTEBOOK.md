@@ -1721,6 +1721,16 @@ Codex extended the CI example to run that same path. The third control tests tha
 
 **Derived.** With remainder `r < d`, the next numerator is at most `2d − 1`. If it crosses 2⁶⁴, its low word is strictly below `d`. The predicted overlap can occur on an already oversized quotient. The division now compares the full 65-bit numerator to the divisor in one operation. The tests compare large-divisor quotients to unsigned 128-bit division and check overlapping causes of refusal. The shift and division equivalences are argued at the individual expressions in `MUTANTS.toml`.
 
-**Rulings, Rick, 2026-12-22.** `SecretInt::magnitude_bit` stays public in `prism-int` for reads at public indices (spec 2.1.3, O49). The 2026-12-07 record in `88b33fd` was reverted by `8c3e16b` before #69 merged. At admission, overflow may take a visibly different exit from ordinary refusal; stage 5’s section revisits this choice (spec 2.2.3, O50). The organization runner group is to allow only `nightly.yml` and `mutants-shard.yml` at `refs/heads/dev`; Rick’s dated confirmation of the setting remains open (O37).
+**Rulings, Rick, 2026-12-22.** `SecretInt::magnitude_bit` stays public in `prism-int` for reads at public indices (spec 2.1.3, O49). The 2026-12-07 record in `88b33fd` was reverted by `8c3e16b` before #69 merged. At admission, overflow may take a visibly different exit from ordinary refusal; stage 5’s section revisits this choice (spec 2.2.3, O50). The organization runner group is to allow only `nightly.yml` and `mutants-shard.yml` at `refs/heads/dev`; Rick’s dated confirmation of the setting remains open (O37). **Superseded for O37 by the 2026-12-23 ruling below.**
 
 **Who.** The reviewer proposed the cases and Rick supplied the three rulings. OpenAI Codex (GPT-6) checked the baseline, implemented the tests and division change, and wrote the equivalence arguments and records.
+
+### 2026-12-23 — Rick replaces the O37 runner-group ruling
+
+**Ruling.** Rick accepts O37 as it stands while he is the only person with push access and the only approver of outside contributors’ workflow runs. The runners stay registered to the repository, with no runner group and no change to the shard workflow. Before approving an outside contributor’s run, read its changes under `.github/` and refuse any run that names a runner label.
+
+**Reason.** A group pinned to `dev` would prevent a nightly dispatched from a branch from reaching the runners. Both #76 mutation runs were such dispatches ([51230957297](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51230957297) and [51240853131](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51240853131)).
+
+**Reopening condition.** Reopen O37 the day anyone else receives either push access or approval rights. Then move the runners to an organization runner group limited to `nightly.yml` and `mutants-shard.yml` at `refs/heads/dev`. Run mutation shards dispatched from any other ref on GitHub-hosted runners.
+
+**Who.** Rick issued the replacement ruling. The reviewer confirmed the four equivalences and the division derivation at `8cab078`, ran the taint check across five sets and fifteen controls, and read the x86-64 `div_word` comparison (`cmp`, `sbb`, `setae`, with only the loop counter branching). OpenAI Codex (GPT-6) recorded the ruling and checked the merged spec 2.1.3 row against the review.
