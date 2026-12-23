@@ -228,10 +228,10 @@ impl SecretInt<2> {
         let mut rem = Scratch::new(self.limbs[1]);
         let mut q = Scratch::new(self.limbs[0]);
         for _ in 0..64 {
-            let high = Scratch::new(*rem >> 63);
-            *rem = (*rem << 1) | (*q >> 63);
-            let take = Scratch::new(*high | u64::from(*rem >= *d));
-            *rem = rem.wrapping_sub(d & mask_from_bit(*take));
+            // Keep the 65th bit until the comparison with the divisor.
+            let shifted = Scratch::new((u128::from(*rem) << 1) | u128::from(*q >> 63));
+            let take = Scratch::new(u64::from(*shifted >= u128::from(*d)));
+            *rem = (*shifted as u64).wrapping_sub(d & mask_from_bit(*take));
             *q = (*q << 1) | *take;
         }
         SecretInt::from_parts(
@@ -245,3 +245,7 @@ impl SecretInt<2> {
         )
     }
 }
+
+#[cfg(test)]
+#[path = "secret_step_tests.rs"]
+mod tests;
