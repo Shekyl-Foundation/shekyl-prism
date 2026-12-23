@@ -1707,3 +1707,20 @@ Codex extended the CI example to run that same path. The third control tests tha
 - The aarch64 `// SAFETY:` comment was compiled only by CI's aarch64 legs.
 
 **Who.** Rick ruled the estate text in core and ruled that the copies follow. The coding agent (Claude Code, `claude-opus-5-5`) made the copy and the fixes, surveyed the decoders, and ran the checks. Copilot's review asked for this entry. Not yet reviewed.
+
+
+## 2026-12-22 — Integer step contracts and signer rulings
+
+**Question.** Which changes to the secret integer steps can the integer crate’s own tests distinguish?
+
+**Expected.** The review brief predicted that a divisor above 2⁶³ could make both inputs of the quotient-bit OR true for a fitting quotient.
+
+**Ran.** The complete [baseline nightly](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51073535818) at `0b1d075` recorded 595 caught, 30 missed, zero timed out and 99 unviable across eight integer shards. Its list matches the brief by method. The new contract tests run with `cargo test -p prism-int`.
+
+**Ran.** At `3073fb6`, the new tests failed on 25 of the 30 baseline substitutions when replayed individually. The [complete integer dispatch](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51230957297) (`gh workflow run nightly.yml -f only=mutants-int` on the PR branch) reported 618 caught, 4 missed, 0 timed out and 99 unviable. All four misses match the recorded expressions in `MUTANTS.toml`, with zero unexplained misses or stale entries. [CI on x86-64 and AArch64](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51231038659) passed both the taint check and the assembly scan.
+
+**Derived.** With remainder `r < d`, the next numerator is at most `2d − 1`. If it crosses 2⁶⁴, its low word is strictly below `d`. The predicted overlap can occur on an already oversized quotient. The division now compares the full 65-bit numerator to the divisor in one operation. The tests compare large-divisor quotients to unsigned 128-bit division and check overlapping causes of refusal. The shift and division equivalences are argued at the individual expressions in `MUTANTS.toml`.
+
+**Rulings, Rick, 2026-12-22.** `SecretInt::magnitude_bit` stays public in `prism-int` for reads at public indices (spec 2.1.3, O49). The 2026-12-07 record in `88b33fd` was reverted by `8c3e16b` before #69 merged. At admission, overflow may take a visibly different exit from ordinary refusal; stage 5’s section revisits this choice (spec 2.2.3, O50). The organization runner group is to allow only `nightly.yml` and `mutants-shard.yml` at `refs/heads/dev`; Rick’s dated confirmation of the setting remains open (O37).
+
+**Who.** The reviewer proposed the cases and Rick supplied the three rulings. OpenAI Codex (GPT-6) checked the baseline, implemented the tests and division change, and wrote the equivalence arguments and records.

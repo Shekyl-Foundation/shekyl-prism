@@ -22,17 +22,6 @@
 # timeouts it explains, how many it does not, and which entries match no
 # mutant any more. An entry that matches none is stale and is removed.
 #
-# Open gate for signer cleanup Part C (F9), before Part C closes.
-# The complete mutants-int run at 8aadc0b left 30 unexplained misses in
-# prism-int/src/secret_steps.rs. The baseline by method is SecretBit::and 3,
-# or 4, not 2, and SecretInt::is_odd 1, low_bits_zero 5, resize 1, mul_low 1,
-# mul_word 2, shift 4, div_word 7. The individual substitutions are in
-# mutants-int-missed.txt in the missed-mutants artifact of nightly 45928328234.
-# Part C must account for each baseline mutation with a test that catches it,
-# a structural change that removes it, or a checked equivalence recorded here.
-# Close the gate against the missed list of a complete mutants-int run.
-# Until triage, the nightly continues to count these misses as unexplained.
-#
 # Fields, all required:
 #
 #   job       the nightly job that ran this mutant
@@ -346,3 +335,25 @@ mutation = "replace | with ^ in decode_hex"
 outcome = "missed"
 count = 1
 reason = "Each decoded digit is in 0..16. The high nibble is shifted left four bits and shares no set bit with the low nibble."
+
+[[mutant]]
+job = "mutants-int"
+file = "prism-int/src/secret_steps.rs"
+mutation = "replace | with ^ in SecretInt<N>::shift"
+outcome = "missed"
+count = 2
+reason = """
+At part | carry, let b be the intra-word shift (0..63). For a left shift, part has b low zero bits and the incoming carry fits those bits. For a right shift, part fits 64-b bits and the incoming carry has those low bits zero. At b=0 carry is zero. No bit is set on both sides.
+At carry | (fold & too_far), only the zero test of lost reaches the result. With too_far clear the right operand is zero. With too_far set it is the OR of every original word. A nonzero final carry is a word shifted right by 64-b (at least one); the whole-word stage only moved or cleared words. The fold is at least that original word, strictly greater than its nonzero carry. XOR therefore cannot cancel to zero. When the carry is zero both operators return the fold. OR into the earlier lost bits preserves the same zero test.
+"""
+
+[[mutant]]
+job = "mutants-int"
+file = "prism-int/src/secret_steps.rs"
+mutation = "replace | with ^ in SecretInt<2>::div_word"
+outcome = "missed"
+count = 2
+reason = """
+At (u128::from(*rem) << 1) | u128::from(*q >> 63), the shifted remainder has bit zero clear and the incoming dividend bit has no higher bit set. Overlap would require both low bits set.
+At (*q << 1) | *take, the shifted quotient has bit zero clear and take is the 0 or 1 produced by a comparison. Again no bit can be set on both sides, including when the result will be marked.
+"""
