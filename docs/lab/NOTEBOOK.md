@@ -1734,3 +1734,15 @@ Codex extended the CI example to run that same path. The third control tests tha
 **Reopening condition.** Reopen O37 the day anyone else receives either push access or approval rights. Then move the runners to an organization runner group limited to `nightly.yml` and `mutants-shard.yml` at `refs/heads/dev`. Run mutation shards dispatched from any other ref on GitHub-hosted runners.
 
 **Who.** Rick issued the replacement ruling. The reviewer confirmed the four equivalences and the division derivation at `8cab078`, ran the taint check across five sets and fifteen controls, and read the x86-64 `div_word` comparison (`cmp`, `sbb`, `setae`, with only the loop counter branching). OpenAI Codex (GPT-6) recorded the ruling and checked the merged spec 2.1.3 row against the review.
+
+### 2026-12-23 — A research question: key rerandomisation for recipient-only output keys
+
+**Question (Rick).** Can a sender derive, from a recipient's public key and with no interaction, a fresh key that only the recipient can sign under? The form proposed: the sender walks a random isogeny from the recipient's curve; only a holder of the recipient's secret can carry it across the walk and sign on the new curve.
+
+**Why it is asked.** shekyl-core's output key custody round found that the sender of a Shekyl output derives that output's post-quantum signing key, and that no standardised post-quantum signature has recipient-side key derivation (its `docs/design/PQ_OUTPUT_KEY_CUSTODY.md`, direction (b), with the literature it read). `docs/SECURITY_REVIEW.md` item 7 already named rerandomisation as unspecified.
+
+**Open.** Two questions, neither examined: that the new curve is unlinkable to the recipient's, and that this library's key form supports the transport. No code, no model and no reading was done for this entry.
+
+**Ruling.** Not for genesis. It is on the research list as LEDGER O51. A later Shekyl address version can make that round's anchor commit to a key of this library.
+
+**Who.** Rick proposed the question and its form. Claude Code (`claude-fable-5-2`), working as shekyl-core's crypto-audit lane, recorded it.
