@@ -1552,6 +1552,10 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 
 **Review check.** The pinned Qlapoti test at `87fad7d` checks the sum against 2^(t−1) for transformed witnesses. Section 3 now gives both cases explicitly. The pinned keygen retries translation with no outer cap. The Section 5 exporter permits up to 16 attempts. A one-call native budget requires a caller contract.
 
+### Follow-up, 2026-12-24 — The design round becomes input to hardening
+
+The entry above records the round as the gate before Stage 3 code, which it was under G7. Rick's ruling of 2026-12-24 (G8, the entry of that date) changed that: the round's section is kept as `docs/SIGNER_SPEC.md` 3.12, input to the hardening stage, and the functional Stage 3 is specified in 3.1 to 3.11. The round's open items (independent design review, conditional probability bounds, native cost) stay open and move with it to the hardening stage; ledger O29 is reworded.
+
 ## 2026-12-04 — The rules: the estate set from shekyl-core, prism's own series, and their gates in CI
 
 **Question.** The estate rules are canonical in shekyl-core and copied verbatim into the GUI and here; this repository's own rules are 901 to 999 (Rick, 2026-11-19; a vacated number is never reused). Can prism carry core's estate set byte for byte, keep everything of its old copies that is its own, and hold both in CI?
@@ -1784,3 +1788,47 @@ Of the 121 first-run misses, 19 are identities recorded by site. Thirty retained
 **Ruling.** Not for genesis. It is on the research list as LEDGER O52. A later Shekyl address version can make that round's anchor commit to a key of this library.
 
 **Who.** Rick proposed the question and its form. Claude Code (`claude-fable-5-2`), working as shekyl-core's crypto-audit lane, recorded it.
+
+## 2026-12-24 — The signer-first ruling and the functional Stage 3 specification (3a)
+
+**Ruling, Rick, 2026-12-24: "confirm the new (old) approach".** Build a working signer first, then harden it for constant time. It is ledger row G8, and it restores the order of the rulings of 2026-11-21, where G4 puts hardening last. Stages 3, 4 and 5 are built functionally; the fixed-work norm-equation design becomes input to hardening and no longer gates Stage 3 code; Stage 2 stays constant-time with its gates on; the signer stays behind the `signer` feature, labelled not constant-time, with every exit from the secret type counted; and O51 runs alongside the Stage 3 specification. G7 is amended, O29 and O51 reworded, section 0 of the specification amended.
+
+**Question.** Can Stage 3 (number theory, the prime-norm sampler, the equivalent ideals, the norm equation) be specified as a functional stage on what Stage 2 already returns, with a contract for each function that a test checks without an oracle?
+
+**Expected.** That the Stage 2 reducer's Gaussian pair would serve in place of the reference's four-dimensional reduction for the box search of key generation, and that the norm equation would need a reduction of its own for the shortest equivalent ideal, whose norm is often even and which the reducer refuses.
+
+**Read.** At `dev` `27f8c2d` and the reference at `87fad7d`: `qlapoti.c`, `lll/lll_applications.c`, `normeq.c`, `integers.c`, `intbig.c` (`ibz_sqrt_mod_p`, the `ibz_rand_interval` family, `ibz_probab_prime`), `signature/ref/lvlx/keygen.c`, `id2iso/ref/lvlx/dim2id2iso.c` from the call of `quat_qlapoti` to the chain, the witness test of `test/qlapoti.c`, and `scripts/c/export_s5_vectors.c`. Three things read there that the specification records as differences: `ibz_rand_interval_bits(m)` subtracts `m` after drawing, so its interval is `[−2^m − m, 2^m − m]`; `ibz_sqrt_mod_p` reports no root for a residue of zero; and `get_endtype` tests the residues `(2, 2, 2, 3)` of `(c₀, c₁, c₂, c₃)` modulo 4 where its own comment lists `(2, 2, 0, 3)`.
+
+**Derived.** `docs/SIGNER_SPEC.md` section 3, with these results, none machine-checked on `dev`:
+
+- The second prediction was wrong. The image of a terminal pair under the map to the shortest equivalent ideal is terminal, because the map is a similarity that commutes with the Gaussian integers. No second reduction is needed, so the reducer's refusal of even norms does not matter (3.5.3).
+- The four columns of a terminal pair attain the lattice's four successive minima (3.5.1), so the first prediction holds for the box search, but on a basis that is not the reference's. No byte replay of the reference is available for the box search or the norm equation, and R2's 64 and 17 were calibrated on another basis.
+- A sampler that draws the root directly is exactly uniform over the `ℓ + 1` ideals of a prime norm `ℓ ≡ 3` modulo 4, given 2.2.2's count of generic ideals (3.4). Both moduli on our path are 3 modulo 4.
+- The reference's residue tables for the condition on `θ` encode two statements: `d₁` is odd, and `θ` is not 1 or `i` modulo `2·O0`, with one halving step when it is (3.6, step 7).
+- The largest value of the stage is a dividend of the membership test that checks the norm equation's output against the signing intersection, 1,425 to 3,715 bits, inside the general width of 2.1.2 with 239 to 445 bits to spare (3.7). The first draft of the table had key generation's side only and gave 574; the signing-side rows were added in review before the pull request was read by anyone else.
+- Byte replay of the reference at `e − 2` is not available through this Stage 3: the sampler draws other values and the box search and norm equation draw on another basis. What replay can still mean is stated in 3.8 and is open (O-3.11).
+
+**Executed, not committed.** One scratch enumeration, in Python, for step 7: over all 512 residue classes modulo 8 of an integral `θ` whose norm is 7 modulo 8, the derived rule and a transcription of `get_endtype` agree except on the class `(2, 2, 0, 3)` modulo 4, where the derived rule transforms and the reference's code refuses. Part 3d commits it as a test. The width table was computed by a scratch script from `(e, f)` and `WIDTH_BITS`; its checker is owed by the code parts (3.7). Because neither is committed, the specification labels both **Derived**.
+
+**Not done.** No Stage 3 code. No measurement: R2's bounds stay provisional at `p324` and `p664` until parts 3c and 3d report (3.10). The reference was read and not built or run. The handoff of the same date reports `cargo test --locked --release -p prism-int --test oracle_number`, the `number::` unit tests and both surface checks passing at `27f8c2d`; they were not run again for this entry, which changes no code.
+
+**Open.** The thirteen items of 3.11. Three are Rick's to rule: the crate's name (O-3.7), what replay at `e − 2` means now (O-3.11), and where R3's question is looked at (O-3.12). Two could change the design before code: whether `prism-prime`'s test can serve as Stage 3's (O-3.1), and whether the reducer's generic class takes the ideal of norm `D` at every set (O-3.2; its limits were read in `reduce.rs` and admit `D`, and no test was run).
+
+**Who.** Rick ruled; the ruling had no number, and "G8" was assigned when it was recorded. The reviewer (Claude, `claude-fable-5-2`, in a chat session) wrote the ruling's table and the brief for part 3a. A coding agent (Claude Code, `claude-fable-5-2`) read the reference, derived the statements above and wrote section 3, the ledger changes and this entry. Nobody has checked the derivations: the section is not reviewed (G3), and its review is the next step before part 3b.
+
+### Follow-up, 2026-12-24 — Review of section 3, and what it changed
+
+**Read.** Two reviews of the pull request. An automated review of the first push, and the reviewer's (Claude, `claude-fable-5-2`, in a chat session, read-only) at the second push, `813f468`. The reviewer reports re-deriving the sampler's uniformity and root count, both lemmas of 3.5, the two conditions of 3.6, each step of step 7 and E5, recomputing that each `D` is 3 modulo 4, and enumerating step 7's residues with the same figures as the entry above (32 classes of norm 7 modulo 8; the section's rule accepts 8, the reference's table 7; one class of difference). Those are the reviewer's checks, reported and not committed here. The reviewer did not check the width table's arithmetic or the reducer's limits at the norm `D` (O-3.2).
+
+**Wrong in the section as first written, and changed.**
+
+- 3.6 step 2 dropped a generator when the target `m` was not positive. A negative `m` does not make the pass fail: the shift of step 3 can shorten `z₁`. The test is now the bound on `z₂` that holds for every pair, and step 5's `M > 0` decides the rest. Found by the automated review.
+- The cap `nonresidue` was 64, with the sentence that the least non-residue is far below 64 "for every prime of these sizes that has been examined". Nothing had been examined, and the statement is false as a prediction: among primes that are 1 modulo 8, the ones modulo which all 17 odd primes below 64 are residues have density `2⁻¹⁷`, so about one square root in 131,000 would have ended a norm-equation call. The cap now covers candidates up to 1,024 (171 odd primes, density `2⁻¹⁷¹`), and the section says the error is not turned into a refusal by F4 or F10. Found by the reviewer.
+- The cap `box` was the reference's `129⁴`, which is days of primality tests and so no cap. It is now 65,536, derived from the prime density with the admitted fraction as a stated assumption, and 3c confirms or changes it before F8's code merges. Found by the reviewer.
+- 3.4 said no closer approximation to uniform was needed by the security argument. That is true of the sampler's output and not of a signature's response, which is the output conditioned on the draw not being discarded. 3.4, 3.10, 3.11 and ledger O4 now say so, and 3d reports the discard rate per key. Found by the reviewer.
+
+**Added.** That the name of the cap reached is a function of secret data and Stage 5 returns one undifferentiated failure (3.9 H12, O-3.13). That the Python oracle's functions are committed before the Rust they check and every disagreement is recorded here with the side that was wrong (3.8). That the derivation of the reference sampler's uniformity is not relied on (3.4).
+
+**Executed, not committed.** The count of odd primes up to 1,024 (171) and below 64 (17), and the five values of `64·(ln 2)²·B`, by a scratch script.
+
+**Open.** The reviewer recommends accepting the three proposals that are Rick's (O-3.7, O-3.11, O-3.12). They are recommendations and stay open in 3.11 until he rules. Whether the `get_endtype` discrepancy is reported to the reference's authors is his as well.
