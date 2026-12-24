@@ -178,6 +178,7 @@ jobs:
         with:
           toolchain: 1.97.1
       - name: Install cargo-mutants 27.1.0
+        if: inputs.job != 'mutants-arith'
         run: python3 scripts/ci/install_pinned_tool.py cargo-mutants
       - name: Determine which library and binary sources this build compiles
         env:
@@ -231,6 +232,13 @@ jobs:
           TIMEOUT_MULTIPLIER: ${{ inputs.timeout_multiplier }}
         run: |
           set +e
+          if [ "$JOB" = mutants-arith ]; then
+            python3 -B scripts/ci/arith_mutants.py --shard "$SHARD" --of "$OF" --out "$RUNNER_TEMP/arith-mutants"
+            code=$?
+            echo "code=$code" >> "$GITHUB_OUTPUT"
+            mv "$RUNNER_TEMP/arith-mutants" mutants.out
+            exit $?
+          fi
           args=()
           read -r -a mutate_packages <<< "$MUTATE"
           read -r -a test_packages <<< "$TEST"
