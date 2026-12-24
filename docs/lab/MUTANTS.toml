@@ -357,3 +357,155 @@ reason = """
 At (u128::from(*rem) << 1) | u128::from(*q >> 63), the shifted remainder has bit zero clear and the incoming dividend bit has no higher bit set. Overlap would require both low bits set.
 At (*q << 1) | *take, the shifted quotient has bit zero clear and take is the 0 or 1 produced by a comparison. Again no bit can be set on both sides, including when the result will be marked.
 """
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/admission.rs"
+mutation = "and-or verdict: first . and ( first )"
+outcome = "missed"
+count = 1
+reason = "Both operands of the fold seed are the same SecretBit. AND and OR both give the input bit, as does keeping either copy. The original combines the mark with itself by OR; retaining the operand (two complements for ownership) also retains that exact mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/admission.rs"
+mutation = "drop-conjunct verdict: first . and ( first ) keep left"
+outcome = "missed"
+count = 1
+reason = "Both operands of the fold seed are the same SecretBit. AND and OR both give the input bit, as does keeping either copy. The original combines the mark with itself by OR; retaining the operand (two complements for ownership) also retains that exact mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/admission.rs"
+mutation = "drop-conjunct verdict: first . and ( first ) keep right"
+outcome = "missed"
+count = 1
+reason = "Both operands of the fold seed are the same SecretBit. AND and OR both give the input bit, as does keeping either copy. The original combines the mark with itself by OR; retaining the operand (two complements for ownership) also retains that exact mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/admission.rs"
+mutation = "resize-truncate checks: Scalar :: < W > :: from_public ( & prime ) . resize :: < D > ( )"
+outcome = "missed"
+count = 1
+reason = "field_prime constructs p from positive public constants in W limbs before from_public. Widening to D = 2W at each supported set discards no limb. Both conversions therefore copy identical limbs and the existing mark, with a clear sign."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/admission.rs"
+mutation = "resize-truncate checks: norm . resize :: < D > ( )"
+outcome = "missed"
+count = 1
+reason = "All five sets have D = 2W, so widening carries every limb and the incoming mark. Replacing the signed conversion by magnitude changes only the sign of n. Its uses are n*n and cap*cap with cap=n shifted by a public count. Squaring removes that sign, and overflow of the shift and products depends only on magnitude. A1 and A2 still examine the original norm."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/intersection.rs"
+mutation = "resize-truncate intersection: self . p . resize ( )"
+outcome = "missed"
+count = 1
+reason = "Admission stores the field prime computed as an Int<W> and widened to D. Its sign is positive and all limbs above W are zero. On the return to W the exact conversion and truncation therefore copy identical sign, magnitude and mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/modulus.rs"
+mutation = "resize-truncate mul: x . resize :: < D > ( )"
+outcome = "missed"
+count = 1
+reason = "The operands of private Montgomery multiplication are residues in [0,q). encode builds one with modular addition and subtraction; each multiplication produces another by correcting its quotient into [0,q). The other inputs are the canonical Montgomery constants or one. At the five supported widths D = 2W, no limb is discarded. On these nonnegative operands resize and truncate have identical limbs, clear sign and the same incoming mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/modulus.rs"
+mutation = "resize-truncate mul: y . resize ( )"
+outcome = "missed"
+count = 1
+reason = "The operands of private Montgomery multiplication are residues in [0,q). encode builds one with modular addition and subtraction; each multiplication produces another by correcting its quotient into [0,q). The other inputs are the canonical Montgomery constants or one. At the five supported widths D = 2W, no limb is discarded. On these nonnegative operands resize and truncate have identical limbs, clear sign and the same incoming mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/modulus.rs"
+mutation = "resize-truncate mul: self . q . resize :: < D > ( )"
+outcome = "missed"
+count = 1
+reason = "Modulus::new accepts a public q only above one and below R/4, then stores it with from_public. At the five supported widths D = 2W, no limb is discarded. On these nonnegative operands resize and truncate have identical limbs, clear sign and the same incoming mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/modulus.rs"
+mutation = "resize-truncate mul: lo . resize ( )"
+outcome = "missed"
+count = 1
+reason = "mul_low computes lo from the low limbs of the magnitude; it initializes an unsigned magnitude and carries the input marks. At the five supported widths D = 2W, no limb is discarded. On these nonnegative operands resize and truncate have identical limbs, clear sign and the same incoming mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "resize-truncate new: Scalar :: < W > :: from_public ( & q ) . resize :: < D > ( )"
+outcome = "missed"
+count = 1
+reason = "q is a positive power of two constructed by a successful checked shift of one at width W. At each supported set D = 2W. Thus no high limb is lost, the source sign is clear, and resize and truncate both preserve all limbs and the incoming mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "resize-truncate new: Scalar :: < W > :: from_public ( & p ) . resize ( )"
+outcome = "missed"
+count = 1
+reason = "The set's field prime p is computed as a positive Int<W> before from_public. At each supported set D = 2W. Thus no high limb is lost, the source sign is clear, and resize and truncate both preserve all limbs and the incoming mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "resize-truncate new: Scalar :: < W > :: from_public ( & p ) . resize ( ) (occurrence 2)"
+outcome = "missed"
+count = 1
+reason = "The set's field prime p is computed as a positive Int<W> before from_public. At each supported set D = 2W. Thus no high limb is lost, the source sign is clear, and resize and truncate both preserve all limbs and the incoming mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "and-or verdict: first . and ( first )"
+outcome = "missed"
+count = 1
+reason = "Both operands of the fold seed are the same SecretBit. AND and OR both give the input bit, as does keeping either copy. The original combines the mark with itself by OR; retaining the operand (two complements for ownership) also retains that exact mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "drop-conjunct verdict: first . and ( first ) keep left"
+outcome = "missed"
+count = 1
+reason = "Both operands of the fold seed are the same SecretBit. AND and OR both give the input bit, as does keeping either copy. The original combines the mark with itself by OR; retaining the operand (two complements for ownership) also retains that exact mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "drop-conjunct verdict: first . and ( first ) keep right"
+outcome = "missed"
+count = 1
+reason = "Both operands of the fold seed are the same SecretBit. AND and OR both give the input bit, as does keeping either copy. The original combines the mark with itself by OR; retaining the operand (two complements for ownership) also retains that exact mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "resize-truncate from_intersection: result . gram . a . resize :: < D > ( )"
+outcome = "missed"
+count = 1
+reason = "At D = 2W the widening drops no high limb and both conversions carry the mark. Their only possible difference is the sign of first. Its only use is first*first: both signs give the same positive square, limbs and overflow mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "cmp-boundary quotient: b0 . ct_lt ( & b1 )"
+outcome = "missed"
+count = 1
+reason = "The strict and inclusive tests differ only when the two bit lengths are equal. The select then chooses that same integer from either argument. Its condition carries both argument marks in both versions, so their selected result also has the same mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "resize-truncate quotient: h . abs ( ) . shr_secret ( & align ) . resize :: < 2 > ( )"
+outcome = "missed"
+count = 1
+reason = "Let A be the diagonal bit length and B the maximum coordinate bit length. The nonnegative magnitude is shifted by k+s, with k=max(A-64,0) and s=max(B-A-60,0). Since B-s is at most A+60, B-s-k is at most min(A,64)+60, hence at most 124 bits. A shift beyond the magnitude produces zero. All limbs above two are therefore zero, the sign after abs is clear, and both conversions retain the same incoming mark."

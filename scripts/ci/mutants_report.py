@@ -62,6 +62,7 @@ names one.
 import argparse
 import json
 import os
+import shutil
 import sys
 import tempfile
 import tomllib
@@ -465,6 +466,11 @@ def job_figures(shards: list[tuple[Path, dict]]) -> tuple[list[str], dict[str, l
         for name in LISTS:
             merged[name] += lists[name]
         kept += 1
+    arithmetic = all(record["job"] == "mutants-arith" for _, record in shards)
+    if arithmetic:
+        names = [name for rows in merged.values() for name in rows]
+        if len(names) != len(set(names)):
+            return ["Arithmetic shards contain duplicate sites.", ""], None, True
     if absent:
         missing = ", ".join(str(index) for index in absent)
         lines += [f"Shards in the figures: {kept} of {of}. Not here: {missing}.", ""]
@@ -476,7 +482,7 @@ def job_figures(shards: list[tuple[Path, dict]]) -> tuple[list[str], dict[str, l
         counts = ", ".join(f"{len(merged[name])} {name}" for name in LISTS)
         total = sum(len(merged[name]) for name in LISTS)
         lines += [f"{total} mutants: {counts}.", ""]
-        if not rejected and all(record["job"] == "mutants-arith" for _, record in shards):
+        if not rejected and arithmetic:
             rules = defaultdict(Counter)
             for outcome, rows in merged.items():
                 for line in rows:
@@ -665,6 +671,14 @@ def selftest() -> int:
             (arith / "caught.txt").write_text(site + " altered" + "\n")
             if not verdict_of(arith):
                 failures.append("arithmetic shard accepted a substituted outcome")
+            (arith / "caught.txt").write_text(site + "\n")
+            shard(arith, "mutants-arith", 0, 2, 0)
+            repeated = arith.parent / "s1"
+            shutil.copytree(arith, repeated)
+            shard(repeated, "mutants-arith", 1, 2, 0)
+            code, report = gather_text(root / "arith", expect=["mutants-arith"])
+            if not code or "duplicate sites" not in report:
+                failures.append("the same arithmetic site passed on two shards")
             bad = root / "bad"
             cases = [
                 ("missed is report-only", make(root / "good", "s0", 2, some), False),

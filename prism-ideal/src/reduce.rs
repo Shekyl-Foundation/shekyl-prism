@@ -920,6 +920,44 @@ mod arithmetic_tests {
     }
 
     #[test]
+    fn small_quotients_round_at_both_ties_before_and_after_normalization() {
+        // Scale the same fractions through and above one word. Direct
+        // Euclidean division rounds h/A into the half-open interval.
+        for bits in [0, 85] {
+            for h in -11i64..=11 {
+                let gram = Gram {
+                    a: Scalar::<2>::from_u64(4).shl(bits),
+                    c: Scalar::zero(),
+                    h: [h, -h].map(|x| Scalar::from_i64(x).shl(bits)),
+                };
+                let (digits, shift) = quotient(&gram);
+                check_bit(shift.ct_eq(&Word::zero()), true);
+                for (digit, n) in digits.into_iter().zip([h, -h]) {
+                    check_bit(
+                        digit.ct_eq(&Word::from_i64((2 * n + 4).div_euclid(8))),
+                        true,
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_negative_diagonal_marks_each_quotient_digit() {
+        // An invalid offered basis still runs its fixed schedule. Unsigned
+        // division must see the sign of its divisor when forming each digit.
+        let gram = Gram {
+            a: Scalar::<2>::from_i64(-2),
+            c: Scalar::from_u64(4),
+            h: [Scalar::one(), Scalar::from_i64(-1)],
+        };
+        let (digits, _) = quotient(&gram);
+        for digit in digits {
+            crate::signer_fixtures::check_invalid(&digit);
+        }
+    }
+
+    #[test]
     fn a_large_quotient_undershoots_in_both_signs() {
         // A=2 and |h|=2^67: lengths 2 and 68 give s=6, and
         // floor((|h| >> 6)/2)-1 = 2^60-1.
@@ -1077,6 +1115,34 @@ mod half_tie {
             checks.cross_imaginary,
         ] {
             check_bit(bit, true);
+        }
+    }
+
+    #[test]
+    fn a_clean_terminal_state_carries_each_input_mark_and_prior_refusal() {
+        let yes = || Scalar::<11>::one().is_odd();
+        for index in 0..13 {
+            let mut basis = state::<P248, 11, 22>(U, V, FORM);
+            let Gram { a, c, h } = &mut basis.gram;
+            // The twelve numeric inputs each participate in the checked
+            // terminal products. The thirteenth case is a prior refusal
+            // with all terminal equations true and unmarked.
+            if let Some(x) = basis
+                .u
+                .iter_mut()
+                .chain(&mut basis.v)
+                .chain([a, c])
+                .chain(h)
+                .nth(index)
+            {
+                x.mark_if(&yes());
+            } else {
+                basis.ok = yes().not();
+            }
+            let result = basis.finish();
+            for x in result.u.iter().chain(&result.v).chain(&result.form) {
+                check_invalid(x);
+            }
         }
     }
 
