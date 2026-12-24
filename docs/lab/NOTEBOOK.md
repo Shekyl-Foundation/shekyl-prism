@@ -1552,6 +1552,10 @@ All three hashes matched (`src/lib.rs`, `AUDIT.md`, `LICENSE`). The copy self-te
 
 **Review check.** The pinned Qlapoti test at `87fad7d` checks the sum against 2^(t−1) for transformed witnesses. Section 3 now gives both cases explicitly. The pinned keygen retries translation with no outer cap. The Section 5 exporter permits up to 16 attempts. A one-call native budget requires a caller contract.
 
+### Follow-up, 2026-12-24 — The design round becomes input to hardening
+
+The entry above records the round as the gate before Stage 3 code, which it was under G7. Rick's ruling of 2026-12-24 (G8, the entry of that date) changed that: the round's section is kept as `docs/SIGNER_SPEC.md` 3.12, input to the hardening stage, and the functional Stage 3 is specified in 3.1 to 3.11. The round's open items (independent design review, conditional probability bounds, native cost) stay open and move with it to the hardening stage; ledger O29 is reworded.
+
 ## 2026-12-04 — The rules: the estate set from shekyl-core, prism's own series, and their gates in CI
 
 **Question.** The estate rules are canonical in shekyl-core and copied verbatim into the GUI and here; this repository's own rules are 901 to 999 (Rick, 2026-11-19; a vacated number is never reused). Can prism carry core's estate set byte for byte, keep everything of its old copies that is its own, and hold both in CI?
@@ -1784,3 +1788,29 @@ Of the 121 first-run misses, 19 are identities recorded by site. Thirty retained
 **Ruling.** Not for genesis. It is on the research list as LEDGER O52. A later Shekyl address version can make that round's anchor commit to a key of this library.
 
 **Who.** Rick proposed the question and its form. Claude Code (`claude-fable-5-2`), working as shekyl-core's crypto-audit lane, recorded it.
+
+## 2026-12-24 — The signer-first ruling and the functional Stage 3 specification (3a)
+
+**Ruling, Rick, 2026-12-24: "confirm the new (old) approach".** Build a working signer first, then harden it for constant time. It is ledger row G8, and it restores the order of the rulings of 2026-11-21, where G4 puts hardening last. Stages 3, 4 and 5 are built functionally; the fixed-work norm-equation design becomes input to hardening and no longer gates Stage 3 code; Stage 2 stays constant-time with its gates on; the signer stays behind the `signer` feature, labelled not constant-time, with every exit from the secret type counted; and O51 runs alongside the Stage 3 specification. G7 is amended, O29 and O51 reworded, section 0 of the specification amended.
+
+**Question.** Can Stage 3 (number theory, the prime-norm sampler, the equivalent ideals, the norm equation) be specified as a functional stage on what Stage 2 already returns, with a contract for each function that a test checks without an oracle?
+
+**Expected.** That the Stage 2 reducer's Gaussian pair would serve in place of the reference's four-dimensional reduction for the box search of key generation, and that the norm equation would need a reduction of its own for the shortest equivalent ideal, whose norm is often even and which the reducer refuses.
+
+**Read.** At `dev` `27f8c2d` and the reference at `87fad7d`: `qlapoti.c`, `lll/lll_applications.c`, `normeq.c`, `integers.c`, `intbig.c` (`ibz_sqrt_mod_p`, the `ibz_rand_interval` family, `ibz_probab_prime`), `signature/ref/lvlx/keygen.c`, `id2iso/ref/lvlx/dim2id2iso.c` from the call of `quat_qlapoti` to the chain, the witness test of `test/qlapoti.c`, and `scripts/c/export_s5_vectors.c`. Three things read there that the specification records as differences: `ibz_rand_interval_bits(m)` subtracts `m` after drawing, so its interval is `[−2^m − m, 2^m − m]`; `ibz_sqrt_mod_p` reports no root for a residue of zero; and `get_endtype` tests the residues `(2, 2, 2, 3)` of `(c₀, c₁, c₂, c₃)` modulo 4 where its own comment lists `(2, 2, 0, 3)`.
+
+**Derived.** `docs/SIGNER_SPEC.md` section 3, with these results, none machine-checked on `dev`:
+
+- The second prediction was wrong. The image of a terminal pair under the map to the shortest equivalent ideal is terminal, because the map is a similarity that commutes with the Gaussian integers. No second reduction is needed, so the reducer's refusal of even norms does not matter (3.5.3).
+- The four columns of a terminal pair attain the lattice's four successive minima (3.5.1), so the first prediction holds for the box search, but on a basis that is not the reference's. No byte replay of the reference is available for the box search or the norm equation, and R2's 64 and 17 were calibrated on another basis.
+- A sampler that draws the root directly is exactly uniform over the `ℓ + 1` ideals of a prime norm `ℓ ≡ 3` modulo 4, given 2.2.2's count of generic ideals (3.4). Both moduli on our path are 3 modulo 4.
+- The reference's residue tables for the condition on `θ` encode two statements: `d₁` is odd, and `θ` is not 1 or `i` modulo `2·O0`, with one halving step when it is (3.6, step 7).
+- The largest value of the stage is a product of two residues modulo `D`, 1,026 to 3,074 bits, inside the general width of 2.1.2 with at least 574 bits to spare (3.7).
+
+**Executed, not committed.** One scratch enumeration, in Python, for step 7: over all 512 residue classes modulo 8 of an integral `θ` whose norm is 7 modulo 8, the derived rule and a transcription of `get_endtype` agree except on the class `(2, 2, 0, 3)` modulo 4, where the derived rule transforms and the reference's code refuses. Part 3d commits it as a test. The width table was computed by a scratch script from `(e, f)` and `WIDTH_BITS`; its checker is owed by the code parts (3.7). Because neither is committed, the specification labels both **Derived**.
+
+**Not done.** No Stage 3 code. No measurement: R2's bounds stay provisional at `p324` and `p664` until parts 3c and 3d report (3.10). The reference was read and not built or run. The handoff of the same date reports `cargo test --locked --release -p prism-int --test oracle_number`, the `number::` unit tests and both surface checks passing at `27f8c2d`; they were not run again for this entry, which changes no code.
+
+**Open.** The ten items of 3.11. The ones that could change the design before code: whether `prism-prime`'s test can serve as Stage 3's (O-3.1); whether the reducer's generic class takes the ideal of norm `D` at every set (O-3.2); the crate's name (O-3.7).
+
+**Who.** Rick ruled. The reviewer (Claude, `claude-fable-5-2`, in a chat session) wrote the ruling's table and the brief for part 3a. A coding agent (Claude Code, `claude-fable-5-2`) read the reference, derived the statements above and wrote section 3, the ledger changes and this entry. Nobody has checked the derivations: the section is not reviewed (G3), and its review is the next step before part 3b.
