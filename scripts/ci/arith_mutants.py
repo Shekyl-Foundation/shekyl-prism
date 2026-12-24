@@ -98,6 +98,8 @@ class Syntax:
         """Read a primary and its field, index, path and call suffixes backwards."""
         w = self.words
         i = end
+        if w[i] == "?":
+            return self.receiver(i-1)
         if w[i] in (")", "]"):
             i = self.pairs[i]
             if i and (w[i-1].isidentifier() or w[i-1] in (")", "]", ">")):
@@ -238,7 +240,12 @@ def inventory(file, source):
             yield change("cmp-boundary", start, end, swapped + ".not()")
         if method in ("ct_eq", "ct_lt", "is_odd", "is_negative", "low_bits_zero"):
             rule = "cmp-negate" if method.startswith("ct_") else "pred-negate"
-            yield change(rule, end, end, ").not()")
+            if w[start-1] in ("if", "!") and w[end+1:end+2] != ["."]:
+                # In an if condition or under !, the returned predicate is
+                # a public bool. Its complement uses the Rust operator.
+                yield change(rule, start, end, f"!({tree.text(start, end)})")
+            else:
+                yield change(rule, end, end, ").not()")
         if method in ("shl", "shr", "low_bits_zero"):
             for op in ("+", "-"):
                 yield change("shift-count", *args[0], f"({tree.text(*args[0])}) {op} 1", f" {op}1")

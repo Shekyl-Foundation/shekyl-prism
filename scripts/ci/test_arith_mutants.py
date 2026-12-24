@@ -35,6 +35,9 @@ CASES = {
     "v[i].ct_lt(&b)": {"cmp-swap": ["(&b).ct_lt(&(v[i]))"],
                        "cmp-boundary": ["(&b).ct_lt(&(v[i])).not()"],
                        "cmp-negate": ["v[i].ct_lt(&b).not()"]},
+    "a.get()?.ct_lt(&b)": {"cmp-swap": ["(&b).ct_lt(&(a.get()?))"],
+                           "cmp-boundary": ["(&b).ct_lt(&(a.get()?)).not()"],
+                           "cmp-negate": ["a.get()?.ct_lt(&b).not()"]},
     "a.ct_eq(b)": {"cmp-negate": ["a.ct_eq(b).not()"]},
     "a.shl(n)": {"shift-dir": ["a.shr(n)"], "shift-count": ["a.shl((n) + 1)", "a.shl((n) - 1)"]},
     "a.shr(n)": {"shift-dir": ["a.shl(n)"], "shift-count": ["a.shr((n) + 1)", "a.shr((n) - 1)"]},
@@ -43,6 +46,8 @@ CASES = {
     "x.resize::<M>()": {"resize-truncate": ["x.truncate::<M>()"]},
     "x.resize()": {"resize-truncate": ["x.truncate()"]},
     "v[i].mark_if(c);": {"drop-mark": [""]},
+    "if !a.is_odd() {}": {"pred-negate": ["if !!(a.is_odd()) {}"]},
+    "if a.is_odd() {}": {"pred-negate": ["if !(a.is_odd()) {}"]},
     "a.is_odd()": {"pred-negate": ["a.is_odd().not()"]},
     "a.is_negative()": {"pred-negate": ["a.is_negative().not()"]},
     "a.low_bits_zero(n)": {"pred-negate": ["a.low_bits_zero(n).not()"],
@@ -69,6 +74,10 @@ import sys, time
 s = Path("prism-ideal/src/admission.rs").read_text()
 if "--no-run" in sys.argv:
     sys.exit("x.sub(y)" in s or "baseline-build-error" in s)
+# Include a known baseline duration so process startup jitter under load
+# cannot turn an otherwise fast caught mutant into a timeout.
+if "x.add(y).mul(y); x.add(y).shl(n);" in s:
+    time.sleep(0.35)
 if "bad-noop" in s and ".skip(0)" in s:
     sys.exit(1)
 if "bad-positive" in s and ".skip(1)" in s:

@@ -254,6 +254,11 @@ fn generic_columns<const W: usize>(u: &Vector<W>, v: &Vector<W>, two_t: &Scalar<
     ok
 }
 
+/// Reduction accepts positive odd norms strictly below the public limit.
+fn norm_in_range<const W: usize>(t: &Scalar<W>, limit: &Scalar<W>) -> SecretBit {
+    t.is_odd().and(&t.is_negative().not()).and(&t.ct_lt(limit))
+}
+
 /// The initial diagonal is positive and may attain the class limit.
 fn diagonal_in_range<const W: usize>(value: &Scalar<W>, limit: &Scalar<W>) -> SecretBit {
     Scalar::zero().ct_lt(value).and(&limit.ct_lt(value).not())
@@ -270,7 +275,7 @@ fn divide_form_entry<const W: usize, const D: usize>(
     } else {
         geometry::ORDER_DENOMINATOR_BITS
     };
-    let half = n.shr(bits);
+    let (half, aligned) = geometry::divide_power_of_two(n, bits);
     let mag = half.truncate::<W>().mul_low(inv);
     let quotient = Scalar::select(&mag, &mag.neg(), &half.is_negative());
     let exact = quotient.resize::<D>().mul(&t.resize()).ct_eq(&half);
@@ -279,7 +284,7 @@ fn divide_form_entry<const W: usize, const D: usize>(
     } else {
         quotient
     };
-    (result, exact.and(&n.low_bits_zero(bits)))
+    (result, exact.and(&aligned))
 }
 
 /// How many checks the terminal test makes.
@@ -332,6 +337,62 @@ struct Gram<const W: usize> {
     h: [Scalar<W>; 2],
 }
 
+fn determinant<const W: usize, const D: usize>(g: &Gram<W>) -> Scalar<D> {
+    g.a.resize::<D>()
+        .mul(&g.c.resize())
+        .sub(&g.h[0].resize::<D>().mul(&g.h[0].resize()))
+        .sub(&g.h[1].resize::<D>().mul(&g.h[1].resize()))
+}
+
+/// Normalize the input Gram form. Report column shape and exactness of all
+/// divisions separately; a well-shaped pair can still have inexact entries.
+fn starting_form<const W: usize, const D: usize>(
+    t: &Scalar<W>,
+    u: &Vector<W>,
+    v: &Vector<W>,
+    class: Class,
+    p: &Scalar<D>,
+) -> (Gram<W>, SecretBit, SecretBit) {
+    let wide_v = v.each_ref().map(Scalar::resize);
+    let inv = geometry::inverse_odd(t);
+    match class {
+        Class::Guarded => {
+            let wide_u = u.each_ref().map(Scalar::resize);
+            let [(a, exact_a), (c, exact_c)] = [&wide_u, &wide_v]
+                .map(|w| divide_form_entry(&geometry::hermitian(w, w, p).0, t, &inv, true));
+            let (real, imag) = geometry::hermitian(&wide_v, &wide_u, p);
+            let [(h0, exact_re), (h1, exact_im)] =
+                [real, imag].map(|n| divide_form_entry(&n, t, &inv, false));
+            let exact = [exact_c, exact_re, exact_im]
+                .into_iter()
+                .fold(exact_a, |all, bit| all.and(&bit));
+            (
+                Gram { a, c, h: [h0, h1] },
+                in_order(u).and(&in_order(v)),
+                exact,
+            )
+        }
+        Class::Generic => {
+            let a = t.shl(geometry::ORDER_DENOMINATOR_BITS);
+            let n = wide_v[0]
+                .mul(&wide_v[0])
+                .add(&wide_v[1].mul(&wide_v[1]))
+                .add(p);
+            let (c, exact) = divide_form_entry(&n, t, &inv, true);
+            let shape = generic_columns(u, v, &a);
+            (
+                Gram {
+                    a,
+                    c,
+                    h: [v[0].clone(), v[1].clone()],
+                },
+                shape,
+                exact,
+            )
+        }
+    }
+}
+
 /// A Gaussian pair with its normalized Gram form, before or during
 /// reduction, and the validity bit its constructor computed.
 pub struct Basis<const W: usize, const D: usize> {
@@ -365,60 +426,27 @@ impl<const W: usize, const D: usize> Basis<W, D> {
         class: Class,
         bounds: &Bounds<W, D>,
     ) -> Self {
-        let mut ok = t
-            .is_odd()
-            .and(&t.is_negative().not())
-            .and(&t.ct_lt(&bounds.max_norm));
-        let wide_u = u.each_ref().map(Scalar::resize);
-        let wide_v = v.each_ref().map(Scalar::resize);
-        let inv = geometry::inverse_odd(t);
-        let (a, c, h) = match class {
-            Class::Guarded => {
-                for column in [&u, &v] {
-                    ok = ok.and(&in_order(column));
-                }
-                let (h0, h1) = geometry::hermitian(&wide_v, &wide_u, &bounds.p);
-                let mut entry = |n: &SecretInt<D>, diag| {
-                    let (e, exact) = divide_form_entry(n, t, &inv, diag);
-                    ok = ok.and(&exact);
-                    e
-                };
-                (
-                    entry(&geometry::hermitian(&wide_u, &wide_u, &bounds.p).0, true),
-                    entry(&geometry::hermitian(&wide_v, &wide_v, &bounds.p).0, true),
-                    [entry(&h0, false), entry(&h1, false)],
-                )
-            }
-            Class::Generic => {
-                let two_t = t.shl(geometry::ORDER_DENOMINATOR_BITS);
-                ok = ok.and(&generic_columns(&u, &v, &two_t));
-                let n = wide_v[0]
-                    .mul(&wide_v[0])
-                    .add(&wide_v[1].mul(&wide_v[1]))
-                    .add(&bounds.p);
-                let (c, exact) = divide_form_entry(&n, t, &inv, true);
-                ok = ok.and(&exact);
-                (two_t, c, [v[0].clone(), v[1].clone()])
-            }
-        };
-        let det = a
-            .resize::<D>()
-            .mul(&c.resize())
-            .sub(&h[0].resize::<D>().mul(&h[0].resize()))
-            .sub(&h[1].resize::<D>().mul(&h[1].resize()));
+        let norm_ok = norm_in_range(t, &bounds.max_norm);
+        let (gram, shape, exact) = starting_form(t, &u, &v, class, &bounds.p);
+        let det = determinant::<W, D>(&gram);
         let limit = match class {
             Class::Guarded => &bounds.guarded_diagonal,
             Class::Generic => &bounds.generic_diagonal,
         };
-        ok = ok.and(&det.ct_eq(&bounds.p));
-        for value in [&a, &c] {
-            ok = ok.and(&diagonal_in_range(value, limit));
-        }
+        let ok = [
+            shape,
+            exact,
+            det.ct_eq(&bounds.p),
+            diagonal_in_range(&gram.a, limit),
+            diagonal_in_range(&gram.c, limit),
+        ]
+        .into_iter()
+        .fold(norm_ok, |all, check| all.and(&check));
         let mut result = Self {
             steps: bounds.steps(class),
             u,
             v,
-            gram: Gram { a, c, h },
+            gram,
             ok,
             norm: t.clone(),
             prime: bounds.p.clone(),
@@ -721,6 +749,41 @@ mod arithmetic_tests {
     }
 
     #[test]
+    fn norm_predicate_is_positive_odd_and_strictly_bounded() {
+        for limit in [5i64, 6] {
+            for t in -7..=7 {
+                check_bit(
+                    norm_in_range(&Scalar::<1>::from_i64(t), &Scalar::from_i64(limit)),
+                    t > 0 && t % 2 == 1 && t < limit,
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn generic_constructor_keeps_earlier_refusals_after_an_exact_division() {
+        let mut bounds = Bounds::<11, 22>::new::<P248>().unwrap();
+        bounds.p = Scalar::from_u64(3);
+        // The p=3, T=5 tie fixture gives exact Gram entries. The generic
+        // formulas use v directly; a wrong u or a bad norm limit must
+        // still reach the final result even with those exact entries.
+        let accepts = |pivot, bounds: &Bounds<11, 22>| {
+            Basis::from_intersection(
+                &Scalar::from_u64(5),
+                [pivot, 0, 0, 0].map(Scalar::from_u64),
+                [4, 9, 1, 0].map(Scalar::from_u64),
+                Class::Generic,
+                bounds,
+            )
+            .ok
+        };
+        check_bit(accepts(10, &bounds), true);
+        check_bit(accepts(8, &bounds), false);
+        bounds.max_norm = Scalar::from_u64(5);
+        check_bit(accepts(10, &bounds), false);
+    }
+
+    #[test]
     fn constructor_enforces_the_supplied_norm_and_first_diagonal_limits() {
         let mut bounds = Bounds::<11, 22>::new::<P248>().unwrap();
         let fixture = crate::corpus::fixtures::<P248, 11, 22>()
@@ -774,6 +837,64 @@ mod arithmetic_tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn normalized_form_reports_the_shape_and_integrality_of_both_columns() {
+        // The corpus has integral normalized forms. Here the independent
+        // numerators are ordinary two-dimensional dot and cross products.
+        for t in [1i64, 3] {
+            for a in -3i64..=3 {
+                for b in -3i64..=3 {
+                    for [c, d] in [[0i64, 0], [1, 0], [2, 0], [-1, 3], [2, 2]] {
+                        let u = [a, b, 0, 0].map(Scalar::<1>::from_i64);
+                        let v = [c, d, 0, 0].map(Scalar::<1>::from_i64);
+                        let (_, shape, exact) = starting_form(
+                            &Scalar::from_i64(t),
+                            &u,
+                            &v,
+                            Class::Guarded,
+                            &Scalar::<2>::from_u64(3),
+                        );
+                        check_bit(shape, [a, b, c, d].into_iter().all(|n| n % 2 == 0));
+                        let divides = (a * a + b * b) % (4 * t) == 0
+                            && (c * c + d * d) % (4 * t) == 0
+                            && (a * c + b * d) % (2 * t) == 0
+                            && (a * d - b * c) % (2 * t) == 0;
+                        assert_eq!(fixture_bit(exact) == Ok(true), divides);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn determinant_is_the_signed_diagonal_product_minus_both_squares() {
+        for a in [-5i64, 0, 5] {
+            for c in [-7i64, 0, 7] {
+                for [r, i] in [[3i64, -2], [-3, 2], [0, 1]] {
+                    let gram = Gram {
+                        a: Scalar::<1>::from_i64(a),
+                        c: Scalar::from_i64(c),
+                        h: [r, i].map(Scalar::from_i64),
+                    };
+                    check_bit(
+                        determinant::<1, 2>(&gram).ct_eq(&Scalar::from_i64(a * c - r * r - i * i)),
+                        true,
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn multiply_back_uses_the_original_signed_divisor() {
+        let t = Scalar::<1>::from_i64(-3);
+        let inv = geometry::inverse_odd(&t);
+        // The proposed magnitude is 1. With the offered divisor it
+        // reconstructs -3, whereas the divided numerator is +3.
+        let (_, exact) = divide_form_entry(&Scalar::<2>::from_i64(12), &t, &inv, true);
+        check_bit(exact, false);
     }
 
     #[test]
@@ -956,6 +1077,29 @@ mod half_tie {
             checks.cross_imaginary,
         ] {
             check_bit(bit, true);
+        }
+    }
+
+    #[test]
+    fn large_steps_scale_both_the_vector_and_gram_updates() {
+        // With one coordinate 2^67 the proposal is k = 2^66 - 64.
+        // The other has length zero. The large second diagonal keeps
+        // the output in order, exposing the state after this one step.
+        type X = Scalar<11>;
+        let k = X::one().shl(66).sub(&X::from_u64(64));
+        let h = X::one().shl(67);
+        let c = X::one().shl(200);
+        for active in 0..2 {
+            let mut basis = state::<P248, 11, 22>([1, 0, 0, 0], [0; 4], [2, 0, 0, 0]);
+            basis.gram.h[active] = h.clone();
+            basis.gram.c = c.clone();
+            basis.step();
+            let remainder = X::from_u64(128);
+            check_bit(basis.gram.h[active].ct_eq(&remainder), true);
+            check_bit(basis.gram.h[1 - active].ct_eq(&X::zero()), true);
+            check_bit(basis.gram.c.ct_eq(&c.sub(&h.add(&remainder).mul(&k))), true);
+            check_bit(basis.v[active].ct_eq(&k.neg()), true);
+            check_bit(basis.v[1 - active].ct_eq(&X::zero()), true);
         }
     }
 
