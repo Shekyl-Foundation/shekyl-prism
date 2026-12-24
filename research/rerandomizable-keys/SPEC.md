@@ -1,0 +1,1039 @@
+# Rerandomizable keys: research specification
+
+Part 1 of the rerandomizable-keys research line (ledger O52 on `dev`).
+Written 2026-12-24. Documents and one table script; nothing here is run
+against the library, and nothing here is on `dev`.
+
+Paths under `docs/` and crate paths are on `dev` at `27f8c2d` unless a
+line says otherwise. The `research` branch does not carry the Round 0
+note or the papers this document cites; they are read from `dev`.
+
+## Labels
+
+Every statement of fact carries one of four labels, as
+`docs/SIGNER_SPEC.md` uses them.
+
+- **Ran**: executed. Here that means `python3 mixing_table.py` in this
+  folder, unless another command is named.
+- **Read**: read in the document or source at the place named.
+- **Derived**: argued in this document, not machine-checked.
+- **Open**: not established.
+
+Two statements below were also checked with throwaway programs that are
+not in this folder. They are marked **Derived, spot-checked**, and the
+check is described where it is used. Part 2 replaces them with
+committed tests (section G).
+
+## A. Scope and status
+
+This is a research specification. It defines two public operations,
+`check_public` and `rerandomize_public`, exactly enough that two
+independent implementations agree on every output byte and every
+refusal. It states what the matching secret operation asks of the Rust
+signer, the security statement the construction aims at, a positive
+control, and the tests for parts 2 and 3.
+
+It is not normative for the library. The later library design round may
+change the public shape: names, types, the split between calls, the
+refusal names. What it must not change without a new research round is
+the function from `(set, key bytes, tweak)` to derived key bytes.
+
+It replaces the Round 0 note (`docs/DESIGN_NOTE_ROUND0.md`) wherever the
+two differ. Section H lists every difference.
+
+It rests on these rulings:
+
+- the five rulings recorded in the Round 0 note (two full hops at every
+  set; the mandatory constant-rate check of the derived key's hash; the
+  prior-art gate; the review target; the positive control);
+- Rick, 2026-12-24: this line runs on the `research` branch;
+- Rick, 2026-12-24: `rerandomize_secret` is built in the Rust signer,
+  once the signer has the stages it needs. It is not added to the native
+  C backend and is not taken from an outside implementation. This line
+  states what it asks of the signer (section D) and does not build it.
+
+What was read for this part:
+
+| Source | What was read | Status |
+| --- | --- | --- |
+| ePrint 2026/1169, Basso, Borin, Corte-Real Santos, Dartois, Invernizzi, Maino, Pedersen, Seck, *Isogeny-based Signatures with Randomizable Keys* (`docs/papers/2026-1169_Isogeny_Signatures.pdf`) | Sections 1 to 6, Appendix A.1, the statement and proof of Theorem 3 in A.2, A.3, Appendix B, Appendix C. The reference list was skimmed. | **Read** in full |
+| Robert, ePrint 2024/1071, *On the efficient representation of isogenies (a survey)* | Section 2.1 (the definition of an efficient representation), 2.4, 2.5; Theorem 5.19, Remark 5.20, Definition 5.21, Corollary 5.22; Propositions 6.4, 6.11 and 6.15 with their proofs; Examples 6.16 and 6.17; open question (3) of Section 6; Appendix B.1, B.2 and Remark B.1. | **Read** in those parts, not in full. The PDF was supplied by Rick on 2026-12-24 and is not yet committed on any branch. |
+| ePrint 2026/2312 (ECLIPSE), 37-page revision (`docs/papers/2026-2312_ECLIPSE.pdf`) | Definition 2, Theorem 3 with its proof and remarks, Lemmas 4 and 5, the sampler paragraph after Lemma 5, Section 9. | **Read** in those parts |
+| ePrint 2023/1524, *SoK: Signatures With Randomizable Keys* (`docs/papers/2023-1524_SoK_Randomizable_Keys.pdf`) | Definitions 13, 15, 16 and 17 with Figures 8, 10, 11 and 12; Section 5.4. | **Read** in those parts |
+| `docs/VERIFIER_SPEC.md`, `docs/SIGNER_SPEC.md` (introduction, 1.2, 1.6, 2.4.1), `docs/SALT_PROTOCOL.md`, `docs/SECURITY_ARGUMENT.md` section 6, `prism-verify/src/basis.rs`, `prism-isogeny/src/torsion.rs`, `prism-verify/src/challenge.rs`, `prism-verify/src/research.rs` | As named. | **Read** |
+
+ePrint 2026/443 (the PRISM paper) was not re-read for this part. Its
+Problem 4 and Definition 6 are cited as ECLIPSE's Definition 2 quotes
+them.
+
+## B. `check_public` and `rerandomize_public`
+
+### Notation
+
+`p = f·2^e − 1` is one of the five primes of `docs/PARAMETER_SETS.md`.
+`F_p²` is `F_p[i]` with `i² = −1`. "The fp2 order" is the order of
+`VERIFIER_SPEC.md`, "Normalization": compare the real components as
+integers in `[0, p)` first, then the imaginary ones. "Lesser" and
+"least" are in that order. A *square* is a square in `F_p²`.
+
+A curve is `E_A: y² = x³ + A·x² + x`. Its points of order 2 are `(0,0)`
+and `(α, 0)`, `(1/α, 0)` for the roots `α` of `x² + A·x + 1`. For a point
+`X` of order `2^e`, *the top of `X`* is `[2^(e−1)]X`, a point of order 2.
+`X` is *above `(0,0)`* when its top is `(0,0)`.
+
+`SetId` is the four bytes of `VERIFIER_SPEC.md`, "Tagged containers and
+the accept list": `e` then `f`, each a little-endian 16-bit integer.
+`A_bytes` is the bare public key of the set: the canonical little-endian
+encoding of `A`, real component first.
+
+### B.1 Inputs, outputs, encodings and refusals
+
+```
+check_public(set, key_bytes)               -> a checked key, or a refusal
+rerandomize_public(set, key_bytes, tweak)  -> derived_key_bytes, or a refusal
+```
+
+- `set` is one of the five sets, by its `SetId`.
+- `key_bytes` is a bare public key of that set: 64, 82, 96, 128 or 168
+  bytes.
+- `tweak` is exactly 32 bytes. Every 32-byte string is admissible.
+- `derived_key_bytes` is a bare public key of the same set, of the same
+  length. A caller that needs the tagged form puts `SetId` in front, as
+  `VERIFIER_SPEC.md` does.
+
+`rerandomize_public` runs `check_public` on its key first. A caller that
+holds a checked key need not repeat it; the function of the bytes is the
+same.
+
+**Refusals of `check_public`**, in this order, each before the next.
+The names are `VerifyError`'s.
+
+| Order | Refusal | Condition | New here |
+| ---: | --- | --- | --- |
+| 1 | `Length` | `key_bytes` is not the set's key length | no |
+| 2 | `Canonical` | a field component is not in `[0, p)` | no |
+| 3 | `Origin` | `A = 0` | no |
+| 4 | `Singular` | `A² = 4` | no |
+| 5 | `Model` | `A² − 4` is not a square; or `A² = 3`; or `2·A² = 9`; or `A` is not the least coefficient of its class (B.2) | yes, for a key |
+| 6 | `Basis` | the basis-index search finds no index within the set's search bound, or the points the index names are not a basis of `E[2^e]` | no |
+
+Rows 1 to 4 and 6 are `PublicKey::<S>::from_bytes` of
+`VERIFIER_SPEC.md`, "The two entries", unchanged (**Read**). Row 5 is
+the rule that document applies to a response curve ("Normalization"),
+applied to a key. A key that `from_bytes` accepts can fail row 5: the
+verifier has no canonical model for a key (ledger O28).
+
+**Refusals of `rerandomize_public`**, in this order: the six above for
+the key, then `Length` for a tweak that is not 32 bytes, then the four
+of the walk. The walk's names are this document's; the library round
+may rename them.
+
+| Order | Refusal | Condition | Defined in |
+| ---: | --- | --- | --- |
+| 7 | `Length` | `tweak` is not 32 bytes | B.1 |
+| 8 | `Intermediate` | the intermediate curve has `j ∈ {0, 1728}` | B.5 |
+| 9 | `SecondPoint` | no candidate within the bound gives the second point of hop 2 | B.6 |
+| 10 | `Endpoint` | the endpoint has `j ∈ {0, 1728}` | B.7 |
+| 11 | `Basis` | the derived key fails row 6 of `check_public` | B.7 |
+
+The refusal returned is the first row whose condition holds. A row
+after a refusal is not evaluated, so an implementation that stops at the
+first refusal and one that computes every step and reports the earliest
+flag (B.9) return the same thing.
+
+There is no retry and no counter anywhere in the walk (B.8).
+
+### B.2 Key form
+
+**The model.** A key is the least Montgomery coefficient of its
+isomorphism class. The candidates are those of `VERIFIER_SPEC.md`,
+"Normalization": `±A`, and `±(3α + A)/λ` for the two roots `α` of
+`x² + A·x + 1`, with `λ² = α² − 1`. A root whose `λ` is not in `F_p²`
+gives no candidate. `A² − 4` not a square is `Model`. The classes
+`j = 0` (`A² = 3`) and `j = 1728` (`A = 0` or `2·A² = 9`) are excluded:
+their extra automorphisms mean a coefficient alone does not normalize
+them, and the walk's counting argument (B.6) and the mixing bound's
+stationary weights (C) are simplest without them.
+
+This settles, for this research line, the question ledger O28 and
+ruling R3 of `SIGNER_SPEC.md` leave open: a rerandomizable key is in the
+least model, and so is a derived key (B.7). The reason is that the key's
+bytes enter the challenge hash, and the same curve reached by key
+generation and by a walk must be one key. Section D states it as a
+condition on key generation. O28 itself stays open on `dev` until the
+main lane rules.
+
+**The basis.** The canonical basis is that of `VERIFIER_SPEC.md`,
+"Canonical public-key basis", with no change:
+
+- `P`: the index point, cleared by the odd cofactor `f`. Its uncleared
+  abscissa is `−A/(1 + i·b)` when `A` is a square and `n·A` when it is
+  not, for the least index the search accepts.
+- `R`: the point with uncleared abscissa `−x − A`, where `x` is `P`'s
+  uncleared abscissa, cleared by `f`.
+- `Q = difference(P, R)`, computed after clearing, from the coordinates
+  the cofactor ladder returns. `P − Q` has `R`'s abscissa.
+
+The verifier's pair is `(P, Q)`, with `x(P − Q) = x(R)` fixing the
+relative sign.
+
+**Which point lies above `(0,0)`.** `Q` does. `P` does not, and `R`
+does not.
+
+- **Read.** In both branches of the index search the uncleared abscissa
+  of `P` is a non-square: `−A/(1 + i·b)` is a square times a non-square
+  (`basis.rs`, the comment in `nqr_factor_index`), and `n·A` with `A` a
+  non-square is a non-square, since every element of `F_p` is a square
+  in `F_p²`. `R`'s uncleared abscissa is `P`'s times `i·b` in the first
+  branch and times `−(n+1)/n` in the second, a square each time, so it
+  is a non-square too.
+- **Derived.** Let `W` be a point of `E(F_p²)`, and write the order-2
+  part of the group through a basis `(B₁, B₂)` of `E[p+1]` with `B₁`
+  above `(0,0)`: `W = a·B₁ + b·B₂`. The Tate pairing of level 2 with
+  `(0,0)` sends `W` to the class of `x(W)` modulo squares. Frobenius
+  acts on these curves as `[−p]`, so that pairing is
+  `e₂((0,0), [(p+1)/2]W) = (−1)^b`. Hence `x(W)` is a non-square exactly
+  when `b` is odd. A point above `(0,0)` has `a` odd and `b` even, so
+  its abscissa is a square. `P` and `R` have non-square abscissas
+  before clearing, and clearing by the odd `f` keeps the parity of `b`,
+  so both have `b` odd and neither is above `(0,0)`. `Q` is `P − R` or
+  `P + R`, so it has `b` even; `Basis` passing means `Q` has order
+  `2^e`, so `a` is odd, and `Q` is above `(0,0)`.
+- **Derived, spot-checked.** A throwaway test called `basis_hint` and
+  `even_basis` on the 113 distinct keys of the committed vectors
+  (`p248`, `p376`, `p500`) and took the top of each of the three points:
+  `Q` was above `(0,0)` on all 113, and `P` and `R` on none (61 keys
+  with `A` a square, 52 without).
+
+The module documentation of `prism-isogeny/src/torsion.rs` says "`R` is
+the point above `(0, 0)`" (line 13, and again at `even_basis`). By the
+above that sentence is wrong: it is `Q`. The line is `dev`'s and is not
+changed here; it is reported in this part's pull request.
+
+**What follows for the walk.** Of the three families of hop-1 kernels
+(B.4), `P + [2k]Q` and `P + [2k+1]Q` are never above `(0,0)`, and
+`[2k]P + Q` always is.
+
+### B.3 The stream
+
+```
+stream = cSHAKE256(X = SetId || A_bytes || tweak,
+                   L = 8·3·W bits,
+                   N = "",
+                   S = "shekyl-prism-rerand-walk-v1")
+```
+
+`A_bytes` is the checked key's bytes, as given. `W = ⌈(e + 1)/8⌉` bytes:
+32, 41, 48, 63 and 84 at the five sets, so the stream is 96, 123, 144,
+189 and 252 bytes (**Ran**, table 4). The function name `N` is empty and
+`S` is the customization string, as in the challenge hash
+(`prism-verify/src/challenge.rs`, **Read**).
+
+The stream is three fields of `W` bytes, in order. Each field is read as
+a little-endian integer, byte 0 least significant.
+
+| Field | Bytes | Value | Range |
+| --- | --- | --- | --- |
+| `F₁` | `[0, W)` | `k₁ = F₁ mod 2^(e−1)` | `e − 1` bits |
+| `F₂` | `[W, 2W)` | `r = F₂ mod 2^(e+1)`, then `d = r mod 3` | `d ∈ {0, 1, 2}` |
+| `F₃` | `[2W, 3W)` | `k₂ = F₃ mod 2^e` | `e` bits |
+
+"mod `2^n`" keeps the low `n` bits and drops the rest. Bit `j` of a
+scalar is bit `j mod 8` of byte `⌊j/8⌋` of its field. Nothing else is
+drawn, and nothing is drawn twice.
+
+### B.4 Hop 1
+
+Let `(P, Q)` be the key's canonical basis. The kernel generator `K₁` and
+the complement point `C` are:
+
+| `d` | `K₁` | `C` | Above `(0,0)` |
+| ---: | --- | --- | --- |
+| 0 | `P + [2·k₁]Q` | `Q` | no |
+| 1 | `P + [2·k₁ + 1]Q` | `Q` | no |
+| 2 | `[2·k₁]P + Q` | `P` | yes |
+
+`C` is the basis point that does not carry coefficient 1 in `K₁`.
+`ψ₁: E → E₁ = E/⟨K₁⟩` is the isogeny with kernel `⟨K₁⟩`, of degree
+`2^e`. The subgroup is what is defined; `K₁` and `−K₁` generate the same
+one, so only `x(K₁)` is needed, and the relative sign of `P` and `Q` is
+the canonical basis's.
+
+**Every cyclic subgroup of order `2^e` exactly once (Derived).** A
+cyclic subgroup of order `2^e` of `E[2^e]` has a generator `a·P + b·Q`
+with `a` or `b` odd. If `a` is odd, it has exactly one generator of the
+form `P + m·Q`, `m ∈ [0, 2^e)`: rows 0 and 1, by the parity of `m`. If
+`a` is even, `b` is odd and it has exactly one generator `m·P + Q` with
+`m` even: row 2. That is `2^(e−1)` subgroups a row and `3·2^(e−1)` in
+all, which is the number of cyclic subgroups of order `2^e`.
+
+**The distribution (Derived).** `k₁` is uniform on its range when the
+stream is uniform. `d` is `r mod 3` for `r` uniform on `e + 1` bits, at
+total variation distance exactly `(2/3)·2^−(e+1)` from uniform. That is
+below the mixing bound of section C by 133 to 344 bits (**Ran**, table
+3). A fixed 128-bit selector, at 128.58 bits, is below it only at
+`p248`.
+
+### B.5 The intermediate curve's model
+
+`E₁` is held in the Montgomery model fixed by two conditions:
+
+1. `(0,0)` is the point of order 2 of the kernel of the dual of `ψ₁`.
+   That kernel is `ψ₁(E[2^e]) = ⟨ψ₁(C)⟩`, so the condition is that
+   `ψ₁(C)` is above `(0,0)`.
+2. Of the two coefficients that satisfy 1, `A₁` is the lesser.
+
+`Intermediate` is the refusal when `A₁ = 0`, `A₁² = 3` or `2·A₁² = 9`,
+that is when `j(E₁) ∈ {0, 1728}`. It is tested on either of the two
+coefficients of condition 1; the three equations are unchanged by
+`A₁ → −A₁`.
+
+**The rule pins one coefficient (Derived).** For a curve with
+`j ∉ {0, 1728}`, a Montgomery model is a choice of which point of order
+2 is `(0,0)` and of a scaling `x → x/μ` that keeps the product of the
+other two roots equal to 1, so `μ² = 1`. That is three points and two
+signs: the six coefficients of B.2. Condition 1 chooses the point and
+condition 2 the sign.
+
+**It does not depend on the implementation.** The rule names a curve, a
+point of it and an order on the field. It does not name an isogeny
+formula, a chain strategy or the model hop 1 started from.
+
+**Implementations reach it for free (Derived; part 2 confirms it in
+both implementations).** The 2-isogeny with kernel `(α, 0)`, `α ≠ 0`,
+has codomain coefficient `2·(1 − 2α²)` under `x → x·(α·x − 1)/(x − α)`,
+which sends both other points of order 2 to `(0,0)`: the codomain's
+`(0,0)` is the dual's kernel. A chain of such steps, or of 4-isogeny
+steps whose last 2-isogeny factor has that form, ends in a model
+satisfying condition 1. Condition 2 is then one comparison and, when
+`−A₁` is the lesser, the map `x → −x` on every point carried.
+
+**The reason for this rule.** A hop-2 kernel must not contain the
+dual's point of order 2 (that is the non-backtracking condition), so
+with that point at `(0,0)` no hop-2 kernel is above `(0,0)`. Hop 2 then
+needs no special first step and has no path that depends on the tweak.
+The second point of hop 2 is also found by one character test a
+candidate (B.6), because "independent of `ψ₁(C)`" becomes "non-square
+abscissa".
+
+**The alternative considered.** The least of the six coefficients, as
+for a key. It costs a square root and two more for the `λ`, puts
+`(0,0)` at a point unrelated to hop 2, and makes one hop-2 direction in
+two a kernel above `(0,0)` or not according to the tweak. It is
+rejected.
+
+### B.6 Hop 2
+
+Hop 2 is Algorithm 1 of 2026/1169 (lines 4 and 5) on `E₁` in the model
+of B.5, with the choices that algorithm leaves open fixed here.
+
+**`Q₂`.** `Q₂ = ψ₁(C)`, held as its abscissa in the model of B.5. It
+has order `2^e` and is above `(0,0)`. `ψ₁` is defined up to sign, and
+the abscissa does not see the sign.
+
+**`P₂`.** Let `b₀` be the least positive integer with `1 + b₀²` a
+non-square modulo `p`: 5, 2, 6, 4 and 5 at the five sets (**Ran**,
+table 4). Let `u = 1 + b₀·i`, a non-square of `F_p²` because its norm
+is a non-square of `F_p`. The candidates are `x_n = n·u` for
+`n = 1, 2, …, 128`; each is a non-square. `P₂ = [f](x_n : 1)` for the
+least `n` such that `x_n² + A₁·x_n + 1` is a non-square. If no `n ≤ 128`
+qualifies, the refusal is `SecondPoint`.
+
+- **`x_n` is on `E₁` (Derived).** `x³ + A₁x² + x = x·(x² + A₁x + 1)` is
+  a product of two non-squares, a square, and `x_n ≠ 0`.
+- **`P₂` has order `2^e` and is independent of `Q₂` (Derived).** By the
+  pairing argument of B.2 on `E₁`, whose `(0,0)` is the top of `Q₂`: a
+  non-square abscissa means the coefficient `b` of `(x_n : 1)` is odd.
+  `f` is odd, so `P₂` has `b` odd: it has order `2^e`, and its top is
+  not `(0,0)` and not zero. So the tops of `P₂` and `Q₂` differ and the
+  two points are a basis of `E₁[2^e]`. No comparison with `Q₂` is made:
+  the model of B.5 makes the independence automatic.
+- **Derived, spot-checked.** A throwaway program built 12 curves a set
+  in the model of B.5 (chains of the 2-isogeny of B.5 from `A = 0`) at
+  all five primes, applied the rule, and confirmed order `2^e` and a
+  top other than `(0,0)` on all 60. The first qualifying `n` was 1 to 4.
+- **The bound.** Each candidate qualifies with probability about 1/2,
+  so `SecondPoint` has probability about `2^−128` (heuristic, from
+  treating the candidates as independent; B.8).
+
+This rule is not the canonical basis of `VERIFIER_SPEC.md` applied to
+`A₁`. That one branches on whether `A₁` is a square and searches to the
+set's bound, 256 to 768 candidates. This one has no branch, one
+character test a candidate, and a bound of 128 at every set, which
+matters when the work is fixed (B.9). `E₁` is never a key, so nothing
+needs its canonical basis.
+
+**`D₂`.** The two abscissas of `P₂ ± Q₂` are the roots in `X/Z` of
+`Bzz·X² − 2·Bxz·X·Z + Bxx·Z² = 0`, with the biquadratic forms of
+`VERIFIER_SPEC.md`. `D₂` is the lesser of the two, each written as one
+field element. The two differ, since neither point has order 2. This
+rule does not read the parity of a square root and does not depend on
+projective coordinates, so ledger O21 does not reach hop 2.
+
+**The kernel.** `K₂` is the point with abscissa
+`x(P₂ + [k₂]Q₂′)`, where `Q₂′` is the one of `±Q₂` with
+`x(P₂ − Q₂′) = D₂`. It is what a three-point ladder returns on
+`(x(P₂), x(Q₂), D₂)` and the scalar `k₂`. `ψ₂: E₁ → E′ = E₁/⟨K₂⟩` has
+degree `2^e`.
+
+**Each of the `2^e` non-backtracking subgroups exactly once
+(Derived).** By B.4's count applied to the basis `(P₂, Q₂′)`, the
+subgroups `⟨P₂ + m·Q₂′⟩`, `m ∈ [0, 2^e)`, are `2^e` distinct cyclic
+subgroups of order `2^e`, and the remaining `2^(e−1)` are the
+`⟨m·P₂ + Q₂′⟩` with `m` even. The top of `P₂ + m·Q₂′` is the top of
+`P₂` plus `m` times `(0,0)`, which is never `(0,0)`. The top of
+`m·P₂ + Q₂′` with `m` even is `(0,0)`. `ψ₂ ∘ ψ₁` is cyclic exactly when
+`ker ψ₂` does not contain the dual's point of order 2, which is `(0,0)`.
+So the non-backtracking subgroups are exactly the `⟨P₂ + m·Q₂′⟩`, and
+`k₂` uniform on `[0, 2^e)` draws each once.
+
+Together with B.4 the walk is one of `3·2^(e−1) · 2^e = 3·2^(2e−1)`
+cyclic isogenies of degree `2^(2e)` from the key, each exactly once.
+That is all of them: a 3-regular graph has `3·2^(k−1)` non-backtracking
+walks of length `k`.
+
+This replaces the Round 0 note's comparison of `[2^(e−1)]D₁` against
+three points of order 2 and its one extra bit.
+
+### B.7 The derived key
+
+`Endpoint` is the refusal when `j(E′) ∈ {0, 1728}`, tested on whatever
+coefficient the chain returns: `A = 0`, `A² = 3` or `2·A² = 9`.
+
+Otherwise the derived key `A′` is the least coefficient of `E′`, by the
+rule of B.2, and `derived_key_bytes` is its canonical encoding. On a
+curve reached by the walk `A² − 4` is a square and both `λ` are in
+`F_p²`, so there are always six candidates (**Derived**: the
+`2^e`-torsion of a curve isogenous to the key is rational, as
+`VERIFIER_SPEC.md` says of an honest response curve).
+
+Last, the derived key must pass row 6 of `check_public`: the basis-index
+search on `A′` within the set's bound, and the test that the named
+points are a basis. If it does not, the refusal is `Basis`. Rows 1 to 5
+hold by construction. So a value `rerandomize_public` returns is always
+a key `check_public` accepts. This is ledger O15's requirement on key
+generation, applied to the walk.
+
+### B.8 Refusals, not retries
+
+The walk refuses; it never retries with a counter. A retry is a loop
+no test can reach, and a refusal is one comparison.
+
+| Refusal | Probability over the tweak | Label |
+| --- | --- | --- |
+| `Intermediate` | For a key whose curve is typical: about `10/(p − 1)`, the stationary weight of the two classes (`6/(p−1)` for 1728 and `4/(p−1)` for 0: weights are proportional to the inverse of the number of automorphisms, and the total mass is `(p−1)/24`). `j = 0` is supersingular only at `p324` and `p500`. One hop does not mix (section C), so "typical" is a heuristic. For an arbitrary key: at most the number of cyclic `2^e`-isogenies from the key to the two curves, over `3·2^(e−1)`; no bound on that number is proved here. | **Derived** for the weight; heuristic for its use after one hop; **Open** for a bound that holds for every key |
+| `SecondPoint` | about `2^−128` | heuristic |
+| `Endpoint` | at most `10/(p − 1)` plus the bound of section C | **Derived** from Theorem 1 |
+| `Basis` | about `2^−(N/2)` for search bound `N`: `2^−128`, `2^−192`, `2^−192`, `2^−256`, `2^−384` | heuristic; the estimate is `basis.rs`'s |
+
+`10/(p−1)` is below `2^−246`, `2^−322`, `2^−378`, `2^−501` and `2^−664`
+at the five sets.
+
+A refusal harms only a payment to that key under that tweak: the
+sender sees it and cannot pay. A key chosen so that `Intermediate` is
+frequent harms its own owner. No test reaches any of the four (section
+G says what is tested in their place).
+
+### B.9 Constant time in the tweak
+
+The tweak is secret from a chain observer, and the walk runs on the
+sender's device and, on a constant-rate cadence, on the recipient's
+(ruling 2). The key is public. The sender knows the tweak. The party a
+tweak-dependent running time informs is whoever can time one of those
+two devices.
+
+Every choice that depends on the tweak, or on a value the tweak
+determines, is listed. For each: a fixed-work method and its cost, and
+what a variable-time method reveals.
+
+| # | Choice | Fixed-work method | Its cost | What variable time reveals |
+| ---: | --- | --- | --- | --- |
+| 1 | Hop 1's direction `d` | Select the triple `(base, step, difference)` and the scalar by masks: `(P, Q, P−Q; 2k₁)`, `(P, Q, P−Q; 2k₁+1)`, `(Q, P, P−Q; 2k₁)`. One ladder of `e` steps for all three. | three masked selects | `d`: `log₂ 3` bits of the walk |
+| 2 | A hop-1 kernel above `(0,0)` (`d = 2`) | Hold the key in two models, both computed by `check_public` from the key alone: the given one, and the one with the top of `P` at `(0,0)`. Run hop 1 from the second when `d = 2`, selected by mask. The kernel's top is then never `(0,0)` and one isogeny routine serves. By B.5 the intermediate curve and `x(Q₂)` do not depend on the model hop 1 started from. | per key: one square root for `λ` and three abscissas moved. Per walk: masked selects | whether `d = 2` |
+| 3 | The sign of `A₁` (B.5, condition 2) | One inversion to an affine coefficient, a masked comparison, a masked negation of `A₁` and `x(Q₂)`. | one inversion | one bit of `A₁` |
+| 4 | The search for `P₂` (B.6) | Test all 128 candidates and select the least qualifying `n` by mask. | 128 character tests against an expected 2 | the index `n`: about 2 bits of a function of `E₁` |
+| 5 | `D₂` (B.6) | One square root, one inversion, a masked comparison. | as stated | one bit of a function of `E₁` |
+| 6 | The model of `E′` (B.7) | Three square roots, the inversions, a masked minimum of six. | as stated | which candidate won: about 2.6 bits of a function of `E′` |
+| 7 | The three refusals of the curve classes and of the search (`Intermediate`, `SecondPoint`, `Endpoint`) | Carry a flag for each, finish the walk on whatever values result, and report the earliest flag at the end. | three masked tests | that the event occurred, which has the probability of B.8 |
+| 8 | The basis-index search on `A′` (B.7) | Run both branches of the search to the set's bound and select. | 2·`N` character tests, `N` = 256 to 768 | the index and the branch of the derived key: about 3 bits of a function of the derived key |
+
+The Round 0 note's "16 candidates, then fall back" is row 4 with a
+second path behind it. It is removed: there is one path of 128
+candidates and a refusal.
+
+A character test is one exponentiation in `F_p`, or one fixed-schedule
+Jacobi symbol; a square root in `F_p²` is two exponentiations. Rows 1,
+2, 3, 5, 6 and 7 are small against a hop. Rows 4 and 8 are not: at
+`p500`, 128 character tests by exponentiation are about 64,000
+squarings in `F_p`, and row 8 about eight times that.
+
+**What this specification requires.** The bytes and refusals do not
+depend on the method, so both are conforming. The recommendation for a
+wallet build, for the main lane to rule on with part 4's figures:
+
+- rows 1 to 7 by the fixed-work method. Then nothing before the derived
+  key is revealed by timing;
+- row 8 in variable time. What it reveals is a function of the derived
+  key alone, about 3 bits of it. The derived key's hash is already on
+  chain, and the derived key is published at the claim. An observer who
+  can time the device learns 3 bits early of something every observer
+  learns later. The fixed-work alternative costs more than the rest of
+  the walk.
+
+Row 4's variable-time form reveals a function of the intermediate
+curve, which is never published. No use of it is known without the
+tweak, and with the tweak nothing here is secret. It is still a
+tweak-dependent time, and the standing rule (G4, G7) is that such a
+path is fixed or its leak is stated and accepted. It is stated here; it
+is not accepted here.
+
+### B.10 Cost
+
+Nothing in this part is measured. Two estimates are kept, and part 4
+replaces both on the floor device.
+
+**The Round 0 estimate, reproduced.** From the note's section 6.1,
+calibrated there from measured `F_p²` timings and an operation count. It
+does not include rows 4, 6 and 8 of B.9 or the second model of row 2,
+and its own caveat is that ECLIPSE's measured ratio suggests it is about
+two times too low.
+
+| Set | `check_public`, floor device / x86-64 | Two hops, floor device / x86-64 | Measured verification, floor device / x86-64 |
+| --- | ---: | ---: | ---: |
+| `p248` | 2.0 / 0.27 ms | 11.0 / 1.45 ms | 89.1 / 11.4 ms |
+| `p324` | 4.8 / 0.65 ms | 27.1 / 3.63 ms | 192.1 / 25.0 ms |
+| `p376` | 5.5 / 0.81 ms | 31.6 / 4.58 ms | 231.7 / 32.5 ms |
+| `p500` | 12.9 / 1.87 ms | 75.8 / 10.97 ms | 521.1 / 73.9 ms |
+| `p664` | 29.8 / 4.10 ms | 181.0 / 24.76 ms | 1171.3 / 165.0 ms |
+
+**What this specification adds, in operations.** `X` is one
+exponentiation in `F_p` (about `log₂ p` squarings), `I` one inversion.
+
+| Step | Variable time | Fixed work |
+| --- | --- | --- |
+| `check_public`, row 5: the least-model test | `6 X` (three square roots) + `3 I` | the same; the key is public |
+| `check_public`: the second model of B.9 row 2 | `e − 1` doublings, shared with the basis test | the same |
+| B.5: the sign of `A₁` | `1 I` | `1 I` |
+| B.6: `P₂` | about `2 X` expected, plus the cofactor ladder | `128 X`, plus the cofactor ladder |
+| B.6: `D₂` | `2 X + 1 I` | `2 X + 1 I` |
+| B.7: the model of `E′` | `6 X + 3 I` | `6 X + 3 I` |
+| B.7: `Basis` on `A′` | about `4 X` expected, plus about `6e` doublings | `2·N X`, plus about `6e` doublings |
+
+The basis test's `6e` doublings are `VERIFIER_SPEC.md`'s figure
+("The two entries"): about 3.9% of a verification's products at `p248`.
+
+## C. Mixing
+
+Theorem 1 of 2026/1169 (a case of Theorem 11 of *Supersingular Curves
+You Can Trust*, which was not read): for any distribution on the
+supersingular `ℓ`-isogeny graph, the distribution after a uniformly
+random non-backtracking isogeny of degree `ℓ^k` is within total
+variation distance
+
+```
+(1/4) · sqrt((p − 1)/ℓ^k) · ((ℓ + 1)(k + 1) − 2)/(ℓ + 1)
+```
+
+of the stationary distribution. At `ℓ = 2` the last factor is
+`k + 1/3`.
+
+**Tables (Ran: `python3 mixing_table.py`, its tables 1 to 4 in order).** Bits are
+`−log₂` of the bound, rounded down.
+
+| Set | `p` | `log2 p` | `k = 2e` | Theorem 1, bits | Proposition 6 solved for `lambda`, bits | Difference |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `p248` | `5*2^248 - 1` | 250.32 | 496 | 115.88 | 118.36 | 2.48 |
+| `p324` | `3*2^324 - 1` | 325.58 | 648 | 153.86 | 156.53 | 2.67 |
+| `p376` | `65*2^376 - 1` | 382.02 | 752 | 177.43 | 180.21 | 2.78 |
+| `p500` | `27*2^500 - 1` | 504.75 | 1000 | 239.65 | 242.63 | 2.98 |
+| `p664` | `17*2^664 - 1` | 668.09 | 1328 | 321.58 | 324.76 | 3.19 |
+
+| Set | `k = 2e` | Theorem 1 >= 128 | Proposition 6 >= 128 | Theorem 1 >= 192 | Proposition 6 >= 192 | Theorem 1 >= 256 | Proposition 6 >= 256 | Theorem 1 at one hop, `k = e`, bits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `p248` | 496 | 521 | 516 | 650 | 644 | 778 | 772 | -7.12 |
+| `p324` | 648 | 597 | 591 | 725 | 720 | 854 | 848 | -7.14 |
+| `p376` | 752 | 653 | 648 | 782 | 776 | 910 | 904 | -9.57 |
+| `p500` | 1000 | 776 | 771 | 905 | 899 | 1033 | 1027 | -9.35 |
+| `p664` | 1328 | 940 | 934 | 1069 | 1063 | 1197 | 1191 | -9.42 |
+
+Tables 3 and 4 of the script, used in B.3, B.4 and B.6:
+
+| Set | Selector width `e + 1` | Selector bias, bits | Theorem 1 at `k = 2e`, bits | Bias below the bound by, bits |
+| --- | ---: | ---: | ---: | ---: |
+| `p248` | 249 | 249.58 | 115.88 | 133.70 |
+| `p324` | 325 | 325.58 | 153.86 | 171.71 |
+| `p376` | 377 | 377.58 | 177.43 | 200.15 |
+| `p500` | 501 | 501.58 | 239.65 | 261.92 |
+| `p664` | 665 | 665.58 | 321.58 | 344.00 |
+
+| Set | `e` | `f` | Field width `W`, bytes | Stream length `3W`, bytes | `b0` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `p248` | 248 | 5 | 32 | 96 | 5 |
+| `p324` | 324 | 3 | 41 | 123 | 2 |
+| `p376` | 376 | 65 | 48 | 144 | 6 |
+| `p500` | 500 | 27 | 63 | 189 | 4 |
+| `p664` | 664 | 17 | 84 | 252 | 5 |
+
+What the tables say:
+
+- The Round 0 note's column (118, 157, 180, 243, 325 bits) is
+  Proposition 6's condition `k ≥ log₂ p + 2λ + log₂ k` solved for `λ`.
+  That condition drops Theorem 1's constants, and it is 2.5 to 3.2 bits
+  above the theorem's own formula. The figures to quote are the
+  theorem's: 115, 153, 177, 239 and 321 bits.
+- Against the note's nominal levels: `p248` is 12 bits under 128 and
+  `p376` is 14 bits under 192; `p324`, `p500` and `p664` are over, by
+  25, 47 and 65 bits. Ruling 1 fixed two hops at every set with these
+  shortfalls known to within three bits, and it stands.
+- One hop gives a bound above 1 at every set: it says nothing.
+- Definition 7's game compares two keys, so an adversary's advantage is
+  at most twice the distance: one bit less than the table.
+
+**Theorem 1 applies exactly (Derived).** The theorem is about a
+uniformly random non-backtracking walk of length `k` from any start. By
+B.4 and B.6 the walk here is each of the `3·2^(2e−1)` such walks from
+the key exactly once, with `k₁`, `k₂` uniform and `d` within
+`(2/3)·2^−(e+1)` of uniform. So the endpoint is within the table's bound
+plus `(2/3)·2^−(e+1)` of stationary, for any key, when the stream is
+uniform.
+
+That exactness is why hop 1 covers all three directions. Algorithm 1 of
+2026/1169 takes its first kernel as `P₁ + [rr₁]Q₁`, which is two of the
+three directions from the key: `2^e` of the `3·2^(e−1)` subgroups. Its
+walk is uniform on two thirds of the non-backtracking walks, and
+Theorem 1's hypothesis is not met as stated. A bound of the same shape
+with a larger constant is to be expected, since the excluded walks are
+one third of all; it is not worked out here (**Open**). This
+specification removes the question: its bound is the theorem's.
+
+**The stream is not uniform; it is a hash of 32 bytes.** The bound
+above is about the walk's randomness. The walk here is a deterministic
+function of the key and a 32-byte tweak. The endpoint has at most
+`2^256` values for a given key, and there are about `p/12` supersingular
+curves, so at `p324` and above the endpoint's distribution over a
+uniform tweak is far from stationary as a distribution. What holds is
+this: with cSHAKE256 modelled as a random oracle and a tweak of
+min-entropy `h` unknown to the adversary, an adversary making `Q`
+oracle queries distinguishes the endpoint from a stationary curve with
+advantage at most the table's bound plus `Q/2^h`. Unlinkability at the
+isogeny layer is therefore statistical in the walk and computational in
+the tweak, at no more than 256 bits. At `p664` the tweak, not the walk,
+is the limit.
+
+## D. What this asks of the Rust signer
+
+`rerandomize_secret(sk, tweak) → sk′` is specified here as a contract.
+It is built by the main lane in the Rust signer when the stages exist.
+The main lane lifts this section into the signer's plan.
+
+### D.1 Output, and the condition that makes it correct
+
+A secret key is, for this section, a primitive left ideal `I` of `O₀` of
+odd prime norm, the matrix `M` over `Z/2^e` with
+`(P, Q)ᵗ = M · φ_I(P₀, Q₀)ᵗ`, and the salt key. `(P₀, Q₀)` is the fixed
+basis of `E₀[2^e]` (`SIGNER_SPEC.md` 1.4.1), `φ_I: E₀ → E` the isogeny of
+`I`, and `(P, Q)` the canonical basis of the key.
+
+`sk′ = (I′, M′, salt_key′)` is correct when:
+
+1. the curve of `I′` is the derived key: the codomain of `φ_{I′}`, in
+   its least model, has coefficient `A′ = rerandomize_public(key, tweak)`;
+2. `(P′, Q′)ᵗ = M′ · φ_{I′}(P₀, Q₀)ᵗ` for the canonical basis `(P′, Q′)`
+   of `A′`;
+3. `I′` is admitted as key generation's ideals are (`SIGNER_SPEC.md`
+   2.2.3).
+
+Then `sk′` has the shape of a freshly generated key, and `sign` and
+`verify` are unchanged. If `rerandomize_public` refuses, so does
+`rerandomize_secret`, with the same refusal.
+
+### D.2 The steps, per hop, and what supplies each
+
+Hop `i` starts from a secret `(I_{i−1}, M_{i−1})` on the curve
+`E_{i−1}`, with `M_{i−1}` relative to the basis the public walk uses
+there: the canonical basis at the key, and `(P₂, Q₂′)` of B.6 on the
+intermediate curve in the model of B.5.
+
+| Step | What it is | Supplied by |
+| --- | --- | --- |
+| 1. Kernel pulled back to `E₀` | `K_i = a·P + b·Q` in the walk's basis, so `K_i = φ_{I_{i−1}}(c·P₀ + d·Q₀)` with `(c, d) = (a, b)·M_{i−1}`: a product modulo `2^e` | stage 2a (`prism-int`): built |
+| 2. Kernel to ideal | the left ideal `J_i` of norm `2^e` whose kernel is `⟨c·P₀ + d·Q₀⟩`; from the action of `O₀`'s basis on `(P₀, Q₀)` | the constants exist (stage 1, the action matrices of `SIGNER_SPEC.md` 1.4.2). The translation itself is not on the signer's path: 1.2 records that the reference's two kernel-and-ideal translations have no caller. **No stage supplies it yet.** |
+| 3. Intersection | `I_{i−1} ∩ J_i`, of norm `N·2^e` for `N` the norm of `I_{i−1}`; the norms are coprime because `N` is odd. Its isogeny has kernel `E₀[I_{i−1}] ⊕ E₀[J_i]`, so it is `φ_{I_{i−1}}` followed by the isogeny with kernel `⟨K_i⟩` | **No stage supplies it yet.** Stage 2d's guarded intersection (2.4.1) is for a challenge ideal of prime norm `q ≡ 3 (mod 4)`, where `Z[i]/q` is a field; `Z[i]/2^e` is not. Q3 of 2.1.2 describes a general intersection for coprime norms, which the signing path does not use. |
+| 4. An equivalent ideal of odd prime norm | so that the next matrix exists and the next kernel can be pulled back | stage 3 ("the equivalent prime-norm ideal for key generation"): to be written |
+| 5. Translation | the isogeny of that ideal: its codomain and the images of `(P₀, Q₀)` | stage 4: to be written |
+| 6. The new matrix | the walk's basis on the new curve in terms of those images: discrete logarithms in `E_i[2^e]`. After hop 1 the basis is `(P₂, Q₂′)` in the model of B.5; after hop 2 it is the canonical basis of `A′`. | stage 5 does this for the canonical basis in key generation: to be written. For hop 1 it must take a basis and a model as inputs. |
+| 7. The check | the translated codomain is isomorphic to the public walk's curve at each hop; else refuse | stage 5 |
+
+Two translations are needed, one a hop. ECLIPSE counts three because it
+also translates once in `VerKey`.
+
+The whole walk cannot be done as one ideal of norm `2^(2e)`: its kernel
+is not rational, since only the `2^e`-torsion is. That is the reason
+for the hop, on the secret side as on the public side, and it is
+Appendix C of 2026/1169 (**Read**).
+
+### D.3 Conditions on the rest of the signer
+
+1. **The response sampler is uniform, with a proved bound.** Signing
+   under a derived key is secure only if a signature's isogeny is
+   uniform over the `q + 1` isogenies of the hashed degree from the key,
+   up to a stated distance (section E, step 3). ECLIPSE proves
+   `2/(d + 1)` for its own sampler. `docs/SECURITY_ARGUMENT.md` section
+   6 leaves ours as an assumption about the implementation's
+   distribution and lists the failure distribution as open. Stage 3
+   must close it with a bound, or section E's statement cannot be made.
+2. **Key generation emits the least model.** The model of B.2 and B.7,
+   so that a curve has one key whether generated or derived (ledger O28,
+   ruling R3).
+3. **Key generation never issues a key `check_public` refuses.** Ledger
+   O15, with row 5 added.
+4. **The salt key.** `sk′` needs one. The Round 0 note derives
+   `salt_key′ = cSHAKE256(S = "shekyl-prism-rerand-salt-v1"; SetId ||
+   salt_key || tweak)`, 32 bytes. `docs/SALT_PROTOCOL.md` already puts
+   the key's bytes in every salt, so two derived keys never share a salt
+   stream even with one salt key; the derivation adds that learning
+   one derived key's salt key does not give the master's. This
+   specification keeps the note's derivation and leaves the choice to
+   the signer's plan.
+5. **The standing constant-time rules.** G4 and G7 and section 0 of
+   `SIGNER_SPEC.md` apply to every step of D.2: the ideals, the
+   matrices and the discrete logarithms of step 6 are secret. The tweak
+   is secret from a chain observer on this side too.
+6. **A fault or a leak in one derived key reaches the master key.** The
+   walk is public to the sender, so `End(E′)` gives `End(E)`. What the
+   signer does against faults and leakage for `sign` it does for
+   `rerandomize_secret` and for signing under `sk′`, including
+   verification before release.
+
+## E. Security statement
+
+Nothing in this section is proved here. It says what is to be proved,
+where each step stands, and what the claim would be.
+
+### E.1 Targets
+
+In the terms of ePrint 2023/1524:
+
+- **Unforgeability with the randomizer chosen by the adversary, in the
+  strong form.** Definition 15 with `α = 1`, with the solid boxes of its
+  Figure 10; the tuples recorded are (randomizer, message, signature),
+  as in Definition 13 and Figure 8. The adversary gets the long-term
+  key, a signing oracle that takes a message and a randomizer of its
+  choice or none, and wins with an accepted `(ρ*, m*, σ*)` that the
+  oracle did not return for that randomizer and message.
+- **Unlinkability in the game of 2026/1169 Definition 7.** The adversary
+  generates both long-term key pairs; one is rerandomized with a
+  randomizer it does not see; it gets the derived key and a signing
+  oracle under it. 2026/1169 names this (0, 1, 3) in the SoK's notation.
+- **No unextractability claim** (Definition 17). A Shekyl address is
+  public.
+
+### E.2 Unlinkability at the system level
+
+At the isogeny layer the bound is section C's: Theorem 1's distance,
+doubled for the two keys, plus the selector's bias, plus `Q/2^h` for the
+tweak in the random-oracle model.
+
+In Shekyl the tweak is derived from `combined_ss`, the hybrid KEM's
+shared secret, and the KEM ciphertext is on chain. So `h` is whatever
+the hybrid KEM and the derivation's hash leave an observer, and
+unlinkability at the system level rests on them: it is computational,
+on the hybrid KEM and the hash, and no stronger than either. Anyone who
+holds `combined_ss` links.
+
+Signatures under the derived key add nothing to the distance for an
+unbounded adversary only if a signature reveals nothing about its key
+beyond the key; that is the sampler condition again (E.3, step 3).
+
+### E.3 The proof obligation
+
+The statement to prove: in the random-oracle model, a strong forger
+against derived keys (E.1) gives a solver of Problem 4 of ePrint
+2026/443 (its Definition 6, the oracle `SPEDIO₂`, as ECLIPSE's
+Definition 2 quotes them), with an explicit loss.
+
+| # | Step | Citation | Status |
+| ---: | --- | --- | --- |
+| 1 | The base theorem: strong unforgeability of the prime-degree variant under Problem 4, with no rerandomization | ECLIPSE Theorem 3 | **Proved elsewhere, for a sibling scheme.** It is proved for ECLIPSE's encoding, hint basis and sampler, with the membership test idealised. Its transfer to our encoding, our acceptance relation (`docs/ACCEPTANCE_ARGUMENT.md`, whose premise is subject to review) and our deterministic primality test (ledger D7, O1) is **sketched** in `docs/SECURITY_ARGUMENT.md` section 6 and not written. |
+| 2 | The two moves: answer a signing query under a derived key by pushing the oracle's isogeny forward along the walk; turn a forgery under a derived key into an isogeny from the instance curve by pulling it back along the walk's dual | 2026/1169 Proposition 4 | **Proved elsewhere for another scheme and a weaker notion; sketched for ours.** Proposition 4 is for PRISM-RK: degree `q(2^a − q)`, a hash without the key, existential unforgeability, and pushes computed by its Algorithm 2 with slack `f − a`. What carries over is that both moves are bijections on isogenies of a degree coprime to the walk's. ECLIPSE section 9 says its Theorem 3 "extends by one step per case" and that the extension "is sketched here, not written out". Nobody has written it. |
+| 3 | The sampler condition: a pushed-forward oracle isogeny is distributed as a fresh signature under the derived key | 2026/1169 Proposition 2; ECLIPSE fact (i) | **Proved elsewhere given a uniform sampler; open for ours.** Proposition 2 needs the signer's isogeny uniform among those of its degree. ECLIPSE proves `2/(d+1)` for its sampler. Ours has no bound (D.3, condition 1). |
+| 4 | The push-forward is computable by the reduction, although the signature's torsion leaves only two bits of slack | Robert, ePrint 2024/1071, Proposition 6.15 | **Proved elsewhere, as read; see the reading below.** |
+| 5 | The key bytes in the challenge are the only thing that refuses a moved signature | section F | **Derived, not run.** Part 3 runs it. |
+| 6 | Two randomizers that give the same derived key | this document | **Sketched.** With records kept by randomizer, a second walk to the same curve would let a signature be replayed as a forgery. Two different cyclic walks of degree `2^(2e)` between the same two curves give a non-scalar endomorphism of the key's curve. In the random-oracle model the chance that any two of `Q` queried walks from one key meet is about `Q²` times `12/(p−1)` plus section C's bound. The term must be in the theorem, or the game must record by derived key, as ECLIPSE section 9 does. |
+
+**The reading of Robert's Proposition 6.15.** The proposition: given
+efficient representations of an `n₁`-isogeny `φ₁: E₀ → E₁` and an
+`n₂`-isogeny `φ₂: E₀ → E₂` with `n₁` and `n₂` coprime, one can
+efficiently find efficient representations of both push-forwards. Its
+proof composes `φ₂` with the dual of `φ₁` (Proposition 6.4) and splits
+the result (Proposition 6.11). An efficient representation, in the
+survey's Section 2.1, is data from which the image of any point over any
+finite extension is computed in polynomial time.
+
+- Its hypotheses are coprime degrees and efficient representations.
+  There is no hypothesis on how much torsion the representation was
+  given with, so **slack does not enter**. The proofs work through
+  auxiliary smooth torsion coprime to both degrees, over extension
+  fields, in dimension up to 8.
+- A signature here is an efficient representation of its isogeny
+  (**Derived**): it gives the images of a basis of `E[2^e]` for an
+  isogeny of odd degree `q < 2^(2e−5)`, embedded with the integer `s` in
+  an isogeny of degree `2^(2e−5)` computed in two halves. That is the
+  survey's Appendix B.2, the relaxation from `N > n` to `N² > n`, whose
+  condition (an auxiliary isogeny given by integers) holds.
+- The output is an efficient representation of the push-forward, not
+  the images of a basis of the new curve's `2^e`-torsion. Those are
+  obtained by evaluating it at that basis, which the definition allows.
+- So Proposition 6.15 **does cover** the push-forward a reduction
+  needs, in polynomial time, whatever the slack. It is not a practical
+  algorithm, as 2026/1169 section 4.2 says of it, and it is not what
+  section F does.
+- Example 6.16 is the practical hybrid case (one isogeny by its smooth
+  kernel): the commuting square gives the push-forward "on nice
+  points". Those points have order coprime to the kernel's, so for a
+  2-power walk they are not the `2^e`-torsion. That clash is the reason
+  2026/1169's Algorithm 2 needs `u_cmp ≤ f − a`, and the reason section
+  F recovers one image per step by trial. Nothing in the survey supports
+  section F's stepwise move; it stands on its own derivation.
+
+**What the claim would be, once the steps are written:** strong
+unforgeability under derived keys in the random-oracle model under
+Problem 4 of 2026/443, with the base theorem's terms, the sampler's
+distance once per signing query, and the walk-collision term of step 6.
+It is a target for outside review (ruling 4), not a result.
+
+## F. The positive control, as a procedure
+
+Ruling 5: move a signature across the walk, show that it satisfies the
+isogeny relation under the derived key with the old challenge, and that
+it is refused only by the hash check on the key's bytes.
+
+**This procedure is derived and has not been run.** Part 3 runs it.
+
+### F.1 Inputs
+
+A master key and a signature under it on some message, from the
+existing signer, at `p248`, `p376` or `p500` (the sets that have a
+signer). The walk is defined only from a key in the form of B.2, and
+the existing signer does not emit the least model (ledger O28). So part
+3 either selects a key that happens to be least, or adds a step 0: the
+isomorphism from the key's model to its least model, treated as a step
+of F.2 in which nothing is missing (`τ` is known on all of `E[2^e]`,
+there is one candidate, and it is tested). A tweak. The walk `ψ = ψ₂ ∘ ψ₁` of section B, written as `2e`
+steps of degree 2.
+
+`s` is the signature's challenge scalar and `q = 2^(2e−5) − s²` its
+degree. The signature's points are `P_sig = τ(P)` and `Q_sig = τ(Q)`
+for `τ = [s⁻¹]σ` on `E[2^e]`, where `σ: E → E_sig` is the response
+isogeny (`SIGNER_SPEC.md` 1.6). `τ` is a homomorphism on `E[2^e]`.
+
+The verdicts use `prism_verify::research::verify_scalar(key, signature,
+scalar, bits)`, which is behind the feature `research-reduced-width`
+and verifies against a scalar the caller supplies, and
+`prism_verify::verify`. `bits` is the set's full challenge width,
+`e − 3`, at every call.
+
+### F.2 One step
+
+At the start of a step: a curve `E` with a signature under it, that is
+`E_sig` and `τ` on a basis of `E[2^e]`; and the step `φ: E → E₁` with
+kernel `⟨T⟩`, `T` of order 2.
+
+1. **Push the response curve.** `φ′: E_sig → E_sig,1` with kernel
+   `⟨τ(T)⟩`. (`s` is odd, so `τ(T) = σ(T)`.)
+2. **Push the known images.** The push-forward `σ₁` of `σ` by `φ`
+   satisfies `σ₁ ∘ φ = φ′ ∘ σ`. So `τ₁ = [s⁻¹]σ₁` is known on
+   `H = φ(E[2^e])`: `τ₁(φ(X)) = φ′(τ(X))`. `H` has index 2 in
+   `E₁[2^e]`.
+3. **A point outside.** Take the canonical basis `(P₁, Q₁)` of `E₁` in
+   the model the key bytes will name. At least one of the two is not in
+   `H`; call it `W`. Then `E₁[2^e] = H ∪ (W + H)`, and both basis
+   points are written as an element of `H`, plus `W` or not. This takes
+   discrete logarithms in `E₁[2^e]`.
+4. **The candidates for the missing image.** `2W` is in `H`, so
+   `V = τ₁(2W)` is known, and `τ₁(W)` is one of the four points `Y` with
+   `2Y = V`. The Weil pairing halves them: for every `h` in `H` the
+   right `Y` satisfies `e(Y, τ₁(h)) = e(W, h)^(q·s⁻²)`. `τ₁(H)` has
+   index 2 in the response curve's `2^e`-torsion, so exactly one point
+   of order 2 pairs trivially with all of it, and the four candidates
+   fall into two pairs the pairing cannot tell apart. Two candidates
+   remain. Without the pairing, four.
+5. **Test each.** For each candidate, form the signature: `E_sig,1` in
+   its least model, the images of `P₁` and `Q₁` moved to that model,
+   the sign rule of `VERIFIER_SPEC.md`, the original salt. Call
+   `verify_scalar` with the key bytes of `E₁`, that signature, the
+   scalar `s` and the full width.
+6. **Keep the one that passes** and go to the next step.
+
+**Exactly one passes (Derived).** The true `τ₁(W)` gives the bytes of a
+signature whose isogeny is `σ₁`, of degree `q`, so it passes if the
+verifier is complete. A second candidate would give a degree-`q`
+isogeny agreeing with `σ₁` on `H`, which contains `E₁[2^(e−1)]`. Their
+difference vanishes there, so it is `[2^(e−1)]β`, and
+`deg ≤ 4q < 2^(2e−3) < 2^(2e−2)` forces `β = 0` (the argument of
+ECLIPSE's Lemma 4). So no second candidate passes if the verifier is
+sound.
+
+**Three requirements at each step.**
+
+- The curve `E₁` must pass as a key under `verify_scalar`: not `A = 0`,
+  not singular, and with a basis within the bound. The verifier has no
+  model rule for a key, so any model passes; the procedure uses the
+  least, so that the last step ends on the derived key's bytes.
+- The response curve `E_sig,1` must be in its least model with the sign
+  rule, or the verifier refuses it as `Model` or `Sign`.
+- If the least model of `E₁` is refused as a key, or `E_sig,1` is in an
+  excluded class (`j ∈ {0, 1728}`), the step cannot be tested. The
+  procedure then tests nothing at that step, carries every candidate,
+  and tests their continuations at the next step. This has probability
+  about `10/p` a step and is not expected in a run. If it happens the run records it.
+
+### F.3 Expected verdicts
+
+1. At every one of the `2e` steps, exactly one candidate passes
+   `verify_scalar` with the scalar `s`.
+2. After the last step, the curve is the derived key of section B, byte
+   for byte, and the moved signature passes `verify_scalar` under it
+   with the old scalar `s`.
+3. `verify` on the derived key, the original message and the moved
+   signature refuses. It recomputes the challenge from the derived
+   key's bytes and gets another scalar. The refusal is `Composite` when
+   the new degree is composite, which is nearly always. When the new
+   degree happens to be prime the pairing equation still holds (it does
+   not depend on an odd scalar), and the refusal is from the relation;
+   `VERIFIER_SPEC.md` records `Image` for the same situation under a
+   changed salt. Part 3 exhibits both by choosing messages.
+4. The control's own controls: a moved signature with one bit of a
+   point changed fails `verify_scalar`; the unmoved signature fails
+   `verify_scalar` under the derived key.
+
+About `2e` to `4e` verifications with the pairing and `8e` without:
+1,000 to 4,000 at `p500`.
+
+### F.4 What would falsify it
+
+- **No candidate passes at some step.** Then either the derivation of
+  F.2 is wrong, or the verifier refuses a valid signature under a valid
+  key. Both are findings.
+- **Two candidates pass at some step.** Then the verifier accepts
+  something that is not the isogeny, against
+  `docs/ACCEPTANCE_ARGUMENT.md`. That is a finding about the verifier,
+  not about rerandomization.
+- **The end curve is not the derived key's bytes.** Then section B's
+  walk and the stepwise walk disagree.
+- **`verify` accepts the moved signature.** Then the key's bytes are
+  not binding the challenge.
+
+If verdict 1 or 2 fails, the claim that a signature moves, on which
+E.3's step 2 and the Round 0 note's section 4.2 rest, is not established
+for this scheme, and the security statement is revisited before
+anything else is built.
+
+## G. Tests for parts 2 and 3
+
+Named vectors and negatives. They replace the Round 0 note's criterion
+"a sender holding the key, the tweak and the walk fails to forge", which
+no test can show.
+
+**Part 2: the public walk, in Sage and in Rust.**
+
+| Name | What it shows |
+| --- | --- |
+| `walk_agrees` | Sage and Rust return the same derived key bytes for at least 1,000 tweaks a set at all five sets, on at least 4 keys a set. Keys at `p324` and `p664` are built without a signer, by a walk from a known curve. |
+| `walk_vectors` | A committed file of `(set, key, tweak, k₁, d, k₂, A₁, n, D₂, derived key)` from the Sage reference, including every intermediate value of B.3 to B.7, so that a disagreement is located. All three values of `d` appear at every set. |
+| `stream_layout` | The stream's bytes for fixed inputs, against an independent cSHAKE256; the three fields and their masks at every set, including a stream of all `0xff` bytes. |
+| `hop1_covers_once` | At a toy prime `f·2^e − 1` with small `e`, every `(d, k₁)` gives a distinct subgroup and their number is `3·2^(e−1)`. |
+| `hop2_never_backtracks` | No hop-2 kernel contains the top of `Q₂`: at a toy prime for every `k₂`, and at the five sets for every walk of `walk_agrees`. Equivalently the composite's kernel is cyclic of order `2^(2e)`. |
+| `hop2_covers_once` | At a toy prime, the `2^e` values of `k₂` give `2^e` distinct subgroups. |
+| `walk_uniform_toy` | At a toy prime, over all `3·2^(2e−1)` walks from one key, the endpoint counts match the count of cyclic `2^(2e)`-isogenies to each curve. |
+| `model_is_pinned` | The intermediate coefficient does not depend on the starting model: hop 1 from each of the key's six models gives the same `A₁` and `x(Q₂)`. |
+| `q_is_above_zero` | On every committed key and every key of the tests, `Q` is above `(0,0)` and `P` and `R` are not (B.2). |
+| `second_point` | `P₂` has order `2^e` and a top other than `(0,0)` for every walk; the index `n` is recorded and its distribution reported. |
+| `derived_is_a_key` | Every derived key passes `check_public` and `PublicKey::from_bytes`. |
+| `refuses_non_least` | For each test key, its five other models are refused as `Model`. |
+| `refuses_excluded` | `A = 0` is `Origin`; a coefficient with `A² = 3` and one with `2·A² = 9` are `Model`. |
+| `refuses_non_supersingular` | An ordinary curve's coefficient is refused (`Model` or `Basis`), at every set. |
+| `refuses_lengths` | A key one byte short or long, and a tweak of 31 and of 33 bytes, are `Length`. |
+| `refusal_order` | Two faults at once give the earlier row of B.1. |
+| `walk_refusals_by_construction` | `Intermediate`, `SecondPoint` and `Endpoint` cannot be reached from a tweak. They are tested at the step: the class test on `A = 0`, `A² = 3`, `2·A² = 9`; the search with a bound of zero. No key or tweak that reaches them, or the walk's `Basis`, is known, and the test says so. |
+| `fixed_work_agrees` | If a fixed-work walk is built, it returns the bytes of the variable-time one on every vector. |
+
+**Part 3: the positive control.** The four verdicts of F.3, at `p248`,
+`p376` and `p500`, on at least two keys and two tweaks a set, with all
+three values of `d` covered: `one_candidate_per_step`,
+`moved_signature_satisfies_relation`, `moved_signature_refused_by_hash`
+(with a message for `Composite` and one for the relation's refusal),
+and `control_negatives`.
+
+**Not tests.** Unforgeability against a sender is section E's proof
+obligation. Timing is part 4.
+
+## H. Corrections to the Round 0 note
+
+One line each. The note is `docs/DESIGN_NOTE_ROUND0.md` on `dev` at
+`27f8c2d`; it is not edited from here.
+
+1. **Survey row 4.** It says the PDF of 2026/1169 is not bundled and
+   that the abstract and the Sage code were read. The PDF is in
+   `docs/papers/` and has now been read in full (section A).
+2. **The bits table (section 3).** Its "statistical distance" column is
+   Proposition 6's condition solved for `λ`; Theorem 1's own formula
+   gives 115, 153, 177, 239 and 321 bits, 2.5 to 3.2 bits less
+   (section C).
+3. **The stitch's attribution.** The delta table presents the
+   non-backtracking stitch as this design's addition and says it
+   "matches Theorem 1 directly". The stitch is Algorithm 1 of 2026/1169,
+   lines 4 and 5. What is added here is the third direction at hop 1,
+   and it is that, not the stitch, that makes Theorem 1 apply exactly
+   (section C).
+4. **The intermediate curve's model.** Not pinned in the note. Pinned
+   in B.5.
+5. **The retry counter.** The note increments a counter in the stream
+   when the endpoint has `j ∈ {0, 1728}`. There is no counter; that case
+   is the refusal `Endpoint` (B.7, B.8). The stream's input has no
+   `ctr` byte (B.3).
+6. **The 128-bit selector.** Replaced by `e + 1` bits, so that its bias
+   is below the mixing bound at every set (B.4).
+7. **Section 9, second criterion.** "A sender … fails to forge" is not
+   a test. Replaced by section G and by E.3.
+8. **"All supported sets".** The first criterion asks for a round trip
+   "at all supported sets". The secret side exists only at `p248`,
+   `p376` and `p500`, through the native backend; the public walk is
+   tested at all five (section G).
+9. **The stepwise move stated as fact.** Section 4.2 says a signature
+   is moved in "at most ≈ 2,000 verifier evaluations — minutes on a
+   desktop". That is derived and has not been run (section F).
+10. **(0, 0, 3) where 2026/1169 proves (0, 1, 3).** The note targets
+    (0, 0, 3)-unlinkability. Definition 7 of 2026/1169 lets the
+    adversary generate the long-term keys, which the paper names
+    (0, 1, 3). The target is Definition 7 (E.1).
+11. **Hop 2's three-way comparison.** Replaced by Algorithm 1's
+    `P₂ + [k₂]Q₂` (B.6). The note's hop 2 drew one bit for a direction
+    and its hop-1 kernel was `P_B + [k₁]Q_B` after a swap; the stream
+    now has three fields and no direction bit at hop 2 (B.3).
+12. **`check_public` and the two excluded classes.** The note says the
+    verifier's key checks reject `j ∈ {0, 1728}`. `from_bytes` refuses
+    only `A = 0`; `A² = 3` and `2·A² = 9` are refused for a response
+    curve, not for a key. `check_public` adds them (B.1, row 5).
+13. **The affine-normalized basis.** The note says the key's basis is
+    affine-normalized before `difference`, closing ledger O21.
+    `VERIFIER_SPEC.md` defines `Q` from the coordinates the cofactor
+    ladder returns, without normalization, and this specification does
+    not change the key's basis (B.2). O21 is not closed. Hop 2 avoids
+    it by a rule of its own (B.6).
+14. **Unlinkability "with no added isogeny assumption".** True of a
+    uniform walk. The walk is a hash of a 32-byte tweak, so the claim
+    is in the random-oracle model and is capped by the tweak's entropy
+    (section C). At the system level the note already says it is
+    computational.
+15. **The sampler bound's place.** The note calls it a "new Stage 3
+    requirement". It is also what unlinkability under a signing oracle
+    needs (E.2), not only unforgeability.
+16. **Three translations.** The note says the secret walk matches
+    ECLIPSE's three-translation structure. The walk needs two;
+    ECLIPSE's third is in `VerKey` (D.2).
+17. **The cost table.** It omits the search for the second point, the
+    least-model computation at the endpoint and the basis test on the
+    derived key (B.10).
+18. **Robert's Proposition 6.15.** The note does not cite it; 2026/1169
+    does, and it is now read (E.3).

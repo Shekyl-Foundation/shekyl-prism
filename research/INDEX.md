@@ -47,7 +47,9 @@ are not Shekyl parameter sets.
 
 ## In progress
 
-None.
+| Folder | Question | Method | Status | Source |
+|--------|----------|--------|--------|--------|
+| [`rerandomizable-keys/`](rerandomizable-keys/) | Can a public key be rerandomized by anyone holding it and a 32-byte tweak, into a derived key (another curve) that the owner can sign under and an observer cannot link? A non-backtracking walk of two hops of degree `2^e`, after ePrint 2026/1169. **Not** [`secret-ideal-rerandomization/`](secret-ideal-rerandomization/), which draws a fresh equivalent secret ideal per signature against side channels and leaves the public key unchanged. | Part 1 of 4: a research specification (`SPEC.md`) fixing `check_public` and `rerandomize_public` to the byte, the contract for the secret side, the security statement with the status of each proof step, the positive control as a procedure, and named tests; `mixing_table.py` (standard library) prints the mixing bound from Theorem 1's own formula. No Sage, no Rust yet. | Part 1 written. Two hops give 115, 153, 177, 239 and 321 bits of statistical distance by Theorem 1 (the Round 0 note's 118 to 325 are Proposition 6's rounded condition). In the key's canonical basis `(P, Q)`, `Q` is the point above `(0,0)`. Unforgeability under derived keys is not proved; the positive control is not run; nothing is timed. Parts 2 (public walk in Sage and Rust), 3 (positive control) and 4 (floor-device run) follow, each briefed after the one before merges. | Rick's brief of 2026-12-24; dev ledger O52 and `docs/DESIGN_NOTE_ROUND0.md` at `27f8c2d` |
 
 ## Conclusions
 
