@@ -1,6 +1,6 @@
 # Signer specification
 
-Status: begun 2026-11-21, last brought into line with the code on 2026-11-28. Section 1 (the constants) is written, and its values are generated and committed (stage 1b, `scripts/signer_constants.py`, `prism-vectors/data/signer/`). Section 2.1 (the integers, stage 2a) is written and reviewed, and its crate, `prism-int`, exists. Sections 2.2 to 2.4 (the ideal layer, the reduction, the intersection: stages 2b to 2d) were written after their prototype code and are not reviewed; the table at the head of section 2 gives the state of each part, and 2.5 lists the checkers that are not yet on `dev`. This is a research specification, not an adopted standard, and it makes no security claim.
+Status: begun 2026-11-21, last brought into line with the code on 2026-11-28. Section 1 (the constants) is written, and its values are generated and committed (stage 1b, `scripts/signer_constants.py`, `prism-vectors/data/signer/`). Section 2.1 (the integers, stage 2a) is written and reviewed, and its crate, `prism-int`, exists. Sections 2.2 to 2.4 (the ideal layer, the reduction, the intersection: stages 2b to 2d) were written after their prototype code and are not reviewed; the table at the head of section 2 gives the state of each part, and 2.5 lists the checkers that are not yet on `dev`. Section 3 (stage 3: sampling, equivalent ideals, the norm equation) was written on 2026-12-24 as a functional specification under the ruling of that date (G8), is not reviewed, and has no code. This is a research specification, not an adopted standard, and it makes no security claim.
 
 ## What this document is
 
@@ -24,7 +24,8 @@ Stage 1a wrote this section before any script existed and marked what it had com
 - **G4.** Constant-time hardening is inside the beta gate. It is the last stage. There is no timeline for it or for anything else here.
 - **G5.** The experiments on the second basis point (ledger O21) are their own part, directly after key generation and before signing.
 - **G6.** Stage 1 opens with this section.
-- **G7 (2026-11-25).** Before finalizing the Stage 2c reduction or the Stage 3 norm equation and ideal sampling, establish constant-time feasibility under section 0. G4 remains the final full-signer hardening gate.
+- **G7 (2026-11-25; amended 2026-12-24 by G8).** Before finalizing the Stage 2c reduction, establish constant-time feasibility under section 0. Since 2026-12-24 this no longer applies to the Stage 3 norm equation and ideal sampling, which are built functionally first. The timing procedure of section 0 stays, for Stage 2 and for the hardening stage. G4 remains the final full-signer hardening gate.
+- **G8 (2026-12-24, "confirm the new (old) approach").** Build a working signer first, then harden it for constant time: the order of the rulings of 2026-11-21, where G4 puts hardening last. (1) Stages 3, 4 and 5 are built functionally: correct at all five sets and checked against the oracles, with variable-time code allowed. Their constant-time hardening is the last stage (G4). (2) The fixed-work norm-equation design (3.12) is input to the hardening stage and does not gate Stage 3 code. (3) Stage 2 stays constant-time, and its gates (the taint check, the assembly scan, the mutation jobs) stay on. (4) Guardrails: the signer stays behind the `signer` feature, off by default and labelled not constant-time, until G4 passes; and every place a secret leaves the secret type goes through the counted exits of 2.1.3, so that the hardening stage starts from a complete list (3.9). (5) The extension of the arithmetic mutation inventory (ledger O51) runs alongside the Stage 3 specification and does not gate Stage 3 code. G1, G2, G3 and G5 and the standing rule of Round 0 are unchanged.
 
 Rulings on this section, the same day:
 
@@ -40,16 +41,16 @@ Standing from Round 0 (2026-11-14): we are not transcribing the C; other code ba
 | --- | --- | --- |
 | 1 | The constants: what each is (1a, this section) and the generator that produces them (1b) | 1 |
 | 2 | Integers and the quaternion algebra: the integers (2a), the ideal layer (2b), the reduction of a Gaussian pair (2c), the intersection and the equivalent ideal (2d) | 2.1 integers: reviewed, built. 2.2 ideals, 2.3 reduction, 2.4 intersection: written 2026-11-28 after their prototypes, not reviewed; the shortest-equivalent step of 2.4.2 is not built. The table at the head of section 2 has each part. |
-| 3 | Cornacchia; the norm equation of the ideal-to-isogeny translation; sampling an ideal of prime norm, with the equivalent prime-norm ideal for key generation. No step that represents an integer by the order's norm form (1.2) | to be written. It opens with a design round, before any code: the failure budget and the modelled cost at all five sets (section 0) |
+| 3 | Cornacchia; the norm equation of the ideal-to-isogeny translation; sampling an ideal of prime norm, with the equivalent prime-norm ideal for key generation. No step that represents an integer by the order's norm form (1.2) | 3: written 2026-12-24 as a functional specification (G8), not reviewed; no code. Parts 3b (number theory), 3c (sampling and equivalent ideals), 3d (the norm equation). The fixed-work design round of 2026-12-01 is 3.12, input to hardening |
 | 4 | Ideal to isogeny: first the engine's forward chain as the signer needs it (1.9), then the starting curve, its basis, the action of its endomorphisms, and the translation | to be written |
 | 5 | Key generation and signing | to be written |
-| last | Constant-time hardening (G4) | to be written |
+| last | Constant-time hardening (G4) of stages 3 to 5 (G8). Its inputs so far: the inventory of 3.9 and the fixed-work design of 3.12 | to be written |
 
 The table of 1.3 names the stage that consumes each constant by these numbers. The plan of 2026-11-21 divides the stages further; section 1 does not use the finer names, and section 2 does (2a to 2d).
 
 ## 0. Constant-time feasibility before algorithm selection
 
-Under G3, the Stage 2c and Stage 3 design reviews must establish the following for the algorithm they intend to implement.
+Under G3, the Stage 2c design review must establish the following for the algorithm it intends to implement. Until 2026-12-24 this sentence also named the Stage 3 design review; by G8 the Stage 3 norm equation and ideal sampling are built functionally first, and these three obligations fall on them at the hardening stage (G4), which starts from the inventory of 3.9.
 
 - Identify which operands, addresses, loop counts, retries and failures depend on a key or a derived ideal. Review each exit from a secret type in the PR introducing it, including its downstream uses and the information conveyed by failure (2.1.3). Test logs may expose counts and intermediate invariants on synthetic fixtures only when the recorded values are safe to disclose.
 - Derive a public bound for each loop and for every intermediate at each of the five sets. For reduction, prove completion under the actual rounding rule and the input bounds enforced by key generation and import (Q4/Q5). For a randomized search, give a separate bound on exhausting the fixed schedule. A fixed instruction count alone says nothing about the probability of returning a result.
@@ -133,9 +134,9 @@ A fixture or key contrast that is a leak in any phase fails G7's timing. The con
 - **A pass at `r` describes a session.** It is the observation that no planned contrast flagged while a constant delay of that size was detected in every process. It is not a bound excluding timing differences of size `r`, and three detections in three processes give little confidence about a fourth.
 - Replaced void processes are a selection. Their number is stated and capped before the run.
 
-### Stage 3 norm equation (O29)
+### Stage 3 norm equation (O29) — decisions for the hardening stage since 2026-12-24 (G8); no longer a gate on Stage 3 code
 
-Stage 3 opens with a design round and no code. The round's section states the failure budget of a complete norm-equation invocation and its composition across key generation and signing, and the modelled cost at all five sets, and it is reviewed before the first line of stage 3 is written (G3, G7). The decisions below are that round's starting point, not its result.
+Until 2026-12-24 this subsection said that Stage 3 opens with a design round and no code, reviewed before the first line of stage 3 is written (G3, G7). G8 replaced that: the functional Stage 3 is specified in 3.1 to 3.11 and is built before hardening. The decisions below stand as follows. The target exponent is in force now (3.6). The other three rows describe the hardened design, are the starting point of 3.12, and bind the functional stage only where 3.6 says so.
 
 | Decision | Design and acceptance evidence |
 | --- | --- |
@@ -527,8 +528,8 @@ The budget below was written on 2026-11-21, before stages 2b to 2d were designed
 | The normalized Gram form, a coordinate and the carried norm in the reduction (2c) | `prism-ideal`, module `reduce` | `W` | 2.3, W1 to W4. Unproved lemmas, argued there; their arithmetic is checked on research (`widths.py`) and the observed maxima measured (`bounds_ng.py`) |
 | The reducer's constructor: a numerator before the division by `T`, and the check of that division (2c) | the same | `2W` | 2.3. The same |
 | The quotient's divisor and digit, and its dividend (2c) | the same | 1 and 2 | 2.3, W5. Checked on research (`check_exp64_words.py`) |
-| Sampling, the norm equation, Cornacchia (stage 3) | none | General | Rows 6, 7 and 9 below. Proven there for the methods assumed; stage 3's design round states its own |
-| The step to an equivalent ideal (2d, stage 3) | none | Not fixed | Row 8 below, written for a four-dimensional basis. 2.4.2's form needs no such product; its widths are stated when it is built |
+| Sampling, the norm equation, Cornacchia (stage 3) | none | General | Rows 6, 7 and 9 below, for the methods assumed there. Stage 3's own bounds are 3.7 (written 2026-12-24, **Derived**, checker owed), which confirm the general width |
+| The step to an equivalent ideal (2d, stage 3) | none | General (3.7, 2026-12-24) | Row 8 below, written for a four-dimensional basis. 2.4.2's form needs no such product; 3.7 states the widths of F8 and F9 |
 | The translation (stage 4) | none | General | Row 10 below |
 | A normal form computed with the fixed modulus (Q1) | none | General | Row 2 below. Nothing on the signing path computes one (2.2.8) |
 
@@ -1465,7 +1466,351 @@ Most of these scripts need a Sage environment (Sage, cypari2, gmpy2, sympy), and
 
 Several of these directories read files from research directories that no section cites: `lagrange-tour-bound` (`certify.py`), `rust-lagrange-ct` (vectors), `fixed-schedule-norm-equation` and `keygen-precompute`. Part D follows each import.
 
-## 3. Norm equation design for review (O29)
+## 3. Stage 3: sampling, equivalent ideals and the norm equation — FUNCTIONAL SPECIFICATION, written 2026-12-24, not reviewed
+
+**Status (2026-12-24).** *Specification, no code:* everything in 3.1 to 3.11. It is the section G3 requires before Stage 3 code, written under the ruling of 2026-12-24 (G8, "Rulings" at the head of this document): Stage 3 is built functionally, correct at all five sets and checked against oracles, and variable-time code is allowed until the hardening stage (G4). *Input to hardening, not a gate on Stage 3 code:* the fixed-work design of 3.12, kept from the design round of 2026-12-01. Nothing in this section has been run. No statement here is **Ran**.
+
+**Labels.** Those of the head of this document. **Read**: read in the pinned reference (`external/PRISM_v2` at `87fad7d`) or in this repository at `27f8c2d`, at the place named. **Derived**: argued here, not machine-checked; the part that brings its checker is named. **Open**: not established, with what would close it. Section 3.11 lists every Open item.
+
+**What "functional" allows, and what it does not (G8).** Allowed until hardening: a loop whose count depends on secret data, a retry, an early exit; arithmetic on secret values in the public integer type after a counted exit of 2.1.3; the reference's search strategy where it is the simplest correct one. Not allowed, now or later: a loop with no public cap, or an exhaustion with no defined error; a panic or an assertion reachable from data; a secret that is not wiped, or that reaches `Debug`, a log or an error's text; randomness from anywhere but the one injected source; unsafe code; a new dependency without a ruling; a silent wrap.
+
+### 3.1 Scope, and the parts
+
+Stage 3 is four groups of functions. Each names the reference function it corresponds to (**Read**, file under `src/quaternion/ref/generic/` unless another is given).
+
+| # | Function | Corresponds to | Part |
+| --- | --- | --- | --- |
+| F1 | A uniform integer below a public bound, from the injected source | `ibz_rand_interval` and its relatives (`intbig.c`) | 3b |
+| F2 | A square root modulo an odd prime | `ibz_sqrt_mod_p` (`intbig.c`) | 3b |
+| F3 | A probable-prime test on a public integer | `ibz_probab_prime` (`intbig.c`, GMP's `mpz_probab_prime_p`) | 3b |
+| F4 | Cornacchia for a prime: `x² + y² = c` | `ibz_cornacchia_prime` (`integers.c`) | 3b |
+| F5 | The extended form: `x² + y² = M` for `M` a product of listed small primes and at most one large prime | `ibz_cornacchia_extended` (`integers.c`) | 3b |
+| F6 | A reduced basis of a lattice of dimension 2 and determinant `n`, and a closest vector in it | `quat_dim2_lattice_short_basis` and the rounding step of `quat_qlapoti` (`qlapoti.c`) | 3b |
+| F7 | A random left ideal of `O0` of a given prime norm | `quat_sampling_random_ideal_O0_given_norm`, prime branch (`normeq.c`) | 3c |
+| F8 | An equivalent ideal of small prime norm, for key generation | `quat_lideal_prime_norm_reduced_equivalent` (`lll/lll_applications.c`) | 3c |
+| F9 | The shortest equivalent ideal (2.4.2) | `quat_lideal_shortest_equivalent` (`qlapoti.c`) | 3c |
+| F10 | The norm equation | `quat_qlapoti` and its helpers (`qlapoti.c`) | 3d |
+
+`gcd`, `xgcd`, `inv_mod`, `sqrt_floor`, `sqrt_exact`, `jacobi`, `mul_mod` and `pow_mod` are already public in `prism-int` (`prism-int/surface.txt`, **Read**) with the conventions of 2.1.4. Stage 3 calls them and adds none of them again.
+
+Not in Stage 3: `quat_represent_integer` (not on our path, 1.2); the action of an endomorphism on a basis, the chain, and anything else of Stage 4; the Montgomery model of a key (R3, ledger O28), which no function of this stage touches and which stays for Stage 4's section.
+
+**The parts that follow, each after the one before is merged.** 3b: F1 to F6, the crate and its error type. 3c: F7, F8, F9. 3d: F10. This is the cut the brief of 2026-12-24 proposed. F6 is placed in 3b because it is arithmetic on public integers with no ideal in it.
+
+### 3.2 Rules common to every function
+
+**Types.** Every function of this stage computes in the public integer `Int<G>` at the general width `G` of 2.1.2 (26, 33, 38, 49, 65 limbs; 3.7 confirms it). A secret reaches the public type in one of two ways, and 3.9 lists every instance of both:
+
+- *through a counted exit* of 2.1.3, when it comes from Stage 2 (a reduced pair, a norm form);
+- *born public*: a value this stage creates from the random source (a root, a generator, a candidate) is secret and never was in the secret type. The count of `scripts/ci/check_secret_exits.py` does not see it. So that the hardening stage starts from a complete list (G8, guardrail 4), 3.9 has a row for each.
+
+Both integer types wipe on drop (2.1.3). An error carries no value, and no function of this stage formats one.
+
+**Errors.** One error type for the crate. Its variants: `Exhausted`, with the name of the cap that was reached (the names are the rows of the table below); `Source`, when the random source refuses; `Int`, an `IntError` from the integer layer, overflow included; `Invariant`, with a static name, when a stated identity fails (an exact division with a remainder, a failed multiply-back). An `Invariant` is unreachable if this section is right and is an error, never a panic, if it is not. Every place the reference asserts has a row in 3.3 to 3.6 saying which of these it is.
+
+**Randomness.** One source, injected by the caller as a trait of this crate with one method, "fill this buffer or refuse". No function reads the clock, the operating system or a global. No dependency is added for it. Each function below states its draws so that a recorded stream replays.
+
+**Caps.** Every loop has a public cap, and reaching it is `Exhausted`.
+
+| Cap | Loop | Value at all five sets | From |
+| --- | --- | ---: | --- |
+| `uniform` | F1: draws until one is below the bound | 128 | Ours. Each draw is accepted with probability above 1/2, so exhaustion has probability below `2⁻¹²⁸` (**Derived**) |
+| `root` | F7: attempts until a root is found | 256 | Ours. Each attempt succeeds with probability above 1/4, so below `(3/4)²⁵⁶ < 2⁻¹⁰⁶` (**Derived**, 3.4) |
+| `box` | F8: candidates drawn from the box | `129⁴ = 276,922,881` | The reference's count, `(2·64 + 1)⁴` (**Read**), where it ends in `assert(found)`. Provisional: 3c measures the candidates used and proposes a smaller value |
+| `passes` | F10: one pass is one generator drawn or one multiplier tried | 400,000 | The reference's `20·20,000` (**Read**; item 26, R2). Unlike the reference's, it counts every generator draw and every skipped multiplier, which the reference's inner loops do not count |
+| `euclid` | F4, F6: division steps | `2·64·G` | The integer layer's own rule for Euclid's algorithm (2.1.6) |
+| `nonresidue` | F2: candidates for a non-residue, from 2 up | 64 | Ours. The reference's search has no cap (**Read**). The least non-residue of a prime is far below 64 for every prime of these sizes that has been examined, and no proof at these sizes is claimed (**Open**, O-3.5) |
+| `valuation` | F5: divisions by one listed prime | `64·G` | A value of `64·G` bits has no larger valuation |
+
+R2's four bounds: 20,000 and 17 are used as they stand (3.6); 64 is the box of F8 (3.5); the 32 primality rounds have no native counterpart if F3 is the deterministic test (3.3). All stay provisional at `p324` and `p664` until 3c and 3d report (3.10).
+
+### 3.3 Number theory on public integers (part 3b)
+
+**F1. A uniform integer in `[0, m)`.** Input: `m ≥ 1`, public. Draw `⌈b(m − 1)/8⌉` bytes, little endian, clear the bits above `b(m − 1)`, and accept if the value is below `m`. For `m = 1` nothing is drawn. Postcondition: the value is in `[0, m)`; over a uniform source it is exactly uniform (**Derived**: rejection from a uniform superset). A signed interval `[−c, c]` is `[0, 2c + 1)` less `c`. *Difference from the reference:* `ibz_rand_interval` masks limbs and its byte order follows the machine word; `ibz_rand_interval_bits(m)` returns a value of `[−2^m, 2^m]` **less `m`**, so its interval is `[−2^m − m, 2^m − m]` (**Read**, `intbig.c`, the `mpz_sub_ui` after the draw). Ours is the symmetric interval. No byte replay of a reference stream is claimed for any function that draws (3.8).
+
+**F2. A square root modulo an odd prime `ℓ`.** Input: `a` and `ℓ`, public type. Output: `Some(r)` with `r² ≡ a` and `r` in `[0, ℓ)`, or `None` when `a` is a non-residue. For `a ≡ 0` the output is `Some(0)`. Method, by the residue of `ℓ`: 3 modulo 4, `a^((ℓ+1)/4)`; 5 modulo 8, the two-case form of 2.1.4; 1 modulo 8, Tonelli–Shanks with the least non-residue from 2, capped (`nonresidue`). The Jacobi symbol decides `None` before any power is taken. The result is multiplied back and compared: a mismatch is `Invariant`, which is what a composite `ℓ` produces. Which of the two roots is returned is the reference's (2.1.4, "not in this crate"), so that exported values compare. *Differences:* the reference reports **no root** for `a ≡ 0` (**Read**: it writes 0 and then fails the Legendre test), and its sampler draws again; ours returns the root 0 and each caller says what it does with it. The reference asserts primality in debug builds only; ours never assumes it.
+
+**F3. A probable-prime test.** *Proposal:* the Baillie–PSW test of `prism-prime`, the verifier's, at the width that crate already has for the challenge degree. It is deterministic, takes no randomness and has no rounds parameter, so item 20 (32 rounds) has no native counterpart. Every integer Stage 3 tests is below `2^(2e−5)`: a candidate secret norm is below `2^B` and a cofactor of the norm equation is below `2^(e+2)` (3.7). This would close ledger O34 with "one test". **Open (O-3.1):** whether `prism-prime`'s interface can take these operands without a second implementation; 3b answers it in its first commit, and if it cannot, 3b's pull request amends this paragraph before code. *The reference* calls GMP's `mpz_probab_prime_p` with 32 repetitions (**Read**), which is itself a Baillie–PSW test followed by Miller–Rabin rounds on bases it derives without the caller's stream. So neither test draws from the injected source, and a difference in verdicts needs a Baillie–PSW pseudoprime, of which none is known.
+
+**F4. Cornacchia for a prime.** Input: a prime `c`. Output: `Some((x, y))` with `x² + y² = c`, `x ≥ y ≥ 0`, or `None`. `c = 2` gives `(1, 1)`. `c ≡ 3` modulo 4 gives `None`. Otherwise take `r = √(−1)` modulo `c` by F2 and run Euclid's algorithm on `(c, r)` until the remainder squared is below `c`; that remainder is `x`, and `y = √(c − x²)` must be exact (`sqrt_exact`), else `None`. The postcondition `x² + y² = c` is checked before returning. *Differences:* the reference solves `x² + n·y² = c` for a general `n`; our order has `i² = −1` and its only caller has `n = 1` (**Read**: item 17 of 1.3, the list is of primes modulo which `−1` is a square), so ours is specialized and says so. The reference's loop divides by a zero remainder when `c ≤ 0` (**Read**: `scripts/c/cornacchia-positive.patch` exists for this); ours refuses `c ≤ 1` as `None` before the loop, and the loop is counted (`euclid`). A composite `c` that passed F3 gives `None` or fails the final check, never a wrong pair.
+
+**F5. The extended form.** Input: `M ≥ 1` and the public list of item 17 (2 and the first 100 primes that are 1 modulo 4; its length is item 23). Output: `Some((x, y))` with `x² + y² = M`, or `None`. Divide `M` by each listed prime as often as it divides (`valuation`). The cofactor must be 1 or pass F3 and F4. Then multiply, in `Z[i]`, the cofactor's `x + y·i` by `(1 + i)^a` and by `(x_ℓ + y_ℓ·i)^v` for each listed prime `ℓ` of valuation `v`, with `(x_ℓ, y_ℓ)` from F4. The postcondition is checked. Signs and order of the result are whatever the products give; the caller (3.6) fixes parity. *Differences:* the reference first rejects any `M` sharing a factor with a precomputed product of "bad" primes; ours has no such list, and such an `M` ends as `None` at the cofactor (**Derived**: after the listed primes are removed, a cofactor with a prime factor that is 3 modulo 4 is composite or is that prime, and F3 or F4 refuses it). The reference raises to a power with a fixed loop of 64 squarings; ours uses the valuation's own length. Like the reference, it always multiplies by the same one of the two conjugate factors, so it finds one representation of `M` and not all of them; that choice is part of ledger O4.
+
+**F6. Dimension 2.** (a) *Reduction.* Input: `n ≥ 1` and `x` in `[0, n)`. The lattice is `Λ = {(A, B) : A + x·B ≡ 0 modulo n}`, of determinant `n`, with the basis `(n, 0)`, `(−x, 1)`. Output: a basis `(b₁, b₂)` of `Λ` with `|b₁| ≤ |b₂|` and `2·|⟨b₁, b₂⟩| ≤ |b₁|²` (Lagrange-reduced, Euclidean norm), by the exact step with nearest-integer quotients (`div_round`, 2.1.4), counted (`euclid`). The postconditions are checked: both vectors satisfy the congruence, the determinant is `±n`, and the two inequalities hold. (b) *Closest vector.* Input: the reduced basis and a target `(τ, 0)`. Output: the lattice vector `c₁·b₁ + c₂·b₂` with `(c₁, c₂)` the rounded coordinates of the target in that basis (Babai's rounding), by exact rational arithmetic on integers. Postcondition: the vector is in `Λ`, and the difference from the target has both basis coordinates at most 1/2 in magnitude. It is a close vector, not proved the closest, and nothing needs it to be. *Differences:* none of substance; the reference's reduction loop is uncapped and its second vector is "the shorter of two candidates" without the reduced inequality being checked (**Read**).
+
+**Oracles for part 3b** are in 3.8.
+
+### 3.4 A random left ideal of a given prime norm (F7, part 3c)
+
+**What it returns.** For a prime `ℓ` that is 3 modulo 4, with `ℓ ≠ p`: a *root* `r = (r₀, r₁)` with `r₀, r₁` in `[0, ℓ)` and `r₀² + r₁² + p ≡ 0` modulo `ℓ`. It names the left ideal `I_r` of `O0` of norm `ℓ` whose numerators `(z₁, z₂)` satisfy `z₁ ≡ z₂·(r₀ + r₁·i)` modulo `ℓ` (2.4.1). The root is secret and is born public (3.9). Both moduli on our path are 3 modulo 4 at every set: the first norm `D` of key generation, and the challenge degree `q`, which is 7 modulo 8 (2.1.4, **Derived** there). A modulus that is not 3 modulo 4 is refused as an `Int` error of kind `Modulus`.
+
+**The two consumers, and the form each takes.**
+
+- *Signing* passes `(r₀, r₁)` as it is to `GuardedIdeal::intersection`, whose root is a Gaussian residue modulo `q` and which checks the congruence itself (2.4.1).
+- *Key generation* needs the generic normal form of 2.2.2, whose root is the pair `(x, y)` in `[0, 2ℓ)²` with `x` even and `y` odd. It is the lift of `r`: `x = r₀` if `r₀` is even and `r₀ + ℓ` otherwise; `y = r₁` if `r₁` is odd and `r₁ + ℓ` otherwise. Then `x² + y² + p ≡ 0` modulo `4ℓ` (**Derived**: modulo `ℓ` it is the congruence on `r`; modulo 4 it is `0 + 1 + 3`, since `p ≡ 3` modulo 4). The lift is a bijection between the two root sets, and the element `(x + y·i + j)/2` of 2.2.2 has `z₂ = 1` and `z₁ ≡ r`, so both forms name the same ideal.
+
+**The algorithm.** One attempt:
+
+1. Draw `y` as in F1's single draw: `⌈b(ℓ − 1)/8⌉` bytes, masked. Draw one more byte and take its low bit `σ`. Both draws are made in every attempt, whatever follows.
+2. If `y ≥ ℓ`, the attempt fails.
+3. Let `a = −p − y²` modulo `ℓ`. If `a = 0`: succeed with `(0, y)` when `σ = 0`, and fail when `σ = 1`.
+4. Otherwise take `x₀ = √a` by F2. If there is none, the attempt fails. Succeed with `(x₀, y)` when `σ = 0` and `(ℓ − x₀, y)` when `σ = 1`.
+
+Attempts repeat up to the cap `root`. The draws of a call are `k·(⌈b(ℓ − 1)/8⌉ + 1)` bytes for `k` attempts, in that order. The postcondition, the congruence, is checked before returning.
+
+**Distribution (item 7 of the brief). The sampled ideal is exactly uniform over the `ℓ + 1` left ideals of norm `ℓ` (Derived).** Three steps:
+
+1. *Each root is equally likely.* Conditional on `y < ℓ`, `y` is uniform on `[0, ℓ)` and `σ` is an independent fair bit. A root `(x, y)` with `x ≠ 0` is produced by exactly one pair `(y, σ)`. A root `(0, y)` is produced by `(y, 0)` and not by `(y, 1)`: that is why step 3 fails on `σ = 1`, where it could have ignored the bit. So every root has probability `1/(2ℓ)` in an attempt that passed step 2, and the output, conditional on success, is uniform on the roots.
+2. *There are `ℓ + 1` roots.* For `ℓ ≡ 3` modulo 4, `Z[i]/ℓ` is the field of `ℓ²` elements and `r ↦ r·r̄` is its norm to the field of `ℓ` elements, which is onto with a kernel of `ℓ + 1` elements. `−p` is not zero modulo `ℓ`.
+3. *Roots and ideals correspond one to one.* Different roots give different normal forms, so different ideals. There are `ℓ + 1` left ideals of norm `ℓ` and all are of this shape when `ℓ ≡ 3` modulo 4 (2.2.2, "How many ideals are generic", **Unproved** there, with an exhaustive count at three toy primes).
+
+The distance from uniform is therefore zero when the source is uniform, and no closer approximation is needed by the security argument or by the response sampler the rerandomizable-keys note asks for (`docs/DESIGN_NOTE_ROUND0.md`, its new Stage 3 requirement). What the claim rests on that is not checked on `dev`: step 3's count of 2.2.2. *Test that closes it at toy size:* at toy primes `p` and each prime `ℓ ≡ 3` modulo 4 below a stated bound, run step 3 and 4 of the algorithm on **every** pair `(y, σ)`, and require that each of the `ℓ + 1` ideals of norm `ℓ`, enumerated independently as sublattices closed under `O0`, is produced exactly once and that the other `ℓ − 1` pairs fail. That is an enumeration, not a statistical test.
+
+**Success per attempt, and the cap (Derived).** Step 2 passes with probability `ℓ/2^b(ℓ−1)`, above 1/2. Given that, `ℓ + 1` of the `2ℓ` pairs succeed. So an attempt succeeds with probability above 1/4, and 256 attempts all fail with probability below `(3/4)²⁵⁶ < 2⁻¹⁰⁶`. Failure depends on the random stream and on public values only (`ℓ`, `p`): it shows nothing of a key.
+
+**Where we differ from the reference, and why.** The reference draws a trace-zero element with three coordinates in `[0, ℓ)`, takes a square root to complete it to an element of norm divisible by `ℓ`, multiplies it on the right by a second random element of norm prime to `ℓ`, and builds the ideal's lattice from the product (**Read**, `normeq.c`). Its two loops are uncapped. Ours samples the root directly, because Stage 2 takes an ideal as a norm and a root and has no constructor from a generator (2.2.8), and because the root form makes the distribution a three-line argument. The reference's distribution is also uniform (**Derived**: right multiplication by a uniform invertible element of `O0/ℓ` acts transitively on the `ℓ + 1` ideals), so the two samplers have the same output distribution and different streams. The exporter's 64 sampling draws per translation attempt (`scripts/c/export_s5_vectors.c`, **Read**) wrap a call that cannot fail there; our cap is the one above.
+
+### 3.5 Equivalent ideals (F8 and F9, part 3c)
+
+#### 3.5.1 What Stage 2's reducer supplies, site by site
+
+The reference reduces a four-dimensional basis at three sites on our path (**Read**): the ideal of norm `D` in key generation (`quat_lideal_prime_norm_reduced_equivalent`); the input of the norm equation (`quat_lideal_shortest_equivalent`); and the shortest equivalent ideal itself, a second time, before generators are drawn on it (`qlapoti.c`, the call after `quat_lideal_shortest_equivalent`). Stage 2's reducer returns a Gaussian pair `(U, V)` in the terminal state of 2.3, with the form `F` of 2.4.3 on the columns `U, JU, V, JV`.
+
+**Lemma (Derived). The four columns `U, JU, V, JV` of a terminal pair attain the four successive minima of the ideal's lattice under `N4`.** `N4(JX) = N4(X)`. Write a lattice vector as `a·U + b·V` with Gaussian integers `a`, `b`, and `μ = (h₀ + h₁·i)/A`, so that `N4(a·U + b·V) = |a + b·μ|²·A + |b|²·(C − |μ|²·A)`. In the terminal state both components of `μ` are in `[−1/2, 1/2)`, so `|μ|² ≤ 1/2` and `C − |μ|²·A ≥ C/2`. If `b = 0` the vector is a multiple of `U` and has norm at least `A`. If `|b|² = 1`, the vector is a unit times `V + a'·U`, and `|a' + μ| ≥ |μ|` for every Gaussian integer `a'`, so its norm is at least `C`. If `|b|² ≥ 2` its norm is at least `2·C/2 = C`. So no vector outside `Z[i]·U` is shorter than `V`. ∎ The checker is owed by 3c: an exhaustive comparison with enumerated minima at toy primes, beside `test_exhaustive_minima` of `scripts/stage2c_oracle.py`.
+
+So the pair is at least as good a basis as an LLL-reduced one for both uses below. It is **not the reference's basis**: coefficients drawn on it name different elements than the same coefficients on the reference's. That removes byte replay for F8 and F10 (3.8) and it means R2's box of 64 and 17 generator bits were calibrated on another basis; 3c and 3d measure them on ours (3.10).
+
+| Site | What is needed | Does Stage 2 supply it? |
+| --- | --- | --- |
+| Signing: the intersection `I_s ∩ I_q` | A terminal pair and its form | Yes: `Basis::from_intersection` in the guarded class, then `reduce` (2.3, 2.4.1). Built |
+| Key generation: the ideal of norm `D` | A terminal pair and its form | **Derived, to be confirmed by a test in 3c (O-3.2).** The generic class of `Basis::from_intersection` takes the generic pair `(2T, 0, 0, 0)`, `(x, y, 1, 0)` of an odd norm strictly below its public limit. `D` has 513, 769, 769, 1,025 and 1,537 bits against the carried-norm bound of 2.2.4, 649, 838, 971, 1,280 and 1,690, so `D` is inside the generic class's norm range at every set, and its schedule (280 to 719 steps) is at least the "key generation, norm D" row of the step table (208 to 638). The code has no class of its own for that row, and needs none for correctness. If the limit or a starting bound refuses `D` at a set, 3c adds a class to the Stage 2 reducer, constant-time and under Stage 2's gates, and amends this row |
+| The shortest equivalent ideal, reduced again | A reduced basis of `J` on which to draw generators | **No second reduction is needed (Derived, 3.5.3).** This matters because the reducer accepts odd norms only (`reduce.rs`, the norm predicate, **Read**) and `J`'s norm is even about two times in five (2.4.2, **Measured** there) |
+| The secret ideal after F8 | A terminal pair of the ideal of norm `N'`, for admission | Yes: `Basis::secret_candidate`, which reduces the generic pair for the "secret ideal" row's count and returns the pair only with the admitted ideal (2.2.3) |
+
+#### 3.5.2 The equivalent ideal of small prime norm (F8)
+
+**Contract.** Input: the terminal pair `(U, V)` and form of a left ideal `I` of odd prime norm `T` (in key generation `T = D`), declassified through a counted exit (3.9, X1); the random source. Output: an admitted ideal (`GuardedIdeal`) of norm `N'` with its terminal pair, and the element `β` that links them. Postconditions, each checkable with no oracle:
+
+- P-a. `β = (a·U + b·V)/2` for Gaussian integers `a`, `b` with all four integer components in `[−64, 64]`, so `β` is in `I`.
+- P-b. `nrd(β) = T·N'`, and `N'` passes F3.
+- P-c. The output passed `GuardedIdeal::admit`: it is a left ideal of `O0` of norm `N'`, `N'` is odd and below `2^B`, and its pair is inside the guard (2.2.3).
+- P-d. The output is `I·β̄/T`: its root is the one the identities of 2.4.2 give for the pair `(a·U + b·V, W)`, below. A test recomputes the normal form of `I·β̄/T` in unbounded integers and compares.
+
+**The algorithm.** One candidate:
+
+1. Draw four coefficients in `[−64, 64]` by F1, in the order `(Re a, Im a, Re b, Im b)`: they are the coordinates on the columns `U, JU, V, JV`.
+2. `N' = cᵀ·F·c`, the form of 2.4.3 evaluated on them, which is `nrd(β)/T`. Refuse the candidate if `N'` is even, if `N' ≥ 2^B` (Q4), or if `N'` fails F3.
+3. Refuse it if `gcd(a, b)` in `Z[i]` is not a unit. Otherwise complete `(a, b)` to a matrix of determinant 1: Gaussian integers `(c, d)` with `a·d − b·c = 1`, by Euclid's algorithm in `Z[i]` on operands of at most 8 bits. Let `Û = a·U + b·V` and `W = c·U + d·V`. `(Û, W)` is a Gaussian pair of `I`.
+4. Apply the statement of 2.4.2 to `(Û, W)`: `A' = N4(Û)/(2T) = 2N'`, `g = (D(W, Û) + D(W, JÛ)·i)/(2T)`, `ε = det(Û, W)/(2T)`, each division exact and checked (`Invariant` otherwise), `ε` a unit. The root is `conj(ε)·g` reduced into `[0, 2N')²`. (**Derived**: the proof of 2.4.2 uses that `(U, V)` is a pair of the ideal and nothing about its being reduced; it is restated for a general pair when 3c brings checker D19 to `dev`.)
+5. Offer the norm `N'` and that root to `Basis::secret_candidate`. A refusal there refuses the candidate.
+
+Candidates repeat up to the cap `box`. Draws: four calls of F1 with bound 129 for each candidate, so four bytes when none is rejected.
+
+*Step 3's refusal loses nothing* (**Derived**): if `g₀ = gcd(a, b)` is not a unit then `β = g₀·β₀` and `N' = |g₀|²·nrd(β₀)/T` with `|g₀|² ≥ 2`, which is prime only if `nrd(β₀) = T`, that is only if `I` is principal.
+
+**Where we differ from the reference, and why.** The reference draws the same box on its LLL basis, tests primality, and multiplies the ideal's lattice by `β̄/T` to a new lattice basis (**Read**). Ours works on Stage 2's pair and produces a norm and a root, because that is the form admission takes; it adds the tests of Q4 and of admission, which the reference does not have (2.1.2, "what it does to replay"); and its exhaustion is an error where the reference asserts. The reference's comment says the search "should always be called on an ideal of norm `2^x·N`"; ours is called on a prime norm only, and says so in its contract.
+
+**What is not settled here.** The distribution of the key over ideal classes is that of the sampler of 3.4 followed by the class map, and is uniform on ideals of norm `D`; which representative of the class F8 returns, and what admission's refusals do to the distribution of keys, is ledger O45 and is measured in 3c (3.10), not argued here.
+
+#### 3.5.3 The shortest equivalent ideal (F9)
+
+The contract is 2.4.2, unchanged: from a terminal pair `(U, V)` of an ideal `I` of norm `T`, the ideal `J = I·conj(s)/T` with `s = U/2`, of norm `n = N4(U)/(4T)`, with the pair `(2n, 0, 0, 0)` and `(g, ε)` and no normal form. F9 builds it, with every exact division checked (`Invariant`), and brings its research checkers to `dev` (D19 of 2.5). Its input is declassified through a counted exit (3.9, X2).
+
+**Lemma (Derived). The pair `(2n, 0, 0, 0)`, `(g, ε)` is terminal.** Right multiplication by `conj(s)/T` multiplies every reduced norm by the constant `nrd(s)/T²` and commutes with left multiplication by a Gaussian integer. So it carries the Hermitian form of `(U, V)` to a positive multiple of itself, and the terminal inequalities, which are homogeneous, hold for the image pair exactly when they hold for `(U, V)`. ∎ The checker is owed by 3c: the terminal test of 2.3 evaluated on the image pair in the D19 fixtures.
+
+So the columns `(2n, 0, 0, 0)`, `(0, 2n, 0, 0)`, `(g, ε)`, `J·(g, ε)` attain the successive minima of `J` (the lemma of 3.5.1), and F10 draws its generators on them. `n ≤ ⌊√(p/2)⌋` (**Derived**: in the terminal state `A² ≤ A·C = 4pT² + |h|² ≤ 4pT² + A²/2`, so `A ≤ 2·√(2p)·T` and `n = A/(4T)`). `n` is the least norm in the ideal's class, so it does not depend on the basis: it is the one value of F9 that compares with the reference's `small` at the three reference sets (3.8). `n` can be even, and every consumer below accepts that.
+
+### 3.6 The norm equation (F10, part 3d)
+
+**Contract.** Input: the terminal pair of a left ideal `I` of norm `T` (X2 of 3.9); the exponent `t`, a public argument with `t ≥ 4`; the random source. Output: integers `d₁`, `d₂`, a bit `b`, and elements `β₁`, `β₂`, `θ` as numerators. Postconditions, each an integer identity a test checks with no oracle:
+
+- E1. `β₁` and `β₂` are in `I` (the membership test of 2.2.3 on the pair).
+- E2. `nrd(β₁) = T·d₁` and `nrd(β₂) = T·d₂`, with `d₁, d₂ ≥ 1`.
+- E3. `d₁ + d₂ = 2^(t − b)`.
+- E4. `d₁` is odd. With E3, `d₂` is odd and `gcd(d₁, d₂) = 1`.
+- E5. `θ = β₂·conj(β₁)/T`, the division exact; `θ` is in `O0` and `nrd(θ) = d₁·d₂`.
+- E6. `θ` is not in `Z + Z·i + Z·j + Z·k`: one of its coordinates is a half-integer.
+
+From E1 and E2, `I₁ = I·conj(β₁)/T` and `I₂ = I·conj(β₂)/T` are left ideals equivalent to `I`, of norms `d₁` and `d₂` (**Derived**: the standard fact used at 2.4.2). `θ` is in `I₁` and `conj(θ)` is in `I₂`.
+
+**The relation Stage 4 will use (Derived; Stage 4's section confirms or replaces it, O-3.6).** Let `φ₁`, `φ₂` be the isogenies from `E0` of kernels `E0[I₁]`, `E0[I₂]`. Since `θ` is in `I₁`, `conj(θ)` is in `I₂`, and the degrees are coprime, `θ = φ̂₂∘ι∘φ₁` for an isomorphism `ι` of the codomains. So `{(d₁·P, θ(P)) : P in E0[2^(t−b)]}` is the kernel of an isogeny from `E0 × E0` of degree `2^(t−b)` in each factor, by Kani's lemma, with `φ₁` as a component. The reference evaluates `conj(θ)/d₁` modulo `2^e` on the starting basis (**Read**, `dim2id2iso.c`), which is why `d₁` must be odd. E6 says the first step of that chain is not the trivial one: on `E0[2]` an element of `O0` acts as an automorphism of `E0` exactly when it is 1 or `i` modulo `2·O0`, the elements of odd norm in `Z + Z·i + Z·j + Z·k` are exactly those two classes, and a kernel whose 2-torsion is the graph of an automorphism has a product of curves as its first quotient, which a chain of gluing steps cannot take.
+
+**The exponent.** The decision recorded under O29 stands: the native signer uses `t = e`, and the reference's `t = e − 2` is kept for test-only comparison. In this stage `t` is an argument. 3d exercises `t = e` and `t = e − 2` at all five sets, and small `t` at toy primes.
+
+**The algorithm, in our words.** Let `J`, `n`, `s` be as in 3.5.3. Work in `J`; at the end `β_k = γ_k·s/n`, an exact division, and `β₂·conj(β₁)/T = γ₂·conj(γ₁)/n`.
+
+*The equation.* For an element `α` of `J` with numerators `(w₀, w₁, w₂, w₃)` and integers `a₁, b₁, a₂, b₂`, put `γ_k = α + n·(a_k + b_k·i)`. Both are in `J`. Expanding the norm,
+
+    nrd(γ_k)/n = nrd(α)/n + w₀·a_k + w₁·b_k + n·(a_k² + b_k²).
+
+With `A = a₁ + a₂`, `B = b₁ + b₂`, `u = a₁ − a₂`, `v = b₁ − b₂` and `m = 2^t − 2·nrd(α)/n`, the requirement `nrd(γ₁)/n + nrd(γ₂)/n = 2^t` becomes two conditions:
+
+    w₀·A + w₁·B ≡ m  (modulo n),        u² + v² = M,   M = 2·(m − w₀·A − w₁·B)/n − A² − B²,
+
+with `u ≡ A` and `v ≡ B` modulo 2. So: choose `(A, B)` small in a coset of a lattice of dimension 2, and write `M` as a sum of two squares.
+
+*One pass.* The state is a generator `α₀`, with numerators `(x₀, x₁, x₂, x₃)`, and a multiplier `λ ≥ 1`. `α = λ·α₀`, so `w = λ·x`. When `n = 1` every congruence below is empty: `x = τ = 0` and `Λ = Z²`.
+
+1. **A generator.** Draw Gaussian integers `a`, `b` with all four components uniform in `[−2¹⁷, 2¹⁷]` by F1 (bound `2¹⁸ + 1`), in the order `(Re a, Im a, Re b, Im b)`; `α₀` has numerators `a·(2n, 0, 0, 0) + b·(g, ε)`, and `λ` is set to 1. Refuse it, and count the pass, unless `gcd(x₀, n) = 1`.
+2. **The target.** `m = 2^t − 2·λ²·nrd(α₀)/n`, the division exact. If `m ≤ 0` the generator is dropped: `m` only falls as `λ` grows.
+3. **The lattice.** `Λ = {(A, B) : A + x·B ≡ 0 modulo n}` with `x = x₁·x₀⁻¹` modulo `n`. It does not depend on `λ`, so it is reduced once for a generator (F6a).
+4. **The coset.** `τ = m·(λ·x₀)⁻¹` modulo `n`. `(A, B) = (τ, 0) − w`, with `w` the lattice vector F6b returns for the target `(τ, 0)`.
+5. **The sum of two squares.** Compute `M` from the equation above, with `w = λ·x`, the division by `n` exact. Refuse the pass unless `M > 0` and `M` has the residue modulo 4 that the parities of `A` and `B` require: 0 when both are even, 2 when both are odd, 1 otherwise. Solve `u² + v² = M` by F5; `None` refuses the pass. Exchange `u` and `v` if needed so that `u ≡ A`.
+6. **The candidate.** `a₁ = (A + u)/2`, `a₂ = (A − u)/2`, `b₁ = (B + v)/2`, `b₂ = (B − v)/2`, each exact; `γ₁`, `γ₂` as above; `d_k = nrd(γ_k)/n`; `θ = γ₂·conj(γ₁)/n`.
+7. **The condition on `θ`.** If `d₁` is even, drop the generator. If `θ` has a half-integer coordinate, accept with `b = 0`. Otherwise `θ` is 1 or `i` modulo `2·O0`; in the second case replace `γ₂` by `i·γ₂`. Then put `γ₁' = (γ₁ − γ₂)/2`, `γ₂' = (γ₁ + γ₂)/2`, both in `J` (below), with `d₁' + d₂' = 2^(t−1)`. If `d₁'` is odd accept `(γ₁', γ₂')` with `b = 1`; otherwise drop the generator.
+8. **The next pass.** A generator is kept for the next multiplier only if `gcd(x₀, x₁) = 1` and the longer vector of the reduced basis of step 3 has squared length below `⌊√p⌋`; then `λ` becomes the next integer with `gcd(λ, n) = 1`, each skipped value counting as a pass. After 20,000 passes on one generator, or when it is dropped or not kept, a new generator is drawn. The call ends with `Exhausted` at the cap `passes`.
+
+Before returning, E1 to E6 are evaluated on the output, and a failure is `Invariant`.
+
+**Step 7, derived (Derived; an enumeration of its residue classes was run for this section and is not committed; 3d commits it as a test).** Suppose `d₁` is odd and `θ = c₀ + c₁·i + c₂·j + c₃·k` has integer coordinates. Then `nrd(θ) = d₁·(2^t − d₁) ≡ 7` modulo 8, and `θ` is 1 or `i` modulo `2·O0`, the only classes of odd norm among the four classes of `Z + Z·i + Z·j + Z·k` modulo `2·O0`. Take the case 1 (the other reduces to it: `i·θ ≡ 1`). From `θ ≡ 1` and `d₁` odd, `d₁·(γ₂ − γ₁)` is in `2·O0·γ₁`, which is inside `2J`, so `γ₂ − γ₁` is in `2J` and both halves are in `J`. The parallelogram identity gives `d₁' + d₂' = 2^(t−1)`, and `d₁' = 2^(t−2) − c₀/2`. The congruence modulo 8 forces `c₀` even, so `d₁'` is an integer, and it is odd exactly when `c₀ ≡ 2` modulo 4. The new `θ' = (d₁ − d₂)/4 + (θ − conj θ)/4` has a half-integer real part, so E6 holds for it without a further test.
+
+**Where we differ from the reference, and why.**
+
+| Reference (**Read**, `qlapoti.c`) | Ours | Why |
+| --- | --- | --- |
+| Reduces the shortest equivalent ideal a second time | Draws on the image pair | 3.5.3: it is already terminal, and the reducer takes no even norm |
+| `quat_lideal_generator_small_coprime` loops without a cap, and also requires `gcd(nrd(α₀), n²) = n` | Each draw is a pass; only `gcd(x₀, n) = 1` is required | No postcondition depends on the second condition (**Derived**: `γ_k` is in `J` for every `α` in `J`). What it does to the success rate is **Open** (O-3.3) |
+| Coefficients in `[−2¹⁷ − 17, 2¹⁷ − 17]` | `[−2¹⁷, 2¹⁷]` | The shift is an artefact of `ibz_rand_interval_bits` (3.3, F1) |
+| `m < 0`: "should never happen", continue with the same generator; `m = 0` fails an assertion | `m ≤ 0` drops the generator | An error-free outcome for both, and no wasted passes. `m ≤ 0` happens when `n` is small: `2·nrd(α₀)/n` can reach about `2³⁴·p/n` (3.7) |
+| The inverse of `x₀` modulo `n` is used unchecked | `inv_mod` returns none only if step 1's test is wrong: `Invariant` | No unchecked inverse |
+| The loop that advances `λ` past values sharing a factor with `n` is uncapped | Each skipped value is a pass | Every loop has a cap |
+| `M` is refused when it is 0 modulo 8, before Cornacchia | Not refused for that | No postcondition depends on it; such an `M` has `u`, `v` both even. Whether it is a useful early exit is **Open** (O-3.3) |
+| `M ≤ 0` is a debug print; Cornacchia is called on it | `M ≤ 0` refuses the pass | F5 takes `M ≥ 1` |
+| Step 7 by a table of residues modulo 4 (`get_endtype`, `quat_elem_is_odd_norm`) | Step 7 by the conditions the table encodes | One statement at every set, and checkable. On integral `θ` of norm 7 modulo 8 the two agree on every residue class but one: `(c₀, c₁, c₂, c₃) ≡ (2, 2, 0, 3)` modulo 4, which the reference's own comment lists as transformable and its code refuses (the branch tests `(2, 2, 2, 3)`, a class no such `θ` can have). Ours accepts it. On non-integral `θ`, `quat_elem_is_odd_norm` is the oddness of `nrd(θ)` (**Derived**), which is our test on `d₁` |
+| Assertions on membership, exact divisions and the sum of the norms, in debug builds | E1 to E6 on every output, in every build | The contract is checked where the reference trusts |
+| Returns `μ₁`, `μ₂` in the small ideal, and the caller rebuilds `β₁`, `β₂`, `d₁`, `d₂` | Returns `β₁`, `β₂`, `d₁`, `d₂`, `θ`, `b` | The contract is stated on the input ideal and does not expose `J` |
+
+**Failure.** The first failure row of 3.12, an input outside the "small-norm envelope", is concrete here: when `n` is below about `2³⁴·p/2^t` (near `2³⁴·f` at `t = e`) a generator can have `m ≤ 0` at its first multiplier, and the multipliers left to a generator shrink as `n` does. 3d measures how often (3.10). In key generation the caller draws another candidate; in signing an exhausted norm equation fails the signature, and what that failure shows of the key is a row of 3.9.
+
+### 3.7 Widths
+
+Notation of 2.1.2: `L = b(p)`; `2W' + 1 = b(D)` with `W'` the set's `WIDTH_BITS`; `B = ⌈L/2⌉ + 32`. All of Stage 3 works at the general width `G` of 2.1.2. Its interface with Stage 2's narrower widths is a change of limb count on values that fit, checked. Every bound below is **Derived**; the checker is owed by the part that builds the function, as an extension of `scripts/ideal_widths.py` (D16) that recomputes the table from the parameter files in CI. Overflow at any intermediate is the integer layer's error, never a wrap.
+
+| Quantity, bits | Bound | `p248` | `p324` | `p376` | `p500` | `p664` |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `L` | | 251 | 326 | 383 | 505 | 669 |
+| F7: the modulus `D` | `2W' + 1` | 513 | 769 | 769 | 1,025 | 1,537 |
+| F7: the modulus `q` | `2e − 5` | 491 | 643 | 747 | 995 | 1,323 |
+| F2, F7: a product of two residues, the largest value of the stage | `2·(2W' + 1)` | 1,026 | 1,538 | 1,538 | 2,050 | 3,074 |
+| F8: a numerator before the division by `2T` (a Hermitian product of `Û` and `W`) | `L + (2W' + 1) + 17` | 781 | 1,112 | 1,169 | 1,547 | 2,223 |
+| F8: a candidate norm before the test of Q4 | `L + 14` | 265 | 340 | 397 | 519 | 683 |
+| F8: an accepted norm | `B` | 158 | 195 | 224 | 285 | 367 |
+| F9: `n`, at most `⌊√(p/2)⌋` | `b(⌊√(p/2)⌋)` | 125 | 163 | 191 | 252 | 334 |
+| F10: a numerator of `λ·α₀` | `b(n) + 35` | 160 | 198 | 226 | 287 | 369 |
+| F10: `4·nrd(λ·α₀)` | `max(2·b(n) + 70, L + 65) + 1` | 321 | 397 | 453 | 575 | 739 |
+| F10: `2^t`, `m`, `d₁`, `d₂`, at `t = e` | `e + 1` | 249 | 325 | 377 | 501 | 665 |
+| F10: `M` | `e + 2` | 250 | 326 | 378 | 502 | 666 |
+| F6: a product in the closest-vector step | `2·b(n)` | 250 | 326 | 382 | 504 | 668 |
+| F4, F5: a product of two residues modulo a cofactor of `M` | `2·(e + 2)` | 500 | 652 | 756 | 1,004 | 1,332 |
+| F10: `nrd(γ_k) = n·d_k`, and a term of `γ₂·conj(γ₁)` | `e + b(n) + 2` | 375 | 489 | 569 | 754 | 1,000 |
+| The general width, `64·G` | | 1,664 | 2,112 | 2,432 | 3,136 | 4,160 |
+| Margin of the largest value | | 638 | 574 | 894 | 1,086 | 1,086 |
+
+Where each comes from:
+
+- *F7.* `mul_mod` and `pow_mod` take a modulus of at most half the width (2.1.4): `b(D)` is 513 to 1,537 against 832 to 2,080.
+- *F8.* In the terminal state `A·C ≤ 8pT²` and `A ≥ 4T`, so `C = N4(V) ≤ 2pT`. With coefficients of at most 8 bits in `(a, b)` and in the completion `(c, d)`, `N4(Û)` and `N4(W)` are at most `2¹⁶·C`, and by Cauchy–Schwarz so is each Hermitian product and each of its partial sums. That is `2¹⁷·p·D` before the division. After it, `N' ≤ 2¹³·C/T ≤ 2¹⁴·p`.
+- *F10.* The second vector of `J`'s pair is `(g, ε)` with `|ε| = 1` and both components of `g` at most `n` in magnitude. With `|a|, |b| ≤ √2·2¹⁷`, a generator's `z₁` is at most `2^19.3·n` and its `z₂` at most `2^17.5` in magnitude; `λ < 2¹⁵`. `d_k ≤ 2^t`, and `M ≤ 2·2^t`. The reduced basis of `Λ` has entries at most `n` and the target is below `n`.
+
+This replaces rows 6, 7 and 9 of 2.1.2 for the methods of this section; the largest value there, row 3, is not held by any native code. `G` is confirmed and not changed.
+
+### 3.8 The oracle for each function
+
+The reference builds at `p248`, `p376` and `p500` only. At `p324` and `p664` its stand-in is a Python oracle on the standard library alone, `scripts/stage3_oracle.py`, in the manner of `scripts/int_vectors.py` and `scripts/stage2c_oracle.py`: it is owed by 3b, written from this section and not from the Rust, runs at toy primes and at all five sets, and each later part extends it. It is the oracle of record at every set; the reference adds a second witness at three.
+
+| Function | Oracle | Why this one |
+| --- | --- | --- |
+| F1 | Exact: the accepted value is a function of the bytes, and the Python oracle computes it. Exhaustive at small bounds: every byte string of one and two bytes | Deterministic given the stream |
+| F2, F4, F5 | Values. The Python oracle at all five sets; values exported from the instrumented reference at three (`scripts/c/int_conventions.c` is the precedent), on residues, primes and targets that reach each branch of F2 and each refusal of F4 and F5 | Deterministic. F2's root convention is the reference's, so its values compare. F5 compares as "the same representation or its refusal" where the reference's bad-prime list does not intervene, and as postconditions where it does |
+| F3 | The verifier's vectors for its own test; agreement with the Python oracle's independent Baillie–PSW on the operands of F8 and F10 | It is the verifier's test (O-3.1) |
+| F6 | Postconditions, and the Python oracle's exact reduction | The reduced basis is unique up to sign and ties; the conventions are ours |
+| F7 | Postcondition (the congruence), exact agreement with the Python oracle on a recorded stream, and the exhaustive enumeration of 3.4 at toy primes | No replay of a reference stream: the two samplers draw different things. The distribution is closed by enumeration, not by sampling |
+| F8 | Postconditions P-a to P-d, with P-d recomputed in unbounded integers; exact agreement with the Python oracle on a recorded stream | No replay: the box is on our basis, and the reference has no Q4 and no admission |
+| F9 | The research checkers of D19, brought to `dev`; the Python oracle; and the value `n` against the reference's `small` norm on common ideals at three sets | `n` is the class minimum and basis-independent. The pair is not: equal-norm shortest vectors differ by basis (2.3) |
+| F10 | Postconditions E1 to E6 on every output; exact agreement with the Python oracle on a recorded stream; the residue enumeration of step 7, with the one class of difference from the reference asserted; and the reference's exported witnesses `(μ₁, μ₂, θ, small)` at three sets passed through our check of E1 to E6 | No replay: other basis, other generator conditions, other step 7. The witnesses test that our postconditions and conventions accept what the reference produces |
+
+"Exact agreement on a recorded stream" is a replay of our own algorithm in a second implementation. It is not a replay of the reference, and none is claimed for a function that draws. Byte replay of whole keys and signatures against the reference is Stage 5's question (2.2.7) and this section does not make it easier or harder.
+
+### 3.9 The inventory for hardening
+
+Every data-dependent construct this stage introduces. It is the list the last stage works from (G8). It is not designed around now. `scripts/ci/check_secret_exits.py` counts the rows of the table of 2.1.3 against call sites, so a counted exit below becomes a row **there** in the pull request that adds its call; until then it is listed here only.
+
+**Exits from the secret type** (counted, 2.1.3):
+
+| # | Part | Function | What leaves | Exit |
+| --- | --- | --- | --- | --- |
+| X1 | 3c | F8, on entry | The terminal pair and form of the ideal of norm `D`: twelve integers | `declassify` on the integers |
+| X2 | 3c, 3d | F9 and F10, on entry | The terminal pair and form of the input ideal and its norm `T`: thirteen integers. In signing this is the intersection, a function of the key and of the response | `declassify` on the integers |
+| — | 3c | F8, step 5 | The admission verdict | Row 3 of 2.1.3, existing |
+
+**Secrets born in the public type** (not counted by the check):
+
+| # | Part | Function | Value |
+| --- | --- | --- | --- |
+| N1 | 3c | F7 | `y`, `σ`, `a`, the root; every rejected `y` |
+| N2 | 3c | F8 | The coefficients `(a, b)`, `N'`, the completion, the root of the output; every rejected candidate |
+| N3 | 3c | F9 | `J`'s pair and `n` |
+| N4 | 3d | F10 | Every generator, `λ`, `m`, `x`, the reduced lattice, `(A, B)`, `M`, its factorization, `(u, v)`, `γ_k`, `d_k`, `θ`, `b`, `β_k` |
+
+**Constructs.** "Count" is a loop whose number of iterations depends on data; "branch" a choice; "exit" a return before the function's last statement.
+
+| # | Function | Construct | Kind | Depends on |
+| --- | --- | --- | --- | --- |
+| H1 | F1 | Draws until below the bound | Count | The stream. Every bound F1 is called with is public (129, `2¹⁸ + 1`, `ℓ`) |
+| H2 | F2 | The Jacobi symbol's reduction; `pow_mod`'s exponentiation | Count, branch | The residue `a` (N1, N4); the modulus, public in F7 and secret in F4 |
+| H3 | F2 | Tonelli–Shanks: the non-residue search and the inner loop | Count, branch | The modulus, a secret cofactor of `M` |
+| H4 | F3 | The whole test | Count, branch, exit | The operand: `N'` (N2) or a cofactor of `M` (N4) |
+| H5 | F4 | Euclid's loop; the exact square root; the three refusals | Count, branch, exit | The cofactor of `M` |
+| H6 | F5 | The valuations; the power in `Z[i]`; which primes divide | Count, branch | `M` |
+| H7 | F6 | The reduction's steps; the rounding | Count, branch | `x`, `n`, `τ` (N4) |
+| H8 | F7 | Attempts; the three failures of an attempt | Count, branch, exit | The stream, `p`, `ℓ`. Not the key |
+| H9 | F8 | Candidates; the four refusals of a candidate; Euclid in `Z[i]` | Count, branch, exit | The ideal of norm `D` (X1), the stream. The count of refused candidates is the function of discarded draws that 2.2.6 already names |
+| H10 | F9 | None beyond the divisions' own | — | Variable-time division on X2 |
+| H11 | F10 | Passes; every refusal of steps 1, 2, 5 and 7; the retention test; the skipped multipliers | Count, branch, exit | The input ideal (X2), the stream. In signing the number of passes is a function of the key and the response |
+| H12 | F10 | Exhaustion | Exit | The same. In signing it fails the signature, and the failure is observable |
+| H13 | All | Every `Int` operation: division, `gcd`, `inv_mod`, comparison | Variable time | Its operands |
+
+No function of this stage indexes a table by a secret (the prime list of F5 is walked in order, in full), and none allocates: every value is a fixed-width integer or a fixed array of them.
+
+### 3.10 The crate, its labels, and what the code parts report
+
+**The crate (G1, G2).** *Proposal:* `prism-normeq`, one crate for the stage, with modules `number` (F1 to F6), `sample` (F7), `equivalent` (F8, F9) and `normeq` (F10). The stage table has one layer here and the norm equation is its defining member; the number theory is not put into `prism-int` because 2.1.4 says it is this stage's. Dependency order: `prism-ct-barrier`, `prism-int`, `prism-prime`, `prism-ideal`, `prism-normeq`, and then Stage 4's crate; `scripts/ci/check_no_upward_edge.py` gains the edge in 3b. No new external dependency. `forbid(unsafe_code)`, `deny(missing_docs)`, no `unwrap` or `expect` outside tests. Its public surface is a committed list with a check, as `prism-int/surface.txt` is; the surface at each part is the functions F1 to F10 of that part, the error type and the source trait, and no more. The front crate re-exports it as `hazmat::normeq` behind the `signer` feature. From its first commit it has a nightly mutation job of its own, and every source file whose arithmetic is method calls joins the list in `scripts/ci/arith_mutants.py` (all of them are). The name is Rick's to confirm (O-3.7).
+
+**The label (G8, guardrail 4).** "Not constant time: variable-time on secret values until the hardening stage (G4)" appears in three places from 3b's first commit, each held by a check that fails if the sentence is removed: the crate's own documentation; the front crate's `hazmat` module, at the re-export; and the README's row for the crate. The `signer` feature stays off by default (`scripts/ci/check_consumer_build.py`).
+
+**What each code part reports**, in its notebook entry, with the commit and the command, at all five sets:
+
+| Part | Measurement | Over |
+| --- | --- | --- |
+| 3b | F1: draws per call. F2: the count of each branch. F4, F5: refusals by kind | The oracle's operand sets |
+| 3c | F7: attempts per call, and exhaustion at the cap `root` | 100,000 calls a set for each of `D` and a `q` |
+| 3c | F8: candidates per call and the refusals by kind (even, above `2^B`, composite, not coprime, refused by admission, with admission's count apart); the bit length of the accepted norm; exhaustion at `box` | At least 256 keys a set, the count of 2.1.2's reference runs, and the number used is stated |
+| 3c | F9: the parity of `n` and its bit length | The intersections of those keys with at least 8 challenge ideals each |
+| 3d | F10: passes per call, generators per call, refusals by step, the fraction with `b = 1`, `m ≤ 0` events, exhaustion at `passes`; each at `t = e` and `t = e − 2` | The same keys and challenges: at least 256 calls a set from key generation and 2,048 from signing |
+| 3d | The same with the reference's second generator condition and its test on `M` modulo 8 switched on, for O-3.3 | The same |
+
+These are the measurements R2 made its four bounds wait for. A cap is changed, or kept, in the part that measures it, with the figures; at `p324` and `p664`, where there is no reference to compare, the figures are the only evidence and the part says so.
+
+### 3.11 Open items
+
+| # | Open | What closes it |
+| --- | --- | --- |
+| O-3.1 | Whether F3 can be `prism-prime`'s test without a second implementation (ledger O34) | 3b's first commit; an amendment to 3.3 before code if not |
+| O-3.2 | That the generic class of Stage 2's reducer accepts the ideal of norm `D` at every set, within its limit and starting bounds | A test in 3c at all five sets; a new class in the Stage 2 reducer if it fails |
+| O-3.3 | What the reference's second generator condition and its refusal of `M ≡ 0` modulo 8 do to the success rate | 3d's paired measurement (3.10) |
+| O-3.4 | The caps `box` and `passes`, and R2's 64 and 17, at `p324` and `p664`, on our basis | 3c's and 3d's measurements |
+| O-3.5 | A proved bound for the least non-residue at these sizes (the cap `nonresidue`) | None proposed. The cap is an error, not an assumption: exhaustion is `Exhausted` |
+| O-3.6 | That E1 to E6 are what Stage 4's chain needs, E6 in particular | Stage 4's section |
+| O-3.7 | The crate's name | Rick |
+| O-3.8 | The two lemmas of 3.5 and the derivation of step 7 are argued here and machine-checked nowhere on `dev` | The checkers named at each, in 3c and 3d |
+| O-3.9 | The count of ideals of 2.2.2 that the uniformity claim of 3.4 rests on is Unproved there | The enumeration of 3.4 at toy primes, in 3c; a proof is not proposed |
+| O-3.10 | The failure budget of a complete invocation and its composition across key generation and signing (ledger O29) | The hardening stage, from 3.12 and the measurements of 3.10 |
+
+Carried from other sections and not changed by this one: O4 (the distribution of responses and failures), to which F5's fixed choice of factor, F8's representative and F10's search order all belong; O28 and R3; O38; O45.
+
+### 3.12 The fixed-work norm-equation design — INPUT TO HARDENING (G4), does not gate Stage 3 code (ruled 2026-12-24)
+
+This subsection is the design round of 2026-12-01. Its text is kept; what changed on 2026-12-24 is the headings, a status phrase in the first cell of its two tables, and its last paragraph, where "before implementation" became "before the hardened implementation" and "implementation evidence" became "hardening evidence". By the ruling of 2026-12-24 it is input to the hardening stage: the 2⁻⁶⁴ failure budget, the four-event allocation and the cost table are what that stage starts from, with the inventory of 3.9 and the measurements of 3.10. It is not the specification of the functional stage, which is 3.1 to 3.11, and no Stage 3 code waits on its review. Where it says "must" it states an obligation of the hardening stage.
 
 The input is the reduced ideal and its norm form from §2.4.3. An invocation
 must accept both parities of its norm. A successful output supplies the
@@ -1479,7 +1824,7 @@ Stage 4 must consume both cases on one public
 schedule. Native schedules use exponent `e`. The test-only reference replay
 uses `e − 2`.
 
-### 3.1 Fixed work and failure accounting
+#### 3.12.1 Fixed work and failure accounting — INPUT TO HARDENING (G4), ruled 2026-12-24
 
 Use the two-stage Qlapoti search of the experiment. Draw a public count of
 generators, compact valid generators obliviously, and visit the same public
@@ -1496,7 +1841,7 @@ For review, allocate four disjoint first-failure events per invocation. Give
 each an upper bound of 2⁻⁶⁶. Their sum is 2⁻⁶⁴. The figures are proposed
 obligations. The experiment did not establish them.
 
-| First failed condition | Evidence needed at each set |
+| First failed condition (hardening input, 2026-12-24) | Evidence needed at each set |
 | --- | --- |
 | Input falls outside the supported small-norm envelope | Bound the mass under key generation and the distribution induced by signing with an accepted key. An entire key class can lie outside the envelope. |
 | The generator pool supplies too few usable generators | Lower-bound conditional generator validity, including composite even norms with small factors, and bound the tail at the chosen draw cap. |
@@ -1524,14 +1869,14 @@ apply the conditional bounds on the remaining keys. Measure repeated
 signatures on the same keys and adversarially selected supported messages.
 A marginal fit on independent ideals cannot certify these conditional tails.
 
-### 3.2 Cost and review gate
+#### 3.12.2 Cost and the hardening review — INPUT TO HARDENING (G4), ruled 2026-12-24
 
 Modelled work is in millions of the experiment's units. Factors use the
 mean reference work at `e − 2` for that set. The 99.9% schedule gives a cost
 comparison. The 2⁻⁶⁴ schedule is the starting point for sizing and must be
 recomputed against the joint allocation above.
 
-| Set | Work, 99.9% | Factor | Work, 2⁻⁶⁴ | Factor | Multiplier slots | Expensive slots |
+| Set (modelled, hardening input, 2026-12-24) | Work, 99.9% | Factor | Work, 2⁻⁶⁴ | Factor | Multiplier slots | Expensive slots |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | P248 | 3.5 | 11.1 | 20.2 | 64.5 | 12,544 | 3,229 |
 | P324 | 5.1 | 10.0 | 29.3 | 57.5 | 16,288 | 4,152 |
@@ -1548,8 +1893,8 @@ loops. Its adoption requires a bounded equivalence map for every accepted
 input. [Five-set model and assumptions](https://github.com/Shekyl-Foundation/shekyl-prism/blob/53e2eb4fdd772ff8a53708ba60314c3dabea9d05/research/qlapoti-redesign/REPORT.md)
 
 Independent review must check the input distribution, witness contract,
-invocation counts, cap allocation and model assumptions before implementation.
-O29 remains open for justified distributional bounds and measured work on
-all five sets. Subsequent implementation evidence must include both parities,
-transformed outputs, exhaustion, cross-set native verification and pinned
-byte replay.
+invocation counts, cap allocation and model assumptions before the hardened
+implementation. O29 remains open for justified distributional bounds and
+measured work on all five sets. Subsequent hardening evidence must include
+both parities, transformed outputs, exhaustion, cross-set native
+verification and pinned byte replay.
