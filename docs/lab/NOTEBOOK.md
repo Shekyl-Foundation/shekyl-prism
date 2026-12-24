@@ -1815,3 +1815,20 @@ Of the 121 first-run misses, 19 are identities recorded by site. Thirty retained
 **Open.** The thirteen items of 3.11. Three are Rick's to rule: the crate's name (O-3.7), what replay at `e − 2` means now (O-3.11), and where R3's question is looked at (O-3.12). Two could change the design before code: whether `prism-prime`'s test can serve as Stage 3's (O-3.1), and whether the reducer's generic class takes the ideal of norm `D` at every set (O-3.2; its limits were read in `reduce.rs` and admit `D`, and no test was run).
 
 **Who.** Rick ruled; the ruling had no number, and "G8" was assigned when it was recorded. The reviewer (Claude, `claude-fable-5-2`, in a chat session) wrote the ruling's table and the brief for part 3a. A coding agent (Claude Code, `claude-fable-5-2`) read the reference, derived the statements above and wrote section 3, the ledger changes and this entry. Nobody has checked the derivations: the section is not reviewed (G3), and its review is the next step before part 3b.
+
+### Follow-up, 2026-12-24 — Review of section 3, and what it changed
+
+**Read.** Two reviews of the pull request. An automated review of the first push, and the reviewer's (Claude, `claude-fable-5-2`, in a chat session, read-only) at the second push, `813f468`. The reviewer reports re-deriving the sampler's uniformity and root count, both lemmas of 3.5, the two conditions of 3.6, each step of step 7 and E5, recomputing that each `D` is 3 modulo 4, and enumerating step 7's residues with the same figures as the entry above (32 classes of norm 7 modulo 8; the section's rule accepts 8, the reference's table 7; one class of difference). Those are the reviewer's checks, reported and not committed here. The reviewer did not check the width table's arithmetic or the reducer's limits at the norm `D` (O-3.2).
+
+**Wrong in the section as first written, and changed.**
+
+- 3.6 step 2 dropped a generator when the target `m` was not positive. A negative `m` does not make the pass fail: the shift of step 3 can shorten `z₁`. The test is now the bound on `z₂` that holds for every pair, and step 5's `M > 0` decides the rest. Found by the automated review.
+- The cap `nonresidue` was 64, with the sentence that the least non-residue is far below 64 "for every prime of these sizes that has been examined". Nothing had been examined, and the statement is false as a prediction: among primes that are 1 modulo 8, the ones modulo which all 17 odd primes below 64 are residues have density `2⁻¹⁷`, so about one square root in 131,000 would have ended a norm-equation call. The cap now covers candidates up to 1,024 (171 odd primes, density `2⁻¹⁷¹`), and the section says the error is not turned into a refusal by F4 or F10. Found by the reviewer.
+- The cap `box` was the reference's `129⁴`, which is days of primality tests and so no cap. It is now 65,536, derived from the prime density with the admitted fraction as a stated assumption, and 3c confirms or changes it before F8's code merges. Found by the reviewer.
+- 3.4 said no closer approximation to uniform was needed by the security argument. That is true of the sampler's output and not of a signature's response, which is the output conditioned on the draw not being discarded. 3.4, 3.10, 3.11 and ledger O4 now say so, and 3d reports the discard rate per key. Found by the reviewer.
+
+**Added.** That the name of the cap reached is a function of secret data and Stage 5 returns one undifferentiated failure (3.9 H12, O-3.13). That the Python oracle's functions are committed before the Rust they check and every disagreement is recorded here with the side that was wrong (3.8). That the derivation of the reference sampler's uniformity is not relied on (3.4).
+
+**Executed, not committed.** The count of odd primes up to 1,024 (171) and below 64 (17), and the five values of `64·(ln 2)²·B`, by a scratch script.
+
+**Open.** The reviewer recommends accepting the three proposals that are Rick's (O-3.7, O-3.11, O-3.12). They are recommendations and stay open in 3.11 until he rules. Whether the `get_endtype` discrepancy is reported to the reference's authors is his as well.
