@@ -7,15 +7,15 @@
 # (`report-red`), except a dispatched run, which reports only when asked.
 # The person who dispatched it is reading it.
 #
-# `mutants`, `mutants-front`, `mutants-int` and `coverage` are report-only until the
+# Mutation results and `coverage` are report-only until the
 # first `dev` → `main` cut: a surviving mutant, a mutant that timed out, or
 # a coverage figure is written to the job summary and does not fail the
 # run. A tool that fails to install still fails. So does a mutants shard
 # whose tool did not test its mutants, and so does `mutants-summary` when
 # a shard it received fails that same test. Those are a red nightly.
 #
-# `only` empty runs every job. `only` set to `mutants`, `mutants-front` or
-# `mutants-int` runs that job and `mutants-summary`. `shard` selects one index of the
+# `only` empty runs every job. Naming a mutation job runs it and
+# `mutants-summary`. `shard` selects one index of the
 # named job. `dispatch` refuses any other combination. The shard counts
 # live in `scripts/ci/mutants_report.py`.
 #
@@ -264,7 +264,7 @@ jobs:
       - name: The committed vectors match
         run: bash scripts/ci/diff_vectors_data.sh
 
-  # `mutants`, `mutants-front` and `mutants-int` are one procedure,
+  # All mutation jobs use one reusable workflow,
   # `.github/workflows/mutants-shard.yml`. The shard count is `MUTANT_JOBS`
   # in `scripts/ci/mutants_report.py`: `plan` deals the indexes, and `of`
   # is that count passed through once, to `--shard` and to the report.

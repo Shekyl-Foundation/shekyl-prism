@@ -81,6 +81,8 @@ class Syntax:
             if word in closing.values():
                 stack.append(i)
             elif word in closing:
+                if not stack:
+                    raise ValueError("unexpected closing delimiter")
                 j = stack.pop()
                 if self.words[j] != closing[word]:
                     raise ValueError("unbalanced delimiters")
@@ -176,7 +178,7 @@ def inventory(file, source):
         method = w[i]
         if method == "fn":
             scope = w[i+1]
-        if i == 0 or w[i-1] not in (".", "::") and method != "select":
+        if i == 0 or (w[i-1] not in (".", "::") and method != "select"):
             continue
         if method not in OPPOSITE and method not in (
             "select", "neg", "abs", "not", "ct_lt", "ct_eq", "is_odd",
@@ -275,7 +277,7 @@ def run(root, out, shard, of, command=TEST, files=FILES):
     # Reserve a fresh directory: a second or interrupted run must never
     # pick up outcome lists from an earlier one.
     out.mkdir(parents=True, exist_ok=False)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=out.resolve().parent) as tmp:
         tree = Path(tmp) / "tree"
         shutil.copytree(root, tree, ignore=shutil.ignore_patterns(".git", "target", "__pycache__"))
         sources = {file: (tree/file).read_bytes().decode() for file in files}
@@ -288,8 +290,8 @@ def run(root, out, shard, of, command=TEST, files=FILES):
         if code:
             raise ValueError("baseline build failed: " + log)
         before = time.monotonic()
-        code, log = invoke(command, tree)
-        if code:
+        code, log = invoke(command, tree, timeout=600)
+        if code != 0:
             raise ValueError("baseline tests failed: " + log)
         timeout = (time.monotonic()-before) * TIMEOUT_MULTIPLE
 
@@ -305,17 +307,21 @@ def run(root, out, shard, of, command=TEST, files=FILES):
         if shard == 0:
             # Omit just the second of the eleven checks folded by verdict.
             file = files[0]
-            anchor = "rest.into_iter()"
-            offsets = [m.start() for m in re.finditer(re.escape(anchor), sources[file])]
-            if len(offsets) != 1:
+            syntax = Syntax(sources[file])
+            anchor = ["rest", ".", "into_iter", "(", ")"]
+            matches = [i for i in syntax.production() if syntax.words[i:i+len(anchor)] == anchor]
+            if len(matches) != 1:
                 raise ValueError("admission verdict control anchor changed")
-            pos, = offsets
+            pos = syntax.offsets[matches[0]+len(anchor)-1][1]
+            controls = {}
             for suffix, expected in ((".skip(1)", "caught"), (".skip(0)", "missed")):
-                control = Mutation(file, "control", suffix, pos, pos+len(anchor), anchor+suffix)
+                control = Mutation(file, "control", suffix, pos, pos, suffix)
                 outcome, log = exercise(control)
                 print(f"control {suffix}: {outcome} (expected {expected})", flush=True)
+                controls[suffix] = outcome
                 if outcome != expected:
                     raise ValueError("incorrect control outcome: " + log)
+            (out/"controls.json").write_text(json.dumps(controls))
         for name in OUTCOMES:
             (out/f"{name}.txt").touch()
         for site in sites:

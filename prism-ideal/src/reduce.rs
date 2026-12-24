@@ -619,6 +619,29 @@ fn quotient<const W: usize>(g: &Gram<W>) -> ([Word; 2], Word) {
 }
 
 #[cfg(test)]
+mod tokens {
+    use super::{Class, Schedule};
+
+    #[test]
+    fn classes_read_and_write_the_corpus_tokens() {
+        for (class, token) in [
+            (Class::Guarded, "prered-guard256"),
+            (Class::Generic, "sign-generic"),
+        ] {
+            assert_eq!(class.token(), token);
+            assert_eq!(Class::from_token(token), Some(class));
+        }
+        assert_eq!(Class::from_token("unknown"), None);
+    }
+
+    #[test]
+    fn schedules_write_the_measurement_row_tokens() {
+        assert_eq!(Schedule::StepTable.token(), "step-table");
+        assert_eq!(Schedule::Pr45Baseline.token(), "pr45-baseline");
+    }
+}
+
+#[cfg(test)]
 mod half_tie {
     use super::{Basis, Bounds, Class, Gram, ReductionSet, TERMINAL_CHECKS};
     use prism_field::{P248, P324, P376, P500, P664};

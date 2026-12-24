@@ -1734,3 +1734,13 @@ Codex extended the CI example to run that same path. The third control tests tha
 **Reopening condition.** Reopen O37 the day anyone else receives either push access or approval rights. Then move the runners to an organization runner group limited to `nightly.yml` and `mutants-shard.yml` at `refs/heads/dev`. Run mutation shards dispatched from any other ref on GitHub-hosted runners.
 
 **Who.** Rick issued the replacement ruling. The reviewer confirmed the four equivalences and the division derivation at `8cab078`, ran the taint check across five sets and fifteen controls, and read the x86-64 `div_word` comparison (`cmp`, `sbb`, `setae`, with only the loop counter branching). OpenAI Codex (GPT-6) recorded the ruling and checked the merged spec 2.1.3 row against the review.
+
+## 2026-12-23 — Testing arithmetic calls in the ideal layer (C3b)
+
+**Question.** Which changes to arithmetic method calls can the ideal layer’s own release tests distinguish? Cargo-mutants generates operator substitutions and leaves method names alone.
+
+**Expected.** Omitting one admission conjunct should fail the contract tests. Skipping zero conjuncts should preserve every result.
+
+**Ran.** On `f72c5cf` with the new generator, `python3 -B scripts/ci/arith_mutants.py --list` enumerated 490 edits across 15 rules. A release run of shard zero with one inventory site confirmed both controls. The [first 12-shard dispatch](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51500465043) at `e5ac541` runs the entire list. The PR self-test uses a stand-in for Cargo to test verdicts independently of the Rust corpus.
+
+**Who.** The reviewer specified the mutations and controls. Rick chose a project script in R7. OpenAI Codex (GPT-6) implemented the generator, shard integration and tests.

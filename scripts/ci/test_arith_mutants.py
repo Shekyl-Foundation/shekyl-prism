@@ -65,6 +65,10 @@ import sys, time
 s = Path("prism-ideal/src/admission.rs").read_text()
 if "--no-run" in sys.argv:
     sys.exit("x.sub(y)" in s or "baseline-build-error" in s)
+if "bad-noop" in s and ".skip(0)" in s:
+    sys.exit(1)
+if "bad-positive" in s and ".skip(1)" in s:
+    sys.exit(0)
 if "x.add(y)" not in s:
     sys.exit(1)
 if "x.add(y).add(y)" in s or ".skip(1)" in s or "baseline-test-error" in s:
@@ -116,7 +120,7 @@ class ArithmeticMutations(unittest.TestCase):
             cargo = base/"cargo"
             cargo.write_text(FAKE_CARGO)
             cargo.chmod(0o755)
-            for case in ("ok", "baseline-build-error", "baseline-test-error"):
+            for case in ("ok", "baseline-build-error", "baseline-test-error", "bad-noop", "bad-positive"):
                 admission.write_text(original + f" // {case}")
                 before = snapshot(root)
                 out = base/case
@@ -134,7 +138,8 @@ class ArithmeticMutations(unittest.TestCase):
                     self.assertIn("control .skip(0): missed", result.stdout)
                 else:
                     self.assertNotEqual(result.returncode, 0)
-                    self.assertIn("baseline", result.stderr)
+                    expected = "baseline" if case.startswith("baseline") else "incorrect control outcome"
+                    self.assertIn(expected, result.stderr)
                     self.assertFalse((out/"caught.txt").exists())
 
 
