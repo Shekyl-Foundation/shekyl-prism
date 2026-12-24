@@ -62,6 +62,7 @@ names one.
 import argparse
 import json
 import os
+import shutil
 import sys
 import tempfile
 import tomllib
@@ -94,6 +95,7 @@ MUTANT_JOBS = (
     MutantJob("mutants-front", "front", 4),
     MutantJob("mutants-signer", "signer", 6),
     MutantJob("mutants-int", "int", 8),
+    MutantJob("mutants-arith", "arith", 12),
 )
 
 
@@ -257,7 +259,8 @@ def shard(out: Path, job: str, index: int, of: int, code: int) -> int:
     lines = [
         f"## {job}, shard {index} of {of}",
         "",
-        f"cargo-mutants exit {code}: {code_text(code)}.",
+        (f"Arithmetic runner exit {code}." if job == "mutants-arith" else
+         f"cargo-mutants exit {code}: {code_text(code)}."),
         "",
     ]
     lists = read_lists(out)
@@ -295,6 +298,7 @@ def verdict_of(out: Path) -> list[str]:
     total = sum(len(v) for v in lists.values())
     if total == 0:
         errors.append("the shard holds no mutant")
+    planned = None
     planned_path = out / "mutants.json"
     if not planned_path.is_file():
         errors.append("no mutants.json: the tool did not say what it set out to test")
@@ -304,6 +308,20 @@ def verdict_of(out: Path) -> list[str]:
             errors.append("mutants.json is not a list of mutants: it was cut short, or it is not the tool's")
         elif len(planned) != total:
             errors.append(f"the tool set out to test {len(planned)} mutants and the lists hold {total}")
+    if record.get("job") == "mutants-arith":
+        if code != 0:
+            errors.append(f"arithmetic runner exited with {code}")
+        if index == 0 and read_json(out / "controls.json") != {".skip(1)": "caught", ".skip(0)": "missed"}:
+            errors.append("missing or incorrect arithmetic controls")
+        seconds = read_json(out / "seconds.json")
+        if not isinstance(seconds, (int, float)) or seconds <= 0:
+            errors.append("missing arithmetic shard duration")
+        if isinstance(planned, list) and all(isinstance(m, dict) and isinstance(m.get("name"), str) for m in planned):
+            names = [m["name"] for m in planned]
+            if len(names) != len(set(names)) or Counter(names) != Counter(line for rows in lists.values() for line in rows):
+                errors.append("arithmetic outcome lists differ from the shard inventory")
+        else:
+            errors.append("invalid arithmetic inventory")
     return errors
 
 
@@ -448,6 +466,11 @@ def job_figures(shards: list[tuple[Path, dict]]) -> tuple[list[str], dict[str, l
         for name in LISTS:
             merged[name] += lists[name]
         kept += 1
+    arithmetic = all(record["job"] == "mutants-arith" for _, record in shards)
+    if arithmetic:
+        names = [name for rows in merged.values() for name in rows]
+        if len(names) != len(set(names)):
+            return ["Arithmetic shards contain duplicate sites.", ""], None, True
     if absent:
         missing = ", ".join(str(index) for index in absent)
         lines += [f"Shards in the figures: {kept} of {of}. Not here: {missing}.", ""]
@@ -459,6 +482,19 @@ def job_figures(shards: list[tuple[Path, dict]]) -> tuple[list[str], dict[str, l
         counts = ", ".join(f"{len(merged[name])} {name}" for name in LISTS)
         total = sum(len(merged[name]) for name in LISTS)
         lines += [f"{total} mutants: {counts}.", ""]
+        if not rejected and arithmetic:
+            rules = defaultdict(Counter)
+            for outcome, rows in merged.items():
+                for line in rows:
+                    rule = mutant_key(line)[1].split()[0]
+                    rules[rule][outcome] += 1
+            lines += ["| Rule | Inventory | Caught | Missed | Timeout | Unviable |",
+                      "| --- | ---: | ---: | ---: | ---: | ---: |"]
+            for rule, counts in sorted(rules.items()):
+                cells = (sum(counts.values()), *(counts[name] for name in LISTS))
+                lines.append(f"| {rule} | " + " | ".join(map(str, cells)) + " |")
+            seconds, index = max((read_json(out / "seconds.json"), record["shard"]) for out, record in shards)
+            lines += ["", f"Slowest arithmetic shard: {index}, {seconds:.1f} seconds.", ""]
         lines += listing("Missed", merged["missed"]) + listing("Timeout", merged["timeout"])
     complete = None if rejected or absent else merged
     return lines, complete, rejected
@@ -621,6 +657,28 @@ def selftest() -> int:
             late = {"caught": ["a.rs:3:1: x"], "timeout": ["b.rs:9:9: w"]}
             kept = {"missed": ["kept.rs:1:1: kept"]}
             dropped = {"missed": ["drop.rs:1:1: drop"]}
+            site = "a.rs: mul-add f: a . mul ( b )"
+            arith = make(root / "arith", "s0", 0, {"caught": [site]}, of=1)
+            shard(arith, "mutants-arith", 0, 1, 0)
+            (arith / "mutants.json").write_text(json.dumps([{"name": site}]))
+            (arith / "seconds.json").write_text("1.5")
+            if not verdict_of(arith):
+                failures.append("arithmetic shard zero passed without its controls")
+            (arith / "controls.json").write_text(json.dumps({".skip(1)": "caught", ".skip(0)": "missed"}))
+            code, report = gather_text(root / "arith", expect=["mutants-arith"])
+            if code or "| mul-add | 1 | 1 | 0 | 0 | 0 |" not in report:
+                failures.append(f"arithmetic rule counts missing: {report}")
+            (arith / "caught.txt").write_text(site + " altered" + "\n")
+            if not verdict_of(arith):
+                failures.append("arithmetic shard accepted a substituted outcome")
+            (arith / "caught.txt").write_text(site + "\n")
+            shard(arith, "mutants-arith", 0, 2, 0)
+            repeated = arith.parent / "s1"
+            shutil.copytree(arith, repeated)
+            shard(repeated, "mutants-arith", 1, 2, 0)
+            code, report = gather_text(root / "arith", expect=["mutants-arith"])
+            if not code or "duplicate sites" not in report:
+                failures.append("the same arithmetic site passed on two shards")
             bad = root / "bad"
             cases = [
                 ("missed is report-only", make(root / "good", "s0", 2, some), False),

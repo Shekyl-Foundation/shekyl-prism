@@ -1735,6 +1735,44 @@ Codex extended the CI example to run that same path. The third control tests tha
 
 **Who.** Rick issued the replacement ruling. The reviewer confirmed the four equivalences and the division derivation at `8cab078`, ran the taint check across five sets and fifteen controls, and read the x86-64 `div_word` comparison (`cmp`, `sbb`, `setae`, with only the loop counter branching). OpenAI Codex (GPT-6) recorded the ruling and checked the merged spec 2.1.3 row against the review.
 
+## 2026-12-23 — Testing arithmetic calls in the ideal layer (C3b)
+
+**Question.** Which changes to arithmetic method calls can the ideal layer’s own release tests distinguish? Cargo-mutants generates operator substitutions and leaves method names alone.
+
+**Expected.** Omitting one admission conjunct should fail the contract tests. Skipping zero conjuncts should preserve every result.
+
+**Ran.** On `f72c5cf` with the new generator, `python3 -B scripts/ci/arith_mutants.py --list` enumerated 490 edits across 15 rules. A release run of shard zero with one inventory site confirmed both controls. The [first 12-shard dispatch](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51500465043) at `e5ac541` runs the entire list. The PR self-test uses a stand-in for Cargo to test verdicts independently of the Rust corpus.
+
+**Who.** The reviewer specified the mutations and controls. Rick chose a project script in R7. OpenAI Codex (GPT-6) implemented the generator, shard integration and tests.
+
+The following tests use numerical contracts that can be read independently of the mutation inventory.
+
+| Test | What the corpus omitted |
+| --- | --- |
+| `starting_bounds_match_the_integer_formulas` | Every corpus key is well inside the configured limits. Independent big integers give the exact five-set limits, including the squared bound. |
+| `constructor_enforces_the_supplied_norm_and_first_diagonal_limits` | A guarded corpus row supplies a valid input. Moving a private test bound to that row's value and one unit across it distinguishes strict norm admission from the inclusive first-diagonal check. |
+| `generic_columns_require_each_pivot_and_canonical_residue`, `positive_diagonals_may_equal_the_limit` | A malformed generator or diagonal can fail several constructor checks at once. Exercise each column entry and both ends of each interval before the combined verdict. |
+| `order_membership_checks_both_parities_and_marks_arithmetic_overflow` | The guarded rows have matching parities and values far from signed-magnitude overflow. Use the parity truth table and one overflowing difference for each coordinate pair. |
+| `form_division_requires_exact_divisibility_by_the_whole_denominator`, `division_by_the_order_denominators_returns_quotient_and_exactness` | Oracle forms have integral coefficients. Signed small integers cover the remainders of each denominator. Reading the quotient separately distinguishes a wrong shift that can preserve a divisibility verdict. |
+| `terminal_form_uses_a_half_open_half_diagonal_interval`, `a_large_quotient_undershoots_in_both_signs` | Expected final states alone did not distinguish all corrections. Check each tie on both Gaussian coordinates and the two signed estimates at a nonzero public test shift. |
+| `terminal_products_preserve_the_sign_of_the_carried_norm` | Valid rows always have positive norm. The signed terminal product on a synthetic state can be checked independently of whether the constructor admitted the state. |
+| `challenge_requires_both_ring_equations` | Ordinary rows compute their inverse. The four combinations of two equations in the ring of seven residues give each predicate a failing case with the other true. |
+| `residues_add_subtract_and_center_at_the_boundaries` | Large corpus residues rarely land on exactly half the modulus. The seven-element ring exhausts sums and differences and checks each centered representative. |
+| `diagonal_gaussian_span_requires_divisibility_of_each_coordinate`, `span_checks_use_the_complex_conjugate_and_test_both_images` | The first check reads membership of each coordinate for odd and power-of-two factors. The second uses a determinant with both parts nonzero and two column orders with different images. A rejected offer alone does not identify which membership failed. |
+| `admission_checks_every_offered_column_and_both_order_numerators` | Mutate one element of an elementary test matrix and compute the expected shape, interval and span predicates directly. Negative pivots distinguish the sign in the determinant product. The corpus has valid HNF pivots and mostly valid columns. |
+| `admission_predicates_include_the_equal_weight_pair_and_exclude_the_norm_limit`, `guard_bound_includes_the_last_integer_coordinate` | At an end-to-end refusal other checks mask the exact threshold. Test equal weights, zero weights, and the norm and guard inequalities at their integer endpoints. |
+| `classes_read_and_write_the_corpus_tokens`, `schedules_write_the_measurement_row_tokens` | Corpus comparisons consume class tokens and test the numerical output. The two format tests assert the labels written for both classes and both schedules. |
+| `norm_predicate_is_positive_odd_and_strictly_bounded`, `generic_constructor_keeps_earlier_refusals_after_an_exact_division` | The corpus norms are positive odd integers under the ceiling. Small signed values exercise the full predicate. A modified pivot or private bound on the existing tie fixture checks that a later exact division preserves an earlier refusal. |
+| `normalized_form_reports_the_shape_and_integrality_of_both_columns`, `multiply_back_uses_the_original_signed_divisor` | Every accepted row already divides exactly. Independent integer dot and cross products test the shape and the four divisibility conditions separately. A negative offered divisor checks the signed multiply-back before admission consumes its bit. |
+| `determinant_is_the_signed_diagonal_product_minus_both_squares` | A valid form has positive diagonals. Signed diagonal and off-diagonal entries test the determinant formula directly. |
+| `large_steps_scale_both_the_vector_and_gram_updates` | A final reduced basis can hide which coordinate set the scale of an intermediate step. Test one nonzero coordinate at a time and check the vector, remainder and second diagonal after one step. |
+| `a_negative_diagonal_marks_each_quotient_digit`, `a_clean_terminal_state_carries_each_input_mark_and_prior_refusal` | Valid diagonals are positive and valid rows are unmarked. Exercise the invalid unsigned divisor, then mark one terminal input at a time and check every output. The same terminal state with only a prior refusal tests its propagation. |
+| `small_quotients_round_at_both_ties_before_and_after_normalization` | The reduction rows check the final pair. Euclidean division of small signed numerators tests both tie directions and repeats the same fractions with a diagonal wider than one word. |
+
+The [first full run](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51500465043) on `e5ac541` dealt 490 sites across twelve shards. The counts were 354 caught, 121 missed, 15 unviable and zero timeouts. Shard zero caught the omitted conjunct and missed the no-op. The last shard finished 54 min 22 s after dispatch. Shard zero was slowest at 19 min 5 s including setup and upload, with 18 min 20 s in the script. The twelve scripts used 3 h 14 min 36 s in aggregate.
+
+Of the 121 first-run misses, 19 are identities recorded by site. Thirty retained their names and failed local replays with the new tests. The other 72 changed names or disappeared when the constructor checks, normalization, division, or mark propagation changed structure, or when the lexer retained the full receiver before `?`. The [site-by-site dispositions and full head run](https://github.com/Shekyl-Foundation/shekyl-prism/pull/78) include both inventories. The width and sign arguments in the record apply to the five supported sets. The local clean-checkout taint run covered 30 fixture keys and detected fifteen planted controls. The linked x86-64 assembly scan passed all five sets.
+
 ### 2026-12-23 — A research question: key rerandomisation for recipient-only output keys
 
 **Question (Rick).** Can a sender derive, from a recipient's public key and with no interaction, a fresh key that only the recipient can sign under? The form proposed: the sender walks a random isogeny from the recipient's curve; only a holder of the recipient's secret can carry it across the walk and sign on the new curve.
@@ -1743,6 +1781,6 @@ Codex extended the CI example to run that same path. The third control tests tha
 
 **Open.** Two questions, neither examined: that the new curve is unlinkable to the recipient's, and that this library's key form supports the transport. No code, no model and no reading was done for this entry.
 
-**Ruling.** Not for genesis. It is on the research list as LEDGER O51. A later Shekyl address version can make that round's anchor commit to a key of this library.
+**Ruling.** Not for genesis. It is on the research list as LEDGER O52. A later Shekyl address version can make that round's anchor commit to a key of this library.
 
 **Who.** Rick proposed the question and its form. Claude Code (`claude-fable-5-2`), working as shekyl-core's crypto-audit lane, recorded it.

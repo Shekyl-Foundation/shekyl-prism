@@ -56,6 +56,14 @@ pub fn degree_bits(exponent: u32) -> Option<u32> {
         .checked_sub(DEGREE_SHIFT)
 }
 
+/// Quotient toward zero by a public power of two and whether division was exact.
+pub(super) fn divide_power_of_two<const W: usize>(
+    value: &SecretInt<W>,
+    bits: u32,
+) -> (SecretInt<W>, SecretBit) {
+    (value.shr(bits), value.low_bits_zero(bits))
+}
+
 /// Left action of (i+j)/2 on raw O0 numerators at the widened constructor
 /// width. The bit records integrality in the ordered basis (1, i, H, (1+k)/2).
 pub(super) fn left_half_i_plus_j<const D: usize>(
@@ -120,9 +128,24 @@ pub fn inverse_odd<const W: usize>(t: &SecretInt<W>) -> SecretInt<W> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::signer_fixtures::check_bit;
     use crate::{field_prime, IdealSet};
     use prism_field::{P248, P324, P376, P500, P664};
     use prism_int::Int;
+
+    #[test]
+    fn division_by_the_order_denominators_returns_quotient_and_exactness() {
+        // A membership verdict can be the same for two different quotients
+        // when the remaining divisor is odd. Check each output independently.
+        for bits in [ORDER_DENOMINATOR_BITS, DENOMINATOR_SQUARE_BITS] {
+            let divisor = 1i64 << bits;
+            for n in -20i64..=20 {
+                let (q, exact) = divide_power_of_two(&SecretInt::<1>::from_i64(n), bits);
+                check_bit(q.ct_eq(&SecretInt::from_i64(n / divisor)), true);
+                check_bit(exact, n % divisor == 0);
+            }
+        }
+    }
 
     #[test]
     fn left_action_on_order_basis_and_fractional_inputs() {

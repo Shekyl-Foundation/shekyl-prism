@@ -8,7 +8,7 @@ use crate::admission::{rotate, GuardedIdeal};
 use crate::geometry::degree_bits;
 use crate::modulus::Modulus;
 use crate::{Gaussian, IdealSet, Vector};
-use prism_int::{Int, SecretInt as Scalar};
+use prism_int::{Int, SecretBit, SecretInt as Scalar};
 use prism_prime::{challenge_degree, degree_is_prime};
 
 /// A spanning intersection in O0 numerators ready for guarded Stage 2c reduction.
@@ -19,6 +19,23 @@ pub struct Intersection<const W: usize> {
     pub u: Vector<W>,
     /// Second Gaussian generator.
     pub v: Vector<W>,
+}
+
+/// Both equations in the challenge ring must hold before the intersection is usable.
+fn challenge_checks<const W: usize, const D: usize>(
+    ring: &Modulus<W, D>,
+    p: &Scalar<W>,
+    root: &Gaussian<W>,
+    norm: &Scalar<W>,
+    inverse: &Scalar<W>,
+) -> SecretBit {
+    let root_equation = ring.add(
+        p,
+        &ring.add(&ring.mul(&root[0], &root[0]), &ring.mul(&root[1], &root[1])),
+    );
+    root_equation
+        .ct_eq(&Scalar::zero())
+        .and(&ring.mul(inverse, norm).ct_eq(&ring.one))
 }
 
 impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
@@ -38,12 +55,6 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
         let ring = Modulus::<W, D>::new(&degree)?;
         let root = root.each_ref().map(|x| ring.encode(x));
         let p = ring.encode(&self.p.resize());
-        let mut ok = ring
-            .add(
-                &p,
-                &ring.add(&ring.mul(&root[0], &root[0]), &ring.mul(&root[1], &root[1])),
-            )
-            .ct_eq(&Scalar::zero());
         // The guard bounds nrd(v) below q at each set, so nonzero v cannot
         // belong to the challenge ideal. For prime q = 3 mod 4, its nonzero
         // Gaussian residue has invertible norm. Verify the inverse product
@@ -61,7 +72,7 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
                 inv = ring.mul(&inv, &norm);
             }
         }
-        ok = ok.and(&ring.mul(&inv, &norm).ct_eq(&ring.one));
+        let ok = challenge_checks(&ring, &p, &root, &norm, &inv);
         let re = ring.add(&ring.mul(&ru[0], &rv[0]), &ring.mul(&ru[1], &rv[1]));
         let im = ring.sub(&ring.mul(&ru[1], &rv[0]), &ring.mul(&ru[0], &rv[1]));
         let gamma = [re, im].map(|x| ring.centered(&ring.mul(&x, &inv)).neg());
@@ -79,5 +90,33 @@ impl<S: IdealSet<W, D>, const W: usize, const D: usize> GuardedIdeal<S, W, D> {
             u: first,
             v: second,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::signer_fixtures::check_bit;
+
+    #[test]
+    fn challenge_requires_both_ring_equations() {
+        let ring = Modulus::<1, 2>::new(&Int::from_u64(7)).unwrap();
+        let encode = |n| ring.encode(&Scalar::from_u64(n));
+        // In Z/7, 2 + 1² + 2² = 0, and 2·4 = 1. Vary the two
+        // equations independently at the arithmetic boundary.
+        for y in [1, 2] {
+            for inverse in [3, 4] {
+                check_bit(
+                    challenge_checks(
+                        &ring,
+                        &encode(2),
+                        &[encode(1), encode(y)],
+                        &encode(2),
+                        &encode(inverse),
+                    ),
+                    y == 2 && inverse == 4,
+                );
+            }
+        }
     }
 }

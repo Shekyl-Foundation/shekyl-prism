@@ -120,6 +120,35 @@ mod tests {
         assert!(Ring::new(&Int::from_i64(-7)).is_none());
     }
 
+    // The large corpus exercises ordinary residues. Exhaust the small
+    // ring so that q, floor(q/2) and their neighbors are actual sums
+    // and decoded values in the test.
+    #[test]
+    fn residues_add_subtract_and_center_at_the_boundaries() {
+        let ring = Ring::new(&Int::from_u64(7)).unwrap();
+        let residue = |x| Scalar::from_u64(x);
+        for x in 0..7 {
+            for y in 0..7 {
+                check_bit(
+                    ring.add(&residue(x), &residue(y))
+                        .ct_eq(&residue((x + y) % 7)),
+                    true,
+                );
+                check_bit(
+                    ring.sub(&residue(x), &residue(y))
+                        .ct_eq(&residue((x + 7 - y) % 7)),
+                    true,
+                );
+            }
+        }
+        for x in -10i64..=10 {
+            let r = x.rem_euclid(7);
+            let expected = if r > 3 { r - 7 } else { r };
+            let got = ring.centered(&ring.encode(&Scalar::from_i64(x)));
+            check_bit(got.ct_eq(&Scalar::from_i64(expected)), true);
+        }
+    }
+
     #[test]
     fn products_agree_with_small_integers() {
         let q = 1_000_003u64;

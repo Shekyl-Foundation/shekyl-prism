@@ -85,7 +85,7 @@ premise and the protocol reduction still require independent review.
    endomorphism ring. Neither wallet integration nor key rerandomization
    is implemented. ECLIPSE's salted construction and its stated future
    SUF-CMA work do not provide a proof for this interface.
-   The form asked for (Rick, 2026-12-23; LEDGER O51): a sender walks a
+   The form asked for (Rick, 2026-12-23; LEDGER O52): a sender walks a
    random isogeny from the recipient's curve, and only a holder of the
    recipient's secret can carry it across and sign. Open: that the new
    curve is unlinkable to the recipient's, and that the key form

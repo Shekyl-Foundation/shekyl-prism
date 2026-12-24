@@ -120,11 +120,10 @@ impl<const D: usize> Span<D> {
         let mut ok = self.n2.is_odd();
         for numerator in [cross(w, &self.v), cross(&self.u, w)] {
             for z in product(numerator.each_ref(), self.conjugate.each_ref()) {
-                let mag = z.abs().shr(DENOMINATOR_SQUARE_BITS);
+                let (mag, aligned) =
+                    geometry::divide_power_of_two(&z.abs(), DENOMINATOR_SQUARE_BITS);
                 let q = mag.mul_low(&self.inverse);
-                ok = ok
-                    .and(&z.low_bits_zero(DENOMINATOR_SQUARE_BITS))
-                    .and(&q.mul(&self.n2).ct_eq(&mag));
+                ok = ok.and(&aligned).and(&q.mul(&self.n2).ct_eq(&mag));
             }
         }
         ok
@@ -552,6 +551,177 @@ mod tests {
             "a basis outside the guard",
         );
         cases
+    }
+
+    #[test]
+    fn diagonal_gaussian_span_requires_divisibility_of_each_coordinate() {
+        // Columns (1,0) and (0,2N) over Z[i]. The first Gaussian
+        // coordinate is free. Both components of the second must be
+        // multiples of 2N. At N=1 only the low bits matter; at N=3
+        // the odd part of the denominator matters too.
+        type X = Scalar<2>;
+        for n in [1, 3] {
+            let n2 = X::from_i64(n * n);
+            let span = Span {
+                u: [1, 0, 0, 0].map(X::from_i64),
+                v: [0, 0, 2 * n, 0].map(X::from_i64),
+                conjugate: [2 * n, 0].map(X::from_i64),
+                inverse: inverse_odd(&n2),
+                n2,
+            };
+            for re in -7..=7 {
+                for im in -7..=7 {
+                    let w = [1, -3, re, im].map(X::from_i64);
+                    assert_eq!(
+                        fixture_bit(span.contains(&w)) == Ok(true),
+                        re % (2 * n) == 0 && im % (2 * n) == 0
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn admission_checks_every_offered_column_and_both_order_numerators() {
+        // Columns of this toy Gaussian span have arbitrary a,b and even
+        // c,d. Read each component predicate before the admission fold:
+        // unrelated checks can reject the same input.
+        type X = Scalar<11>;
+        let norm = X::one();
+        let u = [1, 0, 0, 0].map(X::from_i64);
+        let v = [0, 0, 2, 0].map(X::from_i64);
+        for j in 0..4 {
+            for i in 0..4 {
+                for n in [-2, -1, 0, 1, 2, 3] {
+                    let mut raw = [[0i64; 4]; 4];
+                    for (k, col) in raw.iter_mut().enumerate() {
+                        col[k] = 2;
+                    }
+                    raw[j][i] = n;
+                    let triangular = raw
+                        .iter()
+                        .enumerate()
+                        .all(|(k, col)| col[k] > 0 && col[k + 1..].iter().all(|x| *x == 0));
+                    let reduced = raw
+                        .iter()
+                        .enumerate()
+                        .all(|(k, col)| (0..k).all(|r| 0 <= col[r] && col[r] < raw[r][r]));
+                    let member = raw.iter().all(|col| col[2] % 2 == 0 && col[3] % 2 == 0);
+                    let columns = raw.map(|col| col.map(X::from_i64));
+                    let (checks, _) =
+                        GuardedIdeal::<P248, 11, 22>::checks(&norm, &columns, &u, &v).unwrap();
+                    check_bit(checks.triangular, triangular);
+                    check_bit(checks.residues_reduced, reduced);
+                    check_bit(checks.columns_in_span, member);
+                }
+            }
+        }
+        // Changing the sign of a single unit pivot negates the determinant.
+        // With the other three pivots 1, 2 and 2, its magnitude is 4N².
+        for sign_at in 0..4 {
+            let mut columns: [Vector<11>; 4] = std::array::from_fn(|j| {
+                std::array::from_fn(|i| {
+                    X::from_i64(if i != j {
+                        0
+                    } else if j < 2 {
+                        1
+                    } else {
+                        2
+                    })
+                })
+            });
+            columns[sign_at][sign_at] = columns[sign_at][sign_at].neg();
+            let (checks, _) =
+                GuardedIdeal::<P248, 11, 22>::checks(&norm, &columns, &u, &v).unwrap();
+            check_bit(checks.pivot_product, false);
+        }
+        // Membership in the order tests a=d and b=c modulo two for
+        // *each* vector. Exercise each component without a full key.
+        let columns = GenericHnf::from_norm_and_root(&norm, &[X::zero(), X::one()]);
+        for a in 0..2 {
+            for b in 0..2 {
+                let u = [a, 0, 0, 0].map(X::from_i64);
+                let v = [0, b, 0, 0].map(X::from_i64);
+                let (checks, _) =
+                    GuardedIdeal::<P248, 11, 22>::checks(&norm, columns.columns(), &u, &v).unwrap();
+                check_bit(checks.pair_in_order, a == 0 && b == 0);
+            }
+        }
+    }
+
+    #[test]
+    fn span_checks_use_the_complex_conjugate_and_test_both_images() {
+        type X = Scalar<11>;
+        let u = [1, 0, 0, 0].map(X::from_i64);
+        // det = 6+8i has squared magnitude 4·5². Each generator and
+        // its i-rotation belongs to its own span by definition. A wholly
+        // real determinant in a diagonal fixture cannot test conjugation.
+        let v = [0, 0, 6, 8].map(X::from_i64);
+        let columns = [u.clone(), rotate(&u), v.clone(), rotate(&v)];
+        let (checks, _) =
+            GuardedIdeal::<P248, 11, 22>::checks(&X::from_u64(5), &columns, &u, &v).unwrap();
+        check_bit(checks.columns_in_span, true);
+        // In the span generated by (1,0) and (0,2), the second Gaussian
+        // coordinate must be even. The truncated H-image of the first
+        // generator has zero there; the image of the second has i.
+        // Reading A4 separately exercises both orders of these inputs.
+        let v = [0, 0, 2, 0].map(X::from_i64);
+        for (first, second) in [(&u, &v), (&v, &u)] {
+            let (checks, _) =
+                GuardedIdeal::<P248, 11, 22>::checks(&X::one(), &columns, first, second).unwrap();
+            check_bit(checks.closed_under_h, false);
+        }
+    }
+
+    #[test]
+    fn admission_predicates_include_the_equal_weight_pair_and_exclude_the_norm_limit() {
+        let key = &keys::<P248, 11, 22>()[0];
+        let columns = GenericHnf::from_norm_and_root(&key.norm, &key.root);
+        let origin = std::array::from_fn(|_| Scalar::<11>::zero());
+        let (at_zero, _) = GuardedIdeal::<P248, 11, 22>::checks(
+            &Scalar::zero(),
+            columns.columns(),
+            &origin,
+            &origin,
+        )
+        .unwrap();
+        check_bit(at_zero.pair_guarded, true);
+        let bits = secret_norm_bits(field_prime::<P248, 11, 22>().unwrap().bit_length());
+        let limit = Scalar::one().shl(bits);
+        // The norm bound is strict. Two identical vectors have equal
+        // weight and meet the ordering predicate regardless of their index.
+        for (norm, below) in [(limit.sub(&Scalar::one()), true), (limit, false)] {
+            let (checks, _) =
+                GuardedIdeal::<P248, 11, 22>::checks(&norm, columns.columns(), &key.u, &key.u)
+                    .unwrap();
+            check_bit(checks.norm_below_bound, below);
+            check_bit(checks.pair_ordered, true);
+        }
+    }
+
+    #[test]
+    fn guard_bound_includes_the_last_integer_coordinate() {
+        use num_bigint::BigUint;
+
+        let key = &keys::<P248, 11, 22>()[0];
+        let columns = GenericHnf::from_norm_and_root(&key.norm, &key.root);
+        let mut bytes = [0; 88];
+        field_prime::<P248, 11, 22>()
+            .unwrap()
+            .to_le_bytes(&mut bytes)
+            .unwrap();
+        let p = BigUint::from_bytes_le(&bytes);
+        // For N = 1 and v = (x,0,0,0), A11 is x⁴ ≤ p·1024².
+        // floor(floor(sqrt(limit)) ^ (1/2)) is its last allowed x.
+        let last = (p << 20usize).sqrt().sqrt();
+        for (x, expected) in [(&last, true), (&(&last + 1u8), false)] {
+            let mut v = std::array::from_fn(|_| Scalar::<11>::zero());
+            v[0] = Scalar::from_le_bytes(&x.to_bytes_le());
+            let (checks, _) =
+                GuardedIdeal::<P248, 11, 22>::checks(&Scalar::one(), columns.columns(), &key.u, &v)
+                    .unwrap();
+            check_bit(checks.pair_guarded, expected);
+        }
     }
 
     /// The whole vector of eleven is asserted on each offer.
