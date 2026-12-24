@@ -1128,3 +1128,19 @@ At research revision `442a973`, the copyright checker identified 51 unheaded sou
 The research ledger's **Structural timing rerun after PR #69** entry tracks review of Memcheck taint, QEMU control-flow traces and the assembly scan. The rerun adds guarded reduction to admission and the signing intersection. Rick requested an explicit closure criterion. Codex recorded the Cargo release build settings, the five-set scope and the evidence the reviewer must confirm. The rerun awaits the merged revision.
 
 The review pins the experiment to the merge commit of PR #70 so the run exercises both fixes. The research ledger records the work as `research:structural-ct-rerun`. Closure requires a dated section in the structural report with per-method results for all five sets on each architecture used, the controls and every difference from the original run.
+
+## 2026-12-24 — Rerandomizable keys, part 1: the research specification
+
+**Question.** Can the public walk of the Round 0 note (dev `docs/DESIGN_NOTE_ROUND0.md` at `27f8c2d`, ledger O52) be fixed to the byte from ePrint 2026/1169 as printed, and what does Theorem 1's own formula give at the five sets?
+
+**Expected, from the note and the code's documentation before the work.** Statistical distance of 118, 157, 180, 243 and 325 bits for two hops. `R` the canonical-basis point above `(0,0)` (`prism-isogeny/src/torsion.rs`, module documentation). Robert's Proposition 6.15 possibly not covering a push-forward with two bits of slack.
+
+**Done.** `research/rerandomizable-keys/` at `980af00` and the commit after it: `SPEC.md`, `mixing_table.py`, `README.md`, and the row in `research/INDEX.md`. No Sage, no Rust.
+
+**Ran.** `python3 mixing_table.py` from that folder; its four tables are quoted in `SPEC.md` section C as printed. Theorem 1 gives 115.88, 153.86, 177.43, 239.65 and 321.58 bits. The note's figures are Proposition 6's rounded condition solved for λ, 2.48 to 3.19 bits higher: the first expectation failed. One hop gives a bound above 1 at every set.
+
+**Derived.** In the key's canonical basis `(P, Q)`, `Q` is above `(0,0)` and `P` and `R` are not: the second expectation failed, and the module documentation is wrong (the line is dev's and is not changed here). Hop 1 over all `3·2^(e−1)` subgroups and hop 2 over the `2^e` non-backtracking ones draw each cyclic `2^(2e)`-isogeny from the key once. Robert's Proposition 6.15 has no slack hypothesis and covers the push-forward in polynomial time, read in the parts `SPEC.md` section A lists; it does not support the stepwise move of section F. Two of these were also checked with throwaway programs that are **not committed**: a test calling `basis_hint` and `even_basis` on the 113 distinct committed keys at dev `27f8c2d` (`Q` above `(0,0)` on all, `P` and `R` on none), and a Python program applying the second-point rule to 60 curves at the five primes (order `2^e` and a top other than `(0,0)` on all). By rule 5 they are Derived, not Ran, until part 2 commits `q_is_above_zero` and `second_point`.
+
+**Open.** Unforgeability under derived keys: six steps, none written for this scheme (`SPEC.md` E.3). The positive control is a derived procedure and has not been run. Nothing is timed. A bound on the `Intermediate` refusal that holds for every key. A mixing bound for a walk whose first hop covers two directions of three, as the paper's Algorithm 1 does.
+
+**Who.** Rick wrote the brief and the rulings it rests on, and supplied the PDF of ePrint 2024/1071. The research agent (Claude Code, `claude-fable-5-2`) read the papers, wrote the specification and the script, and ran the script and the two throwaway checks; the session's advisor model reviewed the approach and the draft. Nobody has yet checked the specification independently.
