@@ -225,6 +225,40 @@ impl<const W: usize, const D: usize> Bounds<W, D> {
     }
 }
 
+/// A guarded column has equal parity in each paired coordinate.
+fn in_order<const W: usize>(x: &Vector<W>) -> SecretBit {
+    x[0].sub(&x[3])
+        .low_bits_zero(geometry::ORDER_DENOMINATOR_BITS)
+        .and(
+            &x[1]
+                .sub(&x[2])
+                .low_bits_zero(geometry::ORDER_DENOMINATOR_BITS),
+        )
+}
+
+/// Shape and canonical residues of the two generic generators.
+fn generic_columns<const W: usize>(u: &Vector<W>, v: &Vector<W>, two_t: &Scalar<W>) -> SecretBit {
+    let mut ok = u[0]
+        .ct_eq(two_t)
+        .and(&v[0].low_bits_zero(geometry::ORDER_DENOMINATOR_BITS))
+        .and(&v[1].is_odd());
+    for x in &u[1..] {
+        ok = ok.and(&x.ct_eq(&Scalar::zero()));
+    }
+    for x in &v[..2] {
+        ok = ok.and(&x.is_negative().not()).and(&x.ct_lt(two_t));
+    }
+    ok = ok
+        .and(&v[2].ct_eq(&Scalar::one()))
+        .and(&v[3].ct_eq(&Scalar::zero()));
+    ok
+}
+
+/// The initial diagonal is positive and may attain the class limit.
+fn diagonal_in_range<const W: usize>(value: &Scalar<W>, limit: &Scalar<W>) -> SecretBit {
+    Scalar::zero().ct_lt(value).and(&limit.ct_lt(value).not())
+}
+
 fn divide_form_entry<const W: usize, const D: usize>(
     n: &SecretInt<D>,
     t: &Scalar<W>,
@@ -340,18 +374,8 @@ impl<const W: usize, const D: usize> Basis<W, D> {
         let inv = geometry::inverse_odd(t);
         let (a, c, h) = match class {
             Class::Guarded => {
-                for x in [&u, &v] {
-                    ok = ok
-                        .and(
-                            &x[0]
-                                .sub(&x[3])
-                                .low_bits_zero(geometry::ORDER_DENOMINATOR_BITS),
-                        )
-                        .and(
-                            &x[1]
-                                .sub(&x[2])
-                                .low_bits_zero(geometry::ORDER_DENOMINATOR_BITS),
-                        );
+                for column in [&u, &v] {
+                    ok = ok.and(&in_order(column));
                 }
                 let (h0, h1) = geometry::hermitian(&wide_v, &wide_u, &bounds.p);
                 let mut entry = |n: &SecretInt<D>, diag| {
@@ -367,19 +391,7 @@ impl<const W: usize, const D: usize> Basis<W, D> {
             }
             Class::Generic => {
                 let two_t = t.shl(geometry::ORDER_DENOMINATOR_BITS);
-                ok = ok
-                    .and(&u[0].ct_eq(&two_t))
-                    .and(&v[0].low_bits_zero(geometry::ORDER_DENOMINATOR_BITS))
-                    .and(&v[1].is_odd());
-                for x in &u[1..] {
-                    ok = ok.and(&x.ct_eq(&Scalar::zero()));
-                }
-                for x in &v[..2] {
-                    ok = ok.and(&x.is_negative().not()).and(&x.ct_lt(&two_t));
-                }
-                ok = ok
-                    .and(&v[2].ct_eq(&Scalar::one()))
-                    .and(&v[3].ct_eq(&Scalar::zero()));
+                ok = ok.and(&generic_columns(&u, &v, &two_t));
                 let n = wide_v[0]
                     .mul(&wide_v[0])
                     .add(&wide_v[1].mul(&wide_v[1]))
@@ -400,9 +412,7 @@ impl<const W: usize, const D: usize> Basis<W, D> {
         };
         ok = ok.and(&det.ct_eq(&bounds.p));
         for value in [&a, &c] {
-            ok = ok
-                .and(&Scalar::zero().ct_lt(value))
-                .and(&limit.ct_lt(value).not());
+            ok = ok.and(&diagonal_in_range(value, limit));
         }
         let mut result = Self {
             steps: bounds.steps(class),
@@ -548,11 +558,10 @@ impl<const W: usize, const D: usize> Basis<W, D> {
         // All consumers inherit admission and arithmetic failures and a state
         // that is not terminal, even if only one coefficient or column will
         // subsequently leave the secret domain.
-        let mut valid = self.ok.and(&terminal);
-        for x in self.u.iter().chain(&self.v).chain(&form) {
-            valid = valid.and(&x.ct_eq(x));
-        }
-        let invalid = valid.not();
+        // The terminal norm and cross-product checks read both columns and
+        // all four form entries, carrying every input mark. The fixed
+        // right shifts above cannot introduce a further overflow.
+        let invalid = self.ok.and(&terminal).not();
         for x in self.u.iter_mut().chain(&mut self.v).chain(&mut form) {
             x.mark_if(&invalid);
         }
@@ -616,6 +625,195 @@ fn quotient<const W: usize>(g: &Gram<W>) -> ([Word; 2], Word) {
         Word::select(&corrected, &undershoot, &big)
     });
     (m, shift)
+}
+
+#[cfg(test)]
+mod arithmetic_tests {
+    use super::*;
+    use crate::signer_fixtures::{check_bit, fixture_bit};
+    use prism_int::SecretError;
+
+    #[test]
+    fn starting_bounds_match_the_integer_formulas() {
+        use num_bigint::BigUint;
+        fn one_set<S: ReductionSet<W, D>, const W: usize, const D: usize>() {
+            let mut bytes = vec![0; 8 * W];
+            field_prime::<S, W, D>()
+                .unwrap()
+                .to_le_bytes(&mut bytes)
+                .unwrap();
+            let p = BigUint::from_bytes_le(&bytes);
+            let q = BigUint::from(1u8) << (2 * S::E - 5);
+            let max_norm = &q << (p.bits().div_ceil(2) + 32);
+            let guard = (&q + 3u8) * (p.sqrt() + 1u8) * 512u16;
+            let generic = (&max_norm << 2usize) + (&p >> 1usize) + 1u8;
+            let first = (&q * 512u16).pow(2) * &p;
+            let b = Bounds::new::<S>().unwrap();
+            for (actual, expected) in [
+                (&b.max_norm, max_norm),
+                (&b.guarded_diagonal, guard),
+                (&b.generic_diagonal, generic),
+            ] {
+                check_bit(
+                    actual.ct_eq(&Scalar::from_le_bytes(&expected.to_bytes_le())),
+                    true,
+                );
+            }
+            check_bit(
+                b.guarded_first_squared
+                    .ct_eq(&Scalar::from_le_bytes(&first.to_bytes_le())),
+                true,
+            );
+            check_bit(b.p.ct_eq(&Scalar::from_le_bytes(&p.to_bytes_le())), true);
+        }
+        one_set::<P248, 11, 22>();
+        one_set::<P324, 14, 28>();
+        one_set::<P376, 16, 32>();
+        one_set::<P500, 21, 42>();
+        one_set::<P664, 27, 54>();
+    }
+
+    #[test]
+    fn generic_columns_require_each_pivot_and_canonical_residue() {
+        let pivot = Scalar::<1>::from_u64(10);
+        let basic = [[10, 0, 0, 0], [4, 9, 1, 0]];
+        // With all other coordinates fixed, each input has its own
+        // defining equation, parity, or interval [0, 2T).
+        for column in 0..2 {
+            for index in 0..4 {
+                for replacement in [-2, -1, 0, 1, 2, 3, 4, 8, 9, 10, 11] {
+                    let mut columns = basic;
+                    columns[column][index] = replacement;
+                    let expected = match (column, index) {
+                        (1, 0) => (0..10).contains(&replacement) && replacement % 2 == 0,
+                        (1, 1) => (0..10).contains(&replacement) && replacement % 2 == 1,
+                        _ => replacement == basic[column][index],
+                    };
+                    let [u, v] = columns.map(|c| c.map(Scalar::from_i64));
+                    check_bit(generic_columns(&u, &v, &pivot), expected);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn order_membership_checks_both_parities_and_marks_arithmetic_overflow() {
+        for a in 0..4 {
+            for b in 0..4 {
+                for c in 0..4 {
+                    for d in 0..4 {
+                        check_bit(
+                            in_order(&[a, b, c, d].map(Scalar::<1>::from_i64)),
+                            a % 2 == d % 2 && b % 2 == c % 2,
+                        );
+                    }
+                }
+            }
+        }
+        // MAX - (-1) leaves a one-word magnitude. Each of the two
+        // coordinate differences must preserve its own overflow.
+        for (left, right) in [(0, 3), (1, 2)] {
+            let mut x = std::array::from_fn(|_| Scalar::<1>::zero());
+            x[left] = Scalar::from_u64(u64::MAX);
+            x[right] = Scalar::from_i64(-1);
+            assert_eq!(fixture_bit(in_order(&x)), Err(SecretError::Overflowed));
+        }
+    }
+
+    #[test]
+    fn constructor_enforces_the_supplied_norm_and_first_diagonal_limits() {
+        let mut bounds = Bounds::<11, 22>::new::<P248>().unwrap();
+        let fixture = crate::corpus::fixtures::<P248, 11, 22>()
+            .into_iter()
+            .find(|f| matches!(f.class, Class::Guarded))
+            .unwrap();
+        let basis = fixture.input(&bounds);
+        check_bit(basis.ok, true);
+        let a = basis.gram.a.resize::<22>();
+        bounds.guarded_first_squared = a.mul(&a);
+        check_bit(fixture.input(&bounds).ok, true);
+        bounds.guarded_first_squared = bounds.guarded_first_squared.sub(&Scalar::one());
+        check_bit(fixture.input(&bounds).ok, false);
+        bounds.guarded_first_squared = a.mul(&a);
+        bounds.max_norm = fixture.row.norm.clone();
+        check_bit(fixture.input(&bounds).ok, false);
+        bounds.max_norm = bounds.max_norm.add(&Scalar::one());
+        check_bit(fixture.input(&bounds).ok, true);
+    }
+
+    #[test]
+    fn positive_diagonals_may_equal_the_limit() {
+        for x in [-1, 0, 1, 4, 5, 6] {
+            check_bit(
+                diagonal_in_range(&Scalar::<1>::from_i64(x), &Scalar::from_i64(5)),
+                (1..=5).contains(&x),
+            );
+        }
+    }
+
+    #[test]
+    fn form_division_requires_exact_divisibility_by_the_whole_denominator() {
+        let t = Scalar::<1>::from_u64(3);
+        let inv = geometry::inverse_odd(&t);
+        for diagonal in [false, true] {
+            let denominator = if diagonal { 12 } else { 6 };
+            for n in -24..=24 {
+                let (q, ok) = divide_form_entry(&Scalar::<2>::from_i64(n), &t, &inv, diagonal);
+                // A failed multiply-back may overflow. Only a true,
+                // unmarked predicate represents an exact quotient.
+                assert_eq!(fixture_bit(ok) == Ok(true), n % denominator == 0);
+                if n % denominator == 0 {
+                    check_bit(
+                        q.ct_eq(&Scalar::from_i64(if diagonal {
+                            2 * (n / denominator)
+                        } else {
+                            n / denominator
+                        })),
+                        true,
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn terminal_form_uses_a_half_open_half_diagonal_interval() {
+        for a in [2, 4, 6] {
+            for c in [a - 1, a, a + 1] {
+                for h0 in -a..=a {
+                    for h1 in -a..=a {
+                        let gram = Gram {
+                            a: Scalar::<1>::from_i64(a),
+                            c: Scalar::from_i64(c),
+                            h: [h0, h1].map(Scalar::from_i64),
+                        };
+                        let range = -(a / 2)..a / 2;
+                        check_bit(
+                            terminal(&gram),
+                            a <= c && range.contains(&h0) && range.contains(&h1),
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_large_quotient_undershoots_in_both_signs() {
+        // A=2 and |h|=2^67: lengths 2 and 68 give s=6, and
+        // floor((|h| >> 6)/2)-1 = 2^60-1.
+        let h = Scalar::<2>::one().shl(67);
+        let gram = Gram {
+            a: Scalar::from_u64(2),
+            c: Scalar::zero(),
+            h: [h.clone(), h.neg()],
+        };
+        let ([real, imag], s) = quotient(&gram);
+        let expected = Word::from_u64((1 << 60) - 1);
+        check_bit(s.ct_eq(&Word::from_u64(6)), true);
+        check_bit(real.ct_eq(&expected), true);
+        check_bit(imag.ct_eq(&expected.neg()), true);
+    }
 }
 
 #[cfg(test)]
@@ -744,6 +942,23 @@ mod half_tie {
     const U: [i64; 4] = [10, 0, 0, 0];
     const V: [i64; 4] = [2, 2, 8, 0];
     const FORM: [i64; 4] = [10, 20, 2, 2];
+    // The corpus only has positive norms. A terminal component must still
+    // multiply by the signed carried norm when the constructor refused it.
+    #[test]
+    fn terminal_products_preserve_the_sign_of_the_carried_norm() {
+        let mut basis = state::<P248, 11, 22>(U, V, FORM.map(|x| -x));
+        basis.norm = Scalar::from_i64(-5);
+        let checks = basis.terminal_checks();
+        for bit in [
+            checks.first_norm,
+            checks.second_norm,
+            checks.cross_real,
+            checks.cross_imaginary,
+        ] {
+            check_bit(bit, true);
+        }
+    }
+
     /// Orthogonal to `U` and to `(1, 3, 0, 0)`, with `N4 = 300`.
     const ACROSS: [i64; 4] = [0, 0, 10, 0];
 

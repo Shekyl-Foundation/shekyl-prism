@@ -258,7 +258,8 @@ def shard(out: Path, job: str, index: int, of: int, code: int) -> int:
     lines = [
         f"## {job}, shard {index} of {of}",
         "",
-        f"cargo-mutants exit {code}: {code_text(code)}.",
+        (f"Arithmetic runner exit {code}." if job == "mutants-arith" else
+         f"cargo-mutants exit {code}: {code_text(code)}."),
         "",
     ]
     lists = read_lists(out)
@@ -307,6 +308,10 @@ def verdict_of(out: Path) -> list[str]:
         elif len(planned) != total:
             errors.append(f"the tool set out to test {len(planned)} mutants and the lists hold {total}")
     if record.get("job") == "mutants-arith":
+        if code != 0:
+            errors.append(f"arithmetic runner exited with {code}")
+        if index == 0 and read_json(out / "controls.json") != {".skip(1)": "caught", ".skip(0)": "missed"}:
+            errors.append("missing or incorrect arithmetic controls")
         seconds = read_json(out / "seconds.json")
         if not isinstance(seconds, (int, float)) or seconds <= 0:
             errors.append("missing arithmetic shard duration")
@@ -646,6 +651,20 @@ def selftest() -> int:
             late = {"caught": ["a.rs:3:1: x"], "timeout": ["b.rs:9:9: w"]}
             kept = {"missed": ["kept.rs:1:1: kept"]}
             dropped = {"missed": ["drop.rs:1:1: drop"]}
+            site = "a.rs: mul-add f: a . mul ( b )"
+            arith = make(root / "arith", "s0", 0, {"caught": [site]}, of=1)
+            shard(arith, "mutants-arith", 0, 1, 0)
+            (arith / "mutants.json").write_text(json.dumps([{"name": site}]))
+            (arith / "seconds.json").write_text("1.5")
+            if not verdict_of(arith):
+                failures.append("arithmetic shard zero passed without its controls")
+            (arith / "controls.json").write_text(json.dumps({".skip(1)": "caught", ".skip(0)": "missed"}))
+            code, report = gather_text(root / "arith", expect=["mutants-arith"])
+            if code or "| mul-add | 1 | 1 | 0 | 0 | 0 |" not in report:
+                failures.append(f"arithmetic rule counts missing: {report}")
+            (arith / "caught.txt").write_text(site + " altered" + "\n")
+            if not verdict_of(arith):
+                failures.append("arithmetic shard accepted a substituted outcome")
             bad = root / "bad"
             cases = [
                 ("missed is report-only", make(root / "good", "s0", 2, some), False),

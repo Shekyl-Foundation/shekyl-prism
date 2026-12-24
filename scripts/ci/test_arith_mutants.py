@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 
+sys.dont_write_bytecode = True
 import arith_mutants as arith
 
 
@@ -23,6 +24,9 @@ CASES = {
     "a.sub(b)": {"add-sub": ["a.add(b)"]},
     "a.mul(b)": {"mul-add": ["a.add(b)"]},
     "a.neg()": {"drop-neg": ["a"]},
+    "v[i].neg()": {"drop-neg": ["v[i].clone()"]},
+    "a.shl(n).ok()?": {"shift-dir": ["a.shr(n)"],
+                       "shift-count": ["a.shl((n) + 1).ok()?", "a.shl((n) - 1).ok()?"]},
     "a.abs()": {"drop-neg": ["a"]},
     "a.and(&b)": {"and-or": ["a.or(&b)"],
                   "drop-conjunct": ["a.not().not()", "(&b).not().not()"]},

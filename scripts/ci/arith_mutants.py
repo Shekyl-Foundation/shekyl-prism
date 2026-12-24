@@ -216,10 +216,17 @@ def inventory(file, source):
             return Mutation(file, rule, site + variant, tree.offsets[lo][0],
                             tree.offsets[hi][1], replacement)
 
-        if method in OPPOSITE:
+        if method == "shl" and w[end+1:end+6] == [".", "ok", "(", ")", "?"]:
+            # Public Int::shl returns Result, Int::shr is infallible.
+            # Keep the value type seen by the enclosing expression.
+            yield change("shift-dir", i, end+5, "shr" + tree.text(opening, end))
+        elif method in OPPOSITE:
             yield change(RULE[method], i, i, OPPOSITE[method])
         if method in ("neg", "abs", "not"):
-            yield change("drop-not" if method == "not" else "drop-neg", i-1, end, "")
+            # Indexing borrows an array element. Preserve ownership of the
+            # result where removing the arithmetic would move that element.
+            replacement = ".clone()" if method in ("neg", "abs") and w[i-2] == "]" else ""
+            yield change("drop-not" if method == "not" else "drop-neg", i-1, end, replacement)
         if method == "and":
             # SecretBit is not Copy or Clone. Two complements preserve the
             # bit and its mark and produce an owned result from either operand.
