@@ -1772,3 +1772,15 @@ The following tests use numerical contracts that can be read independently of th
 The [first full run](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51500465043) on `e5ac541` dealt 490 sites across twelve shards. The counts were 354 caught, 121 missed, 15 unviable and zero timeouts. Shard zero caught the omitted conjunct and missed the no-op. The last shard finished 54 min 22 s after dispatch. Shard zero was slowest at 19 min 5 s including setup and upload, with 18 min 20 s in the script. The twelve scripts used 3 h 14 min 36 s in aggregate.
 
 Of the 121 first-run misses, 19 are identities recorded by site. Thirty retained their names and failed local replays with the new tests. The other 72 changed names or disappeared when the constructor checks, normalization, division, or mark propagation changed structure, or when the lexer retained the full receiver before `?`. The [site-by-site dispositions and full head run](https://github.com/Shekyl-Foundation/shekyl-prism/pull/78) include both inventories. The width and sign arguments in the record apply to the five supported sets. The local clean-checkout taint run covered 30 fixture keys and detected fifteen planted controls. The linked x86-64 assembly scan passed all five sets.
+
+### 2026-12-23 — A research question: key rerandomisation for recipient-only output keys
+
+**Question (Rick).** Can a sender derive, from a recipient's public key and with no interaction, a fresh key that only the recipient can sign under? The form proposed: the sender walks a random isogeny from the recipient's curve; only a holder of the recipient's secret can carry it across the walk and sign on the new curve.
+
+**Why it is asked.** shekyl-core's output key custody round found that the sender of a Shekyl output derives that output's post-quantum signing key, and that no standardised post-quantum signature has recipient-side key derivation (its `docs/design/PQ_OUTPUT_KEY_CUSTODY.md`, direction (b), with the literature it read). `docs/SECURITY_REVIEW.md` item 7 already named rerandomisation as unspecified.
+
+**Open.** Two questions, neither examined: that the new curve is unlinkable to the recipient's, and that this library's key form supports the transport. No code, no model and no reading was done for this entry.
+
+**Ruling.** Not for genesis. It is on the research list as LEDGER O52. A later Shekyl address version can make that round's anchor commit to a key of this library.
+
+**Who.** Rick proposed the question and its form. Claude Code (`claude-fable-5-2`), working as shekyl-core's crypto-audit lane, recorded it.
