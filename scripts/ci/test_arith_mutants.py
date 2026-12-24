@@ -71,6 +71,8 @@ pub(crate) fn test_only() { a.shl(n); }
 FAKE_CARGO = '''#!/usr/bin/env python3
 from pathlib import Path
 import sys, time
+if "--locked" not in sys.argv[1:]:
+    sys.exit("expected cargo test --locked")
 s = Path("prism-ideal/src/admission.rs").read_text()
 if "--no-run" in sys.argv:
     sys.exit("x.sub(y)" in s or "baseline-build-error" in s)

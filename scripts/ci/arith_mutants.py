@@ -25,7 +25,7 @@ FILES = tuple(f"prism-ideal/src/{name}.rs" for name in (
     "admission", "geometry", "intersection", "modulus", "reduce",
 ))
 ROOT = Path(__file__).resolve().parents[2]
-TEST = ("cargo", "test", "--release", "-p", "prism-ideal")
+TEST = ("cargo", "test", "--release", "--locked", "-p", "prism-ideal")
 OUTCOMES = ("caught", "missed", "unviable", "timeout")
 TIMEOUT_MULTIPLE = 4
 
