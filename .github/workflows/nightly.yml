@@ -55,7 +55,7 @@ on:
         type: boolean
         default: false
       only:
-        description: "Empty runs every job. mutants, mutants-front, mutants-signer or mutants-int runs that job and mutants-summary."
+        description: "Empty runs every job. mutants, mutants-front, mutants-signer, mutants-int or mutants-arith runs that job and mutants-summary."
         type: string
         default: ""
       shard:
@@ -91,6 +91,9 @@ jobs:
       int_shards: ${{ steps.plan.outputs.int_shards }}
       int_of: ${{ steps.plan.outputs.int_of }}
       int_run: ${{ steps.plan.outputs.int_run }}
+      arith_shards: ${{ steps.plan.outputs.arith_shards }}
+      arith_of: ${{ steps.plan.outputs.arith_of }}
+      arith_run: ${{ steps.plan.outputs.arith_run }}
       other_jobs: ${{ steps.plan.outputs.other_jobs }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -358,6 +361,22 @@ jobs:
       mutate: prism-int
       test: prism-int
 
+  mutants-arith:
+    name: mutants-arith (${{ matrix.shard }}/${{ needs.dispatch.outputs.arith_of }})
+    needs: dispatch
+    if: ${{ needs.dispatch.result == 'success' && needs.dispatch.outputs.arith_run == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.dispatch.outputs.arith_shards || '[0]') }}
+    uses: ./.github/workflows/mutants-shard.yml
+    with:
+      job: mutants-arith
+      shard: ${{ matrix.shard }}
+      of: ${{ needs.dispatch.outputs.arith_of }}
+      mutate: prism-ideal
+      test: prism-ideal
+
   # Figures for the jobs this run dealt. A present shard `verdict` rejects
   # is named, left out, and fails this job. A shard that is absent is
   # named and does not, by itself. The merged lists are uploaded only for
@@ -365,7 +384,7 @@ jobs:
   # one-shard dispatch does not replace `missed-mutants`.
   mutants-summary:
     name: mutants-summary
-    needs: [dispatch, mutants, mutants-front, mutants-signer, mutants-int]
+    needs: [dispatch, mutants, mutants-front, mutants-signer, mutants-int, mutants-arith]
     if: ${{ always() && needs.dispatch.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -384,6 +403,7 @@ jobs:
           RUN_MUTANTS: ${{ needs.dispatch.outputs.mutants_run }}
           RUN_FRONT: ${{ needs.dispatch.outputs.front_run }}
           RUN_SIGNER: ${{ needs.dispatch.outputs.signer_run }}
+          RUN_ARITH: ${{ needs.dispatch.outputs.arith_run }}
           RUN_INT: ${{ needs.dispatch.outputs.int_run }}
         run: |
           set -euo pipefail
@@ -396,6 +416,9 @@ jobs:
           fi
           if [ "$RUN_SIGNER" = true ]; then
             args+=(--expect mutants-signer)
+          fi
+          if [ "$RUN_ARITH" = true ]; then
+            args+=(--expect mutants-arith)
           fi
           if [ "$RUN_INT" = true ]; then
             args+=(--expect mutants-int)
@@ -501,7 +524,7 @@ jobs:
 
   report-red:
     name: report-red
-    needs: [dispatch, fuzz, differential-prime, big-endian, c-vectors-full, mutants, mutants-front, mutants-signer, mutants-int, mutants-summary, coverage, ct-barrier-copy, estate-copy]
+    needs: [dispatch, fuzz, differential-prime, big-endian, c-vectors-full, mutants, mutants-front, mutants-signer, mutants-int, mutants-arith, mutants-summary, coverage, ct-barrier-copy, estate-copy]
     # `failure()` is false for a job its own time limit cancelled. A
     # cancelled job is red and is reported.
     if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && (github.event_name == 'schedule' || inputs.report) }}

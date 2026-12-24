@@ -631,6 +631,7 @@ jobs:
           python3 scripts/ci/check_accept_verdicts.py --selftest
           python3 scripts/ci/mutants_report.py --selftest
           python3 scripts/ci/mutants_scope.py --selftest
+          python3 -B scripts/ci/test_arith_mutants.py
           python3 scripts/ci/mutants_report.py record --file docs/lab/MUTANTS.toml
 
   c-reference-pin:

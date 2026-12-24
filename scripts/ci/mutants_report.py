@@ -94,6 +94,7 @@ MUTANT_JOBS = (
     MutantJob("mutants-front", "front", 4),
     MutantJob("mutants-signer", "signer", 6),
     MutantJob("mutants-int", "int", 8),
+    MutantJob("mutants-arith", "arith", 12),
 )
 
 
@@ -295,6 +296,7 @@ def verdict_of(out: Path) -> list[str]:
     total = sum(len(v) for v in lists.values())
     if total == 0:
         errors.append("the shard holds no mutant")
+    planned = None
     planned_path = out / "mutants.json"
     if not planned_path.is_file():
         errors.append("no mutants.json: the tool did not say what it set out to test")
@@ -304,6 +306,16 @@ def verdict_of(out: Path) -> list[str]:
             errors.append("mutants.json is not a list of mutants: it was cut short, or it is not the tool's")
         elif len(planned) != total:
             errors.append(f"the tool set out to test {len(planned)} mutants and the lists hold {total}")
+    if record.get("job") == "mutants-arith":
+        seconds = read_json(out / "seconds.json")
+        if not isinstance(seconds, (int, float)) or seconds <= 0:
+            errors.append("missing arithmetic shard duration")
+        if isinstance(planned, list) and all(isinstance(m, dict) and isinstance(m.get("name"), str) for m in planned):
+            names = [m["name"] for m in planned]
+            if len(names) != len(set(names)) or Counter(names) != Counter(line for rows in lists.values() for line in rows):
+                errors.append("arithmetic outcome lists differ from the shard inventory")
+        else:
+            errors.append("invalid arithmetic inventory")
     return errors
 
 
@@ -459,6 +471,19 @@ def job_figures(shards: list[tuple[Path, dict]]) -> tuple[list[str], dict[str, l
         counts = ", ".join(f"{len(merged[name])} {name}" for name in LISTS)
         total = sum(len(merged[name]) for name in LISTS)
         lines += [f"{total} mutants: {counts}.", ""]
+        if not rejected and all(record["job"] == "mutants-arith" for _, record in shards):
+            rules = defaultdict(Counter)
+            for outcome, rows in merged.items():
+                for line in rows:
+                    rule = mutant_key(line)[1].split()[0]
+                    rules[rule][outcome] += 1
+            lines += ["| Rule | Inventory | Caught | Missed | Timeout | Unviable |",
+                      "| --- | ---: | ---: | ---: | ---: | ---: |"]
+            for rule, counts in sorted(rules.items()):
+                cells = (sum(counts.values()), *(counts[name] for name in LISTS))
+                lines.append(f"| {rule} | " + " | ".join(map(str, cells)) + " |")
+            seconds, index = max((read_json(out / "seconds.json"), record["shard"]) for out, record in shards)
+            lines += ["", f"Slowest arithmetic shard: {index}, {seconds:.1f} seconds.", ""]
         lines += listing("Missed", merged["missed"]) + listing("Timeout", merged["timeout"])
     complete = None if rejected or absent else merged
     return lines, complete, rejected
