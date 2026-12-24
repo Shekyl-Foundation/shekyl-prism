@@ -31,7 +31,7 @@ Rulings on this section, the same day:
 
 - **R1.** The secret ideal's first norm is the next prime after `2^(2·WIDTH_BITS)` at all five sets (1.7).
 - **R2.** The four bounds of the quaternion layer (32 primality rounds, a box of 64, 17 generator bits, 20,000 steps per generator) are the values at all five sets: starting values, fixed at the three reference primes for replay, provisional at `p324` and `p664`, gated on stage 3's measured failure rates.
-- **R3, not ruled.** The Montgomery model of a key (1.6) is looked at again when the work reaches stage 3.
+- **R3, not ruled.** The Montgomery model of a key (1.6) is looked at again when the work reaches stage 3. *Proposal of 2026-12-24, not ruled (O-3.12 of 3.11):* stage 3 as specified touches no curve, and the question moves to Stage 4's section.
 
 Standing from Round 0 (2026-11-14): we are not transcribing the C; other code bases are oracles for values and not sources of structure; five sets, one algorithm.
 
@@ -140,7 +140,7 @@ Until 2026-12-24 this subsection said that Stage 3 opens with a design round and
 
 | Decision | Design and acceptance evidence |
 | --- | --- |
-| Target exponent | Design the native signer for `e`. Retain the pinned reference and its `e − 2` fixtures for test-only byte replay. Test ideal equivalence where claimed, key/signature acceptance at all five sets, and byte equality for the designated replay path. **Read:** changing the exponent gave 300 successful keygen/sign/verify trials across the three C sets and changed every sampled key and signature. P324 and P664 still need native acceptance evidence. |
+| Target exponent | Design the native signer for `e`. Retain the pinned reference and its `e − 2` fixtures for test-only byte replay (2026-12-24: what replay can mean through the functional Stage 3 is O-3.11 of 3.11). Test ideal equivalence where claimed, key/signature acceptance at all five sets, and byte equality for the designated replay path. **Read:** changing the exponent gave 300 successful keygen/sign/verify trials across the three C sets and changed every sampled key and signature. P324 and P664 still need native acceptance evidence. |
 | Theta postcondition | Keep the square-root chain and the theta check that supplies odd `d1`. Apply the check as a mask. Include the transformed case's one-step-shorter chain in Stage 4's fixed-schedule design. Removing the check caused the reference to abort in most trials. |
 | Even norms | Use the two-stage Qlapoti search for both parities, with a fixed generator pool and oblivious compaction. For the faster Qlapoty alternative, investigate a bounded conversion to an equivalent odd-norm ideal first. Adoption requires a proof of equivalence, width and completion for all accepted inputs, including its stuck first-loop cases. Secret parity must not select a visible path. |
 | Failure budget | Use at most 2⁻⁶⁴ per complete norm-equation invocation as the design target. Budget jointly for small norms, pool exhaustion, correlated generator blocks and all other capped stages. State how the bound depends on the key, and compose it across invocations in keygen and signing. Final acceptance needs justified distributional bounds and measured cost. |
@@ -391,7 +391,7 @@ What the 3.0 specification does (**Read**): it does not randomize the model. A c
 
 What the choice does to replay against the reference (**Derived**). The reference's keys carry a random model, and a key's bytes enter the challenge. If our key generation emits the canonical model, a key's bytes differ from the reference's for the same curve, and so does every challenge under it. Then a replay of signing has to run on a key imported from the reference, model and all, and a replay of key generation compares the two keys up to the change of model and not byte for byte.
 
-This section does not choose. **Not ruled** (R3, 2026-11-21): it is looked at again when the work reaches stage 3. Ledger O28.
+This section does not choose. **Not ruled** (R3, 2026-11-21): it is looked at again when the work reaches stage 3. Ledger O28. (2026-12-24: stage 3's section proposes Stage 4's section instead, O-3.12 of 3.11; not ruled.)
 
 ### 1.7 Totals, and the constants with no oracle at `p324` and `p664`
 
@@ -1468,7 +1468,7 @@ Several of these directories read files from research directories that no sectio
 
 ## 3. Stage 3: sampling, equivalent ideals and the norm equation — FUNCTIONAL SPECIFICATION, written 2026-12-24, not reviewed
 
-**Status (2026-12-24).** *Specification, no code:* everything in 3.1 to 3.11. It is the section G3 requires before Stage 3 code, written under the ruling of 2026-12-24 (G8, "Rulings" at the head of this document): Stage 3 is built functionally, correct at all five sets and checked against oracles, and variable-time code is allowed until the hardening stage (G4). *Input to hardening, not a gate on Stage 3 code:* the fixed-work design of 3.12, kept from the design round of 2026-12-01. Nothing in this section has been run. No statement here is **Ran**.
+**Status (2026-12-24).** *Specification, no code:* everything in 3.1 to 3.11. It is the section G3 requires before Stage 3 code, written under the ruling of 2026-12-24 (G8, "Rulings" at the head of this document): Stage 3 is built functionally, correct at all five sets and checked against oracles, and variable-time code is allowed until the hardening stage (G4). *Input to hardening, not a gate on Stage 3 code:* the fixed-work design of 3.12, kept from the design round of 2026-12-01. No Stage 3 code exists and nothing was measured. Two scratch computations were executed and not committed, the residue enumeration of 3.6 and the arithmetic of 3.7's table, so what they support is labelled **Derived** and no statement here is **Ran**.
 
 **Labels.** Those of the head of this document. **Read**: read in the pinned reference (`external/PRISM_v2` at `87fad7d`) or in this repository at `27f8c2d`, at the place named. **Derived**: argued here, not machine-checked; the part that brings its checker is named. **Open**: not established, with what would close it. Section 3.11 lists every Open item.
 
@@ -1493,7 +1493,7 @@ Stage 3 is four groups of functions. Each names the reference function it corres
 
 `gcd`, `xgcd`, `inv_mod`, `sqrt_floor`, `sqrt_exact`, `jacobi`, `mul_mod` and `pow_mod` are already public in `prism-int` (`prism-int/surface.txt`, **Read**) with the conventions of 2.1.4. Stage 3 calls them and adds none of them again.
 
-Not in Stage 3: `quat_represent_integer` (not on our path, 1.2); the action of an endomorphism on a basis, the chain, and anything else of Stage 4; the Montgomery model of a key (R3, ledger O28), which no function of this stage touches and which stays for Stage 4's section.
+Not in Stage 3: `quat_represent_integer` (not on our path, 1.2); the action of an endomorphism on a basis, the chain, and anything else of Stage 4; the Montgomery model of a key (R3, ledger O28), which no function of this stage touches; this section proposes that it be looked at in Stage 4's section, and that is not ruled (O-3.12).
 
 **The parts that follow, each after the one before is merged.** 3b: F1 to F6, the crate and its error type. 3c: F7, F8, F9. 3d: F10. This is the cut the brief of 2026-12-24 proposed. F6 is placed in 3b because it is arithmetic on public integers with no ideal in it.
 
@@ -1520,7 +1520,8 @@ Both integer types wipe on drop (2.1.3). An error carries no value, and no funct
 | `passes` | F10: one pass is one generator drawn or one multiplier tried | 400,000 | The reference's `20·20,000` (**Read**; item 26, R2). Unlike the reference's, it counts every generator draw and every skipped multiplier, which the reference's inner loops do not count |
 | `euclid` | F4, F6: division steps | `2·64·G` | The integer layer's own rule for Euclid's algorithm (2.1.6) |
 | `nonresidue` | F2: candidates for a non-residue, from 2 up | 64 | Ours. The reference's search has no cap (**Read**). The least non-residue of a prime is far below 64 for every prime of these sizes that has been examined, and no proof at these sizes is claimed (**Open**, O-3.5) |
-| `valuation` | F5: divisions by one listed prime | `64·G` | A value of `64·G` bits has no larger valuation |
+| `valuation` | F5: divisions by one listed prime, and the multiplications of the power in `Z[i]` for it | `64·G` | A value of `64·G` bits has no larger valuation |
+| `gauss` | F8: steps of Euclid's algorithm in `Z[i]` on the coefficients | 32 | Ours. Each step at least halves the norm of the remainder and the operands have norm at most `2·64²`, so 14 steps suffice (**Derived**) |
 
 R2's four bounds: 20,000 and 17 are used as they stand (3.6); 64 is the box of F8 (3.5); the 32 primality rounds have no native counterpart if F3 is the deterministic test (3.3). All stay provisional at `p324` and `p664` until 3c and 3d report (3.10).
 
@@ -1583,7 +1584,7 @@ So the pair is at least as good a basis as an LLL-reduced one for both uses belo
 | Site | What is needed | Does Stage 2 supply it? |
 | --- | --- | --- |
 | Signing: the intersection `I_s ∩ I_q` | A terminal pair and its form | Yes: `Basis::from_intersection` in the guarded class, then `reduce` (2.3, 2.4.1). Built |
-| Key generation: the ideal of norm `D` | A terminal pair and its form | **Derived, to be confirmed by a test in 3c (O-3.2).** The generic class of `Basis::from_intersection` takes the generic pair `(2T, 0, 0, 0)`, `(x, y, 1, 0)` of an odd norm strictly below its public limit. `D` has 513, 769, 769, 1,025 and 1,537 bits against the carried-norm bound of 2.2.4, 649, 838, 971, 1,280 and 1,690, so `D` is inside the generic class's norm range at every set, and its schedule (280 to 719 steps) is at least the "key generation, norm D" row of the step table (208 to 638). The code has no class of its own for that row, and needs none for correctness. If the limit or a starting bound refuses `D` at a set, 3c adds a class to the Stage 2 reducer, constant-time and under Stage 2's gates, and amends this row |
+| Key generation: the ideal of norm `D` | A terminal pair and its form | **Derived, to be confirmed by a test in 3c (O-3.2).** The generic class of `Basis::from_intersection` takes the generic pair `(2T, 0, 0, 0)`, `(x, y, 1, 0)` of an odd norm strictly below its public limit. `D` has 513, 769, 769, 1,025 and 1,537 bits against the carried-norm bound of 2.2.4, 649, 838, 971, 1,280 and 1,690, so `D` is inside the generic class's norm range at every set. **Read** (`reduce.rs`, `Limits::new` and the generic arm of the starting form): the norm limit is `2^(B + 2e − 5)`, strict; the starting diagonals are `2T` and `(x² + y² + p)/(2T)`, and their limit is four times the norm limit plus `⌊p/2⌋ + 1`. For `T = D` the second diagonal is below `4D + 1`, since `p < D`, so both pass. `D` is also above the least signing norm, `2^(2e−6)`, at every set, so it lies in the interval the generic schedule's starting ratio was taken over (2.3), and that schedule (280 to 719 steps) is at least the "key generation, norm D" row of the step table (208 to 638). The code has no class of its own for that row, and needs none for correctness. If the test refuses `D` at a set or the terminal test fails, 3c adds a class to the Stage 2 reducer, constant-time and under Stage 2's gates, and amends this row |
 | The shortest equivalent ideal, reduced again | A reduced basis of `J` on which to draw generators | **No second reduction is needed (Derived, 3.5.3).** This matters because the reducer accepts odd norms only (`reduce.rs`, the norm predicate, **Read**) and `J`'s norm is even about two times in five (2.4.2, **Measured** there) |
 | The secret ideal after F8 | A terminal pair of the ideal of norm `N'`, for admission | Yes: `Basis::secret_candidate`, which reduces the generic pair for the "secret ideal" row's count and returns the pair only with the admitted ideal (2.2.3) |
 
@@ -1680,7 +1681,7 @@ Before returning, E1 to E6 are evaluated on the output, and a failure is `Invari
 | Assertions on membership, exact divisions and the sum of the norms, in debug builds | E1 to E6 on every output, in every build | The contract is checked where the reference trusts |
 | Returns `μ₁`, `μ₂` in the small ideal, and the caller rebuilds `β₁`, `β₂`, `d₁`, `d₂` | Returns `β₁`, `β₂`, `d₁`, `d₂`, `θ`, `b` | The contract is stated on the input ideal and does not expose `J` |
 
-**Failure.** The first failure row of 3.12, an input outside the "small-norm envelope", is concrete here: when `n` is below about `2³⁴·p/2^t` (near `2³⁴·f` at `t = e`) a generator can have `m ≤ 0` at its first multiplier, and the multipliers left to a generator shrink as `n` does. 3d measures how often (3.10). In key generation the caller draws another candidate; in signing an exhausted norm equation fails the signature, and what that failure shows of the key is a row of 3.9.
+**Failure.** The first failure row of 3.12, an input outside the "small-norm envelope", is concrete here: when `n` is below about `2³⁴·p/2^t` (near `2³⁴·f` at `t = e`) a generator can have `m ≤ 0` at its first multiplier, and the multipliers left to a generator shrink as `n` does. 3d measures how often (3.10). F10 is one bounded invocation and reports `Exhausted`. Whether its caller then draws again is not this stage's: the exporter retries the whole translation up to 16 times with a fresh challenge ideal and the reference's key generation retries without a cap (**Read**), and the native count and what a retry shows of the key are Stage 5's (O-3.13). What an exhaustion shows is a row of 3.9.
 
 ### 3.7 Widths
 
@@ -1691,10 +1692,12 @@ Notation of 2.1.2: `L = b(p)`; `2W' + 1 = b(D)` with `W'` the set's `WIDTH_BITS`
 | `L` | | 251 | 326 | 383 | 505 | 669 |
 | F7: the modulus `D` | `2W' + 1` | 513 | 769 | 769 | 1,025 | 1,537 |
 | F7: the modulus `q` | `2e − 5` | 491 | 643 | 747 | 995 | 1,323 |
-| F2, F7: a product of two residues, the largest value of the stage | `2·(2W' + 1)` | 1,026 | 1,538 | 1,538 | 2,050 | 3,074 |
+| F2, F7: a product of two residues modulo `D`, the largest value of key generation's side | `2·(2W' + 1)` | 1,026 | 1,538 | 1,538 | 2,050 | 3,074 |
 | F8: a numerator before the division by `2T` (a Hermitian product of `Û` and `W`) | `L + (2W' + 1) + 17` | 781 | 1,112 | 1,169 | 1,547 | 2,223 |
 | F8: a candidate norm before the test of Q4 | `L + 14` | 265 | 340 | 397 | 519 | 683 |
 | F8: an accepted norm | `B` | 158 | 195 | 224 | 285 | 367 |
+| F9, F10 in signing: the norm `T = N·q` of the input ideal | `B + 2e − 5` | 649 | 838 | 971 | 1,280 | 1,690 |
+| F9: a Hermitian numerator of the input pair before the division by `2T` | `b(T) + ⌈L/2⌉ + 4` | 779 | 1,005 | 1,167 | 1,537 | 2,029 |
 | F9: `n`, at most `⌊√(p/2)⌋` | `b(⌊√(p/2)⌋)` | 125 | 163 | 191 | 252 | 334 |
 | F10: a numerator of `λ·α₀` | `b(n) + 35` | 160 | 198 | 226 | 287 | 369 |
 | F10: `4·nrd(λ·α₀)` | `max(2·b(n) + 70, L + 65) + 1` | 321 | 397 | 453 | 575 | 739 |
@@ -1703,16 +1706,20 @@ Notation of 2.1.2: `L = b(p)`; `2W' + 1 = b(D)` with `W'` the set's `WIDTH_BITS`
 | F6: a product in the closest-vector step | `2·b(n)` | 250 | 326 | 382 | 504 | 668 |
 | F4, F5: a product of two residues modulo a cofactor of `M` | `2·(e + 2)` | 500 | 652 | 756 | 1,004 | 1,332 |
 | F10: `nrd(γ_k) = n·d_k`, and a term of `γ₂·conj(γ₁)` | `e + b(n) + 2` | 375 | 489 | 569 | 754 | 1,000 |
+| F10: a term of `γ_k·s` before the division by `n` | `b(n) + ⌈(b(T) + e + 1)/2⌉ + 5` | 579 | 750 | 870 | 1,148 | 1,517 |
+| F10, E2 and E5: `4·T·d_k`, and a term of `β₂·conj(β₁)` before the division by `T` | `b(T) + e + 3` | 900 | 1,165 | 1,350 | 1,783 | 2,357 |
+| F10, E1: a dividend of the membership test of `β_k` in the input ideal, the largest value of the stage | `2·b(T) + ⌈e/2⌉ + 3` | 1,425 | 1,841 | 2,133 | 2,813 | 3,715 |
 | The general width, `64·G` | | 1,664 | 2,112 | 2,432 | 3,136 | 4,160 |
-| Margin of the largest value | | 638 | 574 | 894 | 1,086 | 1,086 |
+| Margin of the largest value | | 239 | 271 | 299 | 323 | 445 |
 
 Where each comes from:
 
 - *F7.* `mul_mod` and `pow_mod` take a modulus of at most half the width (2.1.4): `b(D)` is 513 to 1,537 against 832 to 2,080.
 - *F8.* In the terminal state `A·C ≤ 8pT²` and `A ≥ 4T`, so `C = N4(V) ≤ 2pT`. With coefficients of at most 8 bits in `(a, b)` and in the completion `(c, d)`, `N4(Û)` and `N4(W)` are at most `2¹⁶·C`, and by Cauchy–Schwarz so is each Hermitian product and each of its partial sums. That is `2¹⁷·p·D` before the division. After it, `N' ≤ 2¹³·C/T ≤ 2¹⁴·p`.
 - *F10.* The second vector of `J`'s pair is `(g, ε)` with `|ε| = 1` and both components of `g` at most `n` in magnitude. With `|a|, |b| ≤ √2·2¹⁷`, a generator's `z₁` is at most `2^19.3·n` and its `z₂` at most `2^17.5` in magnitude; `λ < 2¹⁵`. `d_k ≤ 2^t`, and `M ≤ 2·2^t`. The reduced basis of `Λ` has entries at most `n` and the target is below `n`.
+- *The input ideal in signing.* F9 and F10 run on the terminal pair of the intersection, of norm `T = N·q` below `2^(B + 2e − 5)`. There `A ≤ 2·√(2p)·T` and `C ≤ 2pT`, and every term and partial sum of a Hermitian product is at most `√(A·C) ≤ 2·√2·√p·T` by Cauchy–Schwarz, with two bits for the sums. `β_k = γ_k·s/n` has reduced norm `T·d_k`; the product `γ_k·s` has reduced norm `n²·T·d_k` and each term of it is at most `4n·√(T·d_k)`. A term of `β₂·conj(β₁)` is at most `4T·√(d₁·d₂) ≤ 2T·2^t`. The membership test of E1 is Cramer's rule of 2.2.3 on the pair: with `|det(X, Y)| ≤ √(N4(X)·N4(Y)/p)` (2.2.4), `N4` of `β_k`'s numerators equal to `4T·d_k` and `N4(V) ≤ 2pT`, a determinant is at most `2·√2·T·2^(t/2)`, and its product with the conjugate of `det(U, V)`, of magnitude `2T`, is at most `4·√2·T²·2^(t/2)`. That dividend is the largest value Stage 3 holds. In key generation the input ideal has a norm below `2^B` and the same rows are smaller.
 
-This replaces rows 6, 7 and 9 of 2.1.2 for the methods of this section; the largest value there, row 3, is not held by any native code. `G` is confirmed and not changed.
+This replaces rows 6 to 9 of 2.1.2 for the methods of this section; the largest value there, row 3, is not held by any native code. `G` is confirmed and not changed, with 239 to 445 bits to spare above E1's dividend. E1 is a check and not a step of the search: a part that finds the margin too small may test membership through `J` instead (`β_k·conj(s)/T` in `J`, whose dividends are those of the `γ_k·s` row) and says so in its section.
 
 ### 3.8 The oracle for each function
 
@@ -1729,7 +1736,9 @@ The reference builds at `p248`, `p376` and `p500` only. At `p324` and `p664` its
 | F9 | The research checkers of D19, brought to `dev`; the Python oracle; and the value `n` against the reference's `small` norm on common ideals at three sets | `n` is the class minimum and basis-independent. The pair is not: equal-norm shortest vectors differ by basis (2.3) |
 | F10 | Postconditions E1 to E6 on every output; exact agreement with the Python oracle on a recorded stream; the residue enumeration of step 7, with the one class of difference from the reference asserted; and the reference's exported witnesses `(μ₁, μ₂, θ, small)` at three sets passed through our check of E1 to E6 | No replay: other basis, other generator conditions, other step 7. The witnesses test that our postconditions and conventions accept what the reference produces |
 
-"Exact agreement on a recorded stream" is a replay of our own algorithm in a second implementation. It is not a replay of the reference, and none is claimed for a function that draws. Byte replay of whole keys and signatures against the reference is Stage 5's question (2.2.7) and this section does not make it easier or harder.
+"Exact agreement on a recorded stream" is a replay of our own algorithm in a second implementation. It is not a replay of the reference, and none is claimed for a function that draws.
+
+**What this does to replay at `e − 2` (Open, O-3.11).** Section 0's exponent row keeps the reference's `e − 2` fixtures "for test-only byte replay", and 3.12 asks for "pinned byte replay". Stage 3 as specified here cannot reproduce the reference's keys or signatures byte for byte from a recorded stream: F7 draws other values, and F8 and F10 draw on another basis with other acceptance rules. To do so the sampler, the four-dimensional reduction and the generator conditions would have to be the reference's, which is the transcription the Round 0 rule excludes. What remains available at `e − 2` is: the reference's exported witnesses passed through E1 to E6 (the F10 row above); values of the deterministic functions; and, in Stage 5, signing from a key imported from the reference, compared by verification and not by bytes. 2.2.7 already left open whether a signature can be replayed byte for byte through a reduction that is not the reference's; this section answers that it cannot through this Stage 3. Whether that meaning of "replay" is accepted is Rick's to rule.
 
 ### 3.9 The inventory for hardening
 
@@ -1796,7 +1805,7 @@ These are the measurements R2 made its four bounds wait for. A cap is changed, o
 | # | Open | What closes it |
 | --- | --- | --- |
 | O-3.1 | Whether F3 can be `prism-prime`'s test without a second implementation (ledger O34) | 3b's first commit; an amendment to 3.3 before code if not |
-| O-3.2 | That the generic class of Stage 2's reducer accepts the ideal of norm `D` at every set, within its limit and starting bounds | A test in 3c at all five sets; a new class in the Stage 2 reducer if it fails |
+| O-3.2 | That the generic class of Stage 2's reducer accepts the ideal of norm `D` at every set and is terminal within its count. Read and Derived in 3.5.1; not executed | A test in 3c at all five sets; a new class in the Stage 2 reducer if it fails |
 | O-3.3 | What the reference's second generator condition and its refusal of `M ≡ 0` modulo 8 do to the success rate | 3d's paired measurement (3.10) |
 | O-3.4 | The caps `box` and `passes`, and R2's 64 and 17, at `p324` and `p664`, on our basis | 3c's and 3d's measurements |
 | O-3.5 | A proved bound for the least non-residue at these sizes (the cap `nonresidue`) | None proposed. The cap is an error, not an assumption: exhaustion is `Exhausted` |
@@ -1805,12 +1814,15 @@ These are the measurements R2 made its four bounds wait for. A cap is changed, o
 | O-3.8 | The two lemmas of 3.5 and the derivation of step 7 are argued here and machine-checked nowhere on `dev` | The checkers named at each, in 3c and 3d |
 | O-3.9 | The count of ideals of 2.2.2 that the uniformity claim of 3.4 rests on is Unproved there | The enumeration of 3.4 at toy primes, in 3c; a proof is not proposed |
 | O-3.10 | The failure budget of a complete invocation and its composition across key generation and signing (ledger O29) | The hardening stage, from 3.12 and the measurements of 3.10 |
+| O-3.11 | Byte replay of the reference at `e − 2` is not available through this Stage 3 (3.8). Section 0's exponent row and 3.12 still name it | Rick's ruling on what replay means; Stage 5's section |
+| O-3.12 | R3 said the Montgomery model of a key (1.6, ledger O28) "is looked at again when the work reaches stage 3". No function of this stage touches a curve. *Proposal, not ruled:* it is looked at in Stage 4's section, where the chain that makes the choice is specified | Rick |
+| O-3.13 | How often a caller draws again. The exporter retries a whole translation up to 16 times with a fresh challenge ideal, and the reference's key generation retries without a cap (3.12.1). Each function here is one bounded invocation that reports `Exhausted`; the number of retries, and what a retry shows of the key, are its caller's | Stage 5's section, starting from the exporter's 16 |
 
 Carried from other sections and not changed by this one: O4 (the distribution of responses and failures), to which F5's fixed choice of factor, F8's representative and F10's search order all belong; O28 and R3; O38; O45.
 
 ### 3.12 The fixed-work norm-equation design — INPUT TO HARDENING (G4), does not gate Stage 3 code (ruled 2026-12-24)
 
-This subsection is the design round of 2026-12-01. Its text is kept; what changed on 2026-12-24 is the headings, a status phrase in the first cell of its two tables, and its last paragraph, where "before implementation" became "before the hardened implementation" and "implementation evidence" became "hardening evidence". By the ruling of 2026-12-24 it is input to the hardening stage: the 2⁻⁶⁴ failure budget, the four-event allocation and the cost table are what that stage starts from, with the inventory of 3.9 and the measurements of 3.10. It is not the specification of the functional stage, which is 3.1 to 3.11, and no Stage 3 code waits on its review. Where it says "must" it states an obligation of the hardening stage.
+This subsection is the design round of 2026-12-01. Its text is kept; what changed on 2026-12-24 is the headings, a status phrase in the first cell of its two tables, and its last paragraph, where "before implementation" became "before the hardened implementation" and "implementation evidence" became "hardening evidence". Its "pinned byte replay" is subject to O-3.11 of 3.11. By the ruling of 2026-12-24 it is input to the hardening stage: the 2⁻⁶⁴ failure budget, the four-event allocation and the cost table are what that stage starts from, with the inventory of 3.9 and the measurements of 3.10. It is not the specification of the functional stage, which is 3.1 to 3.11, and no Stage 3 code waits on its review. Where it says "must" it states an obligation of the hardening stage.
 
 The input is the reduced ideal and its norm form from §2.4.3. An invocation
 must accept both parities of its norm. A successful output supplies the
