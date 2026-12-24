@@ -11,13 +11,16 @@ note or the papers this document cites; they are read from `dev`.
 ## Labels
 
 Every statement of fact carries one of four labels, as
-`docs/SIGNER_SPEC.md` uses them.
+`docs/SIGNER_SPEC.md` uses them, or is marked a heuristic.
 
 - **Ran**: executed. Here that means `python3 mixing_table.py` in this
   folder, unless another command is named.
 - **Read**: read in the document or source at the place named.
 - **Derived**: argued in this document, not machine-checked.
 - **Open**: not established.
+- *heuristic*: an estimate of a probability that treats values as
+  independent or as typical without proof. No byte, refusal or security
+  claim of this document depends on one.
 
 Two statements below were also checked with throwaway programs that are
 not in this folder. They are marked **Derived, spot-checked**, and the
@@ -970,70 +973,26 @@ obligation. Timing is part 4.
 
 ## H. Corrections to the Round 0 note
 
-One line each. The note is `docs/DESIGN_NOTE_ROUND0.md` on `dev` at
-`27f8c2d`; it is not edited from here.
+One line each; the reasons are in the sections named. The note is
+`docs/DESIGN_NOTE_ROUND0.md` on `dev` at `27f8c2d`; it is not edited
+from here. Items 1 to 10 are the ten the brief listed; 11 to 18 were
+found while writing.
 
-1. **Survey row 4.** It says the PDF of 2026/1169 is not bundled and
-   that the abstract and the Sage code were read. The PDF is in
-   `docs/papers/` and has now been read in full (section A).
-2. **The bits table (section 3).** Its "statistical distance" column is
-   Proposition 6's condition solved for `λ`; Theorem 1's own formula
-   gives 115, 153, 177, 239 and 321 bits, 2.5 to 3.2 bits less
-   (section C).
-3. **The stitch's attribution.** The delta table presents the
-   non-backtracking stitch as this design's addition and says it
-   "matches Theorem 1 directly". The stitch is Algorithm 1 of 2026/1169,
-   lines 4 and 5. What is added here is the third direction at hop 1,
-   and it is that, not the stitch, that makes Theorem 1 apply exactly
-   (section C).
-4. **The intermediate curve's model.** Not pinned in the note. Pinned
-   in B.5.
-5. **The retry counter.** The note increments a counter in the stream
-   when the endpoint has `j ∈ {0, 1728}`. There is no counter; that case
-   is the refusal `Endpoint` (B.7, B.8). The stream's input has no
-   `ctr` byte (B.3).
-6. **The 128-bit selector.** Replaced by `e + 1` bits, so that its bias
-   is below the mixing bound at every set (B.4).
-7. **Section 9, second criterion.** "A sender … fails to forge" is not
-   a test. Replaced by section G and by E.3.
-8. **"All supported sets".** The first criterion asks for a round trip
-   "at all supported sets". The secret side exists only at `p248`,
-   `p376` and `p500`, through the native backend; the public walk is
-   tested at all five (section G).
-9. **The stepwise move stated as fact.** Section 4.2 says a signature
-   is moved in "at most ≈ 2,000 verifier evaluations — minutes on a
-   desktop". That is derived and has not been run (section F).
-10. **(0, 0, 3) where 2026/1169 proves (0, 1, 3).** The note targets
-    (0, 0, 3)-unlinkability. Definition 7 of 2026/1169 lets the
-    adversary generate the long-term keys, which the paper names
-    (0, 1, 3). The target is Definition 7 (E.1).
-11. **Hop 2's three-way comparison.** Replaced by Algorithm 1's
-    `P₂ + [k₂]Q₂` (B.6). The note's hop 2 drew one bit for a direction
-    and its hop-1 kernel was `P_B + [k₁]Q_B` after a swap; the stream
-    now has three fields and no direction bit at hop 2 (B.3).
-12. **`check_public` and the two excluded classes.** The note says the
-    verifier's key checks reject `j ∈ {0, 1728}`. `from_bytes` refuses
-    only `A = 0`; `A² = 3` and `2·A² = 9` are refused for a response
-    curve, not for a key. `check_public` adds them (B.1, row 5).
-13. **The affine-normalized basis.** The note says the key's basis is
-    affine-normalized before `difference`, closing ledger O21.
-    `VERIFIER_SPEC.md` defines `Q` from the coordinates the cofactor
-    ladder returns, without normalization, and this specification does
-    not change the key's basis (B.2). O21 is not closed. Hop 2 avoids
-    it by a rule of its own (B.6).
-14. **Unlinkability "with no added isogeny assumption".** True of a
-    uniform walk. The walk is a hash of a 32-byte tweak, so the claim
-    is in the random-oracle model and is capped by the tweak's entropy
-    (section C). At the system level the note already says it is
-    computational.
-15. **The sampler bound's place.** The note calls it a "new Stage 3
-    requirement". It is also what unlinkability under a signing oracle
-    needs (E.2), not only unforgeability.
-16. **Three translations.** The note says the secret walk matches
-    ECLIPSE's three-translation structure. The walk needs two;
-    ECLIPSE's third is in `VerKey` (D.2).
-17. **The cost table.** It omits the search for the second point, the
-    least-model computation at the endpoint and the basis test on the
-    derived key (B.10).
-18. **Robert's Proposition 6.15.** The note does not cite it; 2026/1169
-    does, and it is now read (E.3).
+1. **Survey row 4.** The PDF of 2026/1169 is in `docs/papers/` and has now been read in full, not only its abstract and Sage code (A).
+2. **The bits table.** Its column is Proposition 6's condition solved for `λ`; Theorem 1's own formula gives 115, 153, 177, 239 and 321 bits (C).
+3. **The stitch's attribution.** The non-backtracking stitch is Algorithm 1 of 2026/1169, not this design's; what is added is the third direction at hop 1, and that is what makes Theorem 1 apply exactly (C).
+4. **The intermediate curve's model.** Not pinned in the note; pinned in B.5.
+5. **The retry counter.** There is no counter and no `ctr` byte; an endpoint with `j ∈ {0, 1728}` is the refusal `Endpoint` (B.3, B.7, B.8).
+6. **The 128-bit selector.** Replaced by `e + 1` bits, so that its bias is below the mixing bound at every set (B.4).
+7. **Section 9, second criterion.** "A sender … fails to forge" is not a test; replaced by the named tests of G and the proof obligation of E.3.
+8. **"All supported sets".** A round trip needs the secret side, which exists only at `p248`, `p376` and `p500`; the public walk is tested at all five (G).
+9. **The stepwise move stated as fact.** "At most ≈ 2,000 verifier evaluations — minutes on a desktop" is derived and has not been run (F).
+10. **(0, 0, 3) where 2026/1169 proves (0, 1, 3).** The target is Definition 7 of 2026/1169, in which the adversary generates the long-term keys (E.1).
+11. **Hop 2's three-way comparison and direction bit.** Replaced by Algorithm 1's `P₂ + [k₂]Q₂` in the model of B.5, with no comparison and no bit (B.6).
+12. **`check_public` and the two excluded classes.** `from_bytes` refuses only `A = 0`, not `A² = 3` or `2·A² = 9`; `check_public` adds them (B.1, row 5).
+13. **The affine-normalized basis.** The key's basis is `VERIFIER_SPEC.md`'s, unnormalized, so ledger O21 is not closed; hop 2 avoids it by its own rule (B.2, B.6).
+14. **Unlinkability "with no added isogeny assumption".** True of a uniform walk; this walk is a hash of a 32-byte tweak, so the claim is in the random-oracle model and capped by the tweak's entropy (C).
+15. **The sampler bound's place.** It is needed for unlinkability under a signing oracle as well as for unforgeability (E.2).
+16. **Three translations.** The secret walk needs two; ECLIPSE's third is in `VerKey` (D.2).
+17. **The cost table.** It omits the search for the second point, the least model at the endpoint and the basis test on the derived key (B.10).
+18. **Robert's Proposition 6.15.** The note does not cite it; 2026/1169 does, and it is now read (E.3).
