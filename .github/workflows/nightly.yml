@@ -364,6 +364,10 @@ jobs:
       mutate: prism-int
       test: prism-int
 
+  # The crates of `SOURCES` in scripts/ci/arith_mutants.py, in its
+  # order. The shard checks every site it ran against the sources
+  # compiled for these, so a crate missing here fails every shard.
+  # scripts/ci/mutants_scope.py --selftest holds the two equal.
   mutants-arith:
     name: mutants-arith (${{ matrix.shard }}/${{ needs.dispatch.outputs.arith_of }})
     needs: dispatch
@@ -377,8 +381,8 @@ jobs:
       job: mutants-arith
       shard: ${{ matrix.shard }}
       of: ${{ needs.dispatch.outputs.arith_of }}
-      mutate: prism-ideal
-      test: prism-ideal
+      mutate: prism-ideal prism-norm-equation
+      test: prism-ideal prism-norm-equation
 
   # Figures for the jobs this run dealt. A present shard `verdict` rejects
   # is named, left out, and fails this job. A shard that is absent is
