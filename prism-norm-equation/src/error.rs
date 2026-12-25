@@ -7,7 +7,7 @@
 
 use core::fmt;
 
-use prism_int::IntError;
+use prism_int::{Int, IntError};
 
 use crate::source::SourceRefused;
 
@@ -37,6 +37,14 @@ impl Cap {
             Self::Valuation => "valuation",
         }
     }
+}
+
+/// The division steps Euclid's algorithm is allowed at `N` limbs, the cap
+/// `euclid`: two for each bit of the width, the integer layer's own rule
+/// (`docs/SIGNER_SPEC.md` 2.1.6).
+#[must_use]
+pub const fn euclid_steps<const N: usize>() -> u32 {
+    2 * Int::<N>::BITS
 }
 
 /// Why a function of this stage returned no result.

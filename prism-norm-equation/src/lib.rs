@@ -32,6 +32,7 @@
 // The library does not unwrap. Tests may.
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 
+mod cornacchia;
 mod error;
 pub mod number;
 mod prime;

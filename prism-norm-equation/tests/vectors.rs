@@ -15,14 +15,16 @@ use std::collections::BTreeMap;
 
 use prism_field::{DegreeLimbs, DegreeWidth};
 use prism_int::{Int, IntError};
-use prism_norm_equation::number::{is_probable_prime, sqrt_mod, uniform, uniform_symmetric};
+use prism_norm_equation::number::{
+    cornacchia_prime, is_probable_prime, sqrt_mod, uniform, uniform_symmetric,
+};
 use prism_norm_equation::{Cap, Error, RandomSource, SourceRefused};
 
 const VECTORS: &str = include_str!("data/number.tsv");
 /// The widths the file has, and each function must have lines at each.
 const WIDTHS: [usize; 7] = [1, 2, 26, 33, 38, 49, 65];
 /// The functions the file must have lines for.
-const FUNCTIONS: [&str; 4] = ["uniform", "symmetric", "sqrt", "prime"];
+const FUNCTIONS: [&str; 5] = ["uniform", "symmetric", "sqrt", "prime", "cornacchia"];
 
 /// An integer of the file: `0x…` after an optional `-`.
 fn int<const N: usize>(text: &str) -> Int<N> {
@@ -137,6 +139,14 @@ fn prime_at<W: DegreeWidth, const N: usize>(n: &Int<N>) -> Result<bool, Error> {
     is_probable_prime::<W, N>(n)
 }
 
+/// An optional pair as the file writes it: two fields, or `none`.
+fn pair<const N: usize>(value: &Option<(Int<N>, Int<N>)>) -> Vec<String> {
+    match value {
+        Some((x, y)) => vec![show(x), show(y)],
+        None => vec!["none".to_owned()],
+    }
+}
+
 /// One line at `N` limbs.
 fn run<const N: usize>(fields: &[&str], line: &str) {
     let split = fields
@@ -175,6 +185,10 @@ fn run<const N: usize>(fields: &[&str], line: &str) {
             same(got, want, line, |verdict| {
                 vec![format!("0x{}", u8::from(*verdict))]
             });
+        }
+        "cornacchia" => {
+            let got = cornacchia_prime(&int::<N>(operands[0]));
+            same(got, want, line, pair);
         }
         other => panic!("an unknown function `{other}` on line: {line}"),
     }
