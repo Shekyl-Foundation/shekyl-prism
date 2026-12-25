@@ -28,12 +28,14 @@ empty: a piece is hexadecimal without a prefix, or one byte and a count,
 cap, `source`, `invariant`, or the integer layer's `modulus`.
 
 Part 3b: F1 (`uniform`, `symmetric`), F2 (`sqrt`; `none` is a non-residue),
-F3 (`prime`, with the width of the test in bits; 1 is prime, 0 is not).
+F3 (`prime`, with the width of the test in bits; 1 is prime, 0 is not),
+F4 (`cornacchia`: `x`, `y`, or `none`).
 
 Standard library only.
 """
 
 import argparse
+import functools
 import hashlib
 import math
 import os
@@ -419,6 +421,7 @@ HIGH_NONRESIDUE = high_nonresidue_prime()
 SQUARE_MODULUS = 1031 * 1031
 
 
+@functools.lru_cache(maxsize=None)
 def sqrt_moduli(limbs):
     """`(ℓ, exhaustive)`: the moduli of the lines at this width, and whether every residue is taken."""
     stream = Stream("sqrt moduli", limbs)
@@ -551,8 +554,81 @@ def prime_lines(limbs):
     return lines
 
 
+# F4. Cornacchia for a prime.
+
+
+def cap_euclid(limbs):
+    """The cap `euclid` of 3.2: two division steps for each bit of the width."""
+    return 2 * 64 * limbs
+
+
+def cornacchia_prime(c, limbs):
+    """3.3, F4: `(x, y)` with `x² + y² = c` and `x ≥ y ≥ 0`, or `None`."""
+    if c <= 1:
+        return None
+    if c == 2:
+        return (1, 1)
+    if c % 4 != 1:
+        return None
+    root = sqrt_mod(c - 1, c, limbs)
+    if root is None:
+        return None
+    a, b = c, root
+    steps = 0
+    while b * b >= c:
+        if steps == cap_euclid(limbs):
+            raise Refused("exhausted:euclid")
+        a, b = b, a % b
+        steps += 1
+    y = isqrt_exact(c - b * b)
+    if y is None:
+        return None
+    x, y = max(b, y), min(b, y)
+    if x * x + y * y != c:
+        raise Refused("invariant")
+    return (x, y)
+
+
+def cornacchia_lines(limbs):
+    lines = []
+    stream = Stream("cornacchia", limbs)
+    top = 1 << (64 * limbs)
+
+    def line(c):
+        lines.append(["cornacchia", str(limbs), show(c), "="] + value_or_refusal(cornacchia_prime, c, limbs))
+
+    operands = [-5, -1, 0, 1, 2, 3, 4, 6, 8]
+    if limbs <= 2:
+        # Every odd integer below 400: the primes of each class, and composites whose
+        # outcome does not depend on how a root is searched for, which are those
+        # with no square root of −1 (a factor that is 3 modulo 4).
+        for c in range(3, 400, 2):
+            if is_prime(c) or any(c % q == 0 for q in range(3, c, 4) if is_prime(q)):
+                operands.append(c)
+        sizes = (31, 32) if limbs == 1 else (61, 64)
+    else:
+        name, e, f, norm = BY_LIMBS[limbs]
+        operands += [norm, f * (1 << e) - 1, HIGH_NONRESIDUE]
+        sizes = (e + 2, 32 * limbs)
+    # The primes F2's lines were written for, in every class modulo 8 and at both sizes.
+    operands += [modulus for modulus, exhaustive in sqrt_moduli(limbs) if not exhaustive]
+    size = sizes[0]
+    for _ in range(2):
+        operands.append(prime_from(stream, size, 5, 8))
+        operands.append(prime_from(stream, size, 1, 8))
+    # A product of two primes that are 3 modulo 4: 1 modulo 4, and no root of −1.
+    half = prime_from(stream, size // 2, 3, 4)
+    operands.append(half * prime_from(stream, size - size // 2, 3, 4))
+    # No candidate is a non-residue modulo a square: the cap of F2, returned as it is.
+    operands += [SQUARE_MODULUS, top - 1, (1 << (32 * limbs)) + 1]
+    for c in operands:
+        if abs(c) < top:
+            line(c)
+    return lines
+
+
 def lines_for(limbs):
-    return uniform_lines(limbs) + sqrt_lines(limbs) + prime_lines(limbs)
+    return uniform_lines(limbs) + sqrt_lines(limbs) + prime_lines(limbs) + cornacchia_lines(limbs)
 
 
 def selfcheck():
@@ -578,6 +654,12 @@ def selfcheck():
             for a in range(modulus):
                 root = sqrt_mod(a, modulus, 1)
                 assert (root is None) == (a not in squares) and (root is None or root * root % modulus == a)
+    # F4 returns the one representation of a prime that is 2 or 1 modulo 4, found here by search,
+    # and `None` for every other prime.
+    for c in range(2, 2000):
+        if is_prime(c):
+            pairs = [(x, y) for x in range(45) for y in range(x + 1) if x * x + y * y == c]
+            assert cornacchia_prime(c, 1) == (pairs[0] if pairs else None) and len(pairs) <= 1, c
 
 
 def text():
