@@ -2037,3 +2037,96 @@ Half the norms are even, which is what O4 of the ledger asks about. The share at
 3. **R15, the estate gate honours `repos:`**, in a pull request of its own: a rule whose `repos:` list excludes this repository is not required; if such a file is present it must still be byte-identical to shekyl-core's; a rule with no `repos:` line stays required. The gate's script is itself an estate file, canonical in shekyl-core, so the change is made there and copied here.
 
 Changed: the specification's rulings list and 3.10's sentence on dependencies; ledger rows R13 to R15. No code.
+
+## 2026-12-25 — The remaining call forms of the arithmetic mutation tool (C3c, ledger O51)
+
+**Question.** The tool of C3b left out the call forms O36's closing row lists. Do the crates' own tests tell each of them from its nearest wrong form, in the ideal layer and in the integer code of stage 3?
+
+**Changed.** `scripts/ci/arith_mutants.py` and its self-test. No workflow, runner, control or shard count changed. No non-test line of `prism-ideal`, `prism-int` or `prism-norm-equation` changed, and no `surface.txt`. The 606 names the tool gave on `dev` at `53ad771` are all in the list it gives now, in the order they had (compared name by name with the saved list); a fixture in the self-test holds that a new rule does not rename or renumber the sites of an old one. The list is 786 names.
+
+The rules that are new, and what each writes:
+
+| Rule | Site | Mutant |
+| --- | --- | --- |
+| `ring-add-sub` | `ring.add(a, b)`, `ring.sub(a, b)` | the other of the two |
+| `ring-mul-add` | `ring.mul(a, b)` | `ring.add(a, b)` |
+| `ring-sub-swap` | `ring.sub(a, b)` | `ring.sub(b, a)` |
+| `low-checked` | `.mul(x)` on the secret type; `.mul_low(x)` | the other of the two |
+| `word-mul-add` | `.mul_word(w)` | `.add(&(w).resize())` |
+| `length-count` | `.bit_length()` | one more, one less |
+| `index-count` | `.magnitude_bit(i)` | `i + 1`, `i - 1` |
+| `truncate-resize` | `.truncate()` | `.resize()` |
+| `modmul-add` | `.mul_mod(a, m)` | `.add(a)?.rem_euclid(m)` |
+| `exponent-count` | `.pow_mod(e, m)` | the exponent one more, one less |
+| `drop-rem`, `drop-div` | `.rem_euclid(m)`, `.div_exact(d)` | the receiver, not reduced or divided |
+| `drop-swap` | `Scalar::swap(a, b, &bit);` | the statement removed |
+
+A conversion passed as a function item in argument position, `.map(Scalar::resize)` or `.map(Scalar::truncate)`, is a site of `resize-truncate` or `truncate-resize`; `Scalar::bit_length` there is a site of `length-count`, written as a closure. `low_bits` takes `shift-count`. `is_zero` takes `pred-negate` in `prism-norm-equation` only.
+
+**A ring call is told from an integer call by its two operands and its receiver.** A two-operand `add`, `sub` or `mul` is a ring site when the receiver is the bare name `ring` or `self`. A self-test reads every scoped file and fails if a two-operand call of those names has any other receiver; there is none today, so no call is excluded by the rule.
+
+**Which rule mutates each public method.** `Modulus` (every method is `pub(crate)`): `add` and `sub`, `ring-add-sub`, and `sub` also `ring-sub-swap`; `mul`, `ring-mul-add`; `new`, `encode`, `centered` and `residue` have no rule at the call, and their bodies are in scope. `SecretInt`: `add`, `sub`: `add-sub`. `mul`: `mul-add`, `low-checked`. `mul_low`: `low-checked`. `mul_word`: `word-mul-add`. `neg`, `abs`: `drop-neg`. `shl`, `shr`: `shift-dir`, `shift-count`. `shl_secret`, `shr_secret`: `shift-dir`; the count is a secret word and has no rule. `select`: `select-swap`. `swap`: `drop-swap`. `ct_eq`: `cmp-negate`. `ct_lt`: `cmp-negate`, `cmp-swap`, `cmp-boundary`. `mark_if`: `drop-mark`. `bit_length`: `length-count`. `is_negative`, `is_odd`: `pred-negate`. `low_bits_zero`: `pred-negate`, `shift-count`. `magnitude_bit`: `index-count`. `resize`, `truncate`: `resize-truncate`, `truncate-resize`. `div_word`: no rule. It is called once, in the reducer's quotient estimate, where the divisor and the dividend are already sites of other rules; no nearest wrong form of a division by a word type-checks without choosing another operation by hand. `declassify`, `export_le_bytes`: no rule; they are the exits `check_secret_exits.py` counts. `zero`, `one`, `from_u64`, `from_i64`, `from_public`, `from_le_bytes`: no rule; a constructor has no nearest form. `SecretBit`: `and`: `and-or`, `drop-conjunct`. `or`: `and-or`. `not`: `drop-not`. `declassify`: an exit, no rule.
+
+Public `Int` in `prism-norm-equation`: `add`, `sub`: `add-sub`. `mul`: `mul-add`. `neg`: `drop-neg`. `shl`, `shr`: `shift-dir`, `shift-count`. `mul_mod`: `modmul-add`. `pow_mod`: `exponent-count`. `rem_euclid`: `drop-rem`. `div_exact`: `drop-div`. `low_bits`: `shift-count`. `bit_length`: `length-count`. `is_odd`, `is_zero`: `pred-negate`. Outside the brief's list and without a rule at the call: `div_round` (three calls), `jacobi` (two), `div_rem_trunc`, `sqrt_exact`, `trailing_zeros` and `to_le_bytes` (one each); in the ideal layer `sqrt_floor` (three), `to_le_bytes` (two) and `trailing_zeros` (one).
+
+**Ran.** [Twelve shards dispatched on this branch](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51855087460) at `63cf594`, on the Foundation's runners. 786 sites: 740 caught, 31 missed, 15 unviable, no timeout. Against the kept record: 31 missed explained and none not; no entry that matches no mutant. The first control (`.skip(1)`) was caught and the second (`.skip(0)`) was missed, as each must be. The run took 90 minutes from dispatch to summary. The slowest shard was shard 1 at 1,598 s of mutants, 1,647 s for the job, against a step limit of 80 minutes; the others took 1,439 to 1,569 s. With 606 sites the shards took 942 to 1,055 s. The count of shards stays twelve.
+
+| Rule | `prism-ideal` | caught | missed | unviable | `prism-norm-equation` | caught |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| add-sub | 56 | 56 | 0 | 0 | 37 | 37 |
+| and-or | 35 | 33 | 2 | 0 | | |
+| cmp-boundary | 18 | 17 | 1 | 0 | | |
+| cmp-negate | 34 | 34 | 0 | 0 | | |
+| cmp-swap | 18 | 18 | 0 | 0 | | |
+| drop-conjunct | 70 | 66 | 4 | 0 | | |
+| drop-div | | | | | 1 | 1 |
+| drop-mark | 2 | 2 | 0 | 0 | | |
+| drop-neg | 11 | 11 | 0 | 0 | 10 | 10 |
+| drop-not | 13 | 13 | 0 | 0 | | |
+| drop-rem | 2 | 2 | 0 | 0 | 7 | 7 |
+| drop-swap | 2 | 2 | 0 | 0 | | |
+| exponent-count | | | | | 14 | 14 |
+| index-count | 2 | 2 | 0 | 0 | | |
+| length-count | 26 | 13 | 1 | 12 | 10 | 10 |
+| low-checked | 42 | 30 | 11 | 1 | | |
+| modmul-add | | | | | 10 | 10 |
+| mul-add | 37 | 37 | 0 | 0 | 36 | 36 |
+| pred-negate | 27 | 27 | 0 | 0 | 19 | 19 |
+| resize-truncate | 31 | 19 | 12 | 0 | | |
+| ring-add-sub | 12 | 12 | 0 | 0 | | |
+| ring-mul-add | 18 | 18 | 0 | 0 | | |
+| ring-sub-swap | 5 | 5 | 0 | 0 | | |
+| select-swap | 15 | 15 | 0 | 0 | | |
+| shift-count | 74 | 74 | 0 | 0 | 34 | 34 |
+| shift-dir | 35 | 33 | 0 | 2 | 14 | 14 |
+| truncate-resize | 2 | 2 | 0 | 0 | | |
+| word-mul-add | 7 | 7 | 0 | 0 | | |
+| All | 594 | 548 | 31 | 15 | 192 | 192 |
+
+No site of `prism-norm-equation` was missed, unviable or timed out. Of the 786, 180 names are new: 123 in `prism-ideal` (98 caught, 12 missed, 13 unviable) and 57 in `prism-norm-equation`, all caught.
+
+**The survivors, and what was done with each.** The first trial of the new sites, on the development machine, left 19 alive. Seven were given a test:
+
+- `a_product_that_does_not_fit_marks_its_check` in `prism-ideal/src/admission.rs`, five of `low-checked`: the two squares of the determinant's parts, and `p·cap²`, `cap²` and `c²` of the guard. Each product is driven past the width in turn, and the check it belongs to must be marked and refuse.
+- `a_prime_that_fills_the_width_is_reduced_before_it_is_added` in `prism-norm-equation/src/sample.rs`, two of `drop-rem`: a prime that fills its one limb, so that a residue left unreduced overflows the sum.
+
+Twelve are entries of `MUTANTS.toml`, each with the argument line by line. Eleven are `low-checked` on a product whose two factors are bounded by the widths table so that the product fits, where the low limbs and the checked product are the same integer: the square of the norm in admission; `norm·q` in the intersection; the two products of the ring's reduction; `q²` and `q²·p` in the reducer's bounds, which `starting_bounds_match_the_integer_formulas` holds to the integers; the two squares of the determinant; the two squares of the starting form; and the square in `from_intersection`. One is `length-count`, the length of the exponent one more: the loop reads one more bit, which is zero. No structural removal was made.
+
+**Unviable, 15.** Twelve are by construction: in the ideal layer a length is taken of public and of secret integers and the text does not say which, so `length-count` writes both forms at each site and the form of the other type does not build. Six method sites give 24 names, of which the 12 of the other type do not build, and the function item gives two more. One `low-checked` is a product of public integers, which have no `mul_low`. Two `shift-dir` are from C3b and unchanged.
+
+**Catches that are only a check in the code.** The second local pass at `63cf594` kept the whole test log of each new or changed site, 214 sites, and read which assertion failed. Of 189 caught, seven were caught only by an identity the code itself checks (`Error::Invariant`) and by no expected value in a test. Four are in `lattice.rs`: two are the shifts inside `require_reduced` and `require_close`, which are the checks themselves; one is the helper `magnitude` both checks call; one is `x.neg()` in `reduce_lattice_within`, whose result that function's own check refuses. Three were in `tonelli_shanks`, caught only by `sqrt_mod`'s check that the root squares to the operand; `the_branch_for_one_modulo_eight_returns_a_root_of_its_operand` (`f5058fa`) now reads the branch by itself, and each of the three fails it, applied by hand. None in `prism-ideal`.
+
+**F8's files.** The pull request for F8 adds `candidate.rs` to the tool's list. With this tool its inventory goes from 65 to 73 sites, and `equivalent.rs` from 38 to 42. Trialled against that branch's tree at `aea4844`: the 32 new or changed sites of the two files are all caught. Whichever of the two pull requests merges second reruns the job at the merged head.
+
+**Departures from the brief, and why.**
+
+- `length-count` in the ideal layer writes both the secret and the public form at every site, which makes 12 names that never build. The alternative is a list of which receiver is of which type, kept by hand.
+- In `prism-norm-equation` the replacement text of three existing rules changed, under the same names: `shift-dir` moves the `?` with the direction (`shl` returns a `Result`, `shr` does not), `drop-neg` leaves `.clone()`, and `pred-negate` wraps the complement in brackets. Before, some of these did not build. All 43 sites of the three rules there are caught.
+- `drop-swap` and `pred-negate` on public `is_zero` are not in the brief. `swap` is a public method of the secret type with no rule, and `is_zero` stands beside `is_odd`.
+- `Scalar::bit_length` as a function item is mutated through a closure, because a count cannot be added to a path.
+- One assertion of the existing self-test changed, from two names to four: a secret product is now a site of two rules.
+- The dispatch is at `63cf594`. The commits after it are one test and documents.
+
+**Gates.** `test_arith_mutants.py` (six tests: golden text for each new rule and form, the non-sites, the 606 names, the receivers), `mutants_scope.py --selftest`, `cargo fmt`, `cargo clippy --all-targets -- -D warnings`, the tests of the two crates, the commit-trailer check: pass.
+
+**Who.** The reviewer wrote the brief of 2026-12-25 (the rules, the constraints and the wargame). The coding agent (Claude Code) wrote the rules, the tests and the entries.
