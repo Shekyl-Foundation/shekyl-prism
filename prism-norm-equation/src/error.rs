@@ -24,6 +24,8 @@ pub enum Cap {
     /// F5: divisions by one listed prime, and the multiplications of its
     /// power.
     Valuation,
+    /// F7: attempts until a root is found.
+    Root,
 }
 
 impl Cap {
@@ -35,6 +37,7 @@ impl Cap {
             Self::Euclid => "euclid",
             Self::Nonresidue => "nonresidue",
             Self::Valuation => "valuation",
+            Self::Root => "root",
         }
     }
 }
@@ -69,9 +72,25 @@ pub(crate) mod invariant {
     pub(crate) const NOT_CLOSE: &str =
         "close_vector: a coordinate of the difference is above one half";
 
+    pub(crate) const ROOT: &str = "sample_root: the root is out of range or is no root";
+    pub(crate) const SHORTEST_MARKED: &str =
+        "shortest_equivalent: a value of the pair, the form or the norm is marked";
+    pub(crate) const SHORTEST_NORM: &str =
+        "shortest_equivalent: the norm is not positive, or does not divide the first diagonal";
+    pub(crate) const SHORTEST_SECOND: &str =
+        "shortest_equivalent: the norm does not divide the second diagonal";
+    pub(crate) const SHORTEST_HERMITIAN: &str =
+        "shortest_equivalent: the norm does not divide the Hermitian product";
+    pub(crate) const SHORTEST_UNIT: &str =
+        "shortest_equivalent: the determinant over the norm is not a unit";
+    pub(crate) const SHORTEST_FORM: &str = "shortest_equivalent: the form is not the pair's";
+    pub(crate) const SHORTEST_BOUND: &str =
+        "shortest_equivalent: the least norm is above its bound";
+    pub(crate) const SHORTEST_TERMINAL: &str = "shortest_equivalent: the pair is not terminal";
+
     /// Every name above.
     #[cfg(test)]
-    pub(crate) const ALL: [&str; 13] = [
+    pub(crate) const ALL: [&str; 22] = [
         SQRT_SHARED_OPERAND,
         SQRT_WRONG_ROOT,
         SQRT_SHARED_CANDIDATE,
@@ -85,6 +104,15 @@ pub(crate) mod invariant {
         NOT_A_BASIS,
         NOT_IN_LATTICE,
         NOT_CLOSE,
+        ROOT,
+        SHORTEST_MARKED,
+        SHORTEST_NORM,
+        SHORTEST_SECOND,
+        SHORTEST_HERMITIAN,
+        SHORTEST_UNIT,
+        SHORTEST_FORM,
+        SHORTEST_BOUND,
+        SHORTEST_TERMINAL,
     ];
 }
 
@@ -144,7 +172,13 @@ mod tests {
 
     /// Every error the crate can return.
     fn every_error() -> Vec<Error> {
-        let caps = [Cap::Uniform, Cap::Euclid, Cap::Nonresidue, Cap::Valuation];
+        let caps = [
+            Cap::Uniform,
+            Cap::Euclid,
+            Cap::Nonresidue,
+            Cap::Valuation,
+            Cap::Root,
+        ];
         let integer = [
             IntError::Overflow,
             IntError::DivisionByZero,
@@ -180,8 +214,18 @@ mod tests {
     /// The names of the caps are the rows of the specification's table.
     #[test]
     fn the_caps_have_the_table_names() {
-        let names = [Cap::Uniform, Cap::Euclid, Cap::Nonresidue, Cap::Valuation].map(Cap::name);
-        assert_eq!(names, ["uniform", "euclid", "nonresidue", "valuation"]);
+        let names = [
+            Cap::Uniform,
+            Cap::Euclid,
+            Cap::Nonresidue,
+            Cap::Valuation,
+            Cap::Root,
+        ]
+        .map(Cap::name);
+        assert_eq!(
+            names,
+            ["uniform", "euclid", "nonresidue", "valuation", "root"]
+        );
     }
 
     /// Every invariant the sources return is one of the listed names: no
@@ -195,6 +239,9 @@ mod tests {
             include_str!("prime.rs"),
             include_str!("square_root.rs"),
             include_str!("uniform.rs"),
+            include_str!("sample.rs"),
+            include_str!("equivalent.rs"),
+            include_str!("width.rs"),
         ];
         for source in sources {
             let library = source.split("#[cfg(test)]").next().unwrap();

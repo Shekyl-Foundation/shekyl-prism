@@ -11,9 +11,12 @@
 //! The specification's inventory (3.9) lists every such place, and the
 //! hardening stage starts from that list.
 //!
-//! Part 3b, which is what exists, is [`number`]: the number theory on
-//! public integers, F1 to F6 of section 3.3. The sampler, the equivalent
-//! ideals and the norm equation are parts 3c and 3d.
+//! What exists: [`number`], the number theory on public integers, F1 to
+//! F6 of section 3.3 (part 3b); [`sample`], the random left ideal of a
+//! given prime norm, F7 of section 3.4; and [`equivalent`], the shortest
+//! equivalent ideal, F9 of section 3.5 (both part 3c). The equivalent
+//! ideal of small prime norm, F8, and the norm equation, F10, are not
+//! built.
 //!
 //! # Rules every function here keeps
 //!
@@ -33,13 +36,16 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 
 mod cornacchia;
+pub mod equivalent;
 mod error;
 mod lattice;
 pub mod number;
 mod prime;
+pub mod sample;
 mod source;
 mod square_root;
 mod uniform;
+mod width;
 
 pub use error::{Cap, Error};
 pub use source::{RandomSource, SourceRefused};

@@ -14,9 +14,18 @@ prism-field = { workspace = true }
 # Baillie–PSW: the verifier's test, called here and not copied
 # (docs/SIGNER_SPEC.md 3.3, F3; ledger O34).
 prism-prime = { workspace = true }
+# Stage 2: the ideal as a norm and a root, its reducer and its admission
+# (docs/SIGNER_SPEC.md 3.5.1).
+prism-ideal = { workspace = true }
 # Wipes the byte buffers a draw passes through. The integer crate has the
 # same pin, so this adds no crate to the workspace.
 zeroize = "=1.8.2"
+
+[dev-dependencies]
+# The deterministic stream of the measurement example: SHAKE256, the hash
+# the workspace already has, at the workspace's pin. No crate is added to
+# the lock file. Not a dependency of the library.
+sha3 = { workspace = true }
 
 [lints]
 workspace = true
