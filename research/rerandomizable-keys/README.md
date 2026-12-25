@@ -6,8 +6,9 @@ Vercauteren, Wesolowski); `shekyl-prism` implements it. This folder does
 not change the verifier, the signer, the signature format or any
 parameter set, and nothing in it is on `dev`.
 
-Status: **in progress.** Part 1 of 4, the research specification, is
-here. No code of the walk exists yet.
+Status: **in progress.** Part 1 of 5, the research specification, is
+here, amended on 2026-12-24 (its "Amendments" list). No code of the walk
+exists yet.
 
 ## Question
 
@@ -32,10 +33,11 @@ Neither folder depends on the other.
 
 | Part | What | Status |
 | ---: | --- | --- |
-| 1 | The research specification, and the mixing table | this folder |
-| 2 | The public walk in Sage and in Rust, agreeing byte for byte | not started; briefed after part 1 merges |
+| 1 | The research specification, and the mixing table | merged (#82) |
+| 2 | The public walk in Sage and in Rust, agreeing byte for byte | in progress |
 | 3 | The positive control: a signature moved across the walk | not started |
-| 4 | The floor-device run | not started; on Rick's word |
+| 4 | The fixed-work walk | not started |
+| 5 | The floor-device run | not started; on Rick's word |
 
 ## Files
 
