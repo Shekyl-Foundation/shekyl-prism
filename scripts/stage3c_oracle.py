@@ -1170,8 +1170,47 @@ def shortest_lines(name):
     return lines
 
 
+EQUIVALENT_ROOTS = 8
+# A box draw takes one byte and is accepted 129 times in 256.
+EQUIVALENT_BYTES = 1 << 16
+
+
+def bound_bits_of(name):
+    """`B = ⌈L/2⌉ + 32` (Q4)."""
+    return (prime_of(name).bit_length() + 1) // 2 + 32
+
+
+def equivalent_lines(name):
+    """F8 at a set: the ideal of norm `D` of each of the first `norm-d` roots, and a fixed stream for the box.
+
+    The stream is cut to the bytes the call used, so the Rust must use
+    exactly those.
+    """
+    limbs, _, _, fixed = SETS[name]
+    prime = prime_of(name)
+    lines = []
+    for index in range(EQUIVALENT_ROOTS):
+        root = sample_root(fixed, prime, Bytes(stream_bytes(fixed, name, "norm-d", index, attempts=64)), limbs)
+        lifted = lift(root, fixed, prime)
+        u, v, form = terminal_pair(prime, fixed, lifted)
+        source = Bytes([Stream("box", name, index).octets(EQUIVALENT_BYTES)])
+        drawn, refused, coefficients, value, found, element, reduced = small_prime_equivalent(
+            prime, fixed, u, v, form, bound_bits_of(name), source)
+        # P-b and P-d again at this size, the image as a product of lattices.
+        assert stage2.inner(prime, element, element) == 4 * fixed * value
+        image = stage2.columns((2 * value, 0, 0, 0), (found[0], found[1], 1, 0))
+        assert same_lattice(image, right_multiple(prime, fixed, stage2.columns(u, v), element)), (name, index)
+        used = source.data[:source.used]
+        lines.append(["equivalent", name, show(lifted[0]), show(lifted[1]), show_bytes([used]), "=",
+                      str(drawn), *(str(refused[kind]) for kind in REFUSALS),
+                      *(show(part) for part in (*coefficients, value, *found, *element, *reduced[0], *reduced[1],
+                                                *reduced[2]))])
+    return lines
+
+
 def lines_for(name):
-    return root_lines(name) + challenge_lines(name) + norm_d_lines(name) + shortest_lines(name)
+    return (root_lines(name) + challenge_lines(name) + norm_d_lines(name) + shortest_lines(name)
+            + equivalent_lines(name))
 
 
 def selfcheck():
