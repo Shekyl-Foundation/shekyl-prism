@@ -148,13 +148,16 @@ def stage3_ideal_rows(name, general_limbs):
         "F7: the modulus `q`": degree_bits,
         "F9, F10 in signing: the norm `T = N·q`": norm_bits,
         "F9: a Hermitian numerator of the input pair": hermitian_bits,
+        "F9: `N4(V)` of the input pair": norm_bits + length + 1,
     }
     # F7's modular products take a modulus of at most half the general
     # width, and a lift (one bit more than its modulus) crosses to Stage 2.
     assert max(degree_bits, fixed_norm.bit_length()) <= general // 2
     assert max(degree_bits, fixed_norm.bit_length()) + 1 <= coordinate
     # F9's numerators are formed at the general width.
-    assert hermitian_bits <= general
+    assert hermitian_bits <= general and norm_bits + length + 1 <= general
+    # The pair itself, and `T`, are Stage 2's and cross from its width.
+    assert norm_bits <= coordinate
     return rows
 
 
@@ -203,8 +206,17 @@ def main():
     expected = [(str(capacity), str(SET_WIDTHS[name]), str(rows["F7: the modulus `D`"]))
                 for name, capacity, rows in zip(names, general, stage3, strict=True)]
     assert crossed == expected, (crossed, expected)
+    # The largest pair F9's test takes at each set is the table's: the
+    # prime's length and the length of `T`, with `N4(V)` one bit below its row.
+    shortest = (ROOT / "prism-norm-equation/src/equivalent.rs").read_text()
+    taken = re.findall(r"at::<(\d+), (\d+)>\((\d+), (\d+)\);", shortest)
+    expected = [(str(capacity), str(SET_WIDTHS[name]), str(signer_parameters(name)[1].bit_length()),
+                 str(rows["F9, F10 in signing: the norm `T = N·q`"]))
+                for name, capacity, rows in zip(names, general, ideal, strict=True)]
+    assert taken == expected, (taken, expected)
     for name, rows in zip(names, ideal, strict=True):
-        print(f"{name}: stage 3 sampler and shortest ideal, {len(rows)} rows of 3.7, the largest root crosses")
+        print(f"{name}: stage 3 sampler and shortest ideal, {len(rows)} rows of 3.7, "
+              "the largest root and the largest pair cross")
 
 
 if __name__ == "__main__":

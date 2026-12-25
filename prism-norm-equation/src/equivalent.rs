@@ -379,6 +379,81 @@ mod tests {
     /// X2. A marked value in any of the thirteen places is an error, by
     /// its name, and the same input with none marked is taken. A value
     /// that does not fit the general width is the integer layer's error.
+    /// The largest input the widths table of 3.7 allows, at each set:
+    /// the prime `2^L − 1` and the principal ideal of a Gaussian integer
+    /// `α` of norm `T` with `b(T)` at the table's figure, whose terminal
+    /// pair is the order's times `α`. Its `n` is 1, so its `N4(V)` is
+    /// `T·(p + 1)`, one bit below the bound `2pT` of the table's row.
+    /// `scripts/ideal_widths.py` reads the lines below against the table.
+    ///
+    /// One bit above the general width is refused: a form of `64·G + 1`
+    /// bits is `Overflow`.
+    #[test]
+    fn the_largest_pair_is_taken_and_one_bit_more_is_refused() {
+        use super::{inner, shortest_equivalent};
+        use crate::width::to_secret;
+        use prism_ideal::reduce::Reduced;
+        use prism_int::{IntError, SecretInt};
+
+        fn at<const G: usize, const W: usize>(prime_bits: u32, norm_bits: u32) {
+            let one = Int::<G>::one();
+            let zero = Int::<G>::zero();
+            let prime = one.shl(prime_bits).unwrap().sub(&one).unwrap();
+            // α = t for an odd length of T = t², α = t·(1 + i) for an
+            // even length of T = 2t².
+            let odd = norm_bits % 2 == 1;
+            let t = one.shl((norm_bits - if odd { 1 } else { 2 }) / 2).unwrap();
+            let twice = t.shl(1).unwrap();
+            let minus = zero.sub(&t).unwrap();
+            let square = t.mul(&t).unwrap();
+            let (norm, u, v) = if odd {
+                (
+                    square,
+                    [twice, zero.clone(), zero.clone(), zero.clone()],
+                    [zero.clone(), t.clone(), t.clone(), zero.clone()],
+                )
+            } else {
+                (
+                    square.shl(1).unwrap(),
+                    [twice.clone(), twice, zero.clone(), zero.clone()],
+                    [minus.clone(), t.clone(), t.clone(), minus],
+                )
+            };
+            assert!(norm.bit_length() == norm_bits);
+            let second = prime.add(&one).unwrap().shr(2);
+            let form = [one.clone(), second, zero.clone(), one.clone()];
+            // The longest value F9 forms is N4(V), within a bit of 2pT.
+            assert!(inner(&prime, &v, &v).unwrap().bit_length() == norm_bits + prime_bits);
+            let secret = |values: &[Int<G>; 4]| -> [SecretInt<W>; 4] {
+                core::array::from_fn(|at| to_secret(&values[at]).unwrap())
+            };
+            let reduced = Reduced {
+                u: secret(&u),
+                v: secret(&v),
+                form: secret(&form),
+            };
+            let found = shortest_equivalent::<W, G>(&prime, &to_secret(&norm).unwrap(), &reduced);
+            assert!(found.is_ok_and(|ideal| *ideal.norm() == one));
+            // A term of 64·G + 1 bits does not fit.
+            let bits = u32::try_from(64 * G).unwrap();
+            let half = one.shl(bits / 2).unwrap();
+            let wide = [half.clone(), zero.clone(), zero.clone(), zero.clone()];
+            assert!(inner(&prime, &wide, &wide).err() == Some(Error::Int(IntError::Overflow)));
+            let full = [
+                one.shl(bits / 2 - 1).unwrap(),
+                zero.clone(),
+                zero.clone(),
+                zero,
+            ];
+            assert!(inner(&prime, &full, &wide).is_ok_and(|value| value.bit_length() == bits));
+        }
+        at::<26, 11>(251, 649);
+        at::<33, 14>(326, 838);
+        at::<38, 16>(383, 971);
+        at::<49, 21>(505, 1280);
+        at::<65, 27>(669, 1690);
+    }
+
     #[test]
     fn a_marked_value_is_an_error_in_each_place() {
         use super::shortest_equivalent;
