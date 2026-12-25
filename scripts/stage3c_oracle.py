@@ -117,15 +117,28 @@ def stream_bytes(modulus, *label, attempts=None):
     return Stream("root", *label).octets((attempts or (64 if count <= 17 else 12)) * count)
 
 
-def challenge_degree(name, index):
-    """A prime `q = 2^(2e−5) − s²` with `s` odd, as a signature's challenge gives (2.1.4)."""
+def challenge(name, index):
+    """A scalar `s`, odd, and its prime degree `q = 2^(2e−5) − s²`, as a signature's challenge gives (2.1.4)."""
     _, exponent, _, _ = SETS[name]
     stream = Stream("degree", name, index)
     while True:
         s = stream.bits(exponent - 4) | 1
         q = (1 << (2 * exponent - 5)) - s * s
         if q > 0 and is_prime(q):
-            return q
+            return s, q
+
+
+def challenge_degree(name, index):
+    return challenge(name, index)[1]
+
+
+CHALLENGES = 3
+
+
+def challenge_lines(name):
+    """The scalars of the degrees the `root` lines of a set use, for a test that needs the scalar."""
+    return [["challenge", name, str(index), "="] + [show(value) for value in challenge(name, index)]
+            for index in range(CHALLENGES)]
 
 
 def root_line(tag, modulus, prime, data, limbs):
@@ -178,7 +191,7 @@ def root_lines(name):
     limbs, _, _, norm = SETS[name]
     prime = prime_of(name)
     lines = []
-    for modulus in [norm] + [challenge_degree(name, index) for index in range(3)]:
+    for modulus in [norm] + [challenge_degree(name, index) for index in range(CHALLENGES)]:
         count = ((modulus - 1).bit_length() + 7) // 8 + 1
         for index in range(8):
             lines.append(root_line(str(limbs), modulus, prime, stream_bytes(modulus, name, index), limbs))
@@ -384,7 +397,7 @@ def norm_d_lines(name):
 
 
 def lines_for(name):
-    return root_lines(name) + norm_d_lines(name)
+    return root_lines(name) + challenge_lines(name) + norm_d_lines(name)
 
 
 def selfcheck():
