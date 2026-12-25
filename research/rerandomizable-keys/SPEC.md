@@ -57,6 +57,12 @@ implementations. None changes a byte or a refusal of the function.
 - **P5. `walk_vectors` has more columns (G).**
 - **P6. Labels.** The two "Derived, spot-checked" statements and B.5's
   "reached for free" are now **Ran**, by committed tests.
+- **P7. Zero is a square (Notation).** B.6 takes the least `n` with
+  `x_n² + A₁·x_n + 1` a non-square, and that value is zero when `x_n` is
+  the abscissa of a point of order 2. Part 1 did not say which way zero
+  counts. It is a square, so such a candidate is passed over; both
+  implementations had it so, each from its library's convention, and no
+  walk of part 2 met the case.
 
 ## Labels
 
@@ -127,7 +133,8 @@ them.
 `F_p²` is `F_p[i]` with `i² = −1`. "The fp2 order" is the order of
 `VERIFIER_SPEC.md`, "Normalization": compare the real components as
 integers in `[0, p)` first, then the imaginary ones. "Lesser" and
-"least" are in that order. A *square* is a square in `F_p²`.
+"least" are in that order. A *square* is a square in `F_p²`, and zero
+is a square (P7): a *non-square* is never zero.
 
 A curve is `E_A: y² = x³ + A·x² + x`. Its points of order 2 are `(0,0)`
 and `(α, 0)`, `(1/α, 0)` for the roots `α` of `x² + A·x + 1`. For a point

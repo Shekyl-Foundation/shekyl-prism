@@ -1159,3 +1159,31 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 - **The Sage rate.** Unknown. A walk at `p664` is 1,328 steps on full points; whether 1,000 tweaks on each of four keys a set is reachable is measured before the run is sized.
 
 **Who.** The research agent (Claude Code, `claude-fable-5-2`) wrote these before writing the Sage or the Rust.
+
+**Correction, 2026-12-25.** The commit this entry names as `d57cd46` is `3a6d6aa`. The branch's commit messages were rewritten on 2026-12-25 to remove an attribution line that rule 90 forbids; the rewrite changed messages and no file, and the old hashes are no longer on the branch.
+
+## 2026-12-25 — Rerandomizable keys, part 2: the public walk in Sage and in Rust
+
+**Question.** The one of the entry above: do two implementations of `check_public` and `rerandomize_public`, written from `SPEC.md`, return the same bytes and the same refusals?
+
+**Expected.** The entry above, written before the code.
+
+**Done.** Sources at `a82bc55` on `experiment/rerandomizable-keys-walk`. Sage 10.7 in the image `scripts/sage/run_container.sh` pins by digest; Rust 1.97.1. Commands, machine, run times and hashes are in `research/rerandomizable-keys/REPORT.md`: `sage/run_container.sh RUN STEP` for the steps `toy`, `checks`, `keys`, `refusals`, `vectors` and `agree-1000`; `cargo test --release` and `target/release/agree DIR` in `rust/`; `python3 stream_vectors.py --check`; `target/release/bench 201`.
+
+**Result.**
+
+- **Ran.** Sage and Rust return the same derived key and the same 20 recorded values on 20,000 walks, 1,000 tweaks on each of 4 keys at each of the five sets. No walk was refused.
+- **Ran.** At `17·2^6 − 1`, `9·2^7 − 1` and `5·2^8 − 1`, over all `3·2^(2e−1)` walks from each of three keys, the endpoint counts equal those of a recurrence on coefficients; each first hop and each second hop is a distinct subgroup; no second hop backtracks; the intermediate coefficient is the same from the key's six models.
+- **Ran.** Both candidates for the walk's `Q` are above `(0,0)` and `P` and `R` are not, on the 113 distinct committed keys and the 20 test keys. The walk's `Q` is the verifier's on 64 of the 113.
+- **Ran.** The 245 refusal cases, the 65 streams against Python's cSHAKE256, and the walk with every projective point rescaled at every step.
+- **Ran.** Seven faults put into the Rust by hand were each reported by the comparison at the value they first change. The sources were restored; this is not a committed test.
+- **Ran, on a build machine that was not idle.** Medians of 201 calls: `check_public` 0.55, 1.38, 1.64, 3.73 and 7.83 ms at the five sets; `rerandomize_public` 2.50, 6.51, 7.98, 17.9 and 39.5 ms.
+- **Derived.** A key that passes row 6 of `check_public` is supersingular at the five sets (`SPEC.md` B.2, P1).
+
+**Against the expectations.** Held: the share of `Q` (64, in 45 to 68), the distribution of `n` (mean 1.99), no refusal at the five sets, `Intermediate` and `Endpoint` at toy primes, the toy counts. **Failed:** the largest `n` was 18, once, against 13 to 17. `rerandomize_public` was faster than predicted at every set, 1.6 to 1.8 times B.10's estimate against 2 to 4. `check_public` was at the top of its range and over it at `p248` (0.55 ms against 0.3 to 0.5). The first comparison did not disagree: every value of the 120 committed walks was equal at the first build of the Rust.
+
+**Conclusion.** The public walk of `SPEC.md` is implemented twice and the two agree. That the first comparison agreed is weaker evidence than it looks: one author wrote both from one reading, the Sage first. Neither was read while the other was written, and no failing comparison forced it. Seven places where the specification left a choice, or said less than it should, are in `SPEC.md` as P1 to P7; none changed a byte.
+
+**Open.** An implementation from `SPEC.md` by someone else. Everything part 1 left open: the proof of section E, the positive control (part 3), a fixed-work walk (part 4), the floor device (part 5).
+
+**Who.** Rick wrote the brief and ruled A1. The research agent (Claude Code, `claude-fable-5-2`) amended the specification, wrote the Sage and the Rust, ran everything above and wrote the report; the session's advisor model reviewed the approach before the report was written. Nobody has checked the implementations or the report independently.
