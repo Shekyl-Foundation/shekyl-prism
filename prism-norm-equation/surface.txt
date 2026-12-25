@@ -16,7 +16,6 @@ impl Refusal
     pub const ALL: [Self; 5] = [ Self::Even, Self::AboveBound, Self::Composite, Self::NotCoprime, Self::Admission, ]
     pub const fn name(self) -> &'static str
 impl Tally
-impl Drop for Tally
 pub struct Equivalent<S: ReductionSet<W, D>, const W: usize, const D: usize, const G: usize>
 impl<S: ReductionSet<W, D>, const W: usize, const D: usize, const G: usize> Equivalent<S, W, D, G>
     pub fn ideal(&self) -> &GuardedIdeal<S, W, D>

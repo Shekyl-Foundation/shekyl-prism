@@ -19,7 +19,7 @@ use prism_field::DegreeWidth;
 use prism_ideal::reduce::{Basis, Bounds, Reduced, ReductionSet};
 use prism_ideal::GuardedIdeal;
 use prism_int::{Int, SecretInt};
-use zeroize::Zeroize;
+use zeroize::Zeroizing;
 
 use crate::equivalent::{exact, generator_and_unit, inner, is_unit, turned};
 use crate::error::{invariant, Cap, Error};
@@ -128,11 +128,21 @@ fn complete_within<const G: usize>(
     let inverse = [gcd[0].clone(), gcd[1].neg()];
     let d = times(&s, &inverse)?;
     let c = times(&[t[0].neg(), t[1].neg()], &inverse)?;
+    completed(a, b, c, d).map(Some)
+}
+
+/// The completion `(c, d)` of `(a, b)`, once `a·d − b·c` is seen to be 1.
+fn completed<const G: usize>(
+    a: &Gaussian<G>,
+    b: &Gaussian<G>,
+    c: Gaussian<G>,
+    d: Gaussian<G>,
+) -> Result<[Gaussian<G>; 2], Error> {
     let determinant = minus(&times(a, &d)?, &times(b, &c)?)?;
     if determinant[0] != Int::one() || !determinant[1].is_zero() {
         return Err(Error::Invariant(invariant::COMPLETION));
     }
-    Ok(Some([c, d]))
+    Ok([c, d])
 }
 
 /// `a·X + b·Y` for Gaussian integers `a`, `b`: `a₀·X + a₁·JX + b₀·Y + b₁·JY`.
@@ -295,23 +305,16 @@ pub(crate) fn candidate<P: DegreeWidth, const G: usize>(
 /// **A secret.** The counts depend on the secret ideal and on the stream (3.9, H9),
 /// and are wiped when this is dropped.
 struct Tally {
-    candidates: u32,
-    refused: [u32; Refusal::ALL.len()],
+    candidates: Zeroizing<u32>,
+    refused: Zeroizing<[u32; Refusal::ALL.len()]>,
 }
 
 impl Tally {
-    const fn new() -> Self {
+    fn new() -> Self {
         Self {
-            candidates: 0,
-            refused: [0; Refusal::ALL.len()],
+            candidates: Zeroizing::new(0),
+            refused: Zeroizing::new([0; Refusal::ALL.len()]),
         }
-    }
-}
-
-impl Drop for Tally {
-    fn drop(&mut self) {
-        self.candidates.zeroize();
-        self.refused.zeroize();
     }
 }
 
@@ -383,7 +386,7 @@ impl<S: ReductionSet<W, D>, const W: usize, const D: usize, const G: usize> Equi
     /// The candidates this call drew, the returned one included.
     #[must_use]
     pub fn candidates(&self) -> u32 {
-        self.tally.candidates
+        *self.tally.candidates
     }
 
     /// The candidates this call refused for `kind`.
@@ -520,7 +523,7 @@ where
             uniform_symmetric(&radius, source)?,
             uniform_symmetric(&radius, source)?,
         ];
-        tally.candidates += 1;
+        *tally.candidates += 1;
         let refusal = match candidate::<P, G>(prime, &norm, &u, &v, &form, &bound, &coefficients)? {
             Step::Refused(refusal) => refusal,
             Step::Offer(value, root, element) => {
@@ -551,8 +554,8 @@ mod tests {
     //! Every value here is a public fixture, so a failing line is named.
 
     use super::{
-        candidate, complete, complete_within, norm_bound, search, Gaussian, Refusal, Step, Tally,
-        GAUSS_STEPS,
+        candidate, complete, complete_within, completed, norm_bound, search, Gaussian, Refusal,
+        Step, Tally, GAUSS_STEPS,
     };
     use crate::error::{invariant, Cap, Error};
     use prism_field::DegreeLimbs;
@@ -701,6 +704,18 @@ mod tests {
         // The specification's count: 14 steps suffice in the box.
         assert!((3..=14).contains(&most), "{most}");
         assert!(complete(&pair(64, 63), &pair(-63, 64)).is_ok());
+    }
+
+    #[test]
+    fn a_completion_whose_determinant_is_not_one_is_an_invariant() {
+        // (a, b) = (2 + i, 1): with d = 1 the determinant is 2 + i − c.
+        let (a, b) = (pair(2, 1), pair(1, 0));
+        assert!(completed(&a, &b, pair(1, 1), pair(1, 0)).is_ok());
+        // Each part wrong alone, and both: 1 + i, 2, i, 0, −1.
+        for c in [pair(1, 0), pair(0, 1), pair(2, 0), pair(2, 1), pair(3, 1)] {
+            let refused = completed(&a, &b, c, pair(1, 0)).err();
+            assert!(refused == Some(Error::Invariant(invariant::COMPLETION)));
+        }
     }
 
     /// One line `candidate`: the operands as integers.
@@ -903,7 +918,7 @@ mod tests {
         assert!(outcome.err() == Some(Error::Exhausted(Cap::Box)), "{set}");
         assert_eq!(results[5], "exhausted:box");
         assert_eq!(source.used, source.bytes.len(), "{set}: the stream");
-        assert_eq!(tally.candidates, cap, "{set}");
+        assert_eq!(*tally.candidates, cap, "{set}");
         let counts = tally.refused.map(|count| count.to_string());
         assert_eq!(&counts[..], &results[..5], "{set}");
         assert!(tally.refused[Refusal::Admission.index()] > 0, "{set}");
