@@ -91,6 +91,12 @@ impl<const G: usize> Shortest<G> {
 /// output's pair `(2n, 0, 0, 0)`, `(g, ε)` is terminal on every call
 /// that returns, and no caller reduces it again.
 ///
+/// The bound is not an independent condition. With the determinant a
+/// unit times `2T`, the form satisfies `4·n·F22 − (F20² + F21²) = p`,
+/// so a terminal pair has `p ≥ 4n² − 2n²` and is within the bound. It
+/// is kept as a cross-check, and tested before the terminal state so
+/// that its refusal can still be reached.
+///
 /// These do not prove the pair spans an ideal: that is Stage 2's
 /// construction, which marks what fails its own checks.
 ///
@@ -204,7 +210,8 @@ fn from_pair<const G: usize>(
     if form[0] != n || form[1] != second || form[2] != generator[0] || form[3] != generator[1] {
         return Err(Error::Invariant(invariant::SHORTEST_FORM));
     }
-    // n ≤ ⌊√(p/2)⌋ is n² ≤ ⌊p/2⌋ (3.5.3).
+    // n ≤ ⌊√(p/2)⌋ is n² ≤ ⌊p/2⌋ (3.5.3). The terminal test below
+    // implies it; it is a cross-check, and first so that it is reached.
     if n.mul(&n)? > prime.shr(1) {
         return Err(Error::Invariant(invariant::SHORTEST_BOUND));
     }
