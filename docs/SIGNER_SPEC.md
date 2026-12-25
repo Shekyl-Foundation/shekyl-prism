@@ -1,6 +1,6 @@
 # Signer specification
 
-Status: begun 2026-11-21, last brought into line with the code on 2026-11-28. Section 1 (the constants) is written, and its values are generated and committed (stage 1b, `scripts/signer_constants.py`, `prism-vectors/data/signer/`). Section 2.1 (the integers, stage 2a) is written and reviewed, and its crate, `prism-int`, exists. Sections 2.2 to 2.4 (the ideal layer, the reduction, the intersection: stages 2b to 2d) were written after their prototype code and are not reviewed; the table at the head of section 2 gives the state of each part, and 2.5 lists the checkers that are not yet on `dev`. Section 3 (stage 3: sampling, equivalent ideals, the norm equation) was written on 2026-12-24 as a functional specification under the ruling of that date (G8), is not reviewed, and has no code. This is a research specification, not an adopted standard, and it makes no security claim.
+Status: begun 2026-11-21, last brought into line with the code on 2026-11-28. Section 1 (the constants) is written, and its values are generated and committed (stage 1b, `scripts/signer_constants.py`, `prism-vectors/data/signer/`). Section 2.1 (the integers, stage 2a) is written and reviewed, and its crate, `prism-int`, exists. Sections 2.2 to 2.4 (the ideal layer, the reduction, the intersection: stages 2b to 2d) were written after their prototype code and are not reviewed; the table at the head of section 2 gives the state of each part, and 2.5 lists the checkers that are not yet on `dev`. Section 3 (stage 3: sampling, equivalent ideals, the norm equation) was written on 2026-12-24 as a functional specification under the ruling of that date (G8) and reviewed that day; its rulings R8 to R10 followed. Part 3b builds its number theory (3.3). This is a research specification, not an adopted standard, and it makes no security claim.
 
 ## What this document is
 
@@ -31,7 +31,13 @@ Rulings on this section, the same day:
 
 - **R1.** The secret ideal's first norm is the next prime after `2^(2·WIDTH_BITS)` at all five sets (1.7).
 - **R2.** The four bounds of the quaternion layer (32 primality rounds, a box of 64, 17 generator bits, 20,000 steps per generator) are the values at all five sets: starting values, fixed at the three reference primes for replay, provisional at `p324` and `p664`, gated on stage 3's measured failure rates.
-- **R3, not ruled.** The Montgomery model of a key (1.6) is looked at again when the work reaches stage 3. *Proposal of 2026-12-24, not ruled (O-3.12 of 3.11):* stage 3 as specified touches no curve, and the question moves to Stage 4's section.
+- **R3.** The Montgomery model of a key (1.6) was to be looked at again when the work reached stage 3. **Ruled 2026-12-24 (R9):** it is looked at in Stage 4's section.
+
+Rulings of 2026-12-24, after the review of section 3. They were given without numbers; R8 to R10 were assigned when they were recorded.
+
+- **R8. No byte replay of the reference** ("yes, 1 works for me"). The production signer has no dependency on the reference. "Replay at `e − 2`" is dropped as a concept. Two test-only cross-checks are kept, at the three sets the reference builds for: the deterministic functions (the square root modulo a prime, Cornacchia) return the reference's values; and the reference's own norm-equation outputs pass our postconditions E1 to E6 (3.6), run with the exponent they were produced at. The end-to-end oracle is the verifier, in Stage 5: a signature verifies or it does not. Where R2 says its values are fixed at the three reference primes "for replay", that reason is gone; the values stay as starting values.
+- **R9. The Montgomery model of a key is looked at in Stage 4's section** ("agree"). Ledger O28 stays open until then.
+- **R10. The Stage 3 crate is `prism-norm-equation`**, re-exported as `hazmat::norm_equation` ("I actually like prism-norm-equation").
 
 Standing from Round 0 (2026-11-14): we are not transcribing the C; other code bases are oracles for values and not sources of structure; five sets, one algorithm.
 
@@ -41,7 +47,7 @@ Standing from Round 0 (2026-11-14): we are not transcribing the C; other code ba
 | --- | --- | --- |
 | 1 | The constants: what each is (1a, this section) and the generator that produces them (1b) | 1 |
 | 2 | Integers and the quaternion algebra: the integers (2a), the ideal layer (2b), the reduction of a Gaussian pair (2c), the intersection and the equivalent ideal (2d) | 2.1 integers: reviewed, built. 2.2 ideals, 2.3 reduction, 2.4 intersection: written 2026-11-28 after their prototypes, not reviewed; the shortest-equivalent step of 2.4.2 is not built. The table at the head of section 2 has each part. |
-| 3 | Cornacchia; the norm equation of the ideal-to-isogeny translation; sampling an ideal of prime norm, with the equivalent prime-norm ideal for key generation. No step that represents an integer by the order's norm form (1.2) | 3: written 2026-12-24 as a functional specification (G8), not reviewed; no code. Parts 3b (number theory), 3c (sampling and equivalent ideals), 3d (the norm equation). The fixed-work design round of 2026-12-01 is 3.12, input to hardening |
+| 3 | Cornacchia; the norm equation of the ideal-to-isogeny translation; sampling an ideal of prime norm, with the equivalent prime-norm ideal for key generation. No step that represents an integer by the order's norm form (1.2) | 3: written 2026-12-24 as a functional specification (G8), reviewed the same day. Parts 3b (number theory), 3c (sampling and equivalent ideals), 3d (the norm equation). The fixed-work design round of 2026-12-01 is 3.12, input to hardening |
 | 4 | Ideal to isogeny: first the engine's forward chain as the signer needs it (1.9), then the starting curve, its basis, the action of its endomorphisms, and the translation | to be written |
 | 5 | Key generation and signing | to be written |
 | last | Constant-time hardening (G4) of stages 3 to 5 (G8). Its inputs so far: the inventory of 3.9 and the fixed-work design of 3.12 | to be written |
@@ -140,7 +146,7 @@ Until 2026-12-24 this subsection said that Stage 3 opens with a design round and
 
 | Decision | Design and acceptance evidence |
 | --- | --- |
-| Target exponent | Design the native signer for `e`. Retain the pinned reference and its `e − 2` fixtures for test-only byte replay (2026-12-24: what replay can mean through the functional Stage 3 is O-3.11 of 3.11). Test ideal equivalence where claimed, key/signature acceptance at all five sets, and byte equality for the designated replay path. **Read:** changing the exponent gave 300 successful keygen/sign/verify trials across the three C sets and changed every sampled key and signature. P324 and P664 still need native acceptance evidence. |
+| Target exponent | Design the native signer for `e`. The pinned reference stays as a test-only source of values at the three sets it builds for, with no byte replay of it (**ruled 2026-12-24, R8**): its square roots and Cornacchia values are compared, and its norm-equation outputs, produced at `e − 2`, are passed through our postconditions at that exponent. Test ideal equivalence where claimed and key/signature acceptance at all five sets; the end-to-end oracle is the verifier. **Read:** changing the exponent gave 300 successful keygen/sign/verify trials across the three C sets and changed every sampled key and signature. P324 and P664 still need native acceptance evidence. |
 | Theta postcondition | Keep the square-root chain and the theta check that supplies odd `d1`. Apply the check as a mask. Include the transformed case's one-step-shorter chain in Stage 4's fixed-schedule design. Removing the check caused the reference to abort in most trials. |
 | Even norms | Use the two-stage Qlapoti search for both parities, with a fixed generator pool and oblivious compaction. For the faster Qlapoty alternative, investigate a bounded conversion to an equivalent odd-norm ideal first. Adoption requires a proof of equivalence, width and completion for all accepted inputs, including its stuck first-loop cases. Secret parity must not select a visible path. |
 | Failure budget | Use at most 2⁻⁶⁴ per complete norm-equation invocation as the design target. Budget jointly for small norms, pool exhaustion, correlated generator blocks and all other capped stages. State how the bound depends on the key, and compose it across invocations in keygen and signing. Final acceptance needs justified distributional bounds and measured cost. |
@@ -391,7 +397,7 @@ What the 3.0 specification does (**Read**): it does not randomize the model. A c
 
 What the choice does to replay against the reference (**Derived**). The reference's keys carry a random model, and a key's bytes enter the challenge. If our key generation emits the canonical model, a key's bytes differ from the reference's for the same curve, and so does every challenge under it. Then a replay of signing has to run on a key imported from the reference, model and all, and a replay of key generation compares the two keys up to the change of model and not byte for byte.
 
-This section does not choose. **Not ruled** (R3, 2026-11-21): it is looked at again when the work reaches stage 3. Ledger O28. (2026-12-24: stage 3's section proposes Stage 4's section instead, O-3.12 of 3.11; not ruled.)
+This section does not choose. **Not ruled** (R3, 2026-11-21): it is looked at again when the work reaches stage 3. Ledger O28. **Ruled 2026-12-24 (R9):** it is looked at in Stage 4's section.
 
 ### 1.7 Totals, and the constants with no oracle at `p324` and `p664`
 
@@ -817,7 +823,7 @@ The three exits branch on a secret by design and are the rows of the secret-trea
 
 An operation with no consumer is not built. The consumers are the later stages, named as the reference names the work: each row gives the reference function that needs the operation on our path (1.2), read at the pin.
 
-"Replay" marks a convention that a value compared with the reference in stage 5's replay depends on. The others are ours to choose.
+"Replay" marks a convention that a value compared with the reference in stage 5's replay depends on. The others are ours to choose. *2026-12-24 (R8):* no byte replay of the reference is made in any stage. The column now marks the conventions a test-only comparison of values with the reference depends on; of stage 3's, that is the square root's choice of root and not the draws.
 
 **On both types** (fixed time in the secret type; the public type's may be variable):
 
@@ -857,7 +863,7 @@ An operation with no consumer is not built. The consumers are the later stages, 
 **Not in this crate, and why:**
 
 - **The modular square root** (`ibz_sqrt_mod_p`) is stage 3's, built on modular exponentiation here. Replay depends on **which root** it returns. In the reference: for a modulus that is 3 modulo 4 it is `a^((m+1)/4)`; for 5 modulo 8 it is `a^((m+3)/8)` when `a^((m−1)/4)` is 1, and `2a·(4a)^((m−5)/8)` otherwise; for 1 modulo 8, Tonelli–Shanks with the least non-residue from 2 up. For `a` divisible by the modulus it writes 0 and reports **no root**, so the sampler that calls it draws again (`intbig.c`, `ibz_sqrt_mod_p`). Both moduli of ideal sampling are 3 modulo 4 at every set: `D` is, at all five (**Derived**: each is `2^(2W)` plus 75, 183, 183, 643 or 75, 1.7, and each of those is 3 modulo 4), and `q = 2^(2e−5) − s²` with `s` odd is 7 modulo 8 (**Derived**). The other two branches are reached from Cornacchia, whose primes are 1 modulo 4.
-- **Random integers** (`ibz_rand_interval` and its three relatives) are stage 3's. Replay depends on how bytes become an integer, draw by draw. From this crate they need: an integer from little-endian bytes, the bit length, a mask to that length, comparison, addition.
+- **Random integers** (`ibz_rand_interval` and its three relatives) are stage 3's. Replay depended on how bytes become an integer, draw by draw; since R8 (2026-12-24) nothing is replayed and the draws are ours (3.3, F1). From this crate they need: an integer from little-endian bytes, the bit length, a mask to that length, comparison, addition.
 - **Primality** (`ibz_probab_prime`, item 20) is stage 3's. From this crate it needs: modular multiplication and exponentiation, the two-adic valuation, the Jacobi symbol, a remainder by a small integer, the exact square root. Whether it is the reference's randomized test or the verifier's Baillie–PSW is that stage's decision (1.5).
 - **`ibz_pow`** with a base other than 2, **`ibz_pow_mod`** as a public function, **`ibz_mod_ui`**, **`ibz_two_adic`**, the string conversions and `ibz_conditional_assign`: no caller on our path (**Read**: `grep` over `src`, tests and benchmarks excluded).
 - **Rationals** (`ibq_t`, `rationals.c`) and the floating-point type of the reduction (`dpe.h`): 2c decides whether it has either.
@@ -1084,7 +1090,7 @@ The Gaussian pair is not a value the reference has. It depends on the reduction'
 
 A comparison of normal forms cannot see a sign error made on both sides: replacing `J` by `−J` in both bases keeps both spans. Q3's oracle shares the fixtures, roots and Gaussian interpretation of what it checks, so it does not settle the sign of the cross term `h₁`. A differential against the pinned reference on common coordinates, with a non-zero imaginary cross term, is owed.
 
-How stage 5 maps the reference's stored ideal to these coordinates, and whether a signature can be replayed byte for byte through a reduction that is not the reference's, are stage 5's questions and are undecided.
+How stage 5 maps the reference's stored ideal to these coordinates, and whether a signature can be replayed byte for byte through a reduction that is not the reference's, are stage 5's questions and are undecided. *2026-12-24 (R8):* the second is decided: no signature is replayed byte for byte, and Stage 5 checks signatures with the verifier.
 
 #### 2.2.8 The crate, and what is not built
 
@@ -1466,7 +1472,7 @@ Most of these scripts need a Sage environment (Sage, cypari2, gmpy2, sympy), and
 
 Several of these directories read files from research directories that no section cites: `lagrange-tour-bound` (`certify.py`), `rust-lagrange-ct` (vectors), `fixed-schedule-norm-equation` and `keygen-precompute`. Part D follows each import.
 
-## 3. Stage 3: sampling, equivalent ideals and the norm equation — FUNCTIONAL SPECIFICATION, written 2026-12-24, not reviewed
+## 3. Stage 3: sampling, equivalent ideals and the norm equation — FUNCTIONAL SPECIFICATION, written and reviewed 2026-12-24
 
 **Status (2026-12-24).** *Specification, no code:* everything in 3.1 to 3.11. It is the section G3 requires before Stage 3 code, written under the ruling of 2026-12-24 (G8, "Rulings" at the head of this document): Stage 3 is built functionally, correct at all five sets and checked against oracles, and variable-time code is allowed until the hardening stage (G4). *Input to hardening, not a gate on Stage 3 code:* the fixed-work design of 3.12, kept from the design round of 2026-12-01. No Stage 3 code exists and nothing was measured. Two scratch computations were executed and not committed, the residue enumeration of 3.6 and the arithmetic of 3.7's table, so what they support is labelled **Derived** and no statement here is **Ran**.
 
@@ -1493,7 +1499,7 @@ Stage 3 is four groups of functions. Each names the reference function it corres
 
 `gcd`, `xgcd`, `inv_mod`, `sqrt_floor`, `sqrt_exact`, `jacobi`, `mul_mod` and `pow_mod` are already public in `prism-int` (`prism-int/surface.txt`, **Read**) with the conventions of 2.1.4. Stage 3 calls them and adds none of them again.
 
-Not in Stage 3: `quat_represent_integer` (not on our path, 1.2); the action of an endomorphism on a basis, the chain, and anything else of Stage 4; the Montgomery model of a key (R3, ledger O28), which no function of this stage touches; this section proposes that it be looked at in Stage 4's section, and that is not ruled (O-3.12).
+Not in Stage 3: `quat_represent_integer` (not on our path, 1.2); the action of an endomorphism on a basis, the chain, and anything else of Stage 4; the Montgomery model of a key (R3, ledger O28), which no function of this stage touches; it is looked at in Stage 4's section (ruled 2026-12-24, R9).
 
 **The parts that follow, each after the one before is merged.** 3b: F1 to F6, the crate and its error type. 3c: F7, F8, F9. 3d: F10. This is the cut the brief of 2026-12-24 proposed. F6 is placed in 3b because it is arithmetic on public integers with no ideal in it.
 
@@ -1681,7 +1687,7 @@ Before returning, E1 to E6 are evaluated on the output, and a failure is `Invari
 | The loop that advances `λ` past values sharing a factor with `n` is uncapped | Each skipped value is a pass | Every loop has a cap |
 | `M` is refused when it is 0 modulo 8, before Cornacchia | Not refused for that | No postcondition depends on it; such an `M` has `u`, `v` both even. Whether it is a useful early exit is **Open** (O-3.3) |
 | `M ≤ 0` is a debug print; Cornacchia is called on it | `M ≤ 0` refuses the pass | F5 takes `M ≥ 1` |
-| Step 7 by a table of residues modulo 4 (`get_endtype`, `quat_elem_is_odd_norm`) | Step 7 by the conditions the table encodes | One statement at every set, and checkable. On integral `θ` of norm 7 modulo 8 the two agree on every residue class but one: `(c₀, c₁, c₂, c₃) ≡ (2, 2, 0, 3)` modulo 4, which the reference's own comment lists as transformable and its code refuses (the branch tests `(2, 2, 2, 3)`, a class no such `θ` can have). Ours accepts it. On non-integral `θ`, `quat_elem_is_odd_norm` is the oddness of `nrd(θ)` (**Derived**), which is our test on `d₁` |
+| Step 7 by a table of residues modulo 4 (`get_endtype`, `quat_elem_is_odd_norm`) | Step 7 by the conditions the table encodes | One statement at every set, and checkable. On integral `θ` of norm 7 modulo 8 the two agree on every residue class but one: `(c₀, c₁, c₂, c₃) ≡ (2, 2, 0, 3)` modulo 4, which the reference's own comment lists as transformable and its code refuses (the branch tests `(2, 2, 2, 3)`, a class no such `θ` can have). Ours accepts it. Reported to the PRISM authors on 2026-12-24 as [PRISM_v2 issue 1](https://github.com/mariascrs/PRISM_v2/issues/1); if they reply or fix it, this row records the outcome, and step 7 does not change either way. On non-integral `θ`, `quat_elem_is_odd_norm` is the oddness of `nrd(θ)` (**Derived**), which is our test on `d₁` |
 | Assertions on membership, exact divisions and the sum of the norms, in debug builds | E1 to E6 on every output, in every build | The contract is checked where the reference trusts |
 | Returns `μ₁`, `μ₂` in the small ideal, and the caller rebuilds `β₁`, `β₂`, `d₁`, `d₂` | Returns `β₁`, `β₂`, `d₁`, `d₂`, `θ`, `b` | The contract is stated on the input ideal and does not expose `J` |
 
@@ -1742,7 +1748,7 @@ The reference builds at `p248`, `p376` and `p500` only. At `p324` and `p664` its
 
 "Exact agreement on a recorded stream" is a replay of our own algorithm in a second implementation. It is not a replay of the reference, and none is claimed for a function that draws.
 
-**What this does to replay at `e − 2` (Open, O-3.11).** Section 0's exponent row keeps the reference's `e − 2` fixtures "for test-only byte replay", and 3.12 asks for "pinned byte replay". Stage 3 as specified here cannot reproduce the reference's keys or signatures byte for byte from a recorded stream: F7 draws other values, and F8 and F10 draw on another basis with other acceptance rules. To do so the sampler, the four-dimensional reduction and the generator conditions would have to be the reference's, which is the transcription the Round 0 rule excludes. What remains available at `e − 2` is: the reference's exported witnesses passed through E1 to E6 (the F10 row above); values of the deterministic functions; and, in Stage 5, signing from a key imported from the reference, compared by verification and not by bytes. 2.2.7 already left open whether a signature can be replayed byte for byte through a reduction that is not the reference's; this section answers that it cannot through this Stage 3. Whether that meaning of "replay" is accepted is Rick's to rule.
+**No byte replay of the reference (ruled 2026-12-24, R8).** Stage 3 as specified here cannot reproduce the reference's keys or signatures byte for byte from a recorded stream: F7 draws other values, and F8 and F10 draw on another basis with other acceptance rules. To do so the sampler, the four-dimensional reduction and the generator conditions would have to be the reference's, which is the transcription the Round 0 rule excludes. R8 accepts that and drops "replay at `e − 2`" as a concept. Two test-only cross-checks with the reference remain, at the three sets it builds for: the values of the deterministic functions (the F2, F4, F5 row above), and the reference's exported witnesses passed through E1 to E6 at the exponent they were produced at (the F10 row). The exponent stays an argument of F10 for that. The end-to-end oracle is the verifier, in Stage 5. No production code depends on the reference.
 
 ### 3.9 The inventory for hardening
 
@@ -1787,7 +1793,7 @@ No function of this stage indexes a table by a secret (the prime list of F5 is w
 
 ### 3.10 The crate, its labels, and what the code parts report
 
-**The crate (G1, G2).** *Proposal:* `prism-normeq`, one crate for the stage, with modules `number` (F1 to F6), `sample` (F7), `equivalent` (F8, F9) and `normeq` (F10). The stage table has one layer here and the norm equation is its defining member; the number theory is not put into `prism-int` because 2.1.4 says it is this stage's. Dependency order: `prism-ct-barrier`, `prism-int`, `prism-prime`, `prism-ideal`, `prism-normeq`, and then Stage 4's crate; `scripts/ci/check_no_upward_edge.py` gains the edge in 3b. No new external dependency. `forbid(unsafe_code)`, `deny(missing_docs)`, no `unwrap` or `expect` outside tests. Its public surface is a committed list with a check, as `prism-int/surface.txt` is; the surface at each part is the functions F1 to F10 of that part, the error type and the source trait, and no more. The front crate re-exports it as `hazmat::normeq` behind the `signer` feature. From its first commit it has a nightly mutation job of its own, and every source file whose arithmetic is method calls joins the list in `scripts/ci/arith_mutants.py` (all of them are). The name is Rick's to confirm (O-3.7).
+**The crate (G1, G2).** **Ruled 2026-12-24 (R10):** `prism-norm-equation`, one crate for the stage, with modules `number` (F1 to F6), `sample` (F7), `equivalent` (F8, F9) and `normeq` (F10). The stage table has one layer here and the norm equation is its defining member; the number theory is not put into `prism-int` because 2.1.4 says it is this stage's. Dependency order: `prism-ct-barrier`, `prism-int`, `prism-prime`, `prism-ideal`, `prism-norm-equation`, and then Stage 4's crate; `scripts/ci/check_no_upward_edge.py` gains the edge in 3b. No new external dependency. `forbid(unsafe_code)`, `deny(missing_docs)`, no `unwrap` or `expect` outside tests. Its public surface is a committed list with a check, as `prism-int/surface.txt` is; the surface at each part is the functions F1 to F10 of that part, the error type and the source trait, and no more. The front crate re-exports it as `hazmat::norm_equation` behind the `signer` feature. From its first commit it has a nightly mutation job of its own, and every source file whose arithmetic is method calls joins the list in `scripts/ci/arith_mutants.py` (all of them are).
 
 **The label (G8, guardrail 4).** "Not constant time: variable-time on secret values until the hardening stage (G4)" appears in three places from 3b's first commit, each held by a check that fails if the sentence is removed: the crate's own documentation; the front crate's `hazmat` module, at the re-export; and the README's row for the crate. The `signer` feature stays off by default (`scripts/ci/check_consumer_build.py`).
 
@@ -1815,19 +1821,19 @@ These are the measurements R2 made its four bounds wait for. A cap is changed, o
 | O-3.4 | The caps `box` and `passes`, and R2's 64 and 17, at `p324` and `p664`, on our basis. `box` = 65,536 rests on the prime-density estimate and on `σ` (3.2), neither checked | 3c's and 3d's measurements; 3c confirms or changes `box` before F8's code merges |
 | O-3.5 | No proved bound for the least non-residue at these sizes. The cap `nonresidue` rests on a density, `2⁻¹⁷¹` (3.2) | None proposed. The cap is an error, not an assumption: exhaustion is `Exhausted`, in F2, F4 and F10 alike |
 | O-3.6 | That E1 to E6 are what Stage 4's chain needs, E6 in particular | Stage 4's section |
-| O-3.7 | The crate's name | Rick |
+| O-3.7 | **Ruled 2026-12-24 (R10).** The crate is `prism-norm-equation` | Closed |
 | O-3.8 | The two lemmas of 3.5 and the derivation of step 7 are argued here and machine-checked nowhere on `dev` | The checkers named at each, in 3c and 3d |
 | O-3.9 | The count of ideals of 2.2.2 that the uniformity claim of 3.4 rests on is Unproved there | The enumeration of 3.4 at toy primes, in 3c; a proof is not proposed |
 | O-3.10 | The failure budget of a complete invocation and its composition across key generation and signing (ledger O29) | The hardening stage, from 3.12 and the measurements of 3.10 |
-| O-3.11 | Byte replay of the reference at `e − 2` is not available through this Stage 3 (3.8). Section 0's exponent row and 3.12 still name it | Rick's ruling on what replay means; Stage 5's section |
-| O-3.12 | R3 said the Montgomery model of a key (1.6, ledger O28) "is looked at again when the work reaches stage 3". No function of this stage touches a curve. *Proposal, not ruled:* it is looked at in Stage 4's section, where the chain that makes the choice is specified | Rick |
+| O-3.11 | **Ruled 2026-12-24 (R8).** No byte replay of the reference; two test-only cross-checks of values, and the verifier as the end-to-end oracle (3.8) | Closed. Stage 5's section says how its signatures are checked |
+| O-3.12 | R3 said the Montgomery model of a key (1.6, ledger O28) "is looked at again when the work reaches stage 3". No function of this stage touches a curve. **Ruled 2026-12-24 (R9):** it is looked at in Stage 4's section, where the chain that makes the choice is specified | Closed here; ledger O28 stays open until Stage 4 |
 | O-3.13 | How often a caller draws again. The exporter retries a whole translation up to 16 times with a fresh challenge ideal, and the reference's key generation retries without a cap (3.12.1). Each function here is one bounded invocation that reports `Exhausted`; the number of retries, and what a retry shows of the key, are its caller's. Two things Stage 5's section owes with it: the caller sees one undifferentiated failure, never the cap's name or an `Invariant`'s (3.9, H12); and the discard rate of 3.10 is the distance of the responses from uniform (3.4, ledger O4) | Stage 5's section, starting from the exporter's 16 |
 
 Carried from other sections and not changed by this one: O4 (the distribution of responses and failures), to which F5's fixed choice of factor, F8's representative and F10's search order all belong; O28 and R3; O38; O45.
 
 ### 3.12 The fixed-work norm-equation design — INPUT TO HARDENING (G4), does not gate Stage 3 code (ruled 2026-12-24)
 
-This subsection is the design round of 2026-12-01. Its text is kept; what changed on 2026-12-24 is the headings, a status phrase in the first cell of its two tables, and its last paragraph, where "before implementation" became "before the hardened implementation" and "implementation evidence" became "hardening evidence". Its "pinned byte replay" is subject to O-3.11 of 3.11. By the ruling of 2026-12-24 it is input to the hardening stage: the 2⁻⁶⁴ failure budget, the four-event allocation and the cost table are what that stage starts from, with the inventory of 3.9 and the measurements of 3.10. It is not the specification of the functional stage, which is 3.1 to 3.11, and no Stage 3 code waits on its review. Where it says "must" it states an obligation of the hardening stage.
+This subsection is the design round of 2026-12-01. Its text is kept; what changed on 2026-12-24 is the headings, a status phrase in the first cell of its two tables, and its last paragraph, where "before implementation" became "before the hardened implementation" and "implementation evidence" became "hardening evidence". Its "pinned byte replay" was dropped by R8 the same day. By the ruling of 2026-12-24 it is input to the hardening stage: the 2⁻⁶⁴ failure budget, the four-event allocation and the cost table are what that stage starts from, with the inventory of 3.9 and the measurements of 3.10. It is not the specification of the functional stage, which is 3.1 to 3.11, and no Stage 3 code waits on its review. Where it says "must" it states an obligation of the hardening stage.
 
 The input is the reduced ideal and its norm form from §2.4.3. An invocation
 must accept both parities of its norm. A successful output supplies the
@@ -1838,8 +1844,9 @@ otherwise, require `Norm(I₁) + Norm(I₂) = 2^(t − b)`. Stage 4 receives
 the corresponding `t − b` chain length under a mask.
 [Pinned witness test](https://github.com/mariascrs/PRISM_v2/blob/87fad7da5f12f79112521677f4f5530672afe9ba/src/quaternion/ref/generic/test/qlapoti.c#L764-L769)
 Stage 4 must consume both cases on one public
-schedule. Native schedules use exponent `e`. The test-only reference replay
-uses `e − 2`.
+schedule. Native schedules use exponent `e`. The reference's witnesses were
+produced at `e − 2` and are checked at that exponent; nothing is replayed
+(R8, 2026-12-24).
 
 #### 3.12.1 Fixed work and failure accounting — INPUT TO HARDENING (G4), ruled 2026-12-24
 
@@ -1913,5 +1920,6 @@ Independent review must check the input distribution, witness contract,
 invocation counts, cap allocation and model assumptions before the hardened
 implementation. O29 remains open for justified distributional bounds and
 measured work on all five sets. Subsequent hardening evidence must include
-both parities, transformed outputs, exhaustion, cross-set native
-verification and pinned byte replay.
+both parities, transformed outputs, exhaustion and cross-set native
+verification. "Pinned byte replay" stood here until 2026-12-24 and was
+dropped by R8.

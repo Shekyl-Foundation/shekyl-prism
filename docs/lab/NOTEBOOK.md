@@ -1832,3 +1832,20 @@ Of the 121 first-run misses, 19 are identities recorded by site. Thirty retained
 **Executed, not committed.** The count of odd primes up to 1,024 (171) and below 64 (17), and the five values of `64·(ln 2)²·B`, by a scratch script.
 
 **Open.** The reviewer recommends accepting the three proposals that are Rick's (O-3.7, O-3.11, O-3.12). They are recommendations and stay open in 3.11 until he rules. Whether the `get_endtype` discrepancy is reported to the reference's authors is his as well.
+
+## 2026-12-24 — Stage 3 rulings R8 to R10, and the report to the reference authors
+
+**Ruling (Rick, 2026-12-24, after the review of section 3).** Four, given without numbers; the first three are recorded as R8 to R10, numbers assigned here.
+
+1. **R8, no byte replay of the reference** ("yes, 1 works for me"). The production signer has no dependency on the reference, and "replay at `e − 2`" is dropped as a concept. Two test-only cross-checks stay, at the three sets the reference builds for: the deterministic functions return the reference's values, and the reference's norm-equation outputs pass our postconditions E1 to E6 at the exponent they were produced at. The end-to-end oracle is the verifier, in Stage 5.
+2. **R9, the Montgomery model of a key is looked at in Stage 4's section** ("agree"). Ledger O28 stays open until then.
+3. **R10, the Stage 3 crate is `prism-norm-equation`**, re-exported as `hazmat::norm_equation` ("I actually like prism-norm-equation"). It replaces the proposal `prism-normeq`.
+4. **The `get_endtype` discrepancy is reported to the PRISM authors** ("please notify them"). It was posted on 2026-12-24 from Rick's account as [PRISM_v2 issue 1](https://github.com/mariascrs/PRISM_v2/issues/1), and read back after posting: title and body as drafted. If the authors reply or fix it, the row of the "where we differ" table in `docs/SIGNER_SPEC.md` 3.6 is updated with the outcome. Our rule in step 7 does not change either way.
+
+**What changed in the documents.** The specification's rulings list (R3 marked ruled; R8 to R10 added), section 0's exponent row, the notes at 1.6, 2.1.4 and 2.2.7, the paragraph of 3.8 on replay, 3.10's crate, O-3.7, O-3.11 and O-3.12 of 3.11 (closed), two sentences of 3.12, and the row of 3.6 that now carries the issue's link. The ledger: rows R8 to R10, R3, O28 and O29. Section 3's status says reviewed: the review of 2026-12-24 is in the follow-up above.
+
+**Read.** The review of section 3 and the brief for part 3b, both of 2026-12-24.
+
+**Not done.** No code in this entry. The earlier entries of this date keep the proposal's name `prism-normeq` and their open questions as they were written.
+
+**Who.** Rick ruled and posted the issue through the coding agent (Claude Code, `claude-fable-5-2`), which drafted nothing of its text: the text was drafted in the reviewer's session (Claude, `claude-fable-5-2`). The coding agent checked the draft against the pinned reference at `87fad7d` before posting (the line, the comment's list and the two norms modulo 8) and recorded the rulings.
