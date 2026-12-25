@@ -5,9 +5,11 @@
 
 //! F4 and F5: an integer as a sum of two squares.
 
+use prism_field::DegreeWidth;
 use prism_int::Int;
 
 use crate::error::{euclid_steps, Cap, Error};
+use crate::prime::is_probable_prime;
 use crate::square_root::sqrt_mod;
 
 /// A pair `(x, y)` with `x² + y² = c`.
@@ -80,13 +82,125 @@ fn cornacchia_prime_within<const N: usize>(
     Ok(Some((x, y)))
 }
 
+/// The listed primes: 2 and the first 100 primes that are 1 modulo 4,
+/// the small primes modulo which −1 is a square. Item 17 of
+/// `docs/SIGNER_SPEC.md` 1.3; its length is item 23.
+pub const SMALL_PRIMES: [u16; 101] = [
+    2, 5, 13, 17, 29, 37, 41, 53, 61, 73, 89, 97, 101, 109, 113, 137, 149, 157, 173, 181, 193, 197,
+    229, 233, 241, 257, 269, 277, 281, 293, 313, 317, 337, 349, 353, 373, 389, 397, 401, 409, 421,
+    433, 449, 457, 461, 509, 521, 541, 557, 569, 577, 593, 601, 613, 617, 641, 653, 661, 673, 677,
+    701, 709, 733, 757, 761, 769, 773, 797, 809, 821, 829, 853, 857, 877, 881, 929, 937, 941, 953,
+    977, 997, 1009, 1013, 1021, 1033, 1049, 1061, 1069, 1093, 1097, 1109, 1117, 1129, 1153, 1181,
+    1193, 1201, 1213, 1217, 1229, 1237,
+];
+
+/// The divisions by one listed prime F5 is allowed at `N` limbs, the cap
+/// `valuation`: a value of `64·N` bits has no larger valuation.
+#[must_use]
+pub const fn valuation_steps<const N: usize>() -> u32 {
+    Int::<N>::BITS
+}
+
+/// The extended form: `(x, y)` with `x² + y² = target`, or `None` when
+/// this method finds no such pair.
+///
+/// `target` is divided by each of [`SMALL_PRIMES`] as often as it
+/// divides. What is left must be one, or pass [`is_probable_prime`] at
+/// the width `W` and have a pair by [`cornacchia_prime`]. The result is
+/// the product, in the Gaussian integers, of that pair's `x + y·i` with
+/// `(1 + i)^a` and with `(x_ℓ + y_ℓ·i)^v` for each listed prime `ℓ` of
+/// valuation `v`, in the order of the list, `(x_ℓ, y_ℓ)` being
+/// [`cornacchia_prime`]'s pair for `ℓ`. The signs of `x` and `y` are
+/// whatever those products give, and either may be negative.
+///
+/// It always multiplies by the same one of each prime's two conjugate
+/// factors, so it finds one pair and not all of them, and it does not
+/// find a pair that needs a prime outside the list twice: 9 is `3² + 0²`
+/// and gives `None`. A target below one gives `None`.
+///
+/// # Errors
+///
+/// [`prism_int::IntError::Overflow`] if what is left is longer than
+/// `W`. What [`cornacchia_prime`] returns, as it is.
+/// [`Error::Exhausted`] with [`Cap::Valuation`] if one prime divided
+/// more often than [`valuation_steps`], which no integer of the width
+/// allows. [`Error::Invariant`] if the squares do not sum to the target.
+pub fn cornacchia_extended<W: DegreeWidth, const N: usize>(
+    target: &Int<N>,
+) -> Result<Option<TwoSquares<N>>, Error> {
+    cornacchia_extended_within::<W, N>(target, valuation_steps::<N>())
+}
+
+/// [`cornacchia_extended`], allowed `steps` divisions by each prime.
+fn cornacchia_extended_within<W: DegreeWidth, const N: usize>(
+    target: &Int<N>,
+    steps: u32,
+) -> Result<Option<TwoSquares<N>>, Error> {
+    let one = Int::one();
+    if *target < one {
+        return Ok(None);
+    }
+    let mut cofactor = target.clone();
+    let mut valuations = [0u32; SMALL_PRIMES.len()];
+    for (prime, valuation) in SMALL_PRIMES.iter().zip(valuations.iter_mut()) {
+        let prime = Int::from_u64(u64::from(*prime));
+        loop {
+            let (quotient, remainder) = cofactor.div_rem_trunc(&prime)?;
+            if !remainder.is_zero() {
+                break;
+            }
+            if *valuation == steps {
+                return Err(Error::Exhausted(Cap::Valuation));
+            }
+            cofactor = quotient;
+            *valuation += 1;
+        }
+    }
+    let (mut x, mut y) = if cofactor == one {
+        (one, Int::zero())
+    } else {
+        if !is_probable_prime::<W, N>(&cofactor)? {
+            return Ok(None);
+        }
+        let Some(pair) = cornacchia_prime(&cofactor)? else {
+            return Ok(None);
+        };
+        pair
+    };
+    for (prime, valuation) in SMALL_PRIMES.iter().zip(valuations) {
+        if valuation == 0 {
+            continue;
+        }
+        let (factor_x, factor_y) = cornacchia_prime(&Int::<N>::from_u64(u64::from(*prime)))?
+            .ok_or(Error::Invariant(
+                "cornacchia_extended: a listed prime has no pair",
+            ))?;
+        for _ in 0..valuation {
+            let real = x.mul(&factor_x)?.sub(&y.mul(&factor_y)?)?;
+            let imaginary = x.mul(&factor_y)?.add(&y.mul(&factor_x)?)?;
+            x = real;
+            y = imaginary;
+        }
+    }
+    if x.mul(&x)?.add(&y.mul(&y)?)? != *target {
+        return Err(Error::Invariant(
+            "cornacchia_extended: the squares do not sum to the target",
+        ));
+    }
+    Ok(Some((x, y)))
+}
+
 #[cfg(test)]
 mod tests {
     //! The cap, through the private function, and the equation on every
     //! outcome for composites, whose outcome the vectors do not fix.
 
-    use super::{cornacchia_prime, cornacchia_prime_within};
+    use super::{
+        cornacchia_extended, cornacchia_extended_within, cornacchia_prime, cornacchia_prime_within,
+        valuation_steps, SMALL_PRIMES,
+    };
     use crate::error::{euclid_steps, Cap, Error};
+    use prism_field::DegreeLimbs;
     use prism_int::Int;
 
     /// The least count at which the divisions are enough is found, and
@@ -139,5 +253,68 @@ mod tests {
         }
         // Some composites do get a pair, and it is a true one: 65 = 8² + 1².
         assert!(composite_pairs > 0);
+    }
+
+    /// The list is what its definition says: 2, then the first 100 primes
+    /// that are 1 modulo 4, in order.
+    #[test]
+    fn the_listed_primes_are_the_definition() {
+        let prime = |n: u16| {
+            (2..n)
+                .take_while(|d| d * d <= n)
+                .all(|d| !n.is_multiple_of(d))
+        };
+        let mut defined = vec![2u16];
+        defined.extend((5u16..).step_by(4).filter(|n| prime(*n)).take(100));
+        assert_eq!(SMALL_PRIMES.as_slice(), defined.as_slice());
+        assert_eq!(SMALL_PRIMES[100], 1237);
+    }
+
+    /// The cap on one prime's divisions, through the private function:
+    /// `2^10` and `5^7` are refused at every count below their valuation.
+    #[test]
+    fn the_cap_counts_divisions_by_one_prime() {
+        type W = DegreeLimbs<1>;
+        for (target, valuation) in [(1u64 << 10, 10), (78_125, 7)] {
+            let target = Int::<1>::from_u64(target);
+            for steps in 0..valuation {
+                assert_eq!(
+                    cornacchia_extended_within::<W, 1>(&target, steps),
+                    Err(Error::Exhausted(Cap::Valuation)),
+                    "{steps} steps"
+                );
+            }
+            let (x, y) = cornacchia_extended_within::<W, 1>(&target, valuation)
+                .unwrap()
+                .unwrap();
+            assert!(x.mul(&x).unwrap().add(&y.mul(&y).unwrap()).unwrap() == target);
+        }
+        assert_eq!(valuation_steps::<26>(), 64 * 26);
+        // The longest power of two a width holds is within the cap.
+        let top = Int::<1>::one().shl(62).unwrap();
+        assert!(cornacchia_extended::<W, 1>(&top).unwrap().is_some());
+    }
+
+    /// Every refusal of F5, by kind.
+    #[test]
+    fn each_refusal() {
+        type W = DegreeLimbs<1>;
+        let run = |target: i64| cornacchia_extended::<W, 2>(&Int::from_i64(target));
+        // Below one.
+        assert!(run(0) == Ok(None) && run(-25) == Ok(None));
+        // A cofactor that is composite, though it has a pair: 1249·1277.
+        assert!(run(1249 * 1277) == Ok(None));
+        // A cofactor that is a prime 3 modulo 4.
+        assert!(run(5 * 7) == Ok(None));
+        // A cofactor longer than the width of the test: an error.
+        let long = Int::<2>::one()
+            .shl(64)
+            .unwrap()
+            .add(&Int::from_u64(13))
+            .unwrap();
+        assert_eq!(
+            cornacchia_extended::<W, 2>(&long),
+            Err(Error::Int(prism_int::IntError::Overflow))
+        );
     }
 }

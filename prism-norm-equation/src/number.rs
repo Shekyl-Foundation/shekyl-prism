@@ -10,7 +10,9 @@
 //! declassified or that was created from the random source
 //! (`docs/SIGNER_SPEC.md` 3.9).
 
-pub use crate::cornacchia::{cornacchia_prime, TwoSquares};
+pub use crate::cornacchia::{
+    cornacchia_extended, cornacchia_prime, valuation_steps, TwoSquares, SMALL_PRIMES,
+};
 pub use crate::error::euclid_steps;
 pub use crate::prime::is_probable_prime;
 pub use crate::square_root::{sqrt_mod, NONRESIDUE_CANDIDATES};

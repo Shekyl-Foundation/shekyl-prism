@@ -16,7 +16,7 @@ use std::collections::BTreeMap;
 use prism_field::{DegreeLimbs, DegreeWidth};
 use prism_int::{Int, IntError};
 use prism_norm_equation::number::{
-    cornacchia_prime, is_probable_prime, sqrt_mod, uniform, uniform_symmetric,
+    cornacchia_extended, cornacchia_prime, is_probable_prime, sqrt_mod, uniform, uniform_symmetric,
 };
 use prism_norm_equation::{Cap, Error, RandomSource, SourceRefused};
 
@@ -24,7 +24,14 @@ const VECTORS: &str = include_str!("data/number.tsv");
 /// The widths the file has, and each function must have lines at each.
 const WIDTHS: [usize; 7] = [1, 2, 26, 33, 38, 49, 65];
 /// The functions the file must have lines for.
-const FUNCTIONS: [&str; 5] = ["uniform", "symmetric", "sqrt", "prime", "cornacchia"];
+const FUNCTIONS: [&str; 6] = [
+    "uniform",
+    "symmetric",
+    "sqrt",
+    "prime",
+    "cornacchia",
+    "extended",
+];
 
 /// An integer of the file: `0x…` after an optional `-`.
 fn int<const N: usize>(text: &str) -> Int<N> {
@@ -188,6 +195,16 @@ fn run<const N: usize>(fields: &[&str], line: &str) {
         }
         "cornacchia" => {
             let got = cornacchia_prime(&int::<N>(operands[0]));
+            same(got, want, line, pair);
+        }
+        "extended" => {
+            let target = int::<N>(operands[1]);
+            let got = match operands[0] {
+                "64" => cornacchia_extended::<DegreeLimbs<1>, N>(&target),
+                "128" => cornacchia_extended::<DegreeLimbs<2>, N>(&target),
+                "1344" => cornacchia_extended::<DegreeLimbs<21>, N>(&target),
+                other => panic!("a width the test is not compiled at: {other}"),
+            };
             same(got, want, line, pair);
         }
         other => panic!("an unknown function `{other}` on line: {line}"),
