@@ -14,14 +14,14 @@
 use std::collections::BTreeMap;
 
 use prism_int::{Int, IntError};
-use prism_norm_equation::number::{uniform, uniform_symmetric};
+use prism_norm_equation::number::{sqrt_mod, uniform, uniform_symmetric};
 use prism_norm_equation::{Cap, Error, RandomSource, SourceRefused};
 
 const VECTORS: &str = include_str!("data/number.tsv");
 /// The widths the file has, and each function must have lines at each.
 const WIDTHS: [usize; 7] = [1, 2, 26, 33, 38, 49, 65];
 /// The functions the file must have lines for.
-const FUNCTIONS: [&str; 2] = ["uniform", "symmetric"];
+const FUNCTIONS: [&str; 3] = ["uniform", "symmetric", "sqrt"];
 
 /// An integer of the file: `0x…` after an optional `-`.
 fn int<const N: usize>(text: &str) -> Int<N> {
@@ -126,6 +126,11 @@ fn show<const N: usize>(value: &Int<N>) -> String {
     value.public_hex()
 }
 
+/// An optional integer as the file writes it: `none` when there is none.
+fn optional<const N: usize>(value: &Option<Int<N>>) -> String {
+    value.as_ref().map_or_else(|| "none".to_owned(), show)
+}
+
 /// One line at `N` limbs.
 fn run<const N: usize>(fields: &[&str], line: &str) {
     let split = fields
@@ -147,6 +152,10 @@ fn run<const N: usize>(fields: &[&str], line: &str) {
             };
             let used = source.used;
             same(got, want, line, |value| vec![show(value), used.to_string()]);
+        }
+        "sqrt" => {
+            let got = sqrt_mod(&int::<N>(operands[0]), &int::<N>(operands[1]));
+            same(got, want, line, |root| vec![optional(root)]);
         }
         other => panic!("an unknown function `{other}` on line: {line}"),
     }

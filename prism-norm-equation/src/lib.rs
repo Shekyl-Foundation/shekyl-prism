@@ -35,6 +35,7 @@
 mod error;
 pub mod number;
 mod source;
+mod square_root;
 mod uniform;
 
 pub use error::{Cap, Error};
