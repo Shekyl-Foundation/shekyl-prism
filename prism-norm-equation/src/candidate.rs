@@ -755,10 +755,8 @@ mod tests {
         )
     }
 
-    #[test]
-    fn candidates_agree_with_the_oracle() {
-        let found = lines("candidate");
-        assert_eq!(found.len(), 1008);
+    /// Each line against the Rust: the refusals by kind, and the offers.
+    fn agreement(found: &[(Vec<&'static str>, Vec<&'static str>)]) -> ([usize; 4], usize) {
         let mut refused = [0usize; 4];
         let mut offered = 0;
         for (index, (operands, results)) in found.iter().enumerate() {
@@ -785,10 +783,25 @@ mod tests {
                 }
             }
         }
+        (refused, offered)
+    }
+
+    #[test]
+    fn candidates_agree_with_the_oracle() {
+        let found = lines("candidate");
+        assert_eq!(found.len(), 1008);
         // Each refusal of steps 2 and 3 is reached, and so is an offer.
-        assert_eq!(refused, [634, 90, 151, 2]);
-        assert_eq!(offered, 131);
+        assert_eq!(agreement(&found), ([634, 90, 151, 2], 131));
         assert_eq!(Refusal::ALL.map(Refusal::index), [0, 1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn candidates_on_a_turned_pair_agree_with_the_oracle() {
+        // The pair (Jᵏ·U, V), k = 1, 2, 3: the unit of step 4 is each of
+        // the four across these lines, so the root uses both of its parts.
+        let found = lines("turned");
+        assert_eq!(found.len(), 792);
+        assert_eq!(agreement(&found), ([519, 0, 171, 4], 98));
     }
 
     #[test]
