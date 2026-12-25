@@ -14,6 +14,7 @@ pub use crate::cornacchia::{
     cornacchia_extended, cornacchia_prime, valuation_steps, TwoSquares, SMALL_PRIMES,
 };
 pub use crate::error::euclid_steps;
+pub use crate::lattice::{close_vector, reduce_lattice, Basis2, Vector2};
 pub use crate::prime::is_probable_prime;
 pub use crate::square_root::{sqrt_mod, NONRESIDUE_CANDIDATES};
 pub use crate::uniform::{uniform, uniform_symmetric, UNIFORM_DRAWS};

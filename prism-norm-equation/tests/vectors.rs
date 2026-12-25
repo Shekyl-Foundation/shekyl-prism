@@ -16,7 +16,8 @@ use std::collections::BTreeMap;
 use prism_field::{DegreeLimbs, DegreeWidth};
 use prism_int::{Int, IntError};
 use prism_norm_equation::number::{
-    cornacchia_extended, cornacchia_prime, is_probable_prime, sqrt_mod, uniform, uniform_symmetric,
+    close_vector, cornacchia_extended, cornacchia_prime, is_probable_prime, reduce_lattice,
+    sqrt_mod, uniform, uniform_symmetric,
 };
 use prism_norm_equation::{Cap, Error, RandomSource, SourceRefused};
 
@@ -24,13 +25,15 @@ const VECTORS: &str = include_str!("data/number.tsv");
 /// The widths the file has, and each function must have lines at each.
 const WIDTHS: [usize; 7] = [1, 2, 26, 33, 38, 49, 65];
 /// The functions the file must have lines for.
-const FUNCTIONS: [&str; 6] = [
+const FUNCTIONS: [&str; 8] = [
     "uniform",
     "symmetric",
     "sqrt",
     "prime",
     "cornacchia",
     "extended",
+    "lattice",
+    "close",
 ];
 
 /// An integer of the file: `0x…` after an optional `-`.
@@ -206,6 +209,18 @@ fn run<const N: usize>(fields: &[&str], line: &str) {
                 other => panic!("a width the test is not compiled at: {other}"),
             };
             same(got, want, line, pair);
+        }
+        "lattice" => {
+            let got = reduce_lattice(&int::<N>(operands[0]), &int::<N>(operands[1]));
+            same(got, want, line, |basis| {
+                basis.iter().flatten().map(show).collect()
+            });
+        }
+        "close" => {
+            let part = |at: usize| int::<N>(operands[at]);
+            let basis = [[part(2), part(3)], [part(4), part(5)]];
+            let got = close_vector(&part(0), &part(1), &basis, &part(6));
+            same(got, want, line, |vector| vector.iter().map(show).collect());
         }
         other => panic!("an unknown function `{other}` on line: {line}"),
     }

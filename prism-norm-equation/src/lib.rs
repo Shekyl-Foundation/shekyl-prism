@@ -34,6 +34,7 @@
 
 mod cornacchia;
 mod error;
+mod lattice;
 pub mod number;
 mod prime;
 mod source;
