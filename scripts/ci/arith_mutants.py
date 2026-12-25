@@ -183,7 +183,7 @@ RULE = {"add": "add-sub", "sub": "add-sub", "mul": "mul-add", "and": "and-or", "
 # The methods a site is read from, by the number of arguments of the call.
 # `add`, `sub` and `mul` with two operands are the challenge ring's
 # (`Modulus`): the receiver names the modulus, the operands are residues.
-NO_ARGUMENT = ("abs", "neg", "resize", "truncate", "not", "is_odd", "is_negative", "bit_length")
+NO_ARGUMENT = ("abs", "neg", "resize", "truncate", "not", "is_odd", "is_negative", "bit_length", "is_zero")
 TWO_ARGUMENTS = ("mul_mod", "pow_mod")
 RING = ("add", "sub", "mul")
 # A two-operand `add`, `sub` or `mul` is a site only on these receivers:
@@ -192,7 +192,7 @@ RING = ("add", "sub", "mul")
 RING_RECEIVERS = ("ring", "self")
 OTHER = ("select", "neg", "abs", "not", "ct_lt", "ct_eq", "is_odd", "is_negative", "low_bits_zero", "mark_if",
          "mul_low", "mul_word", "bit_length", "magnitude_bit", "mul_mod", "pow_mod", "rem_euclid", "div_exact",
-         "low_bits")
+         "low_bits", "swap", "is_zero")
 # A method named as a function item, `Scalar::resize` in `.map(Scalar::resize)`.
 ITEMS = ("resize", "truncate", "bit_length")
 # The crate whose integers are the public type: its fallible methods
@@ -253,10 +253,19 @@ def inventory(file, source):
             if len(args) != 3:
                 continue
             start = tree.receiver(i)
+        elif method == "swap":
+            # The secret type's conditional exchange, a statement:
+            # `Scalar::swap(a, b, &bit);`. `core::mem::swap` has two
+            # arguments and is not one.
+            if w[i-1] != "::" or len(args) != 3 or w[end+1:end+2] != [";"]:
+                continue
+            start = tree.receiver(i)
         else:
             if w[i-1] != ".":
                 continue
             ring = ring_call(tree, i)
+            if method == "is_zero" and crate_of(file) != PUBLIC:
+                continue
             arity = 0 if method in NO_ARGUMENT else 2 if method in TWO_ARGUMENTS or ring else 1
             if len(args) != arity:
                 continue
@@ -271,7 +280,7 @@ def inventory(file, source):
             return Mutation(file, rule, site + variant, tree.offsets[lo][0],
                             tree.offsets[hi][1], replacement)
 
-        if method != "select" and ring:
+        if method not in ("select", "swap") and ring:
             # The challenge ring: the same names as the integers', with
             # two operands. Its mutants are its own rules.
             if method == "mul":
@@ -355,7 +364,10 @@ def inventory(file, source):
             swapped = f"({tree.text(*args[0])}).ct_lt(&({tree.text(start, i-2)}))"
             yield change("cmp-swap", start, end, swapped)
             yield change("cmp-boundary", start, end, swapped + ".not()")
-        if method in ("ct_eq", "ct_lt", "is_odd", "is_negative", "low_bits_zero"):
+        if method == "swap":
+            yield change("drop-swap", start, end+1, "")
+            continue
+        if method in ("ct_eq", "ct_lt", "is_odd", "is_negative", "low_bits_zero", "is_zero"):
             rule = "cmp-negate" if method.startswith("ct_") else "pred-negate"
             if w[start-1] in ("if", "!") and w[end+1:end+2] != ["."]:
                 # In an if condition or under !, the returned predicate is

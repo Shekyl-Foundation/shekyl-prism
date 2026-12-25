@@ -44,6 +44,10 @@ CASES = {
                                        "shift-count": ["one.shl((1) + 1).ok()?.rem_euclid(q)",
                                                        "one.shl((1) - 1).ok()?.rem_euclid(q)"]},
     "x.rem_euclid(q).ok()?": {"drop-rem": ["x.clone()"]},
+    "Scalar::swap(&mut g.a, &mut g.c, &bit);": {"drop-swap": [""]},
+    "a.is_zero()": {},
+    "core::mem::swap(&mut a, &mut b);": {},
+    "let c = Scalar::swap(a, b, &bit)": {},
     "a.neg()": {"drop-neg": ["a"]},
     "v[i].neg()": {"drop-neg": ["v[i].clone()"]},
     "a.shl(n).ok()?": {"shift-dir": ["a.shr(n)"],
@@ -93,6 +97,9 @@ PUBLIC_CASES = {
     "a.div_exact(d).map_err(|_| E)": {"drop-div": ["Ok(a.clone())"]},
     "a.low_bits(3)?": {"shift-count": ["a.low_bits((3) + 1)?", "a.low_bits((3) - 1)?"]},
     "a.bit_length()": {"length-count": ["(a.bit_length() + 1)", "(a.bit_length() - 1)"]},
+    "if a.is_zero() {}": {"pred-negate": ["if !(a.is_zero()) {}"]},
+    "x.rem_euclid(m)?.is_zero()": {"drop-rem": ["x.clone().is_zero()"],
+                                   "pred-negate": ["(!(x.rem_euclid(m)?.is_zero()))"]},
 }
 PUBLIC_FILE = f"{arith.PUBLIC}/src/fixture.rs"
 
@@ -108,7 +115,7 @@ STABLE_NAMES = [
     "fixture.rs: resize-truncate f: x . resize ( ) (occurrence 2)",
 ]
 NEW_RULES = ("ring-add-sub", "ring-mul-add", "ring-sub-swap", "low-checked", "word-mul-add", "length-count",
-             "index-count", "truncate-resize", "modmul-add", "exponent-count", "drop-rem", "drop-div")
+             "index-count", "truncate-resize", "modmul-add", "exponent-count", "drop-rem", "drop-div", "drop-swap")
 
 NON_SITES = '''
 use crate::width::resize;
