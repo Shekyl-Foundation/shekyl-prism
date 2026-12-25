@@ -869,6 +869,44 @@ TOY_SHORTEST_PRIMES = (3, 7, 11, 19, 23, 31, 43)
 TOY_SHORTEST_NORMS = range(1, 20, 2)
 
 
+TURNED_LINES_EVERY = 64
+
+
+def turned_lines():
+    """Toy candidates on a pair that is not the reducer's: `(Jᵏ·U, V)` for `k` = 1, 2, 3, with its own form.
+
+    Such a pair's determinant over `2T` is the terminal pair's times
+    `iᵏ`, so across the lines the unit `ε` of step 4 takes all four
+    values and the root uses both of its components. Each offer is held
+    to the product of lattices, as in `check_candidates`.
+    """
+    lines, units, offers = [], set(), 0
+    for index, (prime, norm, _, u, v, _) in enumerate(toy_ideals()):
+        if index % TURNED_LINES_EVERY:
+            continue
+        for turns in (1, 2, 3):
+            first = u
+            for _ in range(turns):
+                first = stage2.times_i(first)
+            whole = stage2.norm_form(prime, stage2.columns(first, v), norm)
+            form = (whole[0][0], whole[2][2], whole[2][0], whole[2][1])
+            units.add(statement(prime, norm, first, v)[2])
+            for coefficients in toy_coefficients(index):
+                operands = [show(value) for value in (prime, norm, *first, *v, *form, TOY_BOUND_BITS[0], *coefficients)]
+                try:
+                    value, root, element = candidate(prime, norm, first, v, form, TOY_BOUND_BITS[0], coefficients)
+                except Refused as refusal:
+                    lines.append(["turned", "toy", *operands, "=", refusal.args[0]])
+                    continue
+                image = stage2.columns((2 * value, 0, 0, 0), (root[0], root[1], 1, 0))
+                basis = stage2.columns(first, v)
+                assert same_lattice(image, right_multiple(prime, norm, basis, element)), (prime, norm, coefficients)
+                offers += 1
+                lines.append(["turned", "toy", *operands, "="] + [show(part) for part in (value, *root, *element)])
+    assert len(units) == 4 and offers, (units, offers)
+    return lines
+
+
 def toy_ideals():
     """Every left ideal of every odd norm below 20 at the toy primes that has the generic form, with its terminal pair."""
     for prime in TOY_SHORTEST_PRIMES:
@@ -1371,7 +1409,7 @@ def selfcheck():
 def text():
     lines = ["# Written by scripts/stage3c_oracle.py. Do not edit: run it, or run it with --check."]
     lines += ["\t".join(fields) for fields in root_lines_small() + ideals_lines() + toy_shortest_lines()
-              + complete_lines() + candidate_lines()]
+              + complete_lines() + candidate_lines() + turned_lines()]
     for name in NAMES:
         lines += ["\t".join(fields) for fields in lines_for(name)]
     return "\n".join(lines) + "\n"
