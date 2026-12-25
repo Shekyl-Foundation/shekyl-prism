@@ -8,7 +8,7 @@
 use prism_field::DegreeWidth;
 use prism_int::Int;
 
-use crate::error::{euclid_steps, Cap, Error};
+use crate::error::{euclid_steps, invariant, Cap, Error};
 use crate::prime::is_probable_prime;
 use crate::square_root::sqrt_mod;
 
@@ -75,9 +75,7 @@ fn cornacchia_prime_within<const N: usize>(
     };
     let (x, y) = if b >= other { (b, other) } else { (other, b) };
     if x.mul(&x)?.add(&y.mul(&y)?)? != *c {
-        return Err(Error::Invariant(
-            "cornacchia_prime: the squares do not sum to the operand",
-        ));
+        return Err(Error::Invariant(invariant::PRIME_PAIR));
     }
     Ok(Some((x, y)))
 }
@@ -172,9 +170,7 @@ fn cornacchia_extended_within<W: DegreeWidth, const N: usize>(
             continue;
         }
         let (factor_x, factor_y) = cornacchia_prime(&Int::<N>::from_u64(u64::from(*prime)))?
-            .ok_or(Error::Invariant(
-                "cornacchia_extended: a listed prime has no pair",
-            ))?;
+            .ok_or(Error::Invariant(invariant::LISTED_PRIME))?;
         for _ in 0..valuation {
             let real = x.mul(&factor_x)?.sub(&y.mul(&factor_y)?)?;
             let imaginary = x.mul(&factor_y)?.add(&y.mul(&factor_x)?)?;
@@ -183,9 +179,7 @@ fn cornacchia_extended_within<W: DegreeWidth, const N: usize>(
         }
     }
     if x.mul(&x)?.add(&y.mul(&y)?)? != *target {
-        return Err(Error::Invariant(
-            "cornacchia_extended: the squares do not sum to the target",
-        ));
+        return Err(Error::Invariant(invariant::EXTENDED_PAIR));
     }
     Ok(Some((x, y)))
 }
@@ -225,7 +219,12 @@ mod tests {
                 }
             }
             let needed = needed.expect("an answer within the cap");
+            // One division is enough for 13 from the root 5. The longer
+            // two need several, so a count that does not rise is seen.
             assert!(needed > 0, "{prime} needs a division");
+            if prime > 13 {
+                assert!(needed > 4, "{prime} took {needed} divisions");
+            }
         }
         assert_eq!(euclid_steps::<26>(), 2 * 64 * 26);
     }

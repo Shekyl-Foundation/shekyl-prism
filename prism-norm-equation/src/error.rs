@@ -47,6 +47,45 @@ pub const fn euclid_steps<const N: usize>() -> u32 {
     2 * Int::<N>::BITS
 }
 
+/// The names an [`Error::Invariant`] carries: every one the crate
+/// returns, so that a test can format them all.
+pub(crate) mod invariant {
+    pub(crate) const SQRT_SHARED_OPERAND: &str =
+        "sqrt_mod: the operand shares a factor with the modulus";
+    pub(crate) const SQRT_WRONG_ROOT: &str = "sqrt_mod: the root does not square to the operand";
+    pub(crate) const SQRT_SHARED_CANDIDATE: &str =
+        "sqrt_mod: a candidate shares a factor with the modulus";
+    pub(crate) const SQRT_ORDER: &str = "sqrt_mod: the order of a power did not fall";
+    pub(crate) const PRIME_PAIR: &str = "cornacchia_prime: the squares do not sum to the operand";
+    pub(crate) const LISTED_PRIME: &str = "cornacchia_extended: a listed prime has no pair";
+    pub(crate) const EXTENDED_PAIR: &str =
+        "cornacchia_extended: the squares do not sum to the target";
+    pub(crate) const LATTICE_CONTRACT: &str = "lattice: n is below one, or x is outside its range";
+    pub(crate) const NOT_REDUCED: &str =
+        "reduce_lattice: the basis is not a reduced basis of the lattice";
+    pub(crate) const NOT_A_BASIS: &str = "close_vector: not a basis of the lattice";
+    pub(crate) const NOT_IN_LATTICE: &str = "close_vector: the vector is not in the lattice";
+    pub(crate) const NOT_CLOSE: &str =
+        "close_vector: a coordinate of the difference is above one half";
+
+    /// Every name above.
+    #[cfg(test)]
+    pub(crate) const ALL: [&str; 12] = [
+        SQRT_SHARED_OPERAND,
+        SQRT_WRONG_ROOT,
+        SQRT_SHARED_CANDIDATE,
+        SQRT_ORDER,
+        PRIME_PAIR,
+        LISTED_PRIME,
+        EXTENDED_PAIR,
+        LATTICE_CONTRACT,
+        NOT_REDUCED,
+        NOT_A_BASIS,
+        NOT_IN_LATTICE,
+        NOT_CLOSE,
+    ];
+}
+
 /// Why a function of this stage returned no result.
 ///
 /// No variant carries an integer, and none is formatted with one. Which
@@ -93,3 +132,82 @@ impl fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+#[cfg(test)]
+mod tests {
+    //! No error says an integer: its text is its kind and a name.
+
+    use super::{invariant, Cap, Error};
+    use prism_int::IntError;
+
+    /// Every error the crate can return.
+    fn every_error() -> Vec<Error> {
+        let caps = [Cap::Uniform, Cap::Euclid, Cap::Nonresidue, Cap::Valuation];
+        let integer = [
+            IntError::Overflow,
+            IntError::DivisionByZero,
+            IntError::Inexact,
+            IntError::Negative,
+            IntError::Modulus,
+            IntError::Count,
+            IntError::StepBound,
+        ];
+        let mut errors = vec![Error::Source];
+        errors.extend(caps.map(Error::Exhausted));
+        errors.extend(integer.map(Error::Int));
+        errors.extend(invariant::ALL.map(Error::Invariant));
+        errors
+    }
+
+    /// Neither way of formatting an error prints a digit, so none prints
+    /// an integer: an operand cannot reach a log through an error.
+    #[test]
+    fn no_error_formats_an_integer() {
+        for error in every_error() {
+            for text in [
+                format!("{error}"),
+                format!("{error:?}"),
+                format!("{error:#?}"),
+            ] {
+                assert!(!text.is_empty());
+                assert!(!text.chars().any(|c| c.is_ascii_digit()), "{text}");
+            }
+        }
+    }
+
+    /// The names of the caps are the rows of the specification's table.
+    #[test]
+    fn the_caps_have_the_table_names() {
+        let names = [Cap::Uniform, Cap::Euclid, Cap::Nonresidue, Cap::Valuation].map(Cap::name);
+        assert_eq!(names, ["uniform", "euclid", "nonresidue", "valuation"]);
+    }
+
+    /// Every invariant the sources return is one of the listed names: no
+    /// source file builds one from a literal, which the test above would
+    /// not see.
+    #[test]
+    fn every_invariant_is_listed() {
+        let sources = [
+            include_str!("cornacchia.rs"),
+            include_str!("lattice.rs"),
+            include_str!("prime.rs"),
+            include_str!("square_root.rs"),
+            include_str!("uniform.rs"),
+        ];
+        for source in sources {
+            let library = source.split("#[cfg(test)]").next().unwrap();
+            for (at, _) in library.match_indices("Error::Invariant(") {
+                let rest = &library[at + "Error::Invariant(".len()..];
+                assert!(
+                    rest.trim_start().starts_with("invariant::"),
+                    "{}",
+                    &rest[..40]
+                );
+            }
+        }
+        let mut names = invariant::ALL.to_vec();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), invariant::ALL.len());
+    }
+}

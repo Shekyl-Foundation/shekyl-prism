@@ -12,7 +12,7 @@
 
 use prism_int::Int;
 
-use crate::error::{euclid_steps, Cap, Error};
+use crate::error::{euclid_steps, invariant, Cap, Error};
 
 /// A vector `(A, B)`.
 pub type Vector2<const N: usize> = [Int<N>; 2];
@@ -38,9 +38,7 @@ fn in_lattice<const N: usize>(n: &Int<N>, x: &Int<N>, vector: &Vector2<N>) -> Re
 /// The contract of both functions: `n ≥ 1` and `x` in `[0, n)`.
 fn check_lattice<const N: usize>(n: &Int<N>, x: &Int<N>) -> Result<(), Error> {
     if *n < Int::one() || x.is_negative() || x >= n {
-        return Err(Error::Invariant(
-            "lattice: n is below one, or x is outside [0, n)",
-        ));
+        return Err(Error::Invariant(invariant::LATTICE_CONTRACT));
     }
     Ok(())
 }
@@ -48,23 +46,16 @@ fn check_lattice<const N: usize>(n: &Int<N>, x: &Int<N>) -> Result<(), Error> {
 /// Whether `basis` is a basis of `Λ`: both vectors in it, and the
 /// determinant `±n`.
 fn is_basis<const N: usize>(n: &Int<N>, x: &Int<N>, basis: &Basis2<N>) -> Result<bool, Error> {
-    let size = determinant(&basis[0], &basis[1])?.abs_value();
+    let size = magnitude(&determinant(&basis[0], &basis[1])?);
     Ok(in_lattice(n, x, &basis[0])? && in_lattice(n, x, &basis[1])? && size == *n)
 }
 
-/// The magnitude, which the integer type has no public function for.
-trait Magnitude {
-    /// `|self|`.
-    fn abs_value(&self) -> Self;
-}
-
-impl<const N: usize> Magnitude for Int<N> {
-    fn abs_value(&self) -> Self {
-        if self.is_negative() {
-            self.neg()
-        } else {
-            self.clone()
-        }
+/// `|value|`, which the integer type has no public function for.
+fn magnitude<const N: usize>(value: &Int<N>) -> Int<N> {
+    if value.is_negative() {
+        value.neg()
+    } else {
+        value.clone()
     }
 }
 
@@ -120,15 +111,20 @@ fn reduce_lattice_within<const N: usize>(
         taken += 1;
     }
     let basis = [first, second];
+    require_reduced(n, x, &basis)?;
+    Ok(basis)
+}
+
+/// The postconditions of [`reduce_lattice`], each of which alone refuses:
+/// `|b₁| ≤ |b₂|`, `2·|⟨b₁, b₂⟩| ≤ |b₁|²`, and a basis of `Λ`.
+fn require_reduced<const N: usize>(n: &Int<N>, x: &Int<N>, basis: &Basis2<N>) -> Result<(), Error> {
     let first_norm = dot(&basis[0], &basis[0])?;
     let reduced = first_norm <= dot(&basis[1], &basis[1])?
-        && dot(&basis[0], &basis[1])?.abs_value().shl(1)? <= first_norm;
-    if !(reduced && is_basis(n, x, &basis)?) {
-        return Err(Error::Invariant(
-            "reduce_lattice: the basis is not a reduced basis of the lattice",
-        ));
+        && magnitude(&dot(&basis[0], &basis[1])?).shl(1)? <= first_norm;
+    if !(reduced && is_basis(n, x, basis)?) {
+        return Err(Error::Invariant(invariant::NOT_REDUCED));
     }
-    Ok(basis)
+    Ok(())
 }
 
 /// A vector of `Λ` close to the target `(target, 0)`: Babai's rounding in
@@ -156,7 +152,7 @@ pub fn close_vector<const N: usize>(
 ) -> Result<Vector2<N>, Error> {
     check_lattice(n, x)?;
     if !is_basis(n, x, basis)? {
-        return Err(Error::Invariant("close_vector: not a basis of the lattice"));
+        return Err(Error::Invariant(invariant::NOT_A_BASIS));
     }
     let [first, second] = basis;
     let size = determinant(first, second)?;
@@ -175,16 +171,12 @@ pub fn close_vector<const N: usize>(
             .add(&coefficients[1].mul(&second[1])?)?,
     ];
     if !in_lattice(n, x, &vector)? {
-        return Err(Error::Invariant(
-            "close_vector: the vector is not in the lattice",
-        ));
+        return Err(Error::Invariant(invariant::NOT_IN_LATTICE));
     }
     for (numerator, coefficient) in numerators.iter().zip(&coefficients) {
-        let rest = numerator.sub(&coefficient.mul(&size)?)?.abs_value();
-        if rest.shl(1)? > size.abs_value() {
-            return Err(Error::Invariant(
-                "close_vector: a coordinate of the difference is above one half",
-            ));
+        let rest = magnitude(&numerator.sub(&coefficient.mul(&size)?)?);
+        if rest.shl(1)? > magnitude(&size) {
+            return Err(Error::Invariant(invariant::NOT_CLOSE));
         }
     }
     Ok(vector)
@@ -195,8 +187,10 @@ mod tests {
     //! The cap, through the private function; and the two functions on
     //! random and adversarial inputs, against a search.
 
-    use super::{close_vector, dot, reduce_lattice, reduce_lattice_within, Basis2};
-    use crate::error::{euclid_steps, Cap, Error};
+    use super::{
+        close_vector, dot, reduce_lattice, reduce_lattice_within, require_reduced, Basis2,
+    };
+    use crate::error::{euclid_steps, invariant, Cap, Error};
     use prism_int::Int;
 
     fn value(x: &Int<2>) -> i128 {
@@ -303,5 +297,27 @@ mod tests {
         assert!(name(close(&basis(14, 0, -3, 1))).contains("not a basis"));
         // A basis that is not reduced is taken.
         assert!(close(&basis(7, 0, -3, 1)).is_ok());
+    }
+
+    /// The check of the reduction, which a right reduction never fails:
+    /// each of its three conditions refuses alone. The lattice is that of
+    /// `n = 7`, `x = 3`, whose reduced basis is `(1, 2)`, `(−3, 1)`.
+    #[test]
+    fn each_postcondition_of_the_reduction_refuses_alone() {
+        let int = Int::<2>::from_i64;
+        let basis = |a: i64, b: i64, c: i64, d: i64| [[int(a), int(b)], [int(c), int(d)]];
+        let check = |basis: &Basis2<2>| require_reduced(&int(7), &int(3), basis);
+        let refused = Err(Error::Invariant(invariant::NOT_REDUCED));
+        assert_eq!(check(&basis(1, 2, -3, 1)), Ok(()));
+        assert_eq!(check(&basis(1, 2, 3, -1)), Ok(()));
+        // A basis, size-reduced, the longer vector first.
+        assert_eq!(check(&basis(-3, 1, 1, 2)), refused);
+        // A basis in order that is not size-reduced: (−3, 1) + (1, 2) = (−2, 3).
+        assert_eq!(check(&basis(1, 2, -2, 3)), refused);
+        // Reduced, and no basis: (1, 2) and (−2, 1) are orthogonal and (−2, 1) is
+        // not in the lattice.
+        assert_eq!(check(&basis(1, 2, -2, 1)), refused);
+        // Reduced, both in the lattice, of determinant 14.
+        assert_eq!(check(&basis(1, 2, -6, 2)), refused);
     }
 }

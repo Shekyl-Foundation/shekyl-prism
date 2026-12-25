@@ -7,7 +7,7 @@
 
 use prism_int::{Int, IntError};
 
-use crate::error::{Cap, Error};
+use crate::error::{invariant, Cap, Error};
 
 /// The candidates F2 tries for a non-residue, 2 to 1,024: the cap
 /// `nonresidue`.
@@ -76,11 +76,7 @@ fn sqrt_mod_within<const N: usize>(
     }
     match a.jacobi(modulus)? {
         -1 => return Ok(None),
-        0 => {
-            return Err(Error::Invariant(
-                "sqrt_mod: the operand shares a factor with the modulus",
-            ))
-        }
+        0 => return Err(Error::Invariant(invariant::SQRT_SHARED_OPERAND)),
         _ => {}
     }
     let one = Int::one();
@@ -99,9 +95,7 @@ fn sqrt_mod_within<const N: usize>(
         _ => tonelli_shanks(&a, modulus, candidates)?,
     };
     if root.mul_mod(&root, modulus)? != a {
-        return Err(Error::Invariant(
-            "sqrt_mod: the root does not square to the operand",
-        ));
+        return Err(Error::Invariant(invariant::SQRT_WRONG_ROOT));
     }
     Ok(Some(root))
 }
@@ -112,12 +106,10 @@ fn least_nonresidue<const N: usize>(modulus: &Int<N>, candidates: u32) -> Result
         let candidate = Int::from_u64(u64::from(FIRST_CANDIDATE) + u64::from(offset));
         match candidate.jacobi(modulus)? {
             -1 => return Ok(candidate),
-            // A factor of the modulus that is not the modulus.
-            0 if !candidate.rem_euclid(modulus)?.is_zero() => {
-                return Err(Error::Invariant(
-                    "sqrt_mod: a candidate shares a factor with the modulus",
-                ));
-            }
+            // The candidate shares a factor with the modulus. A prime
+            // modulus that is 1 modulo 8 has a non-residue below itself,
+            // so the search returns before it reaches a multiple of it.
+            0 => return Err(Error::Invariant(invariant::SQRT_SHARED_CANDIDATE)),
             _ => {}
         }
     }
@@ -128,14 +120,17 @@ fn least_nonresidue<const N: usize>(modulus: &Int<N>, candidates: u32) -> Result
 /// `[1, modulus)`.
 ///
 /// Every loop is counted by `S`, the number of factors of two in
-/// `modulus − 1`, read once: the outer loop lowers the order of `t` at
-/// each turn, and an order that does not fall is a composite modulus.
+/// `modulus − 1`, read once. The outer loop has no count of its own
+/// because `order` is one: it starts at `S`, each turn either returns or
+/// sets it to an `i` below it, and a turn that finds no such `i`, as one
+/// at order zero cannot, is a composite modulus. So it turns at most
+/// `S + 1` times.
 fn tonelli_shanks<const N: usize>(
     a: &Int<N>,
     modulus: &Int<N>,
     candidates: u32,
 ) -> Result<Int<N>, Error> {
-    const COMPOSITE: Error = Error::Invariant("sqrt_mod: the order of a power did not fall");
+    const COMPOSITE: Error = Error::Invariant(invariant::SQRT_ORDER);
     let one = Int::one();
     let z = least_nonresidue(modulus, candidates)?;
     let even = modulus.sub(&one)?;
@@ -146,7 +141,7 @@ fn tonelli_shanks<const N: usize>(
     let mut root = a.pow_mod(&odd.add(&one)?.shr(1), modulus)?;
     // `c` has order `2^order`, and `t` an order below it.
     let mut order = twos;
-    for _ in 0..twos {
+    loop {
         if t == one {
             return Ok(root);
         }
@@ -168,11 +163,6 @@ fn tonelli_shanks<const N: usize>(
         c = b.mul_mod(&b, modulus)?;
         t = t.mul_mod(&c, modulus)?;
         order = i;
-    }
-    if t == one {
-        Ok(root)
-    } else {
-        Err(COMPOSITE)
     }
 }
 
@@ -232,6 +222,35 @@ mod tests {
             sqrt_mod(&Int::from_u64(4), &square),
             Err(Error::Exhausted(Cap::Nonresidue))
         );
+    }
+
+    /// A modulus the function does not take is refused before the
+    /// operand is looked at: zero has a root modulo anything.
+    #[test]
+    fn a_refused_modulus_is_refused_for_zero() {
+        let refused = Err(Error::Int(prism_int::IntError::Modulus));
+        let zero = Int::<2>::zero();
+        for modulus in [-7, 0, 1, 2, 8, 1 << 40] {
+            assert_eq!(
+                sqrt_mod(&zero, &Int::from_i64(modulus)),
+                refused,
+                "{modulus}"
+            );
+        }
+        // 2^64 + 13 is odd and one bit longer than half the width.
+        let long = Int::<2>::one()
+            .shl(64)
+            .unwrap()
+            .add(&Int::from_u64(13))
+            .unwrap();
+        assert_eq!(sqrt_mod(&zero, &long), refused);
+        // 2^64 − 59 is the longest that is taken.
+        let longest = Int::<2>::one()
+            .shl(64)
+            .unwrap()
+            .sub(&Int::from_u64(59))
+            .unwrap();
+        assert_eq!(sqrt_mod(&zero, &longest), Ok(Some(zero.clone())));
     }
 
     /// Each invariant, by a composite modulus that reaches it.
