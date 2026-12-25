@@ -6,8 +6,14 @@ Vercauteren, Wesolowski); `shekyl-prism` implements it. This folder does
 not change the verifier, the signer, the signature format or any
 parameter set, and nothing in it is on `dev`.
 
-Status: **in progress.** Part 1 of 4, the research specification, is
-here. No code of the walk exists yet.
+Status: **in progress.** Parts 1 and 2 of 5 are here: the research
+specification, amended on 2026-12-24 (its "Amendments" list), and two
+implementations of the public walk that agree byte for byte.
+[`REPORT.md`](REPORT.md) is what part 2 ran and found.
+
+**Nothing here is for use.** Both implementations are variable time.
+The secret side does not exist, unforgeability under derived keys is
+not proved, and no outside review has happened.
 
 ## Question
 
@@ -32,40 +38,126 @@ Neither folder depends on the other.
 
 | Part | What | Status |
 | ---: | --- | --- |
-| 1 | The research specification, and the mixing table | this folder |
-| 2 | The public walk in Sage and in Rust, agreeing byte for byte | not started; briefed after part 1 merges |
+| 1 | The research specification, and the mixing table | merged (#82) |
+| 2 | The public walk in Sage and in Rust, agreeing byte for byte | this pull request (#87) |
 | 3 | The positive control: a signature moved across the walk | not started |
-| 4 | The floor-device run | not started; on Rick's word |
+| 4 | The fixed-work walk | not started |
+| 5 | The floor-device run | not started; on Rick's word |
 
 ## Files
 
 | File | What |
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | The specification: `check_public` and `rerandomize_public` to the byte; the mixing bound; what `rerandomize_secret` asks of the Rust signer; the security statement and the status of each step of its proof; the positive control as a procedure; the named tests for parts 2 and 3; corrections to the Round 0 note. |
+| [`REPORT.md`](REPORT.md) | Part 2: what was run, on what, and what came out, with the commands and the hashes. |
 | [`mixing_table.py`](mixing_table.py) | Prints the tables of `SPEC.md` section C from Theorem 1 of ePrint 2026/1169, with exact integers. Standard library only. |
+| [`sage/walk.py`](sage/walk.py) | The Sage reference: `check_public` and `rerandomize_public` on full points of Sage's own curve objects. |
+| [`sage/toy.py`](sage/toy.py) | The toy-prime tests, with the recurrence on Montgomery coefficients that `walk_uniform_toy` counts against. |
+| [`sage/agree.py`](sage/agree.py) | Writes the test keys, the refusal cases and the walks the Rust is compared with; runs the five-set tests that need full points. |
+| [`sage/shards.py`](sage/shards.py) | Runs tasks in child interpreters. |
+| [`sage/run_container.sh`](sage/run_container.sh) | Runs one step in the pinned Sage image and keeps its log and provenance. |
+| [`review/third_walk.py`](review/third_walk.py) | A third implementation of the walk, written by the reviewer of part 2 from `SPEC.md`, in plain Python. Needs pycryptodome. |
+| [`stream_vectors.py`](stream_vectors.py) | Writes `vectors/stream.tsv` with the Python cSHAKE256 of `scripts/challenge_scalar.py`. Standard library only. |
+| [`rust/`](rust/) | The Rust walk: a standalone crate, on abscissas, with its own arithmetic. `src/walk.rs` is the walk, one function a row of `SPEC.md` B.9; `tests/part2.rs` is the named tests; `src/bin/agree.rs` and `src/bin/bench.rs` are the agreement run and the timing. |
+| [`vectors/`](vectors/) | `keys.tsv`: 4 test keys a set. `<set>.tsv`: 24 walks a set from the Sage reference, every intermediate value. `refusals.tsv`: the refusal cases and the Sage reference's verdicts. `stream.tsv`: the stream and its fields. |
 
-## Running the script
+## The test keys are test inputs only
+
+`vectors/keys.tsv` has four keys a set. At `p248`, `p376` and `p500`
+they are committed keys of `prism-vectors`, moved to their least model.
+At `p324` and `p664`, which have no signer, each is the end of a fixed
+public walk of 512 steps of degree 2 from `A = 6`, chosen by a hash of a
+label. Anyone can retrace that walk, so **the endomorphism rings of
+those eight curves are known**. They exercise the public walk and
+nothing else.
+
+## Running it
+
+The Sage steps run in the image `scripts/sage/run_container.sh` pins,
+by digest. Each writes `target/<run>/run.log`, `status` and
+`provenance.txt`; `target/` is not committed.
 
 ```
-python3 mixing_table.py
+sage/run_container.sh RUN toy 14         # the toy-prime tests
+sage/run_container.sh RUN checks 14      # q_is_above_zero, model_is_pinned, at the five sets
+sage/run_container.sh RUN keys           # rewrites vectors/keys.tsv
+sage/run_container.sh RUN refusals       # rewrites vectors/refusals.tsv
+sage/run_container.sh RUN vectors 14     # rewrites vectors/<set>.tsv
+sage/run_container.sh RUN agree-1000 15  # 1,000 tweaks a key into target/RUN/walks/
+python3 stream_vectors.py --check        # vectors/stream.tsv is what the script writes
 ```
 
-It takes no arguments, runs in under a second and prints four Markdown
-tables. `SPEC.md` section C quotes them as printed.
+The third implementation, written in review, with Python 3 and
+`pip install pycryptodome` (a virtual environment will do):
 
-## What part 1 establishes, and what it does not
+```
+python3 review/third_walk.py compare p248 vectors/p248.tsv   # every column of a walks file; one set a call
+python3 review/third_walk.py refusals vectors/refusals.tsv   # both verdicts of every refusal case
+python3 review/third_walk.py emit p248 IN.tsv OUT.tsv        # walks for set<TAB>key<TAB>tweak lines
+```
+
+The Rust, from `rust/`, with the toolchain its `rust-toolchain.toml`
+pins:
+
+```
+cargo test --release                       # the named tests, on vectors/
+cargo run --release --bin agree -- ../target/RUN/walks   # walk_agrees
+cargo run --release --bin bench            # medians on this machine
+```
+
+`agree` names the first walk that differs and its first differing
+value, and exits with status 1.
+
+## The Rust crate's dependencies
+
+`rust/` is not a member of the workspace. It depends by path on this
+branch's `prism-field`, `prism-isogeny` and `prism-verify`, and on
+`sha3` at the workspace's pin.
+
+| Path | Tree or blob at `research` `85316eb` | At `dev` `66d5a2d` |
+| --- | --- | --- |
+| `prism-field` | `66ebda7d498d` | the same |
+| `prism-isogeny` | `4d7fd4f6a665` | the same |
+| `prism-verify` | `8406d7d2e9c9` | `34ccc15d7ad4` |
+| `prism-verify/src/basis.rs` | `dbf530226b86` | the same |
+
+`prism-verify` differs between the two branches in its primality test,
+its binaries, a test and one line of `challenge.rs`. The walk uses
+`basis.rs` and `prepared.rs` and the error type; `git diff 66d5a2d
+85316eb -- prism-verify` lists neither file.
+
+The crate takes `PreparedKey::prepare` for row 6 of `check_public`, and
+`torsion::even_basis` only to compare the walk's second point with the
+verifier's. Its doubling, addition, ladders and isogenies are its own;
+the library's are private and stay so.
+
+## What parts 1 and 2 establish, and what they do not
 
 - The function from `(set, key bytes, tweak)` to derived key bytes is
-  defined. It is not implemented, so no two implementations have yet
-  agreed on it.
+  defined (`SPEC.md`) and implemented twice. The two implementations
+  return the same bytes and the same intermediate values on 20,000
+  walks, 4,000 at each of the five sets, and neither refused one
+  (`REPORT.md`).
+- One author wrote both from one reading of the specification. A
+  second reader wrote a third in review (`review/third_walk.py`), and it
+  agrees on the 120 committed walks and the 245 refusal cases. Seven
+  hand-made faults in the Rust were each found by the comparison.
+- At three toy primes the walk reaches each curve as often as a count
+  that uses no point and no isogeny code says it should, over every
+  walk from nine keys.
 - Theorem 1's own formula gives 115, 153, 177, 239 and 321 bits of
   statistical distance at the five sets for two hops. The figures on
   `dev` (118, 157, 180, 243, 325) are a rounded condition and are 2.5 to
   3.2 bits too high.
-- In the verifier's canonical basis `(P, Q)` of a key, `Q` is the point
-  above `(0,0)`. This was derived and checked on the 113 distinct
-  committed keys with a throwaway test; part 2 commits the test.
+- Both candidates for the walk's `Q` are above `(0,0)`, on the 113
+  distinct committed keys and the 20 test keys. A key `check_public`
+  accepts is supersingular (derived, `SPEC.md` B.2).
+- On one build machine, variable-time, `rerandomize_public` takes 2.5 ms
+  at `p248`, 17.9 ms at `p500` and 39.5 ms at `p664`. That is not the
+  floor device.
 - Unforgeability under derived keys is **not proved**, here or anywhere.
   `SPEC.md` section E lists the six steps and where each stands.
 - The positive control is a derived procedure. It has **not been run**.
-- No timing is measured.
+- No signer has produced or used a derived key.
+- Neither implementation is constant-time, and no fixed-work walk
+  exists.

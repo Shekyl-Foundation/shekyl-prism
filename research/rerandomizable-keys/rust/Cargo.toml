@@ -1,0 +1,28 @@
+[package]
+name = "rerandomizable-keys-walk"
+description = "Research: the public walk of the rerandomizable-keys line, variable time, x-only"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.97.1"
+license = "BSD-3-Clause"
+publish = false
+
+# Standalone, as research/quorum-approval/ is: not a member of the
+# repository's workspace, and no library crate depends on it.
+[workspace]
+
+[dependencies]
+prism-field = { path = "../../../prism-field" }
+prism-isogeny = { path = "../../../prism-isogeny" }
+prism-verify = { path = "../../../prism-verify" }
+sha3 = "=0.10.9"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# The walk is a few hundred isogeny steps of field arithmetic; the tests
+# run thousands of them.
+[profile.test]
+opt-level = 3
+debug-assertions = true
+overflow-checks = true

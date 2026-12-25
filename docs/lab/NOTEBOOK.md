@@ -1144,3 +1144,62 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **Open.** Unforgeability under derived keys: six steps, none written for this scheme (`SPEC.md` E.3). The positive control is a derived procedure and has not been run. Nothing is timed. A bound on the `Intermediate` refusal that holds for every key. A mixing bound for a walk whose first hop covers two directions of three, as the paper's Algorithm 1 does.
 
 **Who.** Rick wrote the brief and the rulings it rests on, and supplied the PDF of ePrint 2024/1071. The research agent (Claude Code, `claude-fable-5-2`) read the papers, wrote the specification and the script, and ran the script and the two throwaway checks; the session's advisor model reviewed the approach and the draft. Nobody has yet checked the specification independently.
+
+## 2026-12-24 — Rerandomizable keys, part 2: expectations, written before the first run
+
+**Question.** Do two implementations of `check_public` and `rerandomize_public`, one in Sage on full points and one in Rust on abscissas, both written from `research/rerandomizable-keys/SPEC.md` as amended at `d57cd46`, return the same bytes and the same refusals?
+
+**Expected, before any code of the walk exists.** Nothing below has been run.
+
+- **The share of keys on which the walk's `Q` is the verifier's.** One half. The verifier's choice reads a parity of a square root on projective coordinates, and ledger O21 measured 999 and 972 of 1,980 rescalings keeping the point. On the 113 distinct committed keys: 56, and between 45 and 68 if the choices are independent fair coins (two standard deviations).
+- **The second-point index `n`.** `n = k` on a share `2^−k` of walks: one half at 1, a quarter at 2, mean 2. The largest `n` over 20,000 walks is 13 to 17. Part 1's throwaway run saw 1 to 4 on 60 curves. No walk reaches the bound of 128.
+- **Refusals.** No tweak at the five sets gives a refusal of the walk. At toy primes all four kinds can occur, and `Intermediate` and `Endpoint` will.
+- **Time on the build machine, against B.10's x86-64 column.** The Rust walk uses 2-isogeny steps and a balanced strategy, with no tuning, and it includes the steps B.10's estimate leaves out (the second-point search, the least model at the endpoint, the basis test on the derived key). `rerandomize_public` with `check_public` inside: two to four times B.10's two-hop figure, so 3 to 6 ms at `p248`, 22 to 44 ms at `p500` and 50 to 100 ms at `p664`. `check_public` alone: one to two times B.10's figure, 0.3 to 0.5 ms at `p248` and 1.9 to 3.8 ms at `p500`.
+- **Agreement.** The first comparison of the two implementations will disagree somewhere, most likely in a sign or a choice of model, and the disagreement will be a sentence of the specification that reads two ways. The toy counts against the coefficient recurrence will hold once each implementation agrees with itself.
+- **The Sage rate.** Unknown. A walk at `p664` is 1,328 steps on full points; whether 1,000 tweaks on each of four keys a set is reachable is measured before the run is sized.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`) wrote these before writing the Sage or the Rust.
+
+**Correction, 2026-12-25.** The commit this entry names as `d57cd46` is `3a6d6aa`. The branch's commit messages were rewritten on 2026-12-25 to remove an attribution line that rule 90 forbids; the rewrite changed messages and no file, and the old hashes are no longer on the branch.
+
+## 2026-12-25 — Rerandomizable keys, part 2: the public walk in Sage and in Rust
+
+**Question.** The one of the entry above: do two implementations of `check_public` and `rerandomize_public`, written from `SPEC.md`, return the same bytes and the same refusals?
+
+**Expected.** The entry above, written before the code.
+
+**Done.** Sources at `a82bc55` on `experiment/rerandomizable-keys-walk`. Sage 10.7 in the image `scripts/sage/run_container.sh` pins by digest; Rust 1.97.1. Commands, machine, run times and hashes are in `research/rerandomizable-keys/REPORT.md`: `sage/run_container.sh RUN STEP` for the steps `toy`, `checks`, `keys`, `refusals`, `vectors` and `agree-1000`; `cargo test --release` and `target/release/agree DIR` in `rust/`; `python3 stream_vectors.py --check`; `target/release/bench 201`.
+
+**Result.**
+
+- **Ran.** Sage and Rust return the same derived key and the same 20 recorded values on 20,000 walks, 1,000 tweaks on each of 4 keys at each of the five sets. No walk was refused.
+- **Ran.** At `17·2^6 − 1`, `9·2^7 − 1` and `5·2^8 − 1`, over all `3·2^(2e−1)` walks from each of three keys, the endpoint counts equal those of a recurrence on coefficients; each first hop and each second hop is a distinct subgroup; no second hop backtracks; the intermediate coefficient is the same from the key's six models.
+- **Ran.** Both candidates for the walk's `Q` are above `(0,0)` and `P` and `R` are not, on the 113 distinct committed keys and the 20 test keys. The walk's `Q` is the verifier's on 64 of the 113.
+- **Ran.** The 245 refusal cases, the 65 streams against Python's cSHAKE256, and the walk with every projective point rescaled at every step.
+- **Ran.** Seven faults put into the Rust by hand were each reported by the comparison at the value they first change. The sources were restored; this is not a committed test.
+- **Ran, on a build machine that was not idle.** Medians of 201 calls: `check_public` 0.55, 1.38, 1.64, 3.73 and 7.83 ms at the five sets; `rerandomize_public` 2.50, 6.51, 7.98, 17.9 and 39.5 ms.
+- **Derived.** A key that passes row 6 of `check_public` is supersingular at the five sets (`SPEC.md` B.2, P1).
+
+**Against the expectations.** Held: the share of `Q` (64, in 45 to 68), the distribution of `n` (mean 1.99), no refusal at the five sets, `Intermediate` and `Endpoint` at toy primes, the toy counts. **Failed:** the largest `n` was 18, once, against 13 to 17. `rerandomize_public` was faster than predicted at every set, 1.6 to 1.8 times B.10's estimate against 2 to 4. `check_public` was at the top of its range and over it at `p248` (0.55 ms against 0.3 to 0.5). The first comparison did not disagree: every value of the 120 committed walks was equal at the first build of the Rust.
+
+**Conclusion.** The public walk of `SPEC.md` is implemented twice and the two agree. That the first comparison agreed is weaker evidence than it looks: one author wrote both from one reading, the Sage first. Neither was read while the other was written, and no failing comparison forced it. Seven places where the specification left a choice, or said less than it should, are in `SPEC.md` as P1 to P7; none changed a byte.
+
+**Open.** An implementation from `SPEC.md` by someone else. Everything part 1 left open: the proof of section E, the positive control (part 3), a fixed-work walk (part 4), the floor device (part 5).
+
+**Who.** Rick wrote the brief and ruled A1. The research agent (Claude Code, `claude-fable-5-2`) amended the specification, wrote the Sage and the Rust, ran everything above and wrote the report; the session's advisor model reviewed the approach before the report was written. Nobody has checked the implementations or the report independently.
+
+**Correction, 2026-12-25, the same day.** The entry under-reports one failed expectation. `check_public` was over its predicted range of 1 to 2 times B.10's estimate at three sets, not one: 2.05, 2.12 and 2.02 times at `p248`, `p324` and `p376`. The machine was not idle, and that cannot be excluded as the cause. Added after the entry was written, at the reviewer's prompting: the test `zero_is_a_square` in both implementations (`SPEC.md` P7), and the full `check_public` on each of the 20,000 derived keys in Rust, which all pass. `cargo test --release` is now 18 passed. The sources are those of the commit that carries this correction.
+
+## 2026-12-25 — Rerandomizable keys, part 2: a third implementation, from the review
+
+**Question.** Does a second reader of `SPEC.md` arrive at the same bytes?
+
+**Expected.** Not written before the result: the reviewer ran it before this entry existed and reported agreement, so there was no prediction to make here.
+
+**Done.** `research/rerandomizable-keys/review/third_walk.py`, in the commit that carries this entry. `python3 review/third_walk.py compare SET vectors/SET.tsv` at the five sets and `python3 review/third_walk.py refusals vectors/refusals.tsv`, with Python 3.13.5 and pycryptodome 4.8.0.
+
+**Result.** **Ran**, on the author's build machine: every column equal on the 120 committed walks; both verdicts equal on 245 of 245 refusal cases. **Reported by the reviewer, not repeated here:** 280 walks on tweaks of the reviewer's choosing, written by the third implementation and recomputed by the Rust, every cell equal.
+
+**Conclusion.** Three programs and two readers agree on those inputs. The review also found that B.2 defined `P` only by reference; the search is now stated in `SPEC.md` (P8). Not covered by the third implementation: row 11, the toy primes, the 20,000 walks.
+
+**Who.** The reviewer of pull request #87 (Claude, `claude-fable-5-2`, in a session apart from the author's, read-only on the repository) wrote `third_walk.py` on 2026-12-25 and proposed committing it and stating the search; Rick passed the review and the file on. The research agent (Claude Code, `claude-fable-5-2`) added the copyright header, ran the two commands above and wrote this entry. The reviewer and the author are one model briefed apart, which is weaker than two people.
