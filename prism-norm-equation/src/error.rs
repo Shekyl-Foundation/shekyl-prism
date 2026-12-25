@@ -26,6 +26,10 @@ pub enum Cap {
     Valuation,
     /// F7: attempts until a root is found.
     Root,
+    /// F8: candidates drawn from the box.
+    Box,
+    /// F8: steps of Euclid's algorithm in `Z[i]` on the coefficients.
+    Gauss,
 }
 
 impl Cap {
@@ -38,6 +42,8 @@ impl Cap {
             Self::Nonresidue => "nonresidue",
             Self::Valuation => "valuation",
             Self::Root => "root",
+            Self::Box => "box",
+            Self::Gauss => "gauss",
         }
     }
 }
@@ -88,9 +94,20 @@ pub(crate) mod invariant {
         "shortest_equivalent: the least norm is above its bound";
     pub(crate) const SHORTEST_TERMINAL: &str = "shortest_equivalent: the pair is not terminal";
 
+    pub(crate) const EQUIVALENT_MARKED: &str =
+        "small_prime_equivalent: a value of the pair or the form is marked";
+    pub(crate) const EQUIVALENT_NORM: &str =
+        "small_prime_equivalent: the norm is not positive, or does not divide the element's norm";
+    pub(crate) const EQUIVALENT_FORM: &str =
+        "small_prime_equivalent: the form's value is not the element's norm over the ideal's";
+    pub(crate) const EQUIVALENT_HERMITIAN: &str =
+        "small_prime_equivalent: the norm does not divide the Hermitian product";
+    pub(crate) const EQUIVALENT_UNIT: &str =
+        "small_prime_equivalent: the determinant over the norm is not a unit";
+    pub(crate) const COMPLETION: &str = "complete: the completion's determinant is not one";
     /// Every name above.
     #[cfg(test)]
-    pub(crate) const ALL: [&str; 22] = [
+    pub(crate) const ALL: [&str; 28] = [
         SQRT_SHARED_OPERAND,
         SQRT_WRONG_ROOT,
         SQRT_SHARED_CANDIDATE,
@@ -113,6 +130,12 @@ pub(crate) mod invariant {
         SHORTEST_FORM,
         SHORTEST_BOUND,
         SHORTEST_TERMINAL,
+        EQUIVALENT_MARKED,
+        EQUIVALENT_NORM,
+        EQUIVALENT_FORM,
+        EQUIVALENT_HERMITIAN,
+        EQUIVALENT_UNIT,
+        COMPLETION,
     ];
 }
 
@@ -178,6 +201,8 @@ mod tests {
             Cap::Nonresidue,
             Cap::Valuation,
             Cap::Root,
+            Cap::Box,
+            Cap::Gauss,
         ];
         let integer = [
             IntError::Overflow,
@@ -220,11 +245,21 @@ mod tests {
             Cap::Nonresidue,
             Cap::Valuation,
             Cap::Root,
+            Cap::Box,
+            Cap::Gauss,
         ]
         .map(Cap::name);
         assert_eq!(
             names,
-            ["uniform", "euclid", "nonresidue", "valuation", "root"]
+            [
+                "uniform",
+                "euclid",
+                "nonresidue",
+                "valuation",
+                "root",
+                "box",
+                "gauss"
+            ]
         );
     }
 
@@ -241,6 +276,7 @@ mod tests {
             include_str!("uniform.rs"),
             include_str!("sample.rs"),
             include_str!("equivalent.rs"),
+            include_str!("candidate.rs"),
             include_str!("width.rs"),
         ];
         for source in sources {
@@ -253,6 +289,16 @@ mod tests {
                     rest.trim_start().starts_with("invariant::") || rest.starts_with("name)"),
                     "{}",
                     &rest[..40]
+                );
+            }
+            // The statement's two quotients are shared by F8 and F9: each
+            // call names both of its invariants.
+            for (at, _) in library.match_indices("generator_and_unit(") {
+                let call = &library[at..];
+                let call = &call[..call.find(')').unwrap()];
+                assert!(
+                    call.matches("invariant::").count() == 2 || call.contains("<const G"),
+                    "{call}"
                 );
             }
             for (at, _) in library.match_indices("require_two_squares(") {

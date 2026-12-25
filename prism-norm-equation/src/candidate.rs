@@ -1,0 +1,923 @@
+// Copyright (c) 2025-2026, The Shekyl Foundation
+//
+// All rights reserved.
+// BSD-3-Clause
+
+//! F8: the equivalent ideal of small prime norm (`docs/SIGNER_SPEC.md`
+//! 3.5.2).
+//!
+//! From the terminal pair `(U, V)` and form of a left ideal `I` of odd
+//! prime norm `T`, an element `β = (a·U + b·V)/2` of `I` with Gaussian
+//! coefficients from a box, such that `N' = nrd(β)/T` is a prime below
+//! `2^B` and the ideal `I·conj(β)/T`, of norm `N'`, is admitted by
+//! Stage 2. No lattice is multiplied: the pair `(a, b)` is completed to
+//! a matrix of determinant 1, and the statement of 2.4.2 on the pair
+//! that gives names the image by its norm and root, which is what
+//! admission takes.
+
+use prism_field::DegreeWidth;
+use prism_ideal::reduce::{Basis, Bounds, Reduced, ReductionSet};
+use prism_ideal::GuardedIdeal;
+use prism_int::{Int, SecretInt};
+use zeroize::Zeroize;
+
+use crate::equivalent::{exact, generator_and_unit, inner, is_unit, turned};
+use crate::error::{invariant, Cap, Error};
+use crate::prime::is_probable_prime;
+use crate::source::RandomSource;
+use crate::uniform::uniform_symmetric;
+use crate::width;
+
+/// The box: each of the four coefficients is drawn from
+/// `[−BOX_RADIUS, BOX_RADIUS]` (R2's 64).
+pub const BOX_RADIUS: u64 = 64;
+
+/// The cap `box`: the candidates one call draws before it is exhausted.
+pub const BOX_CANDIDATES: u32 = 65_536;
+
+/// The cap `gauss`: the division steps of Euclid's algorithm in `Z[i]`
+/// on two coefficients of the box.
+pub const GAUSS_STEPS: u32 = 32;
+
+/// Q4: an admitted norm is below `2^B` with `B = ⌈L/2⌉ + 32`, `L` the bit
+/// length of the field prime. This is the 32.
+const NORM_BOUND_SLACK_BITS: u32 = 32;
+
+/// A Gaussian integer, as its real and imaginary components.
+type Gaussian<const G: usize> = [Int<G>; 2];
+
+fn times<const G: usize>(left: &Gaussian<G>, right: &Gaussian<G>) -> Result<Gaussian<G>, Error> {
+    Ok([
+        left[0].mul(&right[0])?.sub(&left[1].mul(&right[1])?)?,
+        left[0].mul(&right[1])?.add(&left[1].mul(&right[0])?)?,
+    ])
+}
+
+fn minus<const G: usize>(left: &Gaussian<G>, right: &Gaussian<G>) -> Result<Gaussian<G>, Error> {
+    Ok([left[0].sub(&right[0])?, left[1].sub(&right[1])?])
+}
+
+fn is_zero<const G: usize>(value: &Gaussian<G>) -> bool {
+    value[0].is_zero() && value[1].is_zero()
+}
+
+/// The Gaussian integer nearest `numerator/denominator`: each component
+/// rounded to the nearest integer, and a half up. `denominator` is not
+/// zero.
+fn nearest<const G: usize>(
+    numerator: &Gaussian<G>,
+    denominator: &Gaussian<G>,
+) -> Result<Gaussian<G>, Error> {
+    let [c, d] = denominator;
+    let size = c.mul(c)?.add(&d.mul(d)?)?;
+    let scaled = times(numerator, &[c.clone(), d.neg()])?;
+    let twice = size.shl(1)?;
+    let round = |part: &Int<G>| -> Result<Int<G>, Error> {
+        Ok(part.shl(1)?.add(&size)?.div_rem_floor(&twice)?.0)
+    };
+    Ok([round(&scaled[0])?, round(&scaled[1])?])
+}
+
+/// `(c, d)` with `a·d − b·c = 1`, or `None` when `gcd(a, b)` is not a
+/// unit of `Z[i]`: step 3 of 3.5.2.
+///
+/// Euclid's algorithm with the nearest quotient, carrying both
+/// cofactors. The determinant is checked before the pair is returned.
+///
+/// # Errors
+///
+/// [`Error::Exhausted`] with [`Cap::Gauss`] after [`GAUSS_STEPS`]
+/// divisions, which coefficients of the box do not reach.
+pub(crate) fn complete<const G: usize>(
+    a: &Gaussian<G>,
+    b: &Gaussian<G>,
+) -> Result<Option<[Gaussian<G>; 2]>, Error> {
+    complete_within(a, b, GAUSS_STEPS)
+}
+
+fn complete_within<const G: usize>(
+    a: &Gaussian<G>,
+    b: &Gaussian<G>,
+    steps: u32,
+) -> Result<Option<[Gaussian<G>; 2]>, Error> {
+    let zero = || [Int::zero(), Int::zero()];
+    let one = || [Int::one(), Int::zero()];
+    // At every step r = s·a + t·b, for both rows.
+    let mut row = (a.clone(), one(), zero());
+    let mut next = (b.clone(), zero(), one());
+    let mut taken = 0;
+    while !is_zero(&next.0) {
+        if taken == steps {
+            return Err(Error::Exhausted(Cap::Gauss));
+        }
+        taken += 1;
+        let quotient = nearest(&row.0, &next.0)?;
+        let after = (
+            minus(&row.0, &times(&quotient, &next.0)?)?,
+            minus(&row.1, &times(&quotient, &next.1)?)?,
+            minus(&row.2, &times(&quotient, &next.2)?)?,
+        );
+        row = core::mem::replace(&mut next, after);
+    }
+    let (gcd, s, t) = row;
+    if !is_unit(&gcd) {
+        return Ok(None);
+    }
+    // The inverse of a unit is its conjugate. (s/gcd)·a + (t/gcd)·b = 1,
+    // so d = s/gcd and c = −t/gcd.
+    let inverse = [gcd[0].clone(), gcd[1].neg()];
+    let d = times(&s, &inverse)?;
+    let c = times(&[t[0].neg(), t[1].neg()], &inverse)?;
+    let determinant = minus(&times(a, &d)?, &times(b, &c)?)?;
+    if determinant[0] != Int::one() || !determinant[1].is_zero() {
+        return Err(Error::Invariant(invariant::COMPLETION));
+    }
+    Ok(Some([c, d]))
+}
+
+/// `a·X + b·Y` for Gaussian integers `a`, `b`: `a₀·X + a₁·JX + b₀·Y + b₁·JY`.
+fn combine<const G: usize>(
+    x: &[Int<G>; 4],
+    y: &[Int<G>; 4],
+    a: &Gaussian<G>,
+    b: &Gaussian<G>,
+) -> Result<[Int<G>; 4], Error> {
+    let (turned_x, turned_y) = (turned(x), turned(y));
+    let entry = |at: usize| -> Result<Int<G>, Error> {
+        Ok(a[0]
+            .mul(&x[at])?
+            .add(&a[1].mul(&turned_x[at])?)?
+            .add(&b[0].mul(&y[at])?)?
+            .add(&b[1].mul(&turned_y[at])?)?)
+    };
+    Ok([entry(0)?, entry(1)?, entry(2)?, entry(3)?])
+}
+
+/// Why a candidate of the box was not returned, in the order the tests
+/// are made (3.5.2, steps 2, 3 and 5).
+///
+/// The counts by kind are a measurement (3.10). Which kind a candidate
+/// meets depends on the secret ideal.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// `N'` is even.
+    Even,
+    /// `N'` is `2^B` or more (Q4).
+    AboveBound,
+    /// `N'` is odd, below the bound, and fails the primality test (F3).
+    Composite,
+    /// `gcd(a, b)` is not a unit.
+    NotCoprime,
+    /// Stage 2's admission refused the ideal of norm `N'`.
+    Admission,
+}
+
+impl Refusal {
+    /// Every kind, in the order of the tests.
+    pub const ALL: [Self; 5] = [
+        Self::Even,
+        Self::AboveBound,
+        Self::Composite,
+        Self::NotCoprime,
+        Self::Admission,
+    ];
+
+    /// The kind's name in the measurements.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Even => "even",
+            Self::AboveBound => "above",
+            Self::Composite => "composite",
+            Self::NotCoprime => "coprime",
+            Self::Admission => "admission",
+        }
+    }
+
+    const fn index(self) -> usize {
+        match self {
+            Self::Even => 0,
+            Self::AboveBound => 1,
+            Self::Composite => 2,
+            Self::NotCoprime => 3,
+            Self::Admission => 4,
+        }
+    }
+}
+
+/// What one candidate came to before admission: a refusal, or a norm and
+/// root to offer.
+pub(crate) enum Step<const G: usize> {
+    /// Refused at step 2 or 3.
+    Refused(Refusal),
+    /// `N'`, the root of `I·conj(β)/T` in `[0, 2N')²`, and the
+    /// numerators `a·U + b·V` of `β`.
+    Offer(Int<G>, Gaussian<G>, [Int<G>; 4]),
+}
+
+/// Steps 2 to 4 of 3.5.2 for the coefficients `(Re a, Im a, Re b, Im b)`
+/// on the pair `(u, v)` with form `F00, F22, F20, F21` of an ideal of
+/// norm `norm`, with `bound = 2^B`. `P` is the width of the primality
+/// test.
+///
+/// # Errors
+///
+/// [`Error::Invariant`] if an identity of the statement of 2.4.2 fails
+/// on the completed pair, or the form's value is not the element's norm
+/// over `norm`: the pair or the form was not that ideal's.
+pub(crate) fn candidate<P: DegreeWidth, const G: usize>(
+    prime: &Int<G>,
+    norm: &Int<G>,
+    u: &[Int<G>; 4],
+    v: &[Int<G>; 4],
+    form: &[Int<G>; 4],
+    bound: &Int<G>,
+    coefficients: &[Int<G>; 4],
+) -> Result<Step<G>, Error> {
+    let [c0, c1, c2, c3] = coefficients;
+    let [f00, f22, f20, f21] = form;
+    // cᵀ·F·c on the columns U, JU, V, JV (2.4.3).
+    let value = f00
+        .mul(&c0.mul(c0)?.add(&c1.mul(c1)?)?)?
+        .add(&f22.mul(&c2.mul(c2)?.add(&c3.mul(c3)?)?)?)?
+        .add(&f20.mul(&c0.mul(c2)?.add(&c1.mul(c3)?)?)?)?
+        .add(&f21.mul(&c1.mul(c2)?.sub(&c0.mul(c3)?)?)?)?;
+    if !value.is_odd() {
+        return Ok(Step::Refused(Refusal::Even));
+    }
+    if value >= *bound {
+        return Ok(Step::Refused(Refusal::AboveBound));
+    }
+    if !is_probable_prime::<P, G>(&value)? {
+        return Ok(Step::Refused(Refusal::Composite));
+    }
+    let a = [c0.clone(), c1.clone()];
+    let b = [c2.clone(), c3.clone()];
+    let Some([c, d]) = complete(&a, &b)? else {
+        return Ok(Step::Refused(Refusal::NotCoprime));
+    };
+    let element = combine(u, v, &a, &b)?;
+    let second = combine(u, v, &c, &d)?;
+    // The statement of 2.4.2 on the pair (Û, W): A' = N4(Û)/(2T) = 2N'.
+    let twice = norm.shl(1)?;
+    let pivot = exact(
+        &inner(prime, &element, &element)?,
+        &twice,
+        invariant::EQUIVALENT_NORM,
+    )?;
+    if pivot != value.shl(1)? {
+        return Err(Error::Invariant(invariant::EQUIVALENT_FORM));
+    }
+    let (g, unit) = generator_and_unit(
+        prime,
+        &twice,
+        &element,
+        &second,
+        invariant::EQUIVALENT_HERMITIAN,
+        invariant::EQUIVALENT_UNIT,
+    )?;
+    // conj(ε)·g, reduced into [0, 2N')².
+    let root = [
+        unit[0]
+            .mul(&g[0])?
+            .add(&unit[1].mul(&g[1])?)?
+            .rem_euclid(&pivot)?,
+        unit[0]
+            .mul(&g[1])?
+            .sub(&unit[1].mul(&g[0])?)?
+            .rem_euclid(&pivot)?,
+    ];
+    Ok(Step::Offer(value, root, element))
+}
+
+/// The candidates one call drew and what became of them.
+///
+/// **A secret.** The counts depend on the secret ideal and on the stream (3.9, H9),
+/// and are wiped when this is dropped.
+struct Tally {
+    candidates: u32,
+    refused: [u32; Refusal::ALL.len()],
+}
+
+impl Tally {
+    const fn new() -> Self {
+        Self {
+            candidates: 0,
+            refused: [0; Refusal::ALL.len()],
+        }
+    }
+}
+
+impl Drop for Tally {
+    fn drop(&mut self) {
+        self.candidates.zeroize();
+        self.refused.zeroize();
+    }
+}
+
+/// An admitted ideal of small prime norm equivalent to an input ideal,
+/// and what links the two.
+///
+/// **A secret.** In key generation the ideal is the secret key. The type
+/// has no `Debug` and no `Display`, compares with nothing, and its
+/// integers and counts are wiped when it is dropped.
+///
+/// ```
+/// fn named<T>() {}
+/// named::<prism_norm_equation::equivalent::Equivalent<prism_field::P248, 11, 22, 26>>();
+/// ```
+///
+/// ```compile_fail
+/// fn prints<T: core::fmt::Debug>() {}
+/// prints::<prism_norm_equation::equivalent::Equivalent<prism_field::P248, 11, 22, 26>>();
+/// ```
+///
+/// ```compile_fail
+/// fn compares<T: PartialEq>() {}
+/// compares::<prism_norm_equation::equivalent::Equivalent<prism_field::P248, 11, 22, 26>>();
+/// ```
+pub struct Equivalent<S: ReductionSet<W, D>, const W: usize, const D: usize, const G: usize> {
+    ideal: GuardedIdeal<S, W, D>,
+    reduced: Reduced<W>,
+    norm: Int<G>,
+    coefficients: [Int<G>; 4],
+    element: [Int<G>; 4],
+    tally: Tally,
+}
+
+impl<S: ReductionSet<W, D>, const W: usize, const D: usize, const G: usize> Equivalent<S, W, D, G> {
+    /// The admitted ideal, of norm `N'`.
+    #[must_use]
+    pub fn ideal(&self) -> &GuardedIdeal<S, W, D> {
+        &self.ideal
+    }
+
+    /// The terminal pair and form of the admitted ideal, as Stage 2's
+    /// reducer returned them with the admission.
+    #[must_use]
+    pub fn reduced(&self) -> &Reduced<W> {
+        &self.reduced
+    }
+
+    /// `N'`, the norm of the admitted ideal: an odd prime below `2^B`.
+    #[must_use]
+    pub fn norm(&self) -> &Int<G> {
+        &self.norm
+    }
+
+    /// The coefficients `(Re a, Im a, Re b, Im b)` of `β` on the input
+    /// pair, each in `[−64, 64]`.
+    #[must_use]
+    pub fn coefficients(&self) -> &[Int<G>; 4] {
+        &self.coefficients
+    }
+
+    /// The numerators `a·U + b·V` of `β = (a·U + b·V)/2`, the element of
+    /// the input ideal with `nrd(β) = T·N'`. The admitted ideal is
+    /// `I·conj(β)/T`.
+    #[must_use]
+    pub fn element(&self) -> &[Int<G>; 4] {
+        &self.element
+    }
+
+    /// The candidates this call drew, the returned one included.
+    #[must_use]
+    pub fn candidates(&self) -> u32 {
+        self.tally.candidates
+    }
+
+    /// The candidates this call refused for `kind`.
+    #[must_use]
+    pub fn refused(&self, kind: Refusal) -> u32 {
+        self.tally.refused[kind.index()]
+    }
+
+    /// The admitted ideal and its terminal pair and form, for the caller
+    /// that keeps them. The rest is wiped.
+    #[must_use]
+    pub fn into_ideal(self) -> (GuardedIdeal<S, W, D>, Reduced<W>) {
+        (self.ideal, self.reduced)
+    }
+}
+
+/// X1: one integer of Stage 2's out of the secret type, at the general
+/// width. A marked value is an error.
+fn enter<const W: usize, const G: usize>(value: &SecretInt<W>) -> Result<Int<G>, Error> {
+    let public = value
+        .declassify()
+        .map_err(|_| Error::Invariant(invariant::EQUIVALENT_MARKED))?;
+    width::resize(&public)
+}
+
+fn enter_each<const W: usize, const G: usize>(
+    values: &[SecretInt<W>; 4],
+) -> Result<[Int<G>; 4], Error> {
+    let [a, b, c, d] = values;
+    Ok([enter(a)?, enter(b)?, enter(c)?, enter(d)?])
+}
+
+/// `2^B`, the bound of Q4 for the field prime `prime`.
+fn norm_bound<const G: usize>(prime: &Int<G>) -> Result<Int<G>, Error> {
+    let bits = prime.bit_length().div_ceil(2) + NORM_BOUND_SLACK_BITS;
+    Ok(Int::one().shl(bits)?)
+}
+
+/// An admitted ideal of small prime norm equivalent to the ideal of odd
+/// prime norm `norm` whose terminal pair and form are `reduced`, for the
+/// field prime `prime` (3.5.2). In key generation `norm` is the set's
+/// first norm `D`.
+///
+/// `reduced` is what Stage 2's reducer returned for that ideal. Its
+/// twelve integers leave the secret type here, through one counted exit
+/// (X1 of 3.9, a row of the table of 2.1.3), and are widened to the
+/// general width `G`. `S` is the parameter set whose admission is asked,
+/// `bounds` its bounds, and `P` the width of the primality test, which
+/// must hold `B` bits.
+///
+/// Each candidate takes four draws of F1 from `source`, with bound 129,
+/// in the order `Re a, Im a, Re b, Im b`. The output satisfies, on every
+/// call that returns: its coefficients are in the box; `nrd(β) = T·N'`
+/// and `N'` passed the primality test; the ideal passed
+/// `GuardedIdeal::admit`; and its root is the one the statement of 2.4.2
+/// gives for `I·conj(β)/T`.
+///
+/// # Errors
+///
+/// [`Error::Exhausted`] with [`Cap::Box`] after [`BOX_CANDIDATES`]
+/// candidates, none returned: the caller decides whether to draw another
+/// ideal, and this function does not. [`Error::Invariant`] if a value is
+/// marked or an identity fails, which is the input not being a pair and
+/// form of an ideal of that norm. [`Error::Source`] and the errors of F1
+/// from the draws. [`prism_int::IntError::Overflow`] if a value does not
+/// fit its width.
+pub fn small_prime_equivalent<S, P, const W: usize, const D: usize, const G: usize>(
+    prime: &Int<G>,
+    norm: &Int<W>,
+    reduced: &Reduced<W>,
+    bounds: &Bounds<W, D>,
+    source: &mut impl RandomSource,
+) -> Result<Equivalent<S, W, D, G>, Error>
+where
+    S: ReductionSet<W, D>,
+    P: DegreeWidth,
+{
+    let mut tally = Tally::new();
+    let (ideal, reduced, norm, coefficients, element) = search::<S, P, W, D, G>(
+        prime,
+        norm,
+        reduced,
+        bounds,
+        source,
+        BOX_CANDIDATES,
+        &mut tally,
+    )?;
+    Ok(Equivalent {
+        ideal,
+        reduced,
+        norm,
+        coefficients,
+        element,
+        tally,
+    })
+}
+
+/// What the search returns: the admitted ideal, its pair and form, `N'`,
+/// the coefficients and the numerators of `β`.
+type Found<S, const W: usize, const D: usize, const G: usize> = (
+    GuardedIdeal<S, W, D>,
+    Reduced<W>,
+    Int<G>,
+    [Int<G>; 4],
+    [Int<G>; 4],
+);
+
+fn search<S, P, const W: usize, const D: usize, const G: usize>(
+    prime: &Int<G>,
+    norm: &Int<W>,
+    reduced: &Reduced<W>,
+    bounds: &Bounds<W, D>,
+    source: &mut impl RandomSource,
+    cap: u32,
+    tally: &mut Tally,
+) -> Result<Found<S, W, D, G>, Error>
+where
+    S: ReductionSet<W, D>,
+    P: DegreeWidth,
+{
+    let norm = width::resize::<W, G>(norm)?;
+    if norm.is_negative() || norm.is_zero() {
+        return Err(Error::Invariant(invariant::EQUIVALENT_NORM));
+    }
+    let u = enter_each(&reduced.u)?;
+    let v = enter_each(&reduced.v)?;
+    let form = enter_each(&reduced.form)?;
+    let bound = norm_bound(prime)?;
+    let radius = Int::<G>::from_u64(BOX_RADIUS);
+    for _ in 0..cap {
+        let coefficients = [
+            uniform_symmetric(&radius, source)?,
+            uniform_symmetric(&radius, source)?,
+            uniform_symmetric(&radius, source)?,
+            uniform_symmetric(&radius, source)?,
+        ];
+        tally.candidates += 1;
+        let refusal = match candidate::<P, G>(prime, &norm, &u, &v, &form, &bound, &coefficients)? {
+            Step::Refused(refusal) => refusal,
+            Step::Offer(value, root, element) => {
+                let offered = Basis::secret_candidate::<S>(
+                    &width::to_secret(&value)?,
+                    &[width::to_secret(&root[0])?, width::to_secret(&root[1])?],
+                    bounds,
+                );
+                if let Some((ideal, reduced)) = offered {
+                    return Ok((ideal, reduced, value, coefficients, element));
+                }
+                Refusal::Admission
+            }
+        };
+        tally.refused[refusal.index()] += 1;
+    }
+    Err(Error::Exhausted(Cap::Box))
+}
+
+#[cfg(test)]
+mod tests {
+    //! Steps 2 to 4 of 3.5.2 against `scripts/stage3c_oracle.py`, on the
+    //! lines `complete` and `candidate` of `tests/data/ideal.tsv`; the
+    //! completion on every pair of a small box, against a search for a
+    //! common divisor that does not use Euclid; each refusal, each
+    //! invariant and the cap `gauss`.
+    //!
+    //! Every value here is a public fixture, so a failing line is named.
+
+    use super::{
+        candidate, complete, complete_within, norm_bound, search, Gaussian, Refusal, Step, Tally,
+        GAUSS_STEPS,
+    };
+    use crate::error::{invariant, Cap, Error};
+    use prism_field::DegreeLimbs;
+    use prism_int::Int;
+
+    /// The toy width, and the primality test's.
+    type Toy = Int<4>;
+    type Test = DegreeLimbs<1>;
+
+    const IDEAL: &str = include_str!("../tests/data/ideal.tsv");
+
+    fn int(text: &str) -> Toy {
+        let (negative, digits) = match text.strip_prefix('-') {
+            Some(rest) => (true, rest),
+            None => (false, text),
+        };
+        let value = u64::from_str_radix(digits.strip_prefix("0x").unwrap(), 16).unwrap();
+        let value = Toy::from_u64(value);
+        if negative {
+            value.neg()
+        } else {
+            value
+        }
+    }
+
+    /// The toy lines with this name: the operands, and the results.
+    fn lines(name: &str) -> Vec<(Vec<&'static str>, Vec<&'static str>)> {
+        lines_of(name, "toy")
+    }
+
+    /// The lines with this name for this set, or for `toy`.
+    fn lines_of(name: &str, set: &str) -> Vec<(Vec<&'static str>, Vec<&'static str>)> {
+        let mut found = Vec::new();
+        for line in IDEAL.lines() {
+            let fields: Vec<&str> = line.split('\t').collect();
+            if fields[0] != name || fields[1] != set {
+                continue;
+            }
+            let equals = fields.iter().position(|field| *field == "=").unwrap();
+            found.push((fields[2..equals].to_vec(), fields[equals + 1..].to_vec()));
+        }
+        found
+    }
+
+    fn pair(a: i64, b: i64) -> Gaussian<4> {
+        [Toy::from_i64(a), Toy::from_i64(b)]
+    }
+
+    #[test]
+    fn the_completion_agrees_with_the_oracle() {
+        let found = lines("complete");
+        assert_eq!(found.len(), 37);
+        let mut none = 0;
+        for (index, (operands, results)) in found.iter().enumerate() {
+            let a = [int(operands[0]), int(operands[1])];
+            let b = [int(operands[2]), int(operands[3])];
+            match complete(&a, &b).unwrap() {
+                None => {
+                    assert_eq!(results, &["none"], "line {index}");
+                    none += 1;
+                }
+                Some([c, d]) => {
+                    let got = [&c[0], &c[1], &d[0], &d[1]];
+                    assert_eq!(results.len(), 4, "line {index}");
+                    for (value, want) in got.iter().zip(results) {
+                        assert!(**value == int(want), "line {index}");
+                    }
+                }
+            }
+        }
+        assert!(none >= 5 && none < found.len());
+    }
+
+    /// Whether a Gaussian integer of norm above 1 divides both, by trying
+    /// every one that could: no Euclid.
+    fn share_a_divisor(a: (i64, i64), b: (i64, i64)) -> bool {
+        if a == (0, 0) && b == (0, 0) {
+            return true;
+        }
+        let divides = |divisor: (i64, i64), value: (i64, i64)| {
+            let size = divisor.0 * divisor.0 + divisor.1 * divisor.1;
+            let real = value.0 * divisor.0 + value.1 * divisor.1;
+            let imaginary = value.1 * divisor.0 - value.0 * divisor.1;
+            real % size == 0 && imaginary % size == 0
+        };
+        let reach = a.0.abs().max(a.1.abs()).max(b.0.abs()).max(b.1.abs()) * 2;
+        (-reach..=reach).any(|x| {
+            (-reach..=reach).any(|y| x * x + y * y > 1 && divides((x, y), a) && divides((x, y), b))
+        })
+    }
+
+    #[test]
+    fn the_completion_is_exact_on_every_pair_of_a_small_box() {
+        const REACH: i64 = 4;
+        let (mut pairs, mut completed) = (0, 0);
+        for a0 in -REACH..=REACH {
+            for a1 in -REACH..=REACH {
+                for b0 in -REACH..=REACH {
+                    for b1 in -REACH..=REACH {
+                        pairs += 1;
+                        let found = complete(&pair(a0, a1), &pair(b0, b1)).unwrap();
+                        let shared = share_a_divisor((a0, a1), (b0, b1));
+                        assert!(found.is_some() != shared, "{a0} {a1} {b0} {b1}");
+                        let Some([c, d]) = found else { continue };
+                        completed += 1;
+                        // a·d − b·c, in the machine's integers.
+                        let small = |value: &Toy| {
+                            let low = i64::try_from(value.low_bits(32).unwrap()).unwrap();
+                            assert!(value.bit_length() < 32);
+                            if value.is_negative() {
+                                -low
+                            } else {
+                                low
+                            }
+                        };
+                        let (c0, c1, d0, d1) =
+                            (small(&c[0]), small(&c[1]), small(&d[0]), small(&d[1]));
+                        let real = (a0 * d0 - a1 * d1) - (b0 * c0 - b1 * c1);
+                        let imaginary = (a0 * d1 + a1 * d0) - (b0 * c1 + b1 * c0);
+                        assert!((real, imaginary) == (1, 0), "{a0} {a1} {b0} {b1}");
+                    }
+                }
+            }
+        }
+        assert_eq!(pairs, 6561);
+        assert!(completed > pairs / 2 && completed < pairs);
+    }
+
+    #[test]
+    fn the_cap_gauss_is_reached_and_not_before() {
+        // The least count each of the oracle's pairs needs: with it the
+        // call returns, and with one fewer it is the cap.
+        let exhausted = Some(Error::Exhausted(Cap::Gauss));
+        let mut most = 0;
+        for (operands, _) in lines("complete") {
+            let a = [int(operands[0]), int(operands[1])];
+            let b = [int(operands[2]), int(operands[3])];
+            let least = (0..=GAUSS_STEPS)
+                .find(|steps| complete_within(&a, &b, *steps).is_ok())
+                .expect("a pair of the box ends within the cap");
+            if least > 0 {
+                assert!(complete_within(&a, &b, least - 1).err() == exhausted);
+            }
+            most = most.max(least);
+        }
+        // The specification's count: 14 steps suffice in the box.
+        assert!((3..=14).contains(&most), "{most}");
+        assert!(complete(&pair(64, 63), &pair(-63, 64)).is_ok());
+    }
+
+    /// One line `candidate`: the operands as integers.
+    struct Case {
+        prime: Toy,
+        norm: Toy,
+        u: [Toy; 4],
+        v: [Toy; 4],
+        form: [Toy; 4],
+        bound: Toy,
+        coefficients: [Toy; 4],
+    }
+
+    fn case(operands: &[&str]) -> Case {
+        let four = |at: usize| [0, 1, 2, 3].map(|offset| int(operands[at + offset]));
+        let bits = u32::from_str_radix(operands[14].strip_prefix("0x").unwrap(), 16).unwrap();
+        Case {
+            prime: int(operands[0]),
+            norm: int(operands[1]),
+            u: four(2),
+            v: four(6),
+            form: four(10),
+            bound: Toy::one().shl(bits).unwrap(),
+            coefficients: four(15),
+        }
+    }
+
+    fn step(case: &Case) -> Result<Step<4>, Error> {
+        candidate::<Test, 4>(
+            &case.prime,
+            &case.norm,
+            &case.u,
+            &case.v,
+            &case.form,
+            &case.bound,
+            &case.coefficients,
+        )
+    }
+
+    #[test]
+    fn candidates_agree_with_the_oracle() {
+        let found = lines("candidate");
+        assert_eq!(found.len(), 1008);
+        let mut refused = [0usize; 4];
+        let mut offered = 0;
+        for (index, (operands, results)) in found.iter().enumerate() {
+            match step(&case(operands)).unwrap() {
+                Step::Refused(kind) => {
+                    assert_eq!(results, &[kind.name()], "line {index}");
+                    refused[kind.index()] += 1;
+                }
+                Step::Offer(value, root, element) => {
+                    let got = [
+                        &value,
+                        &root[0],
+                        &root[1],
+                        &element[0],
+                        &element[1],
+                        &element[2],
+                        &element[3],
+                    ];
+                    assert_eq!(results.len(), got.len(), "line {index}");
+                    for (value, want) in got.iter().zip(results) {
+                        assert!(**value == int(want), "line {index}");
+                    }
+                    offered += 1;
+                }
+            }
+        }
+        // Each refusal of steps 2 and 3 is reached, and so is an offer.
+        assert_eq!(refused, [634, 90, 151, 2]);
+        assert_eq!(offered, 131);
+        assert_eq!(Refusal::ALL.map(Refusal::index), [0, 1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn a_pair_or_form_that_is_not_the_ideals_is_an_invariant() {
+        // An ideal whose least norm is an odd prime: the candidate
+        // (1, 0, 0, 0) is U itself, with N' = F00, whatever V is.
+        let found = lines("candidate");
+        let clean = || {
+            let (operands, _) = found
+                .iter()
+                .find(|(operands, _)| {
+                    ["0x3", "0x5", "0x7"].contains(&operands[10]) && operands[14] == "0x40"
+                })
+                .expect("a toy ideal of prime least norm");
+            let mut case = case(operands);
+            case.coefficients = [Toy::one(), Toy::zero(), Toy::zero(), Toy::zero()];
+            case
+        };
+        let refusal = |case: &Case| match step(case) {
+            Err(Error::Invariant(name)) => name,
+            _ => "",
+        };
+        assert!(matches!(step(&clean()), Ok(Step::Offer(..))));
+        let two = Toy::from_u64(2);
+        // Another norm: it does not divide the element's.
+        let mut wrong = clean();
+        wrong.norm = wrong.norm.add(&two).unwrap();
+        assert_eq!(refusal(&wrong), invariant::EQUIVALENT_NORM);
+        // A form whose first entry is another odd prime: its value is
+        // not the element's norm over the ideal's.
+        let mut wrong = clean();
+        let other = if wrong.form[0] == Toy::from_u64(3) {
+            5
+        } else {
+            3
+        };
+        wrong.form[0] = Toy::from_u64(other);
+        assert_eq!(refusal(&wrong), invariant::EQUIVALENT_FORM);
+        // A second vector moved off the ideal: the Hermitian product is
+        // no multiple of 2T.
+        let mut wrong = clean();
+        wrong.v[0] = wrong.v[0].add(&Toy::one()).unwrap();
+        assert_eq!(refusal(&wrong), invariant::EQUIVALENT_HERMITIAN);
+        // A second vector doubled: every division is exact and the
+        // determinant over 2T is twice a unit.
+        let mut wrong = clean();
+        wrong.v = wrong.v.map(|entry| entry.shl(1).unwrap());
+        assert_eq!(refusal(&wrong), invariant::EQUIVALENT_UNIT);
+    }
+
+    /// An integer of the file at any width.
+    fn wide<const N: usize>(text: &str) -> Int<N> {
+        let (negative, digits) = match text.strip_prefix('-') {
+            Some(rest) => (true, rest),
+            None => (false, text),
+        };
+        let digits = digits.strip_prefix("0x").unwrap().as_bytes();
+        let limbs: Vec<u64> = digits
+            .rchunks(16)
+            .map(|limb| u64::from_str_radix(core::str::from_utf8(limb).unwrap(), 16).unwrap())
+            .collect();
+        Int::from_le_limbs(&limbs, negative).unwrap()
+    }
+
+    /// The recorded bytes, in order, then a refusal.
+    struct Recorded {
+        bytes: Vec<u8>,
+        used: usize,
+    }
+
+    impl crate::source::RandomSource for Recorded {
+        fn fill(&mut self, buffer: &mut [u8]) -> Result<(), crate::source::SourceRefused> {
+            let end = self.used + buffer.len();
+            let taken = self
+                .bytes
+                .get(self.used..end)
+                .ok_or(crate::source::SourceRefused)?;
+            buffer.copy_from_slice(taken);
+            self.used = end;
+            Ok(())
+        }
+    }
+
+    use prism_field::{P248, P324, P376, P500, P664};
+    use prism_ideal::reduce::{Basis, Bounds, Class, ReductionSet, Schedule};
+    use prism_ideal::GenericHnf;
+    use prism_int::SecretInt;
+
+    /// A class outside admission's guard: every candidate that reaches
+    /// admission is refused there, so no call returns and the counts are
+    /// seen only here, through the private search at the oracle's cap.
+    /// Returns the bits of `2^B`.
+    fn refused_class<S, const W: usize, const D: usize, const G: usize>(set: &'static str) -> u32
+    where
+        S: ReductionSet<W, D>,
+    {
+        let bounds = Bounds::<W, D>::new::<S>().expect("the set's bounds fit");
+        let narrow = prism_ideal::field_prime::<S, W, D>().expect("the set has a prime");
+        let prime = wide::<G>(&narrow.public_hex());
+        let found = lines_of("equivalent-refused", set);
+        assert_eq!(found.len(), 1, "{set}");
+        let (operands, results) = &found[0];
+        let public = wide::<W>(operands[0]);
+        let norm = SecretInt::from_public(&public);
+        let root = [operands[1], operands[2]].map(|text| SecretInt::from_public(&wide::<W>(text)));
+        let (u, v) = GenericHnf::from_norm_and_root(&norm, &root).generators();
+        let input = Basis::from_intersection(&norm, u, v, Class::Generic, &bounds)
+            .reduce(Schedule::StepTable);
+        // The stream of these lines is one run of hexadecimal digits.
+        let digits = operands[3].as_bytes();
+        let bytes = digits
+            .chunks(2)
+            .map(|pair| u8::from_str_radix(core::str::from_utf8(pair).unwrap(), 16).unwrap())
+            .collect();
+        let mut source = Recorded { bytes, used: 0 };
+        let cap: u32 = operands[4].parse().unwrap();
+        let mut tally = Tally::new();
+        let outcome = search::<S, DegreeLimbs<16>, W, D, G>(
+            &prime,
+            &public,
+            &input,
+            &bounds,
+            &mut source,
+            cap,
+            &mut tally,
+        );
+        assert!(outcome.err() == Some(Error::Exhausted(Cap::Box)), "{set}");
+        assert_eq!(results[5], "exhausted:box");
+        assert_eq!(source.used, source.bytes.len(), "{set}: the stream");
+        assert_eq!(tally.candidates, cap, "{set}");
+        let counts = tally.refused.map(|count| count.to_string());
+        assert_eq!(&counts[..], &results[..5], "{set}");
+        assert!(tally.refused[Refusal::Admission.index()] > 0, "{set}");
+        assert_eq!(tally.refused.iter().sum::<u32>(), cap, "{set}");
+        norm_bound(&prime).unwrap().bit_length() - 1
+    }
+
+    #[test]
+    fn a_class_outside_the_guard_is_refused_by_admission_until_the_cap() {
+        // B = ⌈L/2⌉ + 32 at each set (2.2.3, A2).
+        assert_eq!(refused_class::<P248, 11, 22, 26>("p248"), 158);
+        assert_eq!(refused_class::<P324, 14, 28, 33>("p324"), 195);
+        assert_eq!(refused_class::<P376, 16, 32, 38>("p376"), 224);
+        assert_eq!(refused_class::<P500, 21, 42, 49>("p500"), 285);
+        assert_eq!(refused_class::<P664, 27, 54, 65>("p664"), 367);
+    }
+}

@@ -1,6 +1,34 @@
 # The public surface of prism-norm-equation. Written by scripts/ci/check_norm_equation_surface.py --write;
 # CI holds the sources to it.
 
+[candidate.rs]
+    pub const BOX_RADIUS: u64 = 64
+    pub const BOX_CANDIDATES: u32 = 65_536
+    pub const GAUSS_STEPS: u32 = 32
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refusal
+        Even
+        AboveBound
+        Composite
+        NotCoprime
+        Admission
+impl Refusal
+    pub const ALL: [Self; 5] = [ Self::Even, Self::AboveBound, Self::Composite, Self::NotCoprime, Self::Admission, ]
+    pub const fn name(self) -> &'static str
+impl Tally
+impl Drop for Tally
+pub struct Equivalent<S: ReductionSet<W, D>, const W: usize, const D: usize, const G: usize>
+impl<S: ReductionSet<W, D>, const W: usize, const D: usize, const G: usize> Equivalent<S, W, D, G>
+    pub fn ideal(&self) -> &GuardedIdeal<S, W, D>
+    pub fn reduced(&self) -> &Reduced<W>
+    pub fn norm(&self) -> &Int<G>
+    pub fn coefficients(&self) -> &[Int<G>; 4]
+    pub fn element(&self) -> &[Int<G>; 4]
+    pub fn candidates(&self) -> u32
+    pub fn refused(&self, kind: Refusal) -> u32
+    pub fn into_ideal(self) -> (GuardedIdeal<S, W, D>, Reduced<W>)
+    pub fn small_prime_equivalent<S, P, const W: usize, const D: usize, const G: usize>(prime: &Int<G>, norm: &Int<W>, reduced: &Reduced<W>, bounds: &Bounds<W, D>, source: &mut impl RandomSource) -> Result<Equivalent<S, W, D, G>, Error> where S: ReductionSet<W, D>, P: DegreeWidth,
+
 [cornacchia.rs]
     pub type TwoSquares<const N: usize> = (Int<N>, Int<N>)
     pub fn cornacchia_prime<const N: usize>(c: &Int<N>) -> Result<Option<TwoSquares<N>>, Error>
@@ -9,6 +37,7 @@
     pub fn cornacchia_extended<W: DegreeWidth, const N: usize>(target: &Int<N>) -> Result<Option<TwoSquares<N>>, Error>
 
 [equivalent.rs]
+pub use crate::candidate::{ small_prime_equivalent, Equivalent, Refusal, BOX_CANDIDATES, BOX_RADIUS, GAUSS_STEPS, }
 pub struct Shortest<const G: usize>
 impl<const G: usize> Shortest<G>
     pub fn norm(&self) -> &Int<G>
@@ -24,6 +53,8 @@ pub enum Cap
         Nonresidue
         Valuation
         Root
+        Box
+        Gauss
 impl Cap
     pub const fn name(self) -> &'static str
     pub const fn euclid_steps<const N: usize>() -> u32
