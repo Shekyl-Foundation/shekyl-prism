@@ -36,11 +36,25 @@ then the terminal pair `U`, `V` Stage 2's exact reduction reaches from the
 generic pair `(2D, 0, 0, 0)`, `(x, y, 1, 0)`, and the form entries
 `F00`, `F22`, `F20`, `F21` of 2.4.3.
 
+`challenge`: a set's challenge scalars `s` and their prime degrees
+`q = 2^(2e−5) − s²`, the degrees the `root` lines sample at.
+
+`shortest`: F9 (2.4.2, 3.5.3). With a set's name: an odd norm `T` and the
+lift `x`, `y` of a root of an ideal of that norm; then `n`, `g` and `ε` of
+the shortest equivalent ideal, computed from the terminal pair of the
+exact reduction. `T` is the set's `D`, or a product `N'·q` of the size of
+a signing intersection. With `toy`: the prime, the norm, a pair `U`, `V`
+and the form `F00`, `F22`, `F20`, `F21`; then `n`, `g`, `ε`, or
+`invariant` where a division is inexact, `ε` is no unit, the form is not
+the pair's, or `n` is above `⌊√(p/2)⌋`.
+
 Standard library only.
 """
 
 import argparse
 import itertools
+from fractions import Fraction
+from math import isqrt
 import os
 import sys
 
@@ -405,8 +419,442 @@ def norm_d_lines(name):
     return lines
 
 
+# F9. The shortest equivalent ideal (2.4.2, 3.5.3).
+
+UNITS = ((1, 0), (0, 1), (-1, 0), (0, -1))
+
+
+def exact(value, divisor):
+    quotient, remainder = divmod(value, divisor)
+    if remainder:
+        raise Refused("invariant")
+    return quotient
+
+
+def hermitian(prime, v, u):
+    """`D(V, U) + D(V, JU)·i`, as its two components."""
+    return stage2.inner(prime, v, u), stage2.inner(prime, v, stage2.times_i(u))
+
+
+def gaussian_determinant(u, v):
+    """`det(U, V) = u₁·v₂ − v₁·u₂` with `U = u₁ + u₂·j`, as its two components."""
+    a, b, c, d = u
+    e, f, g, h = v
+    return (a * g - b * h - (e * c - f * d), a * h + b * g - (e * d + f * c))
+
+
+def statement(prime, norm, u, v):
+    """2.4.2 for any Gaussian pair of an ideal of norm `T`: `A'`, `g` and `ε`.
+
+    The ideal `I·conj(U/2)/T` has the pair `(A', 0, 0, 0)`, `(g, ε)` and
+    norm `A'/2`. Every division is exact and `ε` is a unit, or the pair is
+    not a pair of an ideal of that norm.
+    """
+    first = exact(stage2.inner(prime, u, u), 2 * norm)
+    g = tuple(exact(value, 2 * norm) for value in hermitian(prime, v, u))
+    unit = tuple(exact(value, 2 * norm) for value in gaussian_determinant(u, v))
+    if unit not in UNITS or first % 2:
+        raise Refused("invariant")
+    return first, g, unit
+
+
+def shortest_equivalent(prime, norm, u, v, form):
+    """F9: `n`, `g`, `ε` from a terminal pair and its form, which must be the pair's."""
+    first, g, unit = statement(prime, norm, u, v)
+    n = first // 2
+    second = exact(stage2.inner(prime, v, v), 4 * norm)
+    if (n, second, *g) != tuple(form):
+        raise Refused("invariant")
+    # 3.5.3: n ≤ ⌊√(p/2)⌋, which is 2n² ≤ p.
+    if 2 * n * n > prime:
+        raise Refused("invariant")
+    return n, g, unit
+
+
+def conjugate(vector):
+    a, b, c, d = vector
+    return (a, -b, -c, -d)
+
+
+def inverse(basis):
+    """The inverse of the matrix whose columns are `basis`, in exact fractions, by rows. None if singular."""
+    size = len(basis)
+    rows = [[Fraction(basis[column][row]) for column in range(size)]
+            + [Fraction(int(row == column)) for column in range(size)] for row in range(size)]
+    for column in range(size):
+        pivot = next((row for row in range(column, size) if rows[row][column]), None)
+        if pivot is None:
+            return None
+        rows[column], rows[pivot] = rows[pivot], rows[column]
+        rows[column] = [value / rows[column][column] for value in rows[column]]
+        for row in range(size):
+            if row != column and rows[row][column]:
+                factor = rows[row][column]
+                rows[row] = [value - factor * other for value, other in zip(rows[row], rows[column])]
+    return [row[size:] for row in rows]
+
+
+def contains(inverted, vector):
+    """A vector is in the lattice: its coordinates on the basis are integers."""
+    return all(sum(entry * value for entry, value in zip(row, vector)).denominator == 1 for row in inverted)
+
+
+def same_lattice(left, right):
+    """Two bases by columns span one lattice: each vector of each is in the other."""
+    left_inverse, right_inverse = inverse(left), inverse(right)
+    return (left_inverse is not None and right_inverse is not None
+            and all(contains(left_inverse, vector) for vector in right)
+            and all(contains(right_inverse, vector) for vector in left))
+
+
+def is_left_ideal(prime, basis, norm):
+    """A lattice of numerators is a left ideal of `O0` of this norm: in the order, closed, of index `norm²`."""
+    inverted = inverse(basis)
+    in_order = all((v[0] - v[3]) % 2 == 0 and (v[1] - v[2]) % 2 == 0 for v in basis)
+    return (inverted is not None and in_order and abs(stage2.determinant(basis)) == 4 * norm * norm
+            and all(contains(inverted, multiply(prime, generator, vector))
+                    for generator in ORDER_BASIS for vector in basis))
+
+
+def right_multiple(prime, norm, basis, u):
+    """A basis of `I·conj(U/2)/T`, computed as a product of lattices, with no use of the statement."""
+    images = []
+    for vector in basis:
+        product = multiply(prime, vector, conjugate(u))
+        images.append(tuple(exact(value, norm) for value in product))
+    return tuple(images)
+
+
+def is_terminal(prime, u, v):
+    """The terminal state of 2.3: ordered, size-reduced half-up on both components, a fixed point of the step."""
+    first = stage2.inner(prime, u, u)
+    if first > stage2.inner(prime, v, v):
+        return False
+    for vector in (u, stage2.times_i(u)):
+        twice = 2 * stage2.inner(prime, vector, v)
+        if not -first <= twice < first:
+            return False
+    return stage2.reduce_exact(prime, u, v) == (u, v)
+
+
+def generic_roots(prime, norm):
+    """Every root of the generic normal form of an odd norm: `x` even, `y` odd, below `2T`, `x² + y² + p ≡ 0` mod `4T`."""
+    return [(x, y) for x in range(0, 2 * norm, 2) for y in range(1, 2 * norm, 2)
+            if (x * x + y * y + prime) % (4 * norm) == 0]
+
+
+def attains_minima(prime, u, v):
+    """3.5.1's lemma by enumeration: no lattice vector is shorter than `U`, and none outside `Z[i]·U` is shorter than `V`.
+
+    Every lattice vector of norm below `N4(V)` is tried, by its integer
+    coordinates `c` on the columns `U, JU, V, JV`. With `G` the Gram
+    matrix of the columns, `cᵢ² ≤ (G⁻¹)ᵢᵢ·(cᵀ·G·c)` by the Cauchy–Schwarz
+    inequality in the form `G`, so a vector of norm below `N4(V)` has
+    `|cᵢ| ≤ √((G⁻¹)ᵢᵢ·N4(V))`: the box walked is that one, and the bound
+    uses nothing of the lemma. So the successive minima are `N4(U)` twice
+    and `N4(V)` twice, attained by `U`, `JU`, `V`, `JV`.
+    """
+    basis = stage2.columns(u, v)
+    first, second = stage2.inner(prime, u, u), stage2.inner(prime, v, v)
+    gram = [[stage2.inner(prime, x, y) for y in basis] for x in basis]
+    dual = inverse(gram)
+    limits = [isqrt(int(dual[index][index] * second)) + 1 for index in range(4)]
+    for c in itertools.product(*(range(-limit, limit + 1) for limit in limits)):
+        if not any(c):
+            continue
+        vector = stage2.combine(basis, c)
+        size = stage2.inner(prime, vector, vector)
+        # Shorter than U, or shorter than V and not a Gaussian multiple of U.
+        if size < first or (size < second and (c[2] or c[3])):
+            return False
+    return True
+
+
+# Changes of a Gaussian pair, rows `(a, b)` then `(c, d)`, of determinant a
+# unit: shears each way by a unit and by larger Gaussian integers, their
+# products, a rotation, coefficients at the edge of F8's box, and three
+# of determinant `i`, `−1` and `−i`, which turn `ε`. That `a·d − b·c` is a
+# unit is asserted where they are used.
+CHANGES = (
+    ((1, 0), (1, 0), (0, 0), (1, 0)),
+    ((1, 0), (0, 1), (0, 0), (1, 0)),
+    ((1, 0), (0, 0), (-1, 0), (1, 0)),
+    ((1, 0), (0, 0), (0, -1), (1, 0)),
+    ((1, 0), (2, -3), (0, 0), (1, 0)),
+    ((1, 0), (0, 0), (-5, 2), (1, 0)),
+    ((2, 1), (1, 1), (1, 0), (1, 0)),
+    ((0, 0), (1, 0), (-1, 0), (0, 0)),
+    ((1, 1), (1, 0), (1, 0), (1, -1)),
+    ((3, 2), (2, -1), (4, 1), (2, -2)),
+    ((0, 1), (0, 0), (7, -4), (0, -1)),
+    ((64, -63), (1, 0), (-1, 0), (0, 0)),
+    ((1, 0), (0, 0), (63, -64), (1, 0)),
+    ((1, 0), (0, 0), (0, 0), (0, 1)),
+    ((0, -1), (3, 1), (0, 0), (0, -1)),
+    ((2, 1), (1, 1), (0, -1), (0, -1)),
+)
+
+
+def gaussian_times(left, right):
+    return (left[0] * right[0] - left[1] * right[1], left[0] * right[1] + left[1] * right[0])
+
+
+def gaussian_combination(u, v, a, b):
+    """`a·U + b·V` for Gaussian integers `a`, `b`: their components on `U`, `JU`, `V`, `JV`."""
+    return stage2.combine(stage2.columns(u, v), (a[0], a[1], b[0], b[1]))
+
+
+TOY_SHORTEST_PRIMES = (3, 7, 11, 19, 23, 31, 43)
+TOY_SHORTEST_NORMS = range(1, 20, 2)
+
+
+def toy_ideals():
+    """Every left ideal of every odd norm below 20 at the toy primes that has the generic form, with its terminal pair."""
+    for prime in TOY_SHORTEST_PRIMES:
+        for norm in TOY_SHORTEST_NORMS:
+            for root in generic_roots(prime, norm):
+                u, v, form = terminal_pair(prime, norm, root)
+                yield prime, norm, root, u, v, form
+
+
+def check_shortest():
+    """D19 on `dev`, and the two lemmas of 3.5 (O-3.8). Returns the counts it reports.
+
+    For every toy ideal: the generic pair spans a left ideal of the norm;
+    the statement of 2.4.2 holds on the terminal pair, the image lattice
+    computed as a product being the lattice of the stated pair and a left
+    ideal of norm `n`; `n` is the least norm of the class and at most
+    `⌊√(p/2)⌋`; the terminal pair's columns attain the successive minima;
+    the image pair is terminal. For a general pair, each change of
+    `CHANGES` applied to the terminal pair: the statement holds, and the root `conj(ε)·g` names the image in the generic form
+    when its norm is odd.
+    """
+    counts = dict(ideals=0, even=0, general=0, general_odd=0, units=set())
+    for a, b, c, d in CHANGES:
+        ad, bc = gaussian_times(a, d), gaussian_times(b, c)
+        assert (ad[0] - bc[0], ad[1] - bc[1]) in UNITS, (a, b, c, d)
+    for prime, norm, root, u, v, form in toy_ideals():
+        generic = stage2.columns((2 * norm, 0, 0, 0), (root[0], root[1], 1, 0))
+        basis = stage2.columns(u, v)
+        assert is_left_ideal(prime, generic, norm) and same_lattice(generic, basis), (prime, norm, root)
+        n, g, unit = shortest_equivalent(prime, norm, u, v, form)
+        image = stage2.columns((2 * n, 0, 0, 0), (g[0], g[1], unit[0], unit[1]))
+        assert same_lattice(image, right_multiple(prime, norm, basis, u)), (prime, norm, root)
+        assert is_left_ideal(prime, image, n), (prime, norm, root)
+        assert attains_minima(prime, u, v), (prime, norm, root)
+        assert is_terminal(prime, u, v) and is_terminal(prime, image[0], image[2]), (prime, norm, root)
+        assert attains_minima(prime, image[0], image[2]), (prime, norm, root)
+        counts["ideals"] += 1
+        counts["even"] += n % 2 == 0
+        counts["units"].add(unit)
+        for a, b, c, d in CHANGES:
+            first, second = gaussian_combination(u, v, a, b), gaussian_combination(u, v, c, d)
+            pivot, g, unit = statement(prime, norm, first, second)
+            image = stage2.columns((pivot, 0, 0, 0), (g[0], g[1], unit[0], unit[1]))
+            assert same_lattice(image, right_multiple(prime, norm, basis, first)), (prime, norm, root, a, b)
+            assert is_left_ideal(prime, image, pivot // 2), (prime, norm, root, a, b)
+            counts["general"] += 1
+            counts["units"].add(unit)
+            if pivot % 4 == 2:
+                # conj(ε)·g, reduced into [0, A')²: the root of the generic form of the image.
+                x = (unit[0] * g[0] + unit[1] * g[1]) % pivot
+                y = (unit[0] * g[1] - unit[1] * g[0]) % pivot
+                assert x % 2 == 0 and y % 2 == 1 and (x * x + y * y + prime) % (2 * pivot) == 0
+                assert same_lattice(image, stage2.columns((pivot, 0, 0, 0), (x, y, 1, 0))), (prime, norm, root)
+                counts["general_odd"] += 1
+    assert counts["units"] == set(UNITS), counts["units"]
+    counts["units"] = len(counts["units"])
+    return counts
+
+
+def check_controls():
+    """The negative controls of D19: what the statement needs, each dropped once. Returns the counts.
+
+    (a) A lattice of the generic shape whose root does not satisfy the
+    congruence is not closed under the order. The statement's own
+    divisions (`A'`, `g`, `ε`) never refuse it, since its first vector is
+    `2T`: what refuses every one is the second diagonal of the form,
+    `N4(V)/(4T)`, which F9 also divides and which for this shape is the
+    congruence itself. The counts are reported.
+    (d) Every pair of elements of the order in a small box whose
+    determinant has norm `4N²` for an integer `N`: the statement holds on
+    every one that spans a left ideal of norm `N`, and refuses some that
+    do not. It passes others that do not: its divisions are necessary for
+    an ideal and are no test of one, which is Stage 2's.
+    (b) The lattice `2·Z⟨1, i, j, k⟩` is closed under `i` and `j` and its
+    determinant quotient is a unit, but its first entry `A'` is odd: it
+    is not a pair of an ideal of `O0` of that norm, and is refused.
+    (c) A terminal pair with `U` and `V` exchanged is a pair of the ideal
+    and the statement holds on it, but it is not F9's input: `n` is then
+    not the least norm, and where it exceeds `⌊√(p/2)⌋` F9 refuses.
+    """
+    refused = second_only = neither = closed = 0
+    for prime in (7, 11):
+        for norm in range(1, 10, 2):
+            for x in range(0, 2 * norm, 2):
+                for y in range(1, 2 * norm, 2):
+                    u, v = (2 * norm, 0, 0, 0), (x, y, 1, 0)
+                    if is_left_ideal(prime, stage2.columns(u, v), norm):
+                        closed += 1
+                        statement(prime, norm, u, v)
+                        exact(stage2.inner(prime, v, v), 4 * norm)
+                        continue
+                    try:
+                        statement(prime, norm, u, v)
+                    except Refused:
+                        refused += 1
+                        continue
+                    if stage2.inner(prime, v, v) % (4 * norm):
+                        second_only += 1
+                    else:
+                        neither += 1
+    for prime in (3, 7, 11):
+        try:
+            statement(prime, 2, (2, 0, 0, 0), (0, 0, 2, 0))
+        except Refused:
+            pass
+        else:
+            raise AssertionError("2·O1 passes the statement")
+    exchanged = longer = 0
+    for prime, norm, root, u, v, form in toy_ideals():
+        swapped = (form[1], form[0], form[2], -form[3])
+        pivot, g, unit = statement(prime, norm, v, u)
+        assert (pivot // 2, g) == (swapped[0], (swapped[2], swapped[3])), (prime, norm, root)
+        exchanged += 1
+        try:
+            shortest_equivalent(prime, norm, v, u, swapped)
+        except Refused:
+            longer += 1
+    assert second_only and closed and longer and not refused and not neither
+    boxed = dict(ideal=0, refused=0, passing=0)
+    for prime in (7,):
+        for u in itertools.product(range(-2, 3), repeat=4):
+            if (u[0] - u[3]) % 2 or (u[1] - u[2]) % 2:
+                continue
+            for v in itertools.product(range(-1, 2), repeat=4):
+                if (v[0] - v[3]) % 2 or (v[1] - v[2]) % 2:
+                    continue
+                size = sum(value * value for value in gaussian_determinant(u, v))
+                norm = isqrt(size) // 2
+                if size == 0 or 4 * norm * norm != size:
+                    continue
+                if is_left_ideal(prime, stage2.columns(u, v), norm):
+                    statement(prime, norm, u, v)
+                    boxed["ideal"] += 1
+                    continue
+                try:
+                    statement(prime, norm, u, v)
+                except Refused:
+                    boxed["refused"] += 1
+                else:
+                    boxed["passing"] += 1
+    assert boxed["ideal"] and boxed["refused"]
+    return dict(generic_closed=closed, generic_not_closed_refused_by_the_second_diagonal=second_only,
+                exchanged=exchanged, exchanged_refused=longer, boxed_ideals=boxed["ideal"],
+                boxed_not_ideals_refused=boxed["refused"], boxed_not_ideals_passing=boxed["passing"])
+
+
+def shortest_line(tag, prime, norm, u, v, form):
+    try:
+        n, g, unit = shortest_equivalent(prime, norm, u, v, form)
+        results = [show(value) for value in (n, *g, *unit)]
+    except Refused as refusal:
+        results = [refusal.args[0]]
+    return (["shortest", tag, show(prime), show(norm)] + [show(value) for value in (*u, *v, *form)]
+            + ["="] + results)
+
+
+def toy_shortest_lines():
+    """Toy ideals at one-limb sizes: every unit, even and odd `n`, and each refusal."""
+    lines = []
+    seen = set()
+    for prime, norm, root, u, v, form in toy_ideals():
+        n, _, unit = shortest_equivalent(prime, norm, u, v, form)
+        key = (prime, unit, n % 2)
+        if key in seen and norm > 9:
+            continue
+        seen.add(key)
+        lines.append(shortest_line("toy", prime, norm, u, v, form))
+    # ε = ±i: the second vector turned by i, with the form that pair has. The ideal is the same.
+    for prime, norm, root, u, v, form in list(toy_ideals())[5::97]:
+        for turned, entries in ((stage2.times_i(v), (form[0], form[1], -form[3], form[2])),
+                                (stage2.times_i(stage2.times_i(stage2.times_i(v))),
+                                 (form[0], form[1], form[3], -form[2]))):
+            lines.append(shortest_line("toy", prime, norm, u, turned, entries))
+    prime, norm, root, u, v, form = next(ideal for ideal in toy_ideals() if ideal[0] == 19 and ideal[1] == 15)
+    # Each exact division with a remainder: one coordinate of the pair moved.
+    for index in range(4):
+        moved = tuple(value + (1 if at == index else 0) for at, value in enumerate(u))
+        lines.append(shortest_line("toy", prime, norm, moved, v, form))
+        moved = tuple(value + (1 if at == index else 0) for at, value in enumerate(v))
+        lines.append(shortest_line("toy", prime, norm, u, moved, form))
+    # Another norm than the pair's.
+    lines.append(shortest_line("toy", prime, norm + 2, u, v, form))
+    lines.append(shortest_line("toy", prime, 3 * norm, u, v, form))
+    # The determinant quotient is no unit: V doubled, and V replaced by JU.
+    lines.append(shortest_line("toy", prime, norm, u, tuple(2 * value for value in v), form))
+    lines.append(shortest_line("toy", prime, norm, u, stage2.times_i(u), form))
+    # The form is not the pair's: each entry moved by one.
+    for index in range(4):
+        moved = tuple(value + (1 if at == index else 0) for at, value in enumerate(form))
+        lines.append(shortest_line("toy", prime, norm, u, v, moved))
+    # A pair of the ideal that is not terminal, with its own form: n above ⌊√(p/2)⌋.
+    exchanged = 0
+    for prime, norm, root, u, v, form in toy_ideals():
+        swapped = (form[1], form[0], form[2], -form[3])
+        if 2 * swapped[0] * swapped[0] > prime and exchanged < 6 and norm > 2 * exchanged:
+            lines.append(shortest_line("toy", prime, norm, v, u, swapped))
+            exchanged += 1
+    assert exchanged == 6
+    return lines
+
+
+SHORTEST_ROOTS = 8
+
+
+def signing_norm(name, index):
+    """An odd norm of the size of a signing intersection, `N'·q`, and the lift of a root of an ideal of that norm.
+
+    `N'` is a prime that is 3 modulo 4 of `B − 1` bits, `q` a challenge
+    degree; a root modulo each is F7's, and the root modulo the product is
+    theirs by the Chinese remainder theorem.
+    """
+    limbs, _, _, _ = SETS[name]
+    prime = prime_of(name)
+    bound_bits = (prime.bit_length() + 1) // 2 + 32
+    stream = Stream("signing-norm", name, index)
+    while True:
+        secret = stream.bits(bound_bits - 1) | (1 << (bound_bits - 2)) | 3
+        if is_prime(secret):
+            break
+    degree = challenge_degree(name, index % CHALLENGES)
+    roots = [sample_root(modulus, prime, Bytes(stream_bytes(modulus, name, "shortest", index, attempts=64)), limbs)
+             for modulus in (secret, degree)]
+    norm = secret * degree
+    combined = tuple((roots[0][part] * degree * pow(degree, -1, secret)
+                      + roots[1][part] * secret * pow(secret, -1, degree)) % norm for part in range(2))
+    return norm, lift(combined, norm, prime)
+
+
+def shortest_lines(name):
+    limbs, _, _, fixed = SETS[name]
+    prime = prime_of(name)
+    cases = []
+    for index in range(SHORTEST_ROOTS):
+        root = sample_root(fixed, prime, Bytes(stream_bytes(fixed, name, "norm-d", index, attempts=64)), limbs)
+        cases.append((fixed, lift(root, fixed, prime)))
+    cases += [signing_norm(name, index) for index in range(SHORTEST_ROOTS)]
+    lines = []
+    for norm, lifted in cases:
+        u, v, form = terminal_pair(prime, norm, lifted)
+        n, g, unit = shortest_equivalent(prime, norm, u, v, form)
+        lines.append(["shortest", name, show(norm), show(lifted[0]), show(lifted[1]), "="]
+                     + [show(value) for value in (n, *g, *unit)])
+    return lines
+
+
 def lines_for(name):
-    return root_lines(name) + challenge_lines(name) + norm_d_lines(name)
+    return root_lines(name) + challenge_lines(name) + norm_d_lines(name) + shortest_lines(name)
 
 
 def selfcheck():
@@ -437,11 +885,13 @@ def selfcheck():
             produced, failed = every_pair(prime, modulus)
             assert sorted(produced) == ideal_roots(prime, modulus), (prime, modulus)
             assert failed == modulus - 1, (prime, modulus, failed)
+    # F9: D19's checks and the two lemmas of 3.5 (O-3.8), and the controls.
+    return check_shortest(), check_controls()
 
 
 def text():
     lines = ["# Written by scripts/stage3c_oracle.py. Do not edit: run it, or run it with --check."]
-    lines += ["\t".join(fields) for fields in root_lines_small() + ideals_lines()]
+    lines += ["\t".join(fields) for fields in root_lines_small() + ideals_lines() + toy_shortest_lines()]
     for name in NAMES:
         lines += ["\t".join(fields) for fields in lines_for(name)]
     return "\n".join(lines) + "\n"
@@ -454,7 +904,9 @@ def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     relative = os.path.join("prism-norm-equation", "tests", "data", "ideal.tsv")
     path = os.path.join(root, relative)
-    selfcheck()
+    shortest, controls = selfcheck()
+    print("F9, every toy ideal: " + ", ".join(f"{key} {value}" for key, value in shortest.items()))
+    print("F9, the controls: " + ", ".join(f"{key} {value}" for key, value in controls.items()))
     made = text()
     if args.check:
         with open(path) as handle:
