@@ -962,15 +962,105 @@ def text():
     return "\n".join(lines) + "\n"
 
 
+def measure(made):
+    """3.10's row for part 3b, over the lines of the file: what each function did, by width and kind.
+
+    The widths are those of the file: one and two limbs, which hold the
+    small and exhaustive cases, and the general width of each parameter set.
+    """
+    counts = {}
+    draws = {}
+    limbs = None
+
+    def count(function, kind):
+        counts[(limbs, function, kind)] = counts.get((limbs, function, kind), 0) + 1
+
+    for line in made.splitlines()[1:]:
+        fields = line.split("\t")
+        limbs = int(fields[1])
+        name, operands, result = fields[0], fields[2:fields.index("=")], fields[fields.index("=") + 1:]
+        refusal = result[0] if not result[0].lstrip("-").startswith("0x") else None
+        if name in ("uniform", "symmetric"):
+            if refusal:
+                count(name, refusal)
+            else:
+                # The bytes used, in draws of ⌈b(m − 1)/8⌉ bytes. A bound of one draws nothing.
+                bound = int(operands[0], 16) if name == "uniform" else 2 * int(operands[0], 16) + 1
+                each = ((bound - 1).bit_length() + 7) // 8
+                draws.setdefault((limbs, name), []).append(int(result[1]) // each if each else 0)
+        elif name == "sqrt":
+            a, modulus = (int(operand, 16) for operand in operands)
+            if refusal in ("modulus", "invariant", "exhausted:nonresidue"):
+                count(name, refusal)
+            elif a % modulus == 0:
+                count(name, "the residue zero")
+            elif refusal == "none":
+                count(name, "no root")
+            elif modulus % 4 == 3:
+                count(name, "a root, modulus 3 modulo 4")
+            elif modulus % 8 == 5:
+                first = pow(a, (modulus - 1) // 4, modulus) == 1
+                count(name, "a root, modulus 5 modulo 8, " + ("first case" if first else "second case"))
+            else:
+                count(name, "a root, modulus 1 modulo 8")
+        elif name == "cornacchia":
+            c = int(operands[0], 16)
+            if refusal is None:
+                count(name, "a pair")
+            elif refusal != "none":
+                count(name, refusal)
+            elif c < 2:
+                count(name, "none: below two")
+            elif c % 4 != 1:
+                count(name, "none: not 1 modulo 4")
+            elif not is_prime(c):
+                count(name, "none: composite")
+            else:
+                count(name, "none: a prime, which cannot be")
+        elif name == "extended":
+            target = int(operands[1], 16)
+            cofactor = target
+            for prime in SMALL_PRIMES:
+                while target > 0 and cofactor % prime == 0:
+                    cofactor //= prime
+            if refusal is None:
+                count(name, "a pair, cofactor one" if cofactor == 1 else "a pair, cofactor a prime")
+            elif refusal != "none":
+                count(name, refusal)
+            elif target < 1:
+                count(name, "none: below one")
+            elif not is_prime(cofactor):
+                count(name, "none: cofactor composite")
+            elif cofactor % 4 == 3:
+                count(name, "none: cofactor a prime that is 3 modulo 4")
+            else:
+                count(name, "none: a cofactor with a pair, which cannot be")
+    sets = {limbs: name for name, limbs in zip(("p248", "p324", "p376", "p500", "p664"), WIDTHS[2:])}
+    for width in WIDTHS:
+        print("%d limbs%s" % (width, " (" + sets[width] + ")" if width in sets else ""))
+        for (limbs, name), taken in sorted(draws.items()):
+            if limbs == width:
+                print("  %s: %d calls that returned, %d draws, %.3f a call, most %d, %d on the first draw, %d on none"
+                      % (name, len(taken), sum(taken), sum(taken) / len(taken), max(taken), taken.count(1),
+                         taken.count(0)))
+        for (limbs, function, kind), number in sorted(counts.items()):
+            if limbs == width:
+                print("  %s: %s: %d" % (function, kind, number))
+    return 1 if any("cannot be" in kind for _, _, kind in counts) else 0
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--measure", action="store_true")
     args = parser.parse_args()
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     relative = os.path.join("prism-norm-equation", "tests", "data", "number.tsv")
     path = os.path.join(root, relative)
     selfcheck()
     made = text()
+    if args.measure:
+        return measure(made)
     if args.check:
         with open(path) as handle:
             if handle.read() != made:
