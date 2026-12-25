@@ -920,4 +920,79 @@ mod tests {
         assert_eq!(refused_class::<P500, 21, 42, 49>("p500"), 285);
         assert_eq!(refused_class::<P664, 27, 54, 65>("p664"), 367);
     }
+
+    /// The largest candidate the width table of 3.7 allows at a set: a
+    /// prime of the set's length, an ideal whose norm has the length of
+    /// `D` and whose `N4(V)` is `(p + 1)·T`, and coefficients at the
+    /// corner of the box, with no bound on `N'`. It crosses at the
+    /// general width `G`, with the oracle's values, and at `SMALL` limbs,
+    /// which hold every input and not the element's norm, it is an
+    /// overflow and not a wrong value.
+    fn largest<const G: usize, const SMALL: usize>(set: &'static str, length: u32, norm_bits: u32) {
+        let found = lines_of("largest", set);
+        let (operands, results) = &found[0];
+        assert_eq!(
+            [operands[0], operands[1]],
+            [length.to_string(), norm_bits.to_string()]
+        );
+        fn inputs<const N: usize>(length: u32, norm_bits: u32) -> [Int<N>; 4] {
+            let prime = Int::<N>::one()
+                .shl(length)
+                .unwrap()
+                .sub(&Int::one())
+                .unwrap();
+            let scale = Int::<N>::one().shl((norm_bits - 1) / 2).unwrap();
+            let bound = Int::<N>::one().shl(length + 14).unwrap();
+            [prime, scale.mul(&scale).unwrap(), scale, bound]
+        }
+        fn step<const N: usize>(
+            [prime, norm, scale, bound]: &[Int<N>; 4],
+            coefficients: &[&str],
+        ) -> Result<Step<N>, Error> {
+            let zero = Int::<N>::zero;
+            let u = [scale.shl(1).unwrap(), zero(), zero(), zero()];
+            let v = [zero(), scale.neg(), scale.clone(), zero()];
+            let quarter = prime.add(&Int::one()).unwrap().shr(2);
+            let form = [Int::one(), quarter, zero(), Int::one().neg()];
+            let coefficients = [0, 1, 2, 3].map(|at| wide::<N>(coefficients[at]));
+            candidate::<DegreeLimbs<16>, N>(prime, norm, &u, &v, &form, bound, &coefficients)
+        }
+        let given = inputs::<G>(length, norm_bits);
+        assert_eq!(given[1].bit_length(), norm_bits, "{set}");
+        let Ok(Step::Offer(value, root, element)) = step(&given, &operands[2..6]) else {
+            panic!("{set}: the largest candidate is not offered");
+        };
+        let got = [
+            &value,
+            &root[0],
+            &root[1],
+            &element[0],
+            &element[1],
+            &element[2],
+            &element[3],
+        ];
+        assert_eq!(results.len(), got.len(), "{set}");
+        for (value, want) in got.iter().zip(results) {
+            assert!(**value == wide::<G>(want), "{set}");
+        }
+        // The element's norm, the longest value formed: 4·T·N'.
+        let longest = given[1].mul(&value).unwrap().shl(2).unwrap().bit_length();
+        assert!(longest >= length + norm_bits + 11, "{set}: {longest}");
+        assert!(u32::try_from(64 * SMALL).unwrap() < longest, "{set}");
+        let small = inputs::<SMALL>(length, norm_bits);
+        let refused = step(&small, &operands[2..6]);
+        assert!(
+            matches!(refused, Err(Error::Int(prism_int::IntError::Overflow))),
+            "{set}"
+        );
+    }
+
+    #[test]
+    fn the_largest_candidate_crosses_and_a_width_too_small_is_an_overflow() {
+        largest::<26, 9>("p248", 251, 513);
+        largest::<33, 13>("p324", 326, 769);
+        largest::<38, 13>("p376", 383, 769);
+        largest::<49, 17>("p500", 505, 1025);
+        largest::<65, 25>("p664", 669, 1537);
+    }
 }
