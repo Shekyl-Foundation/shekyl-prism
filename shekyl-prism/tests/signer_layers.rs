@@ -16,6 +16,7 @@ use shekyl_prism::hazmat::ideal::geometry::{
 mod signer_fixtures;
 use shekyl_prism::hazmat::ideal::GenericHnf;
 use shekyl_prism::hazmat::int::{Int, SecretBit, SecretInt};
+use shekyl_prism::hazmat::norm_equation::number::cornacchia_prime;
 use signer_fixtures::check_bit;
 
 /// The integer crate is the one behind `hazmat::int`: its two types are
@@ -43,4 +44,12 @@ fn the_ideal_layer_is_under_hazmat() {
     check_bit(pivot[0].ct_eq(&norm.shl(ORDER_DENOMINATOR_BITS)), true);
     check_bit(root_column[2].ct_eq(&SecretInt::one()), true);
     check_bit(hnf.pivot().ct_eq(&pivot[0]), true);
+}
+
+/// Stage 3's number theory is the third signer layer behind `hazmat`:
+/// Cornacchia's algorithm finds `13 = 3² + 2²`.
+#[test]
+fn stage_three_is_under_hazmat() {
+    let pair = cornacchia_prime(&Int::<4>::from_u64(13)).unwrap();
+    assert!(pair == Some((Int::from_u64(3), Int::from_u64(2))));
 }

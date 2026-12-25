@@ -163,7 +163,10 @@ jobs:
       # crate, has a row in the secret-treatment table of
       # docs/SIGNER_SPEC.md 2.1.3; the self-tests plant each breach. A few
       # seconds in all.
-      - name: The integer crate's vectors, both signer surfaces and the secret exits are what is committed
+      # Signer stage 3, `prism-norm-equation`: its surface is a committed
+      # list too, and the sentence that says it is not constant time is in
+      # the three places docs/SIGNER_SPEC.md 3.10 names.
+      - name: The integer crate's vectors, the signer surfaces, the stage 3 label and the secret exits are what is committed
         run: |
           set -euo pipefail
           python3 scripts/int_vectors.py --check
@@ -171,6 +174,10 @@ jobs:
           python3 scripts/ci/check_int_surface.py
           python3 scripts/ci/check_ideal_surface.py --selftest
           python3 scripts/ci/check_ideal_surface.py
+          python3 scripts/ci/check_norm_equation_surface.py --selftest
+          python3 scripts/ci/check_norm_equation_surface.py
+          python3 scripts/ci/check_signer_label.py --selftest
+          python3 scripts/ci/check_signer_label.py
           python3 scripts/ci/check_secret_exits.py --selftest
           python3 scripts/ci/check_secret_exits.py
       - name: Check the G7 timing decision table and run validation
@@ -187,6 +194,12 @@ jobs:
           python3 -B -S scripts/stage2c_oracle.py
           python3 -B -S scripts/stage2c_fixtures.py
           python3 -B -S scripts/stage2d_fixtures.py
+      # The oracle of signer stage 3, written from docs/SIGNER_SPEC.md
+      # section 3 in Python's integers. Its self-check holds each function
+      # to what the section claims of it, and the vectors the crate's tests
+      # read are what it writes. About twenty seconds.
+      - name: The stage 3 oracle's vectors are what is committed
+        run: python3 -B scripts/stage3_oracle.py --check
       # This repository is public, and a pull request runs its author's
       # code. No workflow a pull request can start has a job on the
       # Foundation's own runners, directly or through a workflow it calls:
@@ -307,7 +320,7 @@ jobs:
       - name: Documentation of the library crates, default features
         env:
           RUSTDOCFLAGS: -D warnings
-        run: cargo doc -p shekyl-prism -p prism-vectors -p prism-testkit -p prism-int -p prism-field -p prism-prime -p prism-ideal -p prism-isogeny -p prism-verify --no-deps --locked
+        run: cargo doc -p shekyl-prism -p prism-vectors -p prism-testkit -p prism-int -p prism-field -p prism-prime -p prism-ideal -p prism-norm-equation -p prism-isogeny -p prism-verify --no-deps --locked
       # The counter's module and the verifier's stage names are public only
       # with this feature, which the verifier's turns on in the field crate.
       - name: Documentation of the library crates, operation counter
@@ -428,6 +441,7 @@ jobs:
             cargo test -p shekyl-prism --features signer --locked $profile --lib --test signer_layers > signer.log 2>&1 || { cat signer.log; exit 1; }
             grep -q 'test the_integers_are_under_hazmat ... ok' signer.log || { cat signer.log; exit 1; }
             grep -q 'test the_ideal_layer_is_under_hazmat ... ok' signer.log || { cat signer.log; exit 1; }
+            grep -q 'test stage_three_is_under_hazmat ... ok' signer.log || { cat signer.log; exit 1; }
             cargo test -p prism-ideal --locked $profile --lib --test ideal_lattice --example stage2c > signer.log 2>&1 || { cat signer.log; exit 1; }
             grep -Fxq 'test geometry::tests::left_action_on_order_basis_and_fractional_inputs ... ok' signer.log || { cat signer.log; exit 1; }
             grep -Fxq 'test guarded_intersections_match_the_coprime_lattice_sum ... ok' signer.log || { cat signer.log; exit 1; }
@@ -518,6 +532,7 @@ jobs:
             cargo test -p shekyl-prism --features signer --locked $profile --lib --test signer_layers > signer.log 2>&1 || { cat signer.log; exit 1; }
             grep -q 'test the_integers_are_under_hazmat ... ok' signer.log || { cat signer.log; exit 1; }
             grep -q 'test the_ideal_layer_is_under_hazmat ... ok' signer.log || { cat signer.log; exit 1; }
+            grep -q 'test stage_three_is_under_hazmat ... ok' signer.log || { cat signer.log; exit 1; }
             cargo test -p prism-ideal --locked $profile --lib --test ideal_lattice --example stage2c > signer.log 2>&1 || { cat signer.log; exit 1; }
             grep -Fxq 'test geometry::tests::left_action_on_order_basis_and_fractional_inputs ... ok' signer.log || { cat signer.log; exit 1; }
             grep -Fxq 'test guarded_intersections_match_the_coprime_lattice_sum ... ok' signer.log || { cat signer.log; exit 1; }
@@ -702,6 +717,8 @@ jobs:
       # tests read the same file. A second of compiling and running.
       - name: The reference's integers agree with the integer crate's vectors
         run: PRISM_REF_BUILD=/tmp/prism-v2-ref sh scripts/check_int_conventions.sh
+      - name: The reference's square root and sums of two squares agree with stage 3's vectors
+        run: PRISM_REF_BUILD=/tmp/prism-v2-ref sh scripts/check_number_conventions.sh
 
   native-signer:
     name: native-signer

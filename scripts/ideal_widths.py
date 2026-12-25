@@ -3,7 +3,7 @@
 #
 # All rights reserved.
 # BSD-3-Clause
-"""Recompute SIGNER_SPEC §§2.2.4, 2.3 and 2.4.1 from the integer parameters.
+"""Recompute SIGNER_SPEC §§2.2.4, 2.3, 2.4.1 and part 3b's rows of 3.7 from the integer parameters.
 
 D1 checks the arithmetic consequences of W1–W4. D16 separates ordinary
 full products on accepted inputs from intentionally modular inverse products.
@@ -98,6 +98,50 @@ def check_table(section, anchor, values, names):
             assert actual == want, (name, line.split("|")[1], actual, want)
 
 
+def stage3_number_rows(name, general_limbs):
+    """The rows of 3.7 that part 3b's functions rest on, by the row's first cell.
+
+    F2 takes the modulus D of key generation and F4 and F5 a cofactor of M;
+    F6's products are of two integers of at most b(n) bits. The other rows
+    of the table belong to the parts that build F7 to F10.
+    """
+    exponent, prime, fixed_norm = signer_parameters(name)
+    general = WORD_BITS * general_limbs
+    modulus_bits = fixed_norm.bit_length()
+    # 2W' + 1 = b(D), with W' the set's width in bits.
+    assert modulus_bits % 2 == 1
+    n_bits = isqrt(prime // 2).bit_length()
+    m_bits = exponent + 2
+    rows = {
+        "`L`": prime.bit_length(),
+        "F7: the modulus `D`": modulus_bits,
+        "F2, F7: a product of two residues modulo `D`": 2 * modulus_bits,
+        "F9: `n`, at most": n_bits,
+        "F10: `M`": m_bits,
+        "F6: a product in the closest-vector step": 2 * n_bits,
+        "F4, F5: a product of two residues modulo a cofactor of `M`": 2 * m_bits,
+        "The general width, `64·G`": general,
+    }
+    # F2's modulus is at most half the width (2.1.4), and so is a cofactor
+    # of M for the root of −1 that F4 takes; every product fits.
+    assert max(modulus_bits, m_bits) <= general // 2
+    assert max(rows.values()) == general
+    return rows
+
+
+def check_rows(section, anchor, results, names):
+    """Each named row of the table under `anchor`, once, and every cell of it."""
+    start = section.index(anchor)
+    lines = section[start:].split("\n\n", 3)[2].splitlines()
+    assert re.findall(r"p\d+", lines[0]) == names, lines[0]
+    for label in results[0]:
+        found = [line for line in lines[2:] if line.split("|")[1].strip().startswith(label)]
+        assert len(found) == 1, (label, len(found))
+        cells = found[0].split("|")[-len(names) - 1:-1]
+        for name, cell, rows in zip(names, cells, results, strict=True):
+            assert int(cell.replace(",", "")) == rows[label], (name, label, cell, rows[label])
+
+
 def main():
     if not __debug__:
         raise SystemExit("width checks require assertions")
@@ -118,6 +162,10 @@ def main():
         narrow, wide = admission[:2]
         assert narrow == SET_WIDTHS[name] and wide <= capacity
         print(f"{name}: coordinate {narrow} limbs, constructor {wide} limbs")
+    stage3 = [stage3_number_rows(name, capacity) for name, capacity in zip(names, general, strict=True)]
+    check_rows(spec, "### 3.7 Widths", stage3, names)
+    for name, rows in zip(names, stage3, strict=True):
+        print(f"{name}: stage 3 number theory, {len(rows)} rows of 3.7")
 
 
 if __name__ == "__main__":

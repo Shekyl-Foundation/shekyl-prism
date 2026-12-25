@@ -77,3 +77,9 @@ pub use prism_verify as verify;
 /// coordinates. Here only with the `signer` feature.
 #[cfg(feature = "signer")]
 pub use prism_ideal as ideal;
+/// Stage 3 of the signer, `prism-norm-equation`: today its number theory
+/// on public integers. Here only with the `signer` feature.
+///
+/// **Not constant time: variable-time on secret values until the hardening stage (G4).**
+#[cfg(feature = "signer")]
+pub use prism_norm_equation as norm_equation;

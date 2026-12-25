@@ -9,7 +9,7 @@
 The crates of the library and of its tests are in one order:
 
     prism-ct-barrier < prism-int < prism-field < prism-prime < prism-vectors < prism-ideal
-        < prism-isogeny < prism-verify < prism-testkit < shekyl-prism
+        < prism-norm-equation < prism-isogeny < prism-verify < prism-testkit < shekyl-prism
 
 A crate of that list may name, in any dependency table, only crates
 earlier in it. `[dev-dependencies]` count: Cargo allows a crate's tests to
@@ -22,8 +22,10 @@ to be undone before anything is published. So:
 - `prism-prime`, the challenge-degree test, may use only `prism-field`;
 - `prism-ideal`, the signer's ideal layer, may use `prism-int`,
   `prism-field`, `prism-prime` and, in its tests, `prism-vectors`;
+- `prism-norm-equation`, signer stage 3, may use `prism-int`, `prism-field`,
+  `prism-prime` and, from part 3c, `prism-ideal`;
 - none of `prism-field`, `prism-prime`, `prism-vectors`, `prism-ideal`,
-  `prism-isogeny` and `prism-verify` names `prism-testkit` or
+  `prism-norm-equation`, `prism-isogeny` and `prism-verify` names `prism-testkit` or
   `shekyl-prism`;
 - `prism-testkit` does not name `shekyl-prism`;
 - none of these names a tool of this workspace (the bench, the
@@ -68,6 +70,10 @@ ORDER = (
     # degree test, and above the vectors its examples read. Below the
     # isogeny engine and the verifier, which must not name signer code.
     "prism-ideal",
+    # Signer stage 3: number theory, and from part 3c the sampler, the
+    # equivalent ideals and the norm equation, which take the ideal
+    # layer's types. Below the isogeny engine and the verifier.
+    "prism-norm-equation",
     "prism-isogeny",
     "prism-verify",
     "prism-testkit",

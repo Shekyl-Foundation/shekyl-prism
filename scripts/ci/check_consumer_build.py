@@ -14,10 +14,11 @@ Two rules, both about what leaves the repository.
    `signer`, off by default, and:
 
    - its feature table is exactly `default = []` and
-     `signer = ["dep:prism-int", "dep:prism-ideal"]`, and `prism-int` and
-     `prism-ideal` are optional dependencies;
+     `signer = ["dep:prism-int", "dep:prism-ideal", "dep:prism-norm-equation"]`,
+     and those three crates are optional dependencies;
    - the default graph of the front crate, over normal and build edges,
-     holds none of the signer's crates: `prism-int`, `prism-ideal`, `zeroize`,
+     holds none of the signer's crates: `prism-int`, `prism-ideal`,
+     `prism-norm-equation`, `zeroize`,
      `prism-ct-barrier`;
    - the graph with `--features signer` holds every one of them. Without
      this the second rule would pass on a graph reader that sees nothing.
@@ -40,10 +41,11 @@ ROOT = Path(__file__).resolve().parents[2]
 FRONT = "shekyl-prism"
 INTEGERS = "prism-int"
 IDEALS = "prism-ideal"
-FEATURES = {"default": [], "signer": [f"dep:{INTEGERS}", f"dep:{IDEALS}"]}
+STAGE3 = "prism-norm-equation"
+FEATURES = {"default": [], "signer": [f"dep:{INTEGERS}", f"dep:{IDEALS}", f"dep:{STAGE3}"]}
 # The crates only the signer needs. A default build of the front crate
 # holds none, and a build with `signer` holds all.
-SIGNER_ONLY = (INTEGERS, IDEALS, "zeroize", "prism-ct-barrier")
+SIGNER_ONLY = (INTEGERS, IDEALS, STAGE3, "zeroize", "prism-ct-barrier")
 # In the repository, and not in the package.
 NOT_PACKAGED = ("tests/data/vectors.tsv", "tests/vectors.rs")
 # In the package: the subject of the list is there to be read.

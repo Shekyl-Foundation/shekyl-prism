@@ -1,0 +1,67 @@
+# The public surface of prism-norm-equation. Written by scripts/ci/check_norm_equation_surface.py --write;
+# CI holds the sources to it.
+
+[cornacchia.rs]
+    pub type TwoSquares<const N: usize> = (Int<N>, Int<N>)
+    pub fn cornacchia_prime<const N: usize>(c: &Int<N>) -> Result<Option<TwoSquares<N>>, Error>
+    pub const SMALL_PRIMES: [u16; 101] = [ 2, 5, 13, 17, 29, 37, 41, 53, 61, 73, 89, 97, 101, 109, 113, 137, 149, 157, 173, 181, 193, 197, 229, 233, 241, 257, 269, 277, 281, 293, 313, 317, 337, 349, 353, 373, 389, 397, 401, 409, 421, 433, 449, 457, 461, 509, 521, 541, 557, 569, 577, 593, 601, 613, 617, 641, 653, 661, 673, 677, 701, 709, 733, 757, 761, 769, 773, 797, 809, 821, 829, 853, 857, 877, 881, 929, 937, 941, 953, 977, 997, 1009, 1013, 1021, 1033, 1049, 1061, 1069, 1093, 1097, 1109, 1117, 1129, 1153, 1181, 1193, 1201, 1213, 1217, 1229, 1237, ]
+    pub const fn valuation_steps<const N: usize>() -> u32
+    pub fn cornacchia_extended<W: DegreeWidth, const N: usize>(target: &Int<N>) -> Result<Option<TwoSquares<N>>, Error>
+
+[error.rs]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cap
+        Uniform
+        Euclid
+        Nonresidue
+        Valuation
+impl Cap
+    pub const fn name(self) -> &'static str
+    pub const fn euclid_steps<const N: usize>() -> u32
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Error
+        Exhausted(Cap)
+        Source
+        Int(IntError)
+        Invariant(&'static str)
+impl From<IntError> for Error
+impl From<SourceRefused> for Error
+impl fmt::Display for Error
+impl std::error::Error for Error
+
+[lattice.rs]
+    pub type Vector2<const N: usize> = [Int<N>; 2]
+    pub type Basis2<const N: usize> = [Vector2<N>; 2]
+    pub fn reduce_lattice<const N: usize>(n: &Int<N>, x: &Int<N>) -> Result<Basis2<N>, Error>
+    pub fn close_vector<const N: usize>(n: &Int<N>, x: &Int<N>, basis: &Basis2<N>, target: &Int<N>) -> Result<Vector2<N>, Error>
+
+[lib.rs]
+pub mod number
+pub use error::{Cap, Error}
+pub use source::{RandomSource, SourceRefused}
+
+[number.rs]
+pub use crate::cornacchia::{ cornacchia_extended, cornacchia_prime, valuation_steps, TwoSquares, SMALL_PRIMES, }
+pub use crate::error::euclid_steps
+pub use crate::lattice::{close_vector, reduce_lattice, Basis2, Vector2}
+pub use crate::prime::is_probable_prime
+pub use crate::square_root::{sqrt_mod, NONRESIDUE_CANDIDATES}
+pub use crate::uniform::{uniform, uniform_symmetric, UNIFORM_DRAWS}
+
+[prime.rs]
+    pub fn is_probable_prime<W: DegreeWidth, const N: usize>(n: &Int<N>) -> Result<bool, Error>
+
+[source.rs]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SourceRefused
+    pub trait RandomSource
+        fn fill(&mut self, buffer: &mut [u8]) -> Result<(), SourceRefused>
+
+[square_root.rs]
+    pub const NONRESIDUE_CANDIDATES: u32 = 1023
+    pub fn sqrt_mod<const N: usize>(a: &Int<N>, modulus: &Int<N>) -> Result<Option<Int<N>>, Error>
+
+[uniform.rs]
+    pub const UNIFORM_DRAWS: u32 = 128
+    pub fn uniform<const N: usize>(bound: &Int<N>, source: &mut impl RandomSource) -> Result<Int<N>, Error>
+    pub fn uniform_symmetric<const N: usize>(radius: &Int<N>, source: &mut impl RandomSource) -> Result<Int<N>, Error>

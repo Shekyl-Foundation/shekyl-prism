@@ -21,11 +21,21 @@ import tempfile
 import time
 
 
-FILES = tuple(f"prism-ideal/src/{name}.rs" for name in (
-    "admission", "geometry", "intersection", "modulus", "reduce",
-))
+# Every source file whose arithmetic is method calls, by crate. The ideal
+# layer's first: shard zero's controls are in its first file. A file's
+# mutants are run against its own crate's tests.
+SOURCES = {
+    "prism-ideal": ("admission", "geometry", "intersection", "modulus", "reduce"),
+    # Signer stage 3 (docs/SIGNER_SPEC.md 3.10): all of the crate's arithmetic.
+    "prism-norm-equation": ("cornacchia", "lattice", "prime", "square_root", "uniform"),
+}
+FILES = tuple(f"{crate}/src/{name}.rs" for crate, names in SOURCES.items() for name in names)
 ROOT = Path(__file__).resolve().parents[2]
-TEST = ("cargo", "test", "--release", "--locked", "-p", "prism-ideal")
+TEST = ("cargo", "test", "--release", "--locked", "-p")
+
+
+def crate_of(file):
+    return file.split("/", 1)[0]
 OUTCOMES = ("caught", "missed", "unviable", "timeout")
 TIMEOUT_MULTIPLE = 4
 
@@ -285,6 +295,7 @@ def trial(tree, command, timeout):
 
 
 def run(root, out, shard, of, command=TEST, files=FILES):
+    """`command` is completed by the crate of the file a mutant is in."""
     started = time.monotonic()
     if not 0 <= shard < of or out.resolve().is_relative_to(root.resolve()):
         raise ValueError("invalid shard or output directory inside the checkout")
@@ -300,21 +311,27 @@ def run(root, out, shard, of, command=TEST, files=FILES):
         if not sites or len({m.name for m in all_sites}) != len(all_sites):
             raise ValueError("empty shard or duplicate mutant name")
         (out/"mutants.json").write_text(json.dumps([{"file": m.file, "name": m.name} for m in sites]))
-        code, log = invoke([*command, "--no-run"], tree)
-        if code:
-            raise ValueError("baseline build failed: " + log)
-        before = time.monotonic()
-        code, log = invoke(command, tree, timeout=600)
-        if code != 0:
-            raise ValueError("baseline tests failed: " + log)
-        timeout = (time.monotonic()-before) * TIMEOUT_MULTIPLE
+        # One baseline for each crate this shard has a mutant in, and the
+        # first file's for the controls of shard zero.
+        crates = {crate_of(site.file) for site in sites} | ({crate_of(files[0])} if shard == 0 else set())
+        timeouts = {}
+        for crate in sorted(crates):
+            code, log = invoke([*command, crate, "--no-run"], tree)
+            if code:
+                raise ValueError("baseline build failed: " + log)
+            before = time.monotonic()
+            code, log = invoke([*command, crate], tree, timeout=600)
+            if code != 0:
+                raise ValueError("baseline tests failed: " + log)
+            timeouts[crate] = (time.monotonic()-before) * TIMEOUT_MULTIPLE
 
         def exercise(site):
             path = tree/site.file
             original = sources[site.file]
             path.write_bytes(site.apply(original).encode())
             try:
-                return trial(tree, command, timeout)
+                crate = crate_of(site.file)
+                return trial(tree, [*command, crate], timeouts[crate])
             finally:
                 path.write_bytes(original.encode())
 

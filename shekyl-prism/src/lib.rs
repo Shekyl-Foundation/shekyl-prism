@@ -182,9 +182,10 @@
 //! Off by default, and a default build is the verifier alone: it compiles
 //! no signer code and none of the signer's dependencies. With it,
 //! [`hazmat`] also exposes the layers of the signer that exist. Today
-//! those are the fixed-width integers, `hazmat::int`, and the ideal
-//! layer, `hazmat::ideal`. The typed interface does not call them
-//! yet. Signing and key generation will be behind this feature when they
+//! those are the fixed-width integers, `hazmat::int`, the ideal layer,
+//! `hazmat::ideal`, and the number theory of stage 3,
+//! `hazmat::norm_equation`, which is not constant time. The typed
+//! interface does not call them yet. Signing and key generation will be behind this feature when they
 //! are written.
 //!
 //! # What is missing
