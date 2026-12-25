@@ -468,6 +468,9 @@ def shortest_equivalent(prime, norm, u, v, form):
     # 3.5.3: n ≤ ⌊√(p/2)⌋, which is 2n² ≤ p.
     if 2 * n * n > prime:
         raise Refused("invariant")
+    # 3.5.3: the pair is terminal (2.3, on the form), so `J`'s pair is.
+    if not (n <= second and -n <= g[0] < n and -n <= g[1] < n):
+        raise Refused("invariant")
     return n, g, unit
 
 
@@ -806,6 +809,66 @@ def toy_shortest_lines():
             lines.append(shortest_line("toy", prime, norm, v, u, swapped))
             exchanged += 1
     assert exchanged == 6
+    lines.extend(not_terminal_lines())
+    return lines
+
+
+def not_terminal_lines():
+    """Pairs of an ideal, each with its own form, that are not terminal, and the terminal pairs at each edge.
+
+    Every identity of the statement holds on each and `n` is within its
+    bound, so the terminal test alone refuses them: the pair exchanged
+    when the second norm is within the bound, and `V` moved by `±U` or
+    `±JU`, which moves one entry of `g` by `2n`. The edges: `F22 = n`,
+    `F20 = −n` and `F21 = −n` are terminal; `F22 = n − 1`, `F20 = n`,
+    `F21 = n`, `F20 = −n − 1` and `F21 = −n − 1` are not.
+    """
+    def moved(u, v, form, sign, turned):
+        n, second, a, b = form
+        step = stage2.times_i(u) if turned else u
+        shifted = tuple(x + sign * y for x, y in zip(v, step, strict=True))
+        entry = b if turned else a
+        entries = (n, second + sign * entry + n,
+                   a + (0 if turned else sign * 2 * n), b + (sign * 2 * n if turned else 0))
+        return u, shifted, entries
+
+    wanted = {
+        "terminal, F22 = n": lambda prime, n, second, a, b: (None, second == n),
+        "terminal, F20 = −n": lambda prime, n, second, a, b: (None, a == -n),
+        "terminal, F21 = −n": lambda prime, n, second, a, b: (None, b == -n),
+        "exchanged, F22 = n − 1": lambda prime, n, second, a, b: (
+            "exchange", second == n + 1 and 2 * second * second <= prime),
+        "F20 = n": lambda prime, n, second, a, b: ((1, False), a == -n),
+        "F21 = n": lambda prime, n, second, a, b: ((1, True), b == -n),
+        "F20 = −n − 1": lambda prime, n, second, a, b: ((-1, False), a == n - 1),
+        "F21 = −n − 1": lambda prime, n, second, a, b: ((-1, True), b == n - 1),
+        "F20 above": lambda prime, n, second, a, b: ((1, False), a > -n),
+        "F21 below": lambda prime, n, second, a, b: ((-1, True), b < n - 1),
+    }
+    lines, found = [], dict.fromkeys(wanted, 0)
+    for prime, norm, root, u, v, form in toy_ideals():
+        for name, rule in wanted.items():
+            change, applies = rule(prime, *form)
+            if not applies or found[name] == 2 or norm < 3:
+                continue
+            if change is None:
+                pair = (u, v, form)
+            elif change == "exchange":
+                pair = (v, u, (form[1], form[0], form[2], -form[3]))
+            else:
+                pair = moved(u, v, form, *change)
+            # Every identity holds and the bound holds: the terminal test decides.
+            first, g, unit = statement(prime, norm, pair[0], pair[1])
+            assert (first // 2, exact(stage2.inner(prime, pair[1], pair[1]), 4 * norm), *g) == pair[2]
+            assert 2 * pair[2][0] ** 2 <= prime
+            try:
+                shortest_equivalent(prime, norm, *pair)
+                assert change is None, name
+            except Refused:
+                assert change is not None, name
+            lines.append(shortest_line("toy", prime, norm, *pair))
+            found[name] += 1
+    assert all(count == 2 for count in found.values()), found
     return lines
 
 
