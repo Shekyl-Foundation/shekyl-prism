@@ -77,6 +77,9 @@ Rick, 2026-11-21, with the signer plan of that date. The text of each is in `doc
 | R10 | **Ruled by Rick, 2026-12-24 ("I actually like prism-norm-equation").** The Stage 3 crate is `prism-norm-equation`, re-exported as `hazmat::norm_equation`. It replaces the proposal `prism-normeq`. |
 | R11 | **Ruled by Rick, 2026-12-24 ("Also yes to making is_baillie_psw public").** `prism_prime::is_baillie_psw` is public. One primality test in the workspace; O34 closes. |
 | R12 | **Ruled by Rick, 2026-12-24 ("It would be hard to create a cryptographic library without Zeroize, so I have no problem adding that").** `prism-norm-equation` depends on `zeroize` at `prism-int`'s pin. Standing: a signer crate may take `zeroize` at the workspace's pin without a further ruling; any other new dependency still needs one (`docs/SIGNER_SPEC.md` 3.10). |
+| R13 | **Ruled by Rick, 2026-12-25 ("yes to all three").** `sha3` is a development dependency of `prism-norm-equation`, at the workspace's pin, for the measurement example. Any other new dependency still needs a ruling (`docs/SIGNER_SPEC.md` 3.10). |
+| R14 | **Ruled by Rick, 2026-12-25.** The test fixture's `declassify` in `prism-norm-equation/tests/support/fixture.rs` stays as counted row 6 of `docs/SIGNER_SPEC.md` 2.1.3. |
+| R15 | **Ruled by Rick, 2026-12-25.** The estate gate honours `repos:`, in a pull request of its own: a rule whose `repos:` list excludes this repository is not required here; if such a file is present it must still be byte-identical to shekyl-core's; a rule with no `repos:` line stays required. |
 
 ## Open obligations
 
