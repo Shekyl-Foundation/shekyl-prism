@@ -156,5 +156,5 @@ fn the_toy_pairs_agree_with_the_oracle() {
     }
     assert_eq!(units.len(), 4, "every unit");
     assert!(counts[0] > 20 && counts[1] > 20, "{counts:?}");
-    assert_eq!(counts[2], 22, "the oracle's refusals");
+    assert_eq!(counts[2], 41, "the oracle's refusals");
 }

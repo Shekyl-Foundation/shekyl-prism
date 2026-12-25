@@ -86,10 +86,11 @@ pub(crate) mod invariant {
     pub(crate) const SHORTEST_FORM: &str = "shortest_equivalent: the form is not the pair's";
     pub(crate) const SHORTEST_BOUND: &str =
         "shortest_equivalent: the least norm is above its bound";
+    pub(crate) const SHORTEST_TERMINAL: &str = "shortest_equivalent: the pair is not terminal";
 
     /// Every name above.
     #[cfg(test)]
-    pub(crate) const ALL: [&str; 21] = [
+    pub(crate) const ALL: [&str; 22] = [
         SQRT_SHARED_OPERAND,
         SQRT_WRONG_ROOT,
         SQRT_SHARED_CANDIDATE,
@@ -111,6 +112,7 @@ pub(crate) mod invariant {
         SHORTEST_UNIT,
         SHORTEST_FORM,
         SHORTEST_BOUND,
+        SHORTEST_TERMINAL,
     ];
 }
 

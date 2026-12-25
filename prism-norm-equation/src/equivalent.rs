@@ -85,11 +85,14 @@ impl<const G: usize> Shortest<G> {
 /// 2.1.3), and are widened to the general width `G`.
 ///
 /// Every division is exact or the call is an error, the form is held to
-/// the pair (`F00 = n`, `F22 = N4(V)/(4T)`, `F20 + F21·i = g`), and `n`
-/// is held to `n² ≤ ⌊p/2⌋`.
+/// the pair (`F00 = n`, `F22 = N4(V)/(4T)`, `F20 + F21·i = g`), `n` is
+/// held to `n² ≤ ⌊p/2⌋`, and the pair is held to the terminal state of
+/// 2.3 on its form: `n ≤ F22`, and `F20` and `F21` in `[−n, n)`. So the
+/// output's pair `(2n, 0, 0, 0)`, `(g, ε)` is terminal on every call
+/// that returns, and no caller reduces it again.
 ///
-/// These are necessary for a terminal pair of an ideal and are not a
-/// test of one: that test is Stage 2's, which marks what fails it.
+/// These do not prove the pair spans an ideal: that is Stage 2's
+/// construction, which marks what fails its own checks.
 ///
 /// # Errors
 ///
@@ -205,6 +208,13 @@ fn from_pair<const G: usize>(
     if n.mul(&n)? > prime.shr(1) {
         return Err(Error::Invariant(invariant::SHORTEST_BOUND));
     }
+    // The terminal state of 2.3 on the form: ordered, and both entries
+    // of `g` in `[−n, n)`. `J`'s pair is terminal exactly when this one is.
+    let below = n.neg();
+    let within = |entry: &Int<G>| *entry >= below && *entry < n;
+    if n > second || !within(&generator[0]) || !within(&generator[1]) {
+        return Err(Error::Invariant(invariant::SHORTEST_TERMINAL));
+    }
     Ok(Shortest {
         norm: n,
         generator,
@@ -277,15 +287,39 @@ mod tests {
 
     const SAME: Vector = [0; 4];
 
-    /// The order itself at `p = 7`: norm 1, the pair `2`, `i + j`.
+    /// The order itself at `p = 7`: norm 1, the pair `2`, `−i + j`. With
+    /// `n = 1` an entry of `g` is −1 or 0, so of the four turns of the
+    /// second vector two are terminal. `tests/shortest.rs` has every unit.
     #[test]
     fn the_order_is_its_own_shortest_ideal() {
-        assert!(run(1, [2, 0, 0, 0], [0, 1, 1, 0], SAME) == Ok((1, [0, 1, 1, 0])));
-        // The pair turned: ε is each unit, and g turns with it.
-        assert!(run(1, [2, 0, 0, 0], [-1, 0, 0, 1], SAME) == Ok((1, [-1, 0, 0, 1])));
-        assert!(run(1, [2, 0, 0, 0], [0, -1, -1, 0], SAME) == Ok((1, [0, -1, -1, 0])));
-        assert!(run(1, [2, 0, 0, 0], [1, 0, 0, -1], SAME) == Ok((1, [1, 0, 0, -1])));
-        assert!(run(1, [-2, 0, 0, 0], [-2, -1, -1, 0], SAME) == Ok((1, [2, 1, 1, 0])));
+        assert!(run(1, [2, 0, 0, 0], [0, -1, 1, 0], SAME) == Ok((1, [0, -1, 1, 0])));
+        assert!(run(1, [2, 0, 0, 0], [-1, 0, 0, -1], SAME) == Ok((1, [-1, 0, 0, -1])));
+        let terminal = refused(invariant::SHORTEST_TERMINAL);
+        assert!(run(1, [2, 0, 0, 0], [1, 0, 0, 1], SAME) == terminal);
+        assert!(run(1, [2, 0, 0, 0], [0, 1, -1, 0], SAME) == terminal);
+        // A pair of the order with every identity true and g = (2, 1).
+        assert!(run(1, [-2, 0, 0, 0], [-2, -1, -1, 0], SAME) == terminal);
+    }
+
+    /// The terminal state, each comparison alone and at its edge. Every
+    /// identity holds on each pair and `n` is within its bound. The
+    /// pairs are the oracle's (`not_terminal_lines`).
+    #[test]
+    fn a_pair_that_is_not_terminal_is_refused() {
+        let terminal = refused(invariant::SHORTEST_TERMINAL);
+        // p = 3, norm 3: F22 = n = 1 and F21 = −n, terminal.
+        assert!(run_at(3, 3, [0, 3, 1, 0], [3, 0, 0, 1], SAME) == Ok((1, [0, -1, -1, 0])));
+        // V moved by JU: F21 = n. By −U: F20 = −n − 1.
+        assert!(run_at(3, 3, [0, 3, 1, 0], [0, 0, 0, 2], SAME) == terminal);
+        assert!(run_at(3, 3, [0, 3, 1, 0], [3, -3, -1, 1], SAME) == terminal);
+        // p = 11, norm 3: F22 = n = 2 and F20 = −n, terminal.
+        assert!(run_at(11, 3, [2, 3, 1, 0], [1, -1, -1, 1], SAME) == Ok((2, [-2, 1, -1, 0])));
+        // V moved by U: F20 = n. By −JU: F21 = −n − 1.
+        assert!(run_at(11, 3, [2, 3, 1, 0], [3, 2, 0, 1], SAME) == terminal);
+        assert!(run_at(11, 3, [2, 3, 1, 0], [4, -3, -1, 0], SAME) == terminal);
+        // p = 19, norm 3, a terminal pair exchanged: n = 3 is at its
+        // bound, ⌊19/2⌋ = 9, and F22 = 2 = n − 1.
+        assert!(run_at(19, 3, [4, -1, -1, 0], [2, 1, 1, 0], SAME) == terminal);
     }
 
     /// Each identity, failed alone, by its name. The cases are the first
@@ -367,8 +401,6 @@ mod tests {
     fn the_bound_is_held_at_its_edge() {
         // p = 3: ⌊3/2⌋ = 1 = n², at the bound.
         assert!(run_at(3, 1, [2, 0, 0, 0], [0, -1, 1, 0], SAME) == Ok((1, [0, -1, 1, 0])));
-        // p = 19, norm 3, exchanged: n = 3 and ⌊19/2⌋ = 9 = n², at the bound.
-        assert!(run_at(19, 3, [4, -1, -1, 0], [2, 1, 1, 0], SAME) == Ok((3, [-2, 1, 1, 0])));
         // p = 7, exchanged: n = 2 and ⌊7/2⌋ = 3 < 4.
         let bound = refused(invariant::SHORTEST_BOUND);
         assert!(run_at(7, 1, [0, -1, 1, 0], [2, 0, 0, 0], SAME) == bound);
@@ -410,18 +442,18 @@ mod tests {
                 (
                     square,
                     [twice, zero.clone(), zero.clone(), zero.clone()],
-                    [zero.clone(), t.clone(), t.clone(), zero.clone()],
+                    [zero.clone(), minus.clone(), t.clone(), zero.clone()],
                 )
             } else {
                 (
                     square.shl(1).unwrap(),
                     [twice.clone(), twice, zero.clone(), zero.clone()],
-                    [minus.clone(), t.clone(), t.clone(), minus],
+                    [t.clone(), minus.clone(), t.clone(), minus],
                 )
             };
             assert!(norm.bit_length() == norm_bits);
             let second = prime.add(&one).unwrap().shr(2);
-            let form = [one.clone(), second, zero.clone(), one.clone()];
+            let form = [one.clone(), second, zero.clone(), one.neg()];
             // The longest value F9 forms is N4(V), within a bit of 2pT.
             assert!(inner(&prime, &v, &v).unwrap().bit_length() == norm_bits + prime_bits);
             let secret = |values: &[Int<G>; 4]| -> [SecretInt<W>; 4] {
@@ -466,8 +498,8 @@ mod tests {
                 SecretInt::<1>::one(),
                 Reduced {
                     u: secret([2, 0, 0, 0]),
-                    v: secret([0, 1, 1, 0]),
-                    form: secret([1, 2, 0, 1]),
+                    v: secret([0, -1, 1, 0]),
+                    form: secret([1, 2, 0, -1]),
                 },
             )
         };
