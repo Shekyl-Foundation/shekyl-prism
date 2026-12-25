@@ -34,6 +34,7 @@
 
 mod error;
 pub mod number;
+mod prime;
 mod source;
 mod square_root;
 mod uniform;

@@ -10,5 +10,6 @@
 //! declassified or that was created from the random source
 //! (`docs/SIGNER_SPEC.md` 3.9).
 
+pub use crate::prime::is_probable_prime;
 pub use crate::square_root::{sqrt_mod, NONRESIDUE_CANDIDATES};
 pub use crate::uniform::{uniform, uniform_symmetric, UNIFORM_DRAWS};

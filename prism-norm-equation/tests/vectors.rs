@@ -13,15 +13,16 @@
 
 use std::collections::BTreeMap;
 
+use prism_field::{DegreeLimbs, DegreeWidth};
 use prism_int::{Int, IntError};
-use prism_norm_equation::number::{sqrt_mod, uniform, uniform_symmetric};
+use prism_norm_equation::number::{is_probable_prime, sqrt_mod, uniform, uniform_symmetric};
 use prism_norm_equation::{Cap, Error, RandomSource, SourceRefused};
 
 const VECTORS: &str = include_str!("data/number.tsv");
 /// The widths the file has, and each function must have lines at each.
 const WIDTHS: [usize; 7] = [1, 2, 26, 33, 38, 49, 65];
 /// The functions the file must have lines for.
-const FUNCTIONS: [&str; 3] = ["uniform", "symmetric", "sqrt"];
+const FUNCTIONS: [&str; 4] = ["uniform", "symmetric", "sqrt", "prime"];
 
 /// An integer of the file: `0x…` after an optional `-`.
 fn int<const N: usize>(text: &str) -> Int<N> {
@@ -131,6 +132,11 @@ fn optional<const N: usize>(value: &Option<Int<N>>) -> String {
     value.as_ref().map_or_else(|| "none".to_owned(), show)
 }
 
+/// F3 at the width `W`.
+fn prime_at<W: DegreeWidth, const N: usize>(n: &Int<N>) -> Result<bool, Error> {
+    is_probable_prime::<W, N>(n)
+}
+
 /// One line at `N` limbs.
 fn run<const N: usize>(fields: &[&str], line: &str) {
     let split = fields
@@ -156,6 +162,19 @@ fn run<const N: usize>(fields: &[&str], line: &str) {
         "sqrt" => {
             let got = sqrt_mod(&int::<N>(operands[0]), &int::<N>(operands[1]));
             same(got, want, line, |root| vec![optional(root)]);
+        }
+        "prime" => {
+            let n = int::<N>(operands[1]);
+            let got = match operands[0] {
+                "64" => prime_at::<DegreeLimbs<1>, N>(&n),
+                "128" => prime_at::<DegreeLimbs<2>, N>(&n),
+                "1024" => prime_at::<DegreeLimbs<16>, N>(&n),
+                "1344" => prime_at::<DegreeLimbs<21>, N>(&n),
+                other => panic!("a width the test is not compiled at: {other}"),
+            };
+            same(got, want, line, |verdict| {
+                vec![format!("0x{}", u8::from(*verdict))]
+            });
         }
         other => panic!("an unknown function `{other}` on line: {line}"),
     }
