@@ -56,6 +56,7 @@ pub(crate) mod invariant {
     pub(crate) const SQRT_SHARED_CANDIDATE: &str =
         "sqrt_mod: a candidate shares a factor with the modulus";
     pub(crate) const SQRT_ORDER: &str = "sqrt_mod: the order of a power did not fall";
+    pub(crate) const SQRT_NO_TWOS: &str = "sqrt_mod: the modulus less one is zero";
     pub(crate) const PRIME_PAIR: &str = "cornacchia_prime: the squares do not sum to the operand";
     pub(crate) const LISTED_PRIME: &str = "cornacchia_extended: a listed prime has no pair";
     pub(crate) const EXTENDED_PAIR: &str =
@@ -70,11 +71,12 @@ pub(crate) mod invariant {
 
     /// Every name above.
     #[cfg(test)]
-    pub(crate) const ALL: [&str; 12] = [
+    pub(crate) const ALL: [&str; 13] = [
         SQRT_SHARED_OPERAND,
         SQRT_WRONG_ROOT,
         SQRT_SHARED_CANDIDATE,
         SQRT_ORDER,
+        SQRT_NO_TWOS,
         PRIME_PAIR,
         LISTED_PRIME,
         EXTENDED_PAIR,
@@ -198,10 +200,22 @@ mod tests {
             let library = source.split("#[cfg(test)]").next().unwrap();
             for (at, _) in library.match_indices("Error::Invariant(") {
                 let rest = &library[at + "Error::Invariant(".len()..];
+                // A name of the module, or the parameter of the one check
+                // that two functions share, whose callers are read below.
                 assert!(
-                    rest.trim_start().starts_with("invariant::"),
+                    rest.trim_start().starts_with("invariant::") || rest.starts_with("name)"),
                     "{}",
                     &rest[..40]
+                );
+            }
+            for (at, _) in library.match_indices("require_two_squares(") {
+                let call = &library[at..];
+                let call = &call[..call.find(')').unwrap()];
+                assert!(
+                    call.contains("invariant::")
+                        || call.contains("name: &'static str")
+                        || call.contains("<const N"),
+                    "{call}"
                 );
             }
         }

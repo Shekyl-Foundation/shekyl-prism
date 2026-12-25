@@ -170,16 +170,31 @@ pub fn close_vector<const N: usize>(
             .mul(&first[1])?
             .add(&coefficients[1].mul(&second[1])?)?,
     ];
-    if !in_lattice(n, x, &vector)? {
+    require_close(n, x, &size, &numerators, &coefficients, &vector)?;
+    Ok(vector)
+}
+
+/// The postconditions of [`close_vector`]: `vector` is in `Λ`, and each
+/// coordinate `numerator / size` of the target differs from its rounded
+/// `coefficient` by at most one half. A right rounding never fails them.
+fn require_close<const N: usize>(
+    n: &Int<N>,
+    x: &Int<N>,
+    size: &Int<N>,
+    numerators: &[Int<N>; 2],
+    coefficients: &[Int<N>; 2],
+    vector: &Vector2<N>,
+) -> Result<(), Error> {
+    if !in_lattice(n, x, vector)? {
         return Err(Error::Invariant(invariant::NOT_IN_LATTICE));
     }
-    for (numerator, coefficient) in numerators.iter().zip(&coefficients) {
-        let rest = magnitude(&numerator.sub(&coefficient.mul(&size)?)?);
-        if rest.shl(1)? > magnitude(&size) {
+    for (numerator, coefficient) in numerators.iter().zip(coefficients) {
+        let rest = magnitude(&numerator.sub(&coefficient.mul(size)?)?);
+        if rest.shl(1)? > magnitude(size) {
             return Err(Error::Invariant(invariant::NOT_CLOSE));
         }
     }
-    Ok(vector)
+    Ok(())
 }
 
 #[cfg(test)]
@@ -188,7 +203,8 @@ mod tests {
     //! random and adversarial inputs, against a search.
 
     use super::{
-        close_vector, dot, reduce_lattice, reduce_lattice_within, require_reduced, Basis2,
+        close_vector, dot, reduce_lattice, reduce_lattice_within, require_close, require_reduced,
+        Basis2,
     };
     use crate::error::{euclid_steps, invariant, Cap, Error};
     use prism_int::Int;
@@ -297,6 +313,45 @@ mod tests {
         assert!(name(close(&basis(14, 0, -3, 1))).contains("not a basis"));
         // A basis that is not reduced is taken.
         assert!(close(&basis(7, 0, -3, 1)).is_ok());
+    }
+
+    /// The check of the close vector, which a right rounding never fails:
+    /// a vector outside the lattice, and each coordinate too far alone.
+    /// The lattice is that of `n = 7`, `x = 3`; the determinant is 8 in
+    /// the second half so that one half of it is exact.
+    #[test]
+    fn each_postcondition_of_the_close_vector_refuses_alone() {
+        let int = Int::<2>::from_i64;
+        let check = |size: i64, numerators: [i64; 2], coefficients: [i64; 2], vector: [i64; 2]| {
+            require_close(
+                &int(7),
+                &int(3),
+                &int(size),
+                &numerators.map(int),
+                &coefficients.map(int),
+                &vector.map(int),
+            )
+        };
+        assert_eq!(check(7, [0, 0], [0, 0], [1, 2]), Ok(()));
+        assert_eq!(
+            check(7, [0, 0], [0, 0], [1, 1]),
+            Err(Error::Invariant(invariant::NOT_IN_LATTICE))
+        );
+        let far = Err(Error::Invariant(invariant::NOT_CLOSE));
+        // One half exactly is close; one more eighth is not, in either coordinate
+        // and under either sign of the determinant.
+        for size in [8, -8] {
+            let unit = size / 8;
+            assert_eq!(check(size, [4, -4], [0, 0], [1, 2]), Ok(()));
+            assert_eq!(
+                check(size, [12, -12], [unit, -unit], [1, 2]),
+                Ok(()),
+                "{size}"
+            );
+            assert_eq!(check(size, [13, -12], [unit, -unit], [1, 2]), far, "{size}");
+            assert_eq!(check(size, [5, 0], [0, 0], [1, 2]), far);
+            assert_eq!(check(size, [0, -5], [0, 0], [1, 2]), far);
+        }
     }
 
     /// The check of the reduction, which a right reduction never fails:

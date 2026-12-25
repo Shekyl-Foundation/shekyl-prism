@@ -83,7 +83,9 @@ fn sqrt_mod_within<const N: usize>(
     let root = match modulus.low_bits(3)? {
         3 | 7 => a.pow_mod(&modulus.add(&one)?.shr(2), modulus)?,
         5 => {
-            if a.pow_mod(&modulus.sub(&one)?.shr(2), modulus)? == one {
+            // (modulus − 1)/4, which for a modulus that is 1 modulo 4 is
+            // the modulus less its two low bits.
+            if a.pow_mod(&modulus.shr(2), modulus)? == one {
                 a.pow_mod(&modulus.add(&Int::from_u64(3))?.shr(3), modulus)?
             } else {
                 let power = a
@@ -132,9 +134,13 @@ fn tonelli_shanks<const N: usize>(
 ) -> Result<Int<N>, Error> {
     const COMPOSITE: Error = Error::Invariant(invariant::SQRT_ORDER);
     let one = Int::one();
-    let z = least_nonresidue(modulus, candidates)?;
     let even = modulus.sub(&one)?;
-    let twos = even.trailing_zeros().ok_or(COMPOSITE)?;
+    // Zero has no last set bit. The caller's modulus is 1 modulo 8 and at
+    // least 9, so this is a caller within the crate that is wrong.
+    let twos = even
+        .trailing_zeros()
+        .ok_or(Error::Invariant(invariant::SQRT_NO_TWOS))?;
+    let z = least_nonresidue(modulus, candidates)?;
     let odd = even.shr(twos);
     let mut c = z.pow_mod(&odd, modulus)?;
     let mut t = a.pow_mod(&odd, modulus)?;
@@ -172,8 +178,8 @@ mod tests {
     //! prime whose least non-residue is known; and the composite moduli
     //! that reach each invariant.
 
-    use super::{sqrt_mod, sqrt_mod_within, NONRESIDUE_CANDIDATES};
-    use crate::error::{Cap, Error};
+    use super::{sqrt_mod, sqrt_mod_within, tonelli_shanks, NONRESIDUE_CANDIDATES};
+    use crate::error::{invariant, Cap, Error};
     use prism_int::Int;
 
     /// `1 + 12·8·∏(odd primes ≤ 61)` is prime, and 1 modulo 8 and modulo
@@ -256,7 +262,7 @@ mod tests {
     /// Each invariant, by a composite modulus that reaches it.
     #[test]
     fn a_composite_modulus_reaches_each_invariant() {
-        let invariant = |a: u64, modulus: u64| match sqrt_mod(
+        let reached = |a: u64, modulus: u64| match sqrt_mod(
             &Int::<2>::from_u64(a),
             &Int::from_u64(modulus),
         ) {
@@ -264,19 +270,29 @@ mod tests {
             other => panic!("{a} modulo {modulus}: {other:?}"),
         };
         // 3 divides 21.
-        assert!(invariant(3, 21).contains("operand shares"));
+        assert_eq!(reached(3, 21), invariant::SQRT_SHARED_OPERAND);
         // (5/21) = (5/3)·(5/7) = 1, and 5 is no square modulo 3. 21 is 5 modulo 8.
-        assert!(invariant(5, 21).contains("does not square"));
+        assert_eq!(reached(5, 21), invariant::SQRT_WRONG_ROOT);
         // The same modulo 15, which is 3 modulo 4: (2/15) = (2/3)·(2/5) = 1.
-        assert!(invariant(2, 15).contains("does not square"));
+        assert_eq!(reached(2, 15), invariant::SQRT_WRONG_ROOT);
         // 9 is 1 modulo 8, and the candidate 3 divides it.
-        assert!(invariant(7, 9).contains("candidate shares"));
+        assert_eq!(reached(7, 9), invariant::SQRT_SHARED_CANDIDATE);
         // 17·41 = 697 is 1 modulo 8 and 3 is a non-residue of both, so (3/697) = 1
-        // and 3 is no square: the order of a power does not fall, or the root is wrong.
-        let name = invariant(3, 697);
-        assert!(
-            name.contains("did not fall") || name.contains("does not square"),
-            "{name}"
+        // and 3 is no square.
+        // The order of a power does not fall; and neither does it for 4,
+        // which is a square: a composite is refused, not served.
+        assert_eq!(reached(3, 697), invariant::SQRT_ORDER);
+        assert_eq!(reached(4, 697), invariant::SQRT_ORDER);
+    }
+
+    /// The branch for 1 modulo 8 given a modulus of one, which its caller
+    /// never gives it: the modulus less one has no last set bit.
+    #[test]
+    fn a_modulus_of_one_has_no_power_of_two() {
+        let one = Int::<2>::one();
+        assert_eq!(
+            tonelli_shanks(&one, &one, NONRESIDUE_CANDIDATES),
+            Err(Error::Invariant(invariant::SQRT_NO_TWOS))
         );
     }
 }

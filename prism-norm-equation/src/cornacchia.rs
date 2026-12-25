@@ -74,10 +74,29 @@ fn cornacchia_prime_within<const N: usize>(
         return Ok(None);
     };
     let (x, y) = if b >= other { (b, other) } else { (other, b) };
-    if x.mul(&x)?.add(&y.mul(&y)?)? != *c {
-        return Err(Error::Invariant(invariant::PRIME_PAIR));
-    }
+    require_two_squares(c, &x, &y, invariant::PRIME_PAIR)?;
     Ok(Some((x, y)))
+}
+
+/// The postcondition of both functions: `x² + y² = sum`, or the invariant
+/// of that name. Neither function reaches the refusal when it is right.
+fn require_two_squares<const N: usize>(
+    sum: &Int<N>,
+    x: &Int<N>,
+    y: &Int<N>,
+    name: &'static str,
+) -> Result<(), Error> {
+    if x.mul(x)?.add(&y.mul(y)?)? != *sum {
+        return Err(Error::Invariant(name));
+    }
+    Ok(())
+}
+
+/// The pair of a listed prime, which every listed prime has: an integer
+/// that is not one of them is a list that is wrong.
+fn listed_pair<const N: usize>(prime: u16) -> Result<TwoSquares<N>, Error> {
+    cornacchia_prime(&Int::<N>::from_u64(u64::from(prime)))?
+        .ok_or(Error::Invariant(invariant::LISTED_PRIME))
 }
 
 /// The listed primes: 2 and the first 100 primes that are 1 modulo 4,
@@ -169,8 +188,7 @@ fn cornacchia_extended_within<W: DegreeWidth, const N: usize>(
         if valuation == 0 {
             continue;
         }
-        let (factor_x, factor_y) = cornacchia_prime(&Int::<N>::from_u64(u64::from(*prime)))?
-            .ok_or(Error::Invariant(invariant::LISTED_PRIME))?;
+        let (factor_x, factor_y) = listed_pair::<N>(*prime)?;
         for _ in 0..valuation {
             let real = x.mul(&factor_x)?.sub(&y.mul(&factor_y)?)?;
             let imaginary = x.mul(&factor_y)?.add(&y.mul(&factor_x)?)?;
@@ -178,9 +196,7 @@ fn cornacchia_extended_within<W: DegreeWidth, const N: usize>(
             y = imaginary;
         }
     }
-    if x.mul(&x)?.add(&y.mul(&y)?)? != *target {
-        return Err(Error::Invariant(invariant::EXTENDED_PAIR));
-    }
+    require_two_squares(target, &x, &y, invariant::EXTENDED_PAIR)?;
     Ok(Some((x, y)))
 }
 
@@ -191,11 +207,51 @@ mod tests {
 
     use super::{
         cornacchia_extended, cornacchia_extended_within, cornacchia_prime, cornacchia_prime_within,
-        valuation_steps, SMALL_PRIMES,
+        listed_pair, require_two_squares, valuation_steps, SMALL_PRIMES,
     };
-    use crate::error::{euclid_steps, Cap, Error};
+    use crate::error::{euclid_steps, invariant, Cap, Error};
     use prism_field::DegreeLimbs;
     use prism_int::Int;
+
+    /// The two checks a right function never fails: a pair that does not
+    /// sum to the integer, under each function's name, and an integer
+    /// that is not a listed prime where the list is read.
+    #[test]
+    fn the_checks_refuse_what_the_functions_never_give_them() {
+        let int = Int::<2>::from_i64;
+        for name in [invariant::PRIME_PAIR, invariant::EXTENDED_PAIR] {
+            assert_eq!(
+                require_two_squares(&int(13), &int(3), &int(2), name),
+                Ok(())
+            );
+            assert_eq!(
+                require_two_squares(&int(13), &int(-3), &int(2), name),
+                Ok(())
+            );
+            for (x, y) in [(3, 3), (2, 2), (3, 1), (4, 2), (0, 0)] {
+                assert_eq!(
+                    require_two_squares(&int(13), &int(x), &int(y), name),
+                    Err(Error::Invariant(name)),
+                    "{x}, {y}"
+                );
+            }
+        }
+        for prime in SMALL_PRIMES {
+            let (x, y) = listed_pair::<2>(prime).unwrap();
+            assert!(
+                x.mul(&x).unwrap().add(&y.mul(&y).unwrap()).unwrap()
+                    == Int::from_u64(u64::from(prime))
+            );
+        }
+        // Below two, and primes that are 3 modulo 4.
+        for wrong in [0, 1, 3, 7, 11, 1239] {
+            assert_eq!(
+                listed_pair::<2>(wrong),
+                Err(Error::Invariant(invariant::LISTED_PRIME)),
+                "{wrong}"
+            );
+        }
+    }
 
     /// The least count at which the divisions are enough is found, and
     /// every count below it is the cap's refusal.
