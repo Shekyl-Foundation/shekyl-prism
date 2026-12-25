@@ -1932,3 +1932,10 @@ No F4 line is a prime that is 1 modulo 4 without a pair, and no F5 line a cofact
 **Not run here.** The nightly's twelve arithmetic shards as a whole, the big-endian job (it leaves this crate out, as it does the integers and the ideal layer), and anything at a set's own sampled operands.
 
 **Who.** Rick ruled and briefed (the brief of 2026-12-24, evening). The coding agent (Claude Code, `claude-fable-5-2`) wrote the oracle, the crate, the checks and this entry. Not reviewed.
+
+**Follow-up, 2026-12-24: the rulings on part 3b.** Rick ruled on pull request 84 at `d66177e`; the two are recorded as R11 and R12, numbers assigned here.
+
+1. **R11, `prism_prime::is_baillie_psw` is public** ("Also yes to making is_baillie_psw public"). One primality test in the workspace; ledger O34 closes. The question this entry left open under O-3.1 is answered.
+2. **R12, `prism-norm-equation` depends on `zeroize` at `prism-int`'s pin** ("It would be hard to create a cryptographic library without Zeroize, so I have no problem adding that"). Standing: a signer crate may take `zeroize` at the workspace's pin without a further ruling. Any other new dependency still needs one.
+
+Changed: the specification's rulings list, 3.3 (F3) and 3.10's sentence on dependencies; ledger rows R11, R12 and O34. No code.
