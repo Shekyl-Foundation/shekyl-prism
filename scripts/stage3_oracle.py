@@ -27,7 +27,8 @@ empty: a piece is hexadecimal without a prefix, or one byte and a count,
 `ff*128`, for that byte repeated. A result that is an error is the error's name: `exhausted:` and the
 cap, `source`, `invariant`, or the integer layer's `modulus`.
 
-Part 3b: F1 (`uniform`, `symmetric`), F2 (`sqrt`; `none` is a non-residue).
+Part 3b: F1 (`uniform`, `symmetric`), F2 (`sqrt`; `none` is a non-residue),
+F3 (`prime`, with the width of the test in bits; 1 is prime, 0 is not).
 
 Standard library only.
 """
@@ -493,8 +494,65 @@ def sqrt_lines(limbs):
     return lines
 
 
+# F3. A probable-prime test.
+
+# The widths the test is compiled at (prism-field), in bits.
+PRIME_WIDTHS = (64, 128, 1024, 1344)
+
+
+def probable_prime(n, width):
+    """3.3, F3: Baillie–PSW's verdict. An operand longer than the width is an error, not a verdict."""
+    if n.bit_length() > width:
+        raise Refused("overflow")
+    return 1 if is_prime(n) else 0
+
+
+# Composites a weaker test accepts: strong pseudoprimes to base 2, Carmichael
+# numbers, strong Lucas pseudoprimes for Selfridge's parameters, and squares.
+PSEUDOPRIMES = (2047, 3277, 4033, 4681, 8321, 561, 1105, 1729, 2465, 6601, 5459, 5777, 10877, 16109,
+                18971, 22499, 24569, 25199, 40309, 58519, 75077, 97439, 25, 49, 121, 169, 1194649, 12327121)
+
+
+def prime_lines(limbs):
+    lines = []
+    stream = Stream("prime", limbs)
+    top = 1 << (64 * limbs)
+
+    def line(n, width):
+        lines.append(["prime", str(limbs), str(width), show(n), "="] + value_or_refusal(probable_prime, n, width))
+
+    width = max(candidate for candidate in PRIME_WIDTHS if candidate <= 64 * limbs or candidate == 64)
+    operands = [-7, -1, 0, 1, 2, 3, 4, 5, 9, 97, 100, 101, 7919, 7917] + list(PSEUDOPRIMES)
+    operands += [(1 << 61) - 1, (1 << 61) + 1, (1 << 64) - 59, (1 << 64) - 57]
+    if limbs > 2:
+        name, e, f, norm = BY_LIMBS[limbs]
+        prime = f * (1 << e) - 1
+        operands += [norm, norm + 2, norm * 3, prime, prime - 2, HIGH_NONRESIDUE, HIGH_NONRESIDUE * HIGH_NONRESIDUE]
+        # The sizes stage 3 tests at: a candidate secret norm (below 2^B) and a
+        # cofactor of the norm equation's target (below 2^(e+2)).
+        bound = ((f << e).bit_length() + 1) // 2 + 32
+        for size in (bound, e + 2):
+            found = prime_from(stream, size, 1, 2)
+            operands += [found, found + 2, found * 3 if (found * 3).bit_length() <= width else found - 2]
+            operands += [stream.exact(size) | 1 for _ in range(4)]
+            # A product of two primes of half the size: no small factor.
+            half = prime_from(stream, size // 2, 1, 2)
+            operands.append(half * prime_from(stream, size - size // 2, 1, 2))
+    for n in operands:
+        if abs(n) < top:
+            line(n, width)
+    # Longer than the width of the test and inside the integer's: an error.
+    if 64 * limbs > width:
+        line(1 << width, width)
+        line((1 << width) + 1, width)
+    if limbs == 2:
+        line(1 << 64, 64)
+        line(97, 64)
+    return lines
+
+
 def lines_for(limbs):
-    return uniform_lines(limbs) + sqrt_lines(limbs)
+    return uniform_lines(limbs) + sqrt_lines(limbs) + prime_lines(limbs)
 
 
 def selfcheck():
