@@ -249,6 +249,7 @@ dependencies = [
  "prism-ideal",
  "prism-int",
  "prism-isogeny",
+ "prism-norm-equation",
  "prism-testkit",
  "prism-vectors",
  "prism-verify",

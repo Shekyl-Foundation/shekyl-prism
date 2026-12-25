@@ -11,9 +11,10 @@ publish.workspace = true
 # and nothing of the signer: a node that only verifies compiles no signer
 # code and none of the signer's dependencies. With `signer`, the layers of
 # the signer that exist are re-exported under `hazmat` (today the
-# integers and the ideal layer, the crates `prism-int` and `prism-ideal`, as
-# `hazmat::int` and `hazmat::ideal`), and signing will appear behind it when
-# it is written. `scripts/ci/check_consumer_build.py` holds the feature table to
+# integers, the ideal layer and stage 3's number theory, the crates
+# `prism-int`, `prism-ideal` and `prism-norm-equation`, as `hazmat::int`,
+# `hazmat::ideal` and `hazmat::norm_equation`), and signing will appear
+# behind it when it is written. `scripts/ci/check_consumer_build.py` holds the feature table to
 # exactly this, and the default build graph to holding no signer crate.
 #
 # The operation counter and the reduced-width research code are features
@@ -21,12 +22,13 @@ publish.workspace = true
 # manifest; scripts/ci holds this crate to that.
 [features]
 default = []
-signer = ["dep:prism-int", "dep:prism-ideal"]
+signer = ["dep:prism-int", "dep:prism-ideal", "dep:prism-norm-equation"]
 
 [dependencies]
-# Built with `signer` alone: the integer and ideal layers.
+# Built with `signer` alone: the integer and ideal layers, and stage 3.
 prism-int = { workspace = true, optional = true }
 prism-ideal = { workspace = true, optional = true }
+prism-norm-equation = { workspace = true, optional = true }
 prism-field = { workspace = true }
 prism-isogeny = { workspace = true }
 prism-verify = { workspace = true }

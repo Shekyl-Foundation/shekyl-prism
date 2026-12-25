@@ -96,6 +96,7 @@ MUTANT_JOBS = (
     MutantJob("mutants-signer", "signer", 6),
     MutantJob("mutants-int", "int", 8),
     MutantJob("mutants-arith", "arith", 12),
+    MutantJob("mutants-norm-equation", "norm", 4),
 )
 
 
@@ -614,6 +615,12 @@ def selftest() -> int:
         failures.append("signer dispatch is incomplete or runs unrelated jobs")
     if full["int_run"] != "true":
         failures.append("an empty dispatch does not run mutants-int")
+    if full["norm_run"] != "true" or json.loads(full["norm_shards"]) != list(range(4)) or full["norm_of"] != "4":
+        failures.append("an empty dispatch does not deal mutants-norm-equation into four")
+    stage3 = dispatch_plan("mutants-norm-equation", "2")
+    if (json.loads(stage3["norm_shards"]) != [2] or stage3["norm_run"] != "true" or stage3["int_run"] != "false"
+            or stage3["other_jobs"] != "false"):
+        failures.append("a mutants-norm-equation shard dispatch did not run that shard alone")
     one = dispatch_plan("mutants", "3")
     if json.loads(one["mutants_shards"]) != [3] or one["mutants_run"] != "true":
         failures.append("a mutants shard dispatch did not run that shard")
@@ -635,6 +642,7 @@ def selftest() -> int:
         ("mutants", "nope", "one index"),
         ("mutants-front", "4", "not in 0.."),
         ("mutants-int", "8", "not in 0.."),
+        ("mutants-norm-equation", "4", "not in 0.."),
     ):
         try:
             dispatch_plan(only, shard_text)

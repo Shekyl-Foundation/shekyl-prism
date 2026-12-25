@@ -29,6 +29,8 @@ def wanted(path: str) -> bool:
             "external/",
             # The integer crate's vectors are given to the reference's ibz_*.
             "prism-int/",
+            # Stage 3's vectors are given to the reference's square root and Cornacchia.
+            "prism-norm-equation/",
             "prism-field/",
             "prism-isogeny/",
             "prism-verify/",
