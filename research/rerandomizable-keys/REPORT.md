@@ -21,7 +21,8 @@ figure below is the floor device's (part 5).
 - At three toy primes, over every walk from each of three keys, the
   endpoint counts equal the counts of a recurrence on coefficients that
   uses no point and no isogeny code.
-- Seven findings went back into `SPEC.md` (P1 to P7). None changes a
+- Eight findings went back into `SPEC.md` (P1 to P8; P8 is from the
+  review of this part). None changes a
   byte or a refusal.
 
 ## What ran, and where

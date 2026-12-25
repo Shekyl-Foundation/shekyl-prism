@@ -65,6 +65,14 @@ implementations. None changes a byte or a refusal of the function.
   `A₁ = −(u² + 1)/u` the search passes over `n = 1`. Both had it so
   before the test, each from its library's convention, and no walk of
   part 2 met the case (counted on the 20,000 of `walk_agrees`).
+- **P8. The index search is stated (B.2). From the review of part 2,
+  2026-12-25.** B.2 defined `P` by "the least index the search
+  accepts", which pointed to `VERIFIER_SPEC.md` and from there to the C
+  reference. Neither implementation of part 2 wrote the search from
+  this document: the Rust calls the verifier's and the Sage copies
+  `basis_index`. The reviewer's independent implementation used the
+  plain statement now in B.2 and reproduced `P` and `R` on the 20 test
+  keys.
 
 ## Labels
 
@@ -235,6 +243,15 @@ main lane rules.
 - `P`: the index point, cleared by the odd cofactor `f`. Its uncleared
   abscissa is `−A/(1 + i·b)` when `A` is a square and `n·A` when it is
   not, for the least index the search accepts.
+  **The search, stated here (P8; Read, `prism-verify/src/basis.rs`).**
+  When `A` is a square, the index is the least `b ≥ 1` such that
+  `1 + b²` is a non-square of `F_p` and `x² + A·x + 1` is a non-square
+  at `x = −A/(1 + i·b)`. When `A` is not a square, it is the least
+  `n ≥ 1` such that `x² + A·x + 1` is a non-square at `x = n·A`. Both
+  are within the set's search bound; none found is `Basis` (row 6). The
+  code tests equivalent forms: `A²·(z − 1) − z²` with `z = 1 + i·b` in
+  the first case, which is `−z²` times that value, and
+  `x·(x² + A·x + 1)` a square in the second, with `x` a non-square.
 - `R`: the point with uncleared abscissa `−x − A`, where `x` is `P`'s
   uncleared abscissa, cleared by `f`.
 - `Q = difference(P, R)`, computed after clearing, from the coordinates
