@@ -1939,3 +1939,77 @@ No F4 line is a prime that is 1 modulo 4 without a pair, and no F5 line a cofact
 2. **R12, `prism-norm-equation` depends on `zeroize` at `prism-int`'s pin** ("It would be hard to create a cryptographic library without Zeroize, so I have no problem adding that"). Standing: a signer crate may take `zeroize` at the workspace's pin without a further ruling. Any other new dependency still needs one.
 
 Changed: the specification's rulings list, 3.3 (F3) and 3.10's sentence on dependencies; ledger rows R11, R12 and O34. No code.
+
+## 2026-12-25 — Stage 3 part 3c, first pull request: the sampler and the shortest equivalent ideal (F7, F9)
+
+**Split.** Part 3c is two pull requests, as the brief of 2026-12-24 allows: F7 and F9 here, F8 second. F8 brings the exit X1, the caps `box` and `gauss`, O-3.4 and every measurement that needs a key.
+
+**Built.** In `prism-norm-equation`: the module `sample` (F7, `sample_root`, and the type `Root` with its two forms of the ideal), the module `equivalent` (F9, `shortest_equivalent`, and the type `Shortest`), and a private module `width` for every change of limb count. The crate now depends on `prism-ideal`; `check_no_upward_edge.py` has the edge. Not built: F8, F10, any curve, any constant-time work.
+
+**O-3.2, closed (Ran).** `f38d02f`; `cargo test -p prism-norm-equation --test norm_d`. At each of the five sets, 48 roots of the ideal of norm `D` from the oracle's stream: the generic class of `Basis::from_intersection` accepts the generic pair, `reduce` ends, no output is marked, and the pair and the form are the ones the exact step of `scripts/stage2c_oracle.py` reaches. 48 of 48 at `p248`, `p324`, `p376`, `p500` and `p664`. No line of Stage 2 changed.
+
+**The oracle before the Rust.** `scripts/stage3c_oracle.py`, standard library only, writes `prism-norm-equation/tests/data/ideal.tsv` (1,468 lines) and is run with `--check` in CI. Oracle commits `9656fa2`, `400f96f` and `a9663bb` precede F7's `4d7f74f`; `f96048d` precedes F9's `9f8b956`. One exception, stated: `6f3bd17` added F7's refusal of an over-long modulus to the oracle and to the Rust in one commit.
+
+**Disagreements between the oracle and the Rust: one, the Rust wrong.** F7 squared `y` before reducing it, which overflows the type when the modulus is longer than half the width: found at one limb with `ℓ = 2^32 − 5` (line 64 of the root lines). The Rust now reduces first, with `mul_mod`, and refuses before any draw a modulus longer than half the width, which `mul_mod` would refuse later (`6f3bd17`). F9: none, on 80 ideals at the five sets and 217 toy lines. Three other failures on the way were the tests': a range for `ℓ = 3` computed with the wrong power of two, and twice an expectation for F9 written by hand where the code and the oracle agreed; the hand-written cases are gone and the oracle's lines stand in their place.
+
+**O-3.9, closed at toy size (Ran).** `cargo test -p prism-norm-equation --test sample`. For 17 pairs `(p, ℓ)`, the Rust run on every pair `(y, σ)` gives each left ideal of norm `ℓ` exactly once, the ideals being those the oracle enumerates as lattices closed under the order, with no use of the root form. Both forms (the Gaussian pair and the generic pair of Stage 2) name one ideal at all five sets, with the conjugate root as a control that fails.
+
+**O-3.8, closed at toy size (Ran).** `python3 -B scripts/stage3c_oracle.py --check`. Over the primes 3, 7, 11, 19, 23, 31 and 43 and the odd norms below 20: 671 left ideals; the statement of 2.4.2 holds on each, 242 with `n` even; 10,736 general terminal pairs made by 16 changes of unit determinant (5,677 of them with an odd first coefficient), all four units reached; both lemmas of 3.5 hold on each (the four columns attain the successive minima, in a box bounded from the Gram matrix; `(2n, 0, 0, 0)`, `(g, ε)` is terminal). Controls: of the generic-shaped pairs that are not closed under the order, 279 of 279 are refused by the second diagonal, and of 384 pairs in a small box that have the determinant of an ideal's pair and are not one, the statement's divisions refuse 192 and pass 192. So the divisions alone do not prove an ideal; F9's contract takes a pair Stage 2 made.
+
+**Ran: the reference's values** (`feb96e7`; `PRISM_REF_BUILD=<the pinned reference's build> sh scripts/check_shortest_conventions.sh`; the reference at `87fad7d`). The oracle's ideals at `p248`, `p376` and `p500`, 16 a set, given to the reference's shortest-equivalent function: its small norm equals F9's `n` on 16 of 16 at each level. Any difference fails the check, in either direction; a planted larger and a planted smaller value each failed it. Test only (R8). It is a step of the `c-vectors` job.
+
+**Ran: mutation.** `cargo mutants -p prism-norm-equation --test-package prism-norm-equation --no-shuffle -f` on the four files this part wrote or changed (`sample.rs`, `equivalent.rs`, `width.rs`, `error.rs`), on the development machine, at `9f8b956` (the four files have not changed since, but for the unit test of the largest pair): 139 mutants, 65 caught, 74 unviable, 0 missed. One miss on the way, at `4d7f74f`: `<` for `<=` in the check that a root is below its modulus; a test now gives the check a root equal to the modulus. F9's bound was first `n ≤ ⌊√(p/2)⌋` with a clause `n < 1` that no input reaches; it is `n² > ⌊p/2⌋` refused, one comparison, and the clause is gone. The arithmetic tool's list has the three new files: their sites alone, by the scratch driver of part 3b that calls the tool's own `inventory` and `trial` (not committed), at `b8a7f7c`: 50 sites, 45 caught, 5 unviable, 0 missed. The nightly's twelve arithmetic shards were not run as a whole.
+
+**Every `Invariant` is reached by a test that names it**: 21 names, 8 of them this part's (`root`, and seven of F9's: the mark, the norm, the second diagonal, the Hermitian product, the unit, the form, the bound). The cap `root` is reached through the private function at a count below the one needed, and through the public one on a stream whose every `y` is out of range.
+
+**Secret hygiene.** `Root` and `Shortest` say **A secret.** in their documentation; `check_norm_equation_surface.py` now requires every type with fields to say that or **Public.**, and refuses a secret one that derives or implements `Debug`, `Display`, a comparison or `Hash` (ten selftest cases). A compile-fail doctest holds it for each, beside one that compiles. Both wipe on drop, as do the buffers of each draw. No error carries an integer; `no_error_formats_an_integer` covers the new variants. Exits: X2 is row 7 of 2.1.3 (thirteen integers, one call site); a test fixture is row 6. `check_secret_exits.py` counts 7 call sites and 7 rows.
+
+**Ran: widths.** `python3 -B -S scripts/ideal_widths.py` recomputes four more rows of 3.7 (F7's modulus, F9's norm `T`, F9's Hermitian numerator, F9's `N4(V)`) and reads two tests against the table. `the_largest_root_crosses_and_one_bit_more_is_refused` takes, at each set, the longest modulus the table allows through the change of width, and is refused one bit above the width. `the_largest_pair_is_taken_and_one_bit_more_is_refused` gives F9, at each set, the prime `2^L − 1` and a principal ideal whose norm has the table's length of `T`, so that `N4(V) = (p + 1)·T`; a term one bit above the general width is refused. A wrong figure planted in a test's line fails the script.
+
+**A row 3.7 lacked.** F9 as built forms `N4(V)` to check the form it is given, at most `2pT`: 901, 1,165, 1,355, 1,786 and 2,360 bits at the five sets, longer than the Hermitian numerator's row (779 to 2,029) and well inside the general width (1,664 to 4,160). 3.7 has the row now and the script recomputes it. Found when writing the largest-value test, not by a failure.
+
+**Measured** (the binary built at `72bd3d9`; after it the crate gained one unit test and no other line; `cargo run --release -p prism-norm-equation --example measure_3c -- <set> 100000 4096`, on the development machine, the stream SHAKE256 of a fixed label). The example calls the public surface only. **At `p324` and `p664` these figures are the only evidence: there is no reference build and nothing to compare with.**
+
+F7, 100,000 calls a set for each modulus. `D` is just above a power of two, so half the draws of `y` are out of range and half the rest have no root: one attempt in four returns. `q` is below a power of two by `s²`.
+
+| Set | Modulus, bits | Attempts | Mean per call | Most in a call | Reached `root` (256) | log2 of the chance of 256 failures at the measured rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `p248` | `D`, 513 | 401,147 | 4.01 | 44 | 0 | −106 |
+| `p248` | `q`, 491 | 201,466 | 2.01 | 17 | 0 | −253 |
+| `p324` | `D`, 769 | 399,075 | 3.99 | 37 | 0 | −107 |
+| `p324` | `q`, 643 | 228,173 | 2.28 | 20 | 0 | −213 |
+| `p376` | `D`, 769 | 401,219 | 4.01 | 45 | 0 | −106 |
+| `p376` | `q`, 747 | 211,362 | 2.11 | 17 | 0 | −237 |
+| `p500` | `D`, 1,025 | 399,048 | 3.99 | 45 | 0 | −107 |
+| `p500` | `q`, 995 | 224,243 | 2.24 | 19 | 0 | −218 |
+| `p664` | `D`, 1,537 | 399,888 | 4.00 | 39 | 0 | −106 |
+| `p664` | `q`, 1,323 | 222,478 | 2.22 | 21 | 0 | −220 |
+
+The cap `root` stands at 256.
+
+F9, on 4,096 ideals of norm `D` a set, each sampled by F7 and reduced by Stage 2. **This is not the measurement 3.10 asks of F9**, which is over the intersections of keys with challenge ideals and waits for F8's keys in the second pull request. It is what can be measured without a key.
+
+| Set | Ideals | Refused | `n` even | Bits of `⌊√(p/2)⌋` | Bits of `n`: least, most common, most | `n` at the bound's length |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| `p248` | 4,096 | 0 | 2,018 | 125 | 119, 124, 125 | 1,472 |
+| `p324` | 4,096 | 0 | 2,089 | 163 | 156, 162, 163 | 118 |
+| `p376` | 4,096 | 0 | 2,092 | 191 | 185, 190, 191 | 800 |
+| `p500` | 4,096 | 0 | 2,022 | 252 | 245, 252, 252 | 2,102 |
+| `p664` | 4,096 | 0 | 2,046 | 334 | 328, 333, 334 | 943 |
+
+Half the norms are even, which is what O4 of the ledger asks about. The share at the bound's own bit length follows where `⌊√(p/2)⌋` falls between two powers of two.
+
+**Departures from the section and the brief, and why.**
+
+- The oracle of this part is a file of its own, `scripts/stage3c_oracle.py`, where the brief names `scripts/stage3_oracle.py`: the F9 checkers take a minute, and 3b's file and its lines stay as reviewed. 3.8 names both.
+- F7 refuses a modulus longer than half the width, before any draw. 3.4 did not list it; the integer layer's `mul_mod` has that bound, and a refusal after secret draws would be a later and less clear one.
+- F9 reports a marked input (an integer Stage 2 flagged) as `Invariant`, not as an error of the integer layer: a marked value reaching F9 is a fault of the caller's chain, and the error carries no integer either way.
+- F9 checks more than 2.4.2 asks: the form Stage 2 returned against the one recomputed from the pair, and `n² ≤ ⌊p/2⌋` on every output. Each is an `Invariant` with a test.
+- The measurement example and no test uses `sha3`, as a development dependency at the workspace's pin, for its stream. The crate is already in the workspace and in the lock file; the brief says no new dependency, development ones included, without asking. **Put to Rick as a question.** The tests' streams are the oracle's recorded bytes and need no hash.
+- The reference comparison is a second script and C file (`check_shortest_conventions.sh`), a step of the existing `c-vectors` job, not a new job.
+
+**Also changed.** The operation-count records' digest line (the lock file is a source); no count changed. `docs/PRISM_CI_DESIGN.md` names the two new steps.
+
+**Not run here.** The nightly `mutants-norm-equation` job and the arithmetic shards as a whole; the big-endian job (it leaves this crate out); `cargo deny` locally (CI runs it); anything of F8.
+
+**Who.** Rick briefed (2026-12-24). The coding agent (Claude Code, `claude-fable-5-2`) wrote the oracle, the code, the checks and this entry. Not reviewed.
