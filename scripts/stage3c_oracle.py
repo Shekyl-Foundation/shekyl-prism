@@ -59,7 +59,8 @@ import os
 import sys
 
 import stage2c_oracle as stage2
-from stage3_oracle import SETS, Bytes, Refused, Stream, is_prime, search_prime, show, show_bytes, sqrt_mod
+from stage3_oracle import (SETS, Bytes, Refused, Stream, is_prime, search_prime, show, show_bytes, sqrt_mod,
+                           uniform)
 
 NAMES = tuple(SETS)
 # The cap of 3.2 on F7's attempts.
@@ -724,6 +725,142 @@ def complete_lines():
     return lines
 
 
+def form_value(form, coefficients):
+    """`cᵀ·F·c` for the form of 2.4.3 on the columns `U, JU, V, JV`, from its four entries `F00, F22, F20, F21`."""
+    f00, f22, f20, f21 = form
+    c0, c1, c2, c3 = coefficients
+    return (f00 * (c0 * c0 + c1 * c1) + f22 * (c2 * c2 + c3 * c3)
+            + f20 * (c0 * c2 + c1 * c3) + f21 * (c1 * c2 - c0 * c3))
+
+
+def candidate(prime, norm, u, v, form, bound_bits, coefficients):
+    """3.5.2, steps 2 to 4, for one candidate: `N'`, the root of `I·conj(β)/T`, and `2β`. Or the refusal's name."""
+    a, b = tuple(coefficients[:2]), tuple(coefficients[2:])
+    value = form_value(form, coefficients)
+    if value % 2 == 0:
+        raise Refused("even")
+    if value >= 1 << bound_bits:
+        raise Refused("above")
+    if not is_prime(value):
+        raise Refused("composite")
+    found, _ = complete(a, b)
+    if found is None:
+        raise Refused("coprime")
+    first = gaussian_combination(u, v, a, b)
+    second = gaussian_combination(u, v, *found)
+    pivot, g, unit = statement(prime, norm, first, second)
+    if pivot != 2 * value:
+        raise Refused("invariant")
+    # conj(ε)·g, reduced into [0, 2N')².
+    x = (unit[0] * g[0] + unit[1] * g[1]) % pivot
+    y = (unit[0] * g[1] - unit[1] * g[0]) % pivot
+    return value, (x, y), first
+
+
+def admitted(prime, norm, root, bound_bits):
+    """What admission asks of a true ideal offered by its norm and root (2.2.3): A2, and A11 on its terminal pair.
+
+    The other checks hold for every ideal's normal form and terminal pair.
+    Returns the verdict, and the pair and form.
+    """
+    u, v, form = terminal_pair(prime, norm, root)
+    guarded = stage2.inner(prime, v, v) ** 2 <= prime * (1024 * norm) ** 2
+    return norm < 1 << bound_bits and guarded, (u, v, form)
+
+
+REFUSALS = ("even", "above", "composite", "coprime", "admission")
+
+
+def small_prime_equivalent(prime, norm, u, v, form, bound_bits, source, cap=CAP_BOX):
+    """F8 (3.5.2): candidates from the box until one is admitted. Four draws of F1 each, in the order `Re a, Im a, Re b, Im b`.
+
+    Returns the candidates drawn, the refusals by kind, the coefficients,
+    `N'`, the root, `2β`, and the admitted ideal's terminal pair and form.
+    """
+    refused = dict.fromkeys(REFUSALS, 0)
+    for drawn in range(1, cap + 1):
+        coefficients = tuple(uniform(2 * BOX + 1, source) - BOX for _ in range(4))
+        try:
+            value, root, element = candidate(prime, norm, u, v, form, bound_bits, coefficients)
+        except Refused as refusal:
+            if refusal.args[0] not in REFUSALS:
+                raise
+            refused[refusal.args[0]] += 1
+            continue
+        verdict, reduced = admitted(prime, value, root, bound_bits)
+        if not verdict:
+            refused["admission"] += 1
+            continue
+        return drawn, refused, coefficients, value, root, element, reduced
+    raise Refused("exhausted:box")
+
+
+CANDIDATES_EACH = 24
+# At toy size no norm reaches a set's `2^B`. The test of Q4 is given a
+# bound that does bite, on every other ideal.
+TOY_BOUND_BITS = (64, 7)
+
+
+def toy_coefficients(index):
+    """Coefficients for a toy ideal: the first few are small, the rest from the whole box."""
+    stream = Stream("candidate", index)
+    small = [tuple(stream.bits(2) - 1 for _ in range(4)) for _ in range(CANDIDATES_EACH // 2)]
+    return small + [tuple(stream.below(2 * BOX + 1) - BOX for _ in range(4)) for _ in range(CANDIDATES_EACH // 2)]
+
+
+def check_candidates():
+    """P-a to P-d of 3.5.2 on toy ideals, with the image computed as a product of lattices. Returns what it reports.
+
+    For every toy ideal and each of its coefficient vectors: the form's
+    value is `nrd(β)/T` computed from the vector itself; and a candidate
+    that is not refused gives a root whose generic form is the lattice
+    `I·conj(β)/T`, a left ideal of norm `N'`.
+    """
+    counts = dict(candidates=0, offered=0, **dict.fromkeys(REFUSALS[:4], 0))
+    for index, (prime, norm, _, u, v, form) in enumerate(toy_ideals()):
+        basis = stage2.columns(u, v)
+        bound_bits = TOY_BOUND_BITS[index % 2]
+        for coefficients in toy_coefficients(index):
+            counts["candidates"] += 1
+            element = gaussian_combination(u, v, coefficients[:2], coefficients[2:])
+            assert stage2.inner(prime, element, element) == 4 * norm * form_value(form, coefficients)
+            try:
+                value, root, twice = candidate(prime, norm, u, v, form, bound_bits, coefficients)
+            except Refused as refusal:
+                counts[refusal.args[0]] += 1
+                continue
+            assert twice == element and is_prime(value) and value < 1 << bound_bits
+            image = stage2.columns((2 * value, 0, 0, 0), (root[0], root[1], 1, 0))
+            assert same_lattice(image, right_multiple(prime, norm, basis, element)), (prime, norm, coefficients)
+            assert is_left_ideal(prime, image, value), (prime, norm, coefficients)
+            counts["offered"] += 1
+    assert all(counts.values()), counts
+    return counts
+
+
+CANDIDATE_LINES_EVERY = 16
+
+
+def candidate_lines():
+    """Toy candidates for the Rust: every sixteenth toy ideal, with each of its coefficient vectors."""
+    lines = []
+    for index, (prime, norm, _, u, v, form) in enumerate(toy_ideals()):
+        if index % CANDIDATE_LINES_EVERY:
+            continue
+        bound_bits = TOY_BOUND_BITS[(index // CANDIDATE_LINES_EVERY) % 2]
+        for coefficients in toy_coefficients(index):
+            operands = [show(value) for value in (prime, norm, *u, *v, *form, bound_bits, *coefficients)]
+            try:
+                value, root, element = candidate(prime, norm, u, v, form, bound_bits, coefficients)
+                results = [show(part) for part in (value, *root, *element)]
+            except Refused as refusal:
+                results = [refusal.args[0]]
+            lines.append(["candidate", "toy", *operands, "="] + results)
+    kinds = {line[-1] for line in lines if len(line[line.index("=") + 1:]) == 1}
+    assert kinds == set(REFUSALS[:4]), kinds
+    return lines
+
+
 TOY_SHORTEST_PRIMES = (3, 7, 11, 19, 23, 31, 43)
 TOY_SHORTEST_NORMS = range(1, 20, 2)
 
@@ -1067,13 +1204,13 @@ def selfcheck():
             assert failed == modulus - 1, (prime, modulus, failed)
     # F9: D19's checks and the two lemmas of 3.5 (O-3.8), and the controls.
     # F8: the completion of step 3.
-    return check_shortest(), check_controls(), check_complete()
+    return check_shortest(), check_controls(), check_complete(), check_candidates()
 
 
 def text():
     lines = ["# Written by scripts/stage3c_oracle.py. Do not edit: run it, or run it with --check."]
     lines += ["\t".join(fields) for fields in root_lines_small() + ideals_lines() + toy_shortest_lines()
-              + complete_lines()]
+              + complete_lines() + candidate_lines()]
     for name in NAMES:
         lines += ["\t".join(fields) for fields in lines_for(name)]
     return "\n".join(lines) + "\n"
@@ -1086,10 +1223,11 @@ def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     relative = os.path.join("prism-norm-equation", "tests", "data", "ideal.tsv")
     path = os.path.join(root, relative)
-    shortest, controls, completion = selfcheck()
+    shortest, controls, completion, candidates = selfcheck()
     print("F9, every toy ideal: " + ", ".join(f"{key} {value}" for key, value in shortest.items()))
     print("F9, the controls: " + ", ".join(f"{key} {value}" for key, value in controls.items()))
     print("F8, the completion: " + ", ".join(f"{key} {value}" for key, value in completion.items()))
+    print("F8, toy candidates: " + ", ".join(f"{key} {value}" for key, value in candidates.items()))
     made = text()
     if args.check:
         with open(path) as handle:
