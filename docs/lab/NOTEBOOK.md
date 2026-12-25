@@ -2013,3 +2013,5 @@ Half the norms are even, which is what O4 of the ledger asks about. The share at
 **Not run here.** The nightly `mutants-norm-equation` job and the arithmetic shards as a whole; the big-endian job (it leaves this crate out); `cargo deny` locally (CI runs it); anything of F8.
 
 **Who.** Rick briefed (2026-12-24). The coding agent (Claude Code, `claude-fable-5-2`) wrote the oracle, the code, the checks and this entry. Not reviewed.
+
+**Follow-up, 2026-12-25: the nightly job.** `mutants-norm-equation`, dispatched on this branch at `430febd` (https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/51750361854), both shards, the whole crate: 322 mutants, 176 caught, 146 unviable, 0 missed, 0 timeout; no entry of the kept record was needed. The twelve arithmetic shards were not dispatched; the three new files' sites are the 50 above.
