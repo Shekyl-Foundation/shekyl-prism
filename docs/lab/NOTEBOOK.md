@@ -1144,3 +1144,18 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **Open.** Unforgeability under derived keys: six steps, none written for this scheme (`SPEC.md` E.3). The positive control is a derived procedure and has not been run. Nothing is timed. A bound on the `Intermediate` refusal that holds for every key. A mixing bound for a walk whose first hop covers two directions of three, as the paper's Algorithm 1 does.
 
 **Who.** Rick wrote the brief and the rulings it rests on, and supplied the PDF of ePrint 2024/1071. The research agent (Claude Code, `claude-fable-5-2`) read the papers, wrote the specification and the script, and ran the script and the two throwaway checks; the session's advisor model reviewed the approach and the draft. Nobody has yet checked the specification independently.
+
+## 2026-12-24 — Rerandomizable keys, part 2: expectations, written before the first run
+
+**Question.** Do two implementations of `check_public` and `rerandomize_public`, one in Sage on full points and one in Rust on abscissas, both written from `research/rerandomizable-keys/SPEC.md` as amended at `d57cd46`, return the same bytes and the same refusals?
+
+**Expected, before any code of the walk exists.** Nothing below has been run.
+
+- **The share of keys on which the walk's `Q` is the verifier's.** One half. The verifier's choice reads a parity of a square root on projective coordinates, and ledger O21 measured 999 and 972 of 1,980 rescalings keeping the point. On the 113 distinct committed keys: 56, and between 45 and 68 if the choices are independent fair coins (two standard deviations).
+- **The second-point index `n`.** `n = k` on a share `2^−k` of walks: one half at 1, a quarter at 2, mean 2. The largest `n` over 20,000 walks is 13 to 17. Part 1's throwaway run saw 1 to 4 on 60 curves. No walk reaches the bound of 128.
+- **Refusals.** No tweak at the five sets gives a refusal of the walk. At toy primes all four kinds can occur, and `Intermediate` and `Endpoint` will.
+- **Time on the build machine, against B.10's x86-64 column.** The Rust walk uses 2-isogeny steps and a balanced strategy, with no tuning, and it includes the steps B.10's estimate leaves out (the second-point search, the least model at the endpoint, the basis test on the derived key). `rerandomize_public` with `check_public` inside: two to four times B.10's two-hop figure, so 3 to 6 ms at `p248`, 22 to 44 ms at `p500` and 50 to 100 ms at `p664`. `check_public` alone: one to two times B.10's figure, 0.3 to 0.5 ms at `p248` and 1.9 to 3.8 ms at `p500`.
+- **Agreement.** The first comparison of the two implementations will disagree somewhere, most likely in a sign or a choice of model, and the disagreement will be a sentence of the specification that reads two ways. The toy counts against the coefficient recurrence will hold once each implementation agrees with itself.
+- **The Sage rate.** Unknown. A walk at `p664` is 1,328 steps on full points; whether 1,000 tweaks on each of four keys a set is reachable is measured before the run is sized.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`) wrote these before writing the Sage or the Rust.
