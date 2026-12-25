@@ -2037,3 +2037,99 @@ Half the norms are even, which is what O4 of the ledger asks about. The share at
 3. **R15, the estate gate honours `repos:`**, in a pull request of its own: a rule whose `repos:` list excludes this repository is not required; if such a file is present it must still be byte-identical to shekyl-core's; a rule with no `repos:` line stays required. The gate's script is itself an estate file, canonical in shekyl-core, so the change is made there and copied here.
 
 Changed: the specification's rulings list and 3.10's sentence on dependencies; ledger rows R13 to R15. No code.
+
+## 2026-12-25 — Stage 3 part 3c, second pull request: the equivalent ideal of small prime norm (F8)
+
+**Built.** In `prism-norm-equation`: F8, `equivalent::small_prime_equivalent`, with the type `Equivalent` and the refusal kinds `Refusal`; its code is the private module `candidate`. The exit X1 is row 8 of 2.1.3 (`candidate.rs::enter`), counted by `check_secret_exits.py`: 8 sites, 8 rows. The caps `box` (65,536) and `gauss` (32) are errors of their own. F8 applies the statement of 2.4.2 through the function F9 uses and not through F9's terminal test, as the ruling of 2026-12-25 asks: its pair `(Û, W)` is not reduced. Not built: F10, any curve, any constant-time work, a caller's retry.
+
+**Stage 2 is not changed.** No line of `prism-ideal` or `prism-int` is in the pull request, test lines included, so the taint check and the assembly scan were not re-run.
+
+**The oracle before the Rust.** `scripts/stage3c_oracle.py`, with `--check` in CI (it now takes about 75 seconds), writes 3,380 lines. Oracle commits `be5b253` (the completion), `fcd7a02` (one candidate, held to the product of lattices), `7d01ce2` (F8 at the five sets) and `151171a` (the edge of the guard) precede the Rust's `7016c65`; `9a2ca03` (the largest candidate) precedes its test in `a3a0ee9`, and the turned pairs' lines precede theirs.
+
+**Disagreements between the oracle and the Rust: none.** The completion (37 lines, and every pair of a box of radius 4, 6,561 pairs, against a search for a divisor), the candidates (1,008 toy lines: 634 even, 90 above the bound, 151 composite, 2 not coprime, 131 offered), F8 on nine ideals at each set and the refused class at each set agreed on the first run. One thing the oracle found before any Rust: its first "short class", made to be refused, never returned, which is how the next finding was met.
+
+**Found: admission's guard is a property of the class (Derived; Checked at toy size).** 3.5.2 has the argument. Admission refuses every candidate of a class or none; a class is refused when its least norm is below `√p/1024`; a call on such a class counts 4 to 16 refusals by admission in 2,048 candidates at the five sets and exhausts the box whatever the cap. A call that returns has counted none. The oracle's `check_candidates` holds the reduced form of each of 2,028 offered toy candidates to the input's `F00` and `F22`.
+
+**Postconditions.** P-a to P-d on every output the tests see. P-b and P-d are recomputed by the oracle in unbounded integers at toy size (16,104 candidates, 2,028 offered: the lattice `I·β̄/T` as a product of lattices against the generic form of the root) and again on each of the 45 ideals at set size. The Rust's test recomputes P-a and P-b from the returned coefficients and holds the rest to the oracle's line, and uses the recorded stream to its last byte.
+
+**Every refusal and cap is reached.** Even, above the bound, composite and not coprime by the toy candidates; admission by the refused class at each set, through the private search at a cap of 2,048; `box` through the public function on a stream of the constant byte 64, which draws exactly `4·65,536` bytes; `gauss` at one step fewer than each of the oracle's pairs needs, the most being within the 14 of 3.2. Six invariants of F8's own, each by a test that names it (28 names in all). `Above the bound` is reached only at toy size with a bound that bites: in a class inside the guard `N' ≤ 2²³·√p` (3.2), so at a set it cannot be met.
+
+**Ran: widths.** `python3 -B -S scripts/ideal_widths.py` recomputes F8's three rows of 3.7 from the box's radius, which it reads from `candidate.rs`, and the completion's bound of 128, now derived in 3.7; no cell changed. `the_largest_candidate_crosses_and_a_width_too_small_is_an_overflow` gives one candidate, at each set, the prime `2^L − 1`, an ideal whose norm has the length of `D` and coefficients at the corner of the box: it crosses at the general width with the oracle's values, and at a width that holds the inputs and not the element's norm it is the integer layer's overflow. With a figure of the test changed the script fails.
+
+**Measured** (`cargo run --release -p prism-norm-equation --example measure_3c -- <set> 0 0 512`, on the development machine; the binary built at `06197c5` and again at `5921d45`, the output byte for byte the same at each of the five sets; after `5921d45` the crate gained one unit test and no other line; the stream SHAKE256 of a fixed label). The example calls the public surface only. 512 keys a set: each is an ideal of norm `D` sampled by F7, reduced by Stage 2 and given to F8. **At `p324` and `p664` these figures are the only evidence: there is no reference build and nothing to compare with.**
+
+F8:
+
+| Set | Keys | Candidates | Mean per key | Most for a key | Even | Composite | Above `2^B` | Not coprime | Admission | Reached `box` | Bits of `N'`: least, most common, most | `B` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| `p248` | 512 | 76,328 | 149 | 832 | 47,756 | 28,060 | 0 | 0 | 0 | 0 | 133, 137, 140 | 158 |
+| `p324` | 512 | 98,962 | 193 | 1,263 | 61,695 | 36,755 | 0 | 0 | 0 | 0 | 170, 175, 178 | 195 |
+| `p376` | 512 | 116,875 | 228 | 1,702 | 73,132 | 43,231 | 0 | 0 | 0 | 0 | 199, 203, 207 | 224 |
+| `p500` | 512 | 143,801 | 281 | 1,831 | 89,899 | 53,390 | 0 | 0 | 0 | 0 | 258, 265, 267 | 285 |
+| `p664` | 512 | 203,460 | 397 | 2,670 | 127,102 | 75,846 | 0 | 0 | 0 | 0 | 341, 346, 350 | 367 |
+
+What it says of the estimate 3.2 made before any measurement:
+
+| Set | Even | Odd candidates that are prime | The same for odd integers of that size, `2/ln N'` | Ratio | Odd primes accepted (`σ`) | Accepted per candidate | 3.2's estimate, `1/(B·ln 2)` | Candidates for `2⁻⁶⁴` | log2 of the chance that 65,536 all fail |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `p248` | 0.6257 | 1.79% | 2.11% | 0.85 | 512 of 512 | 0.00671 | 0.00913 | 6,613 | −634 |
+| `p324` | 0.6234 | 1.37% | 1.65% | 0.83 | 512 of 512 | 0.00517 | 0.00740 | 8,574 | −489 |
+| `p376` | 0.6257 | 1.17% | 1.42% | 0.82 | 512 of 512 | 0.00438 | 0.00644 | 10,126 | −414 |
+| `p500` | 0.6252 | 0.95% | 1.09% | 0.87 | 512 of 512 | 0.00356 | 0.00506 | 12,459 | −337 |
+| `p664` | 0.6247 | 0.67% | 0.83% | 0.80 | 512 of 512 | 0.00252 | 0.00393 | 17,628 | −238 |
+
+- **Both of 3.2's assumptions were wrong, in the direction that costs candidates, and the cap holds anyway.** Five candidates in eight are even, not one in two: derived now, from `4·F00·F22 − F20² − F21² = p`. And the form's odd values are prime four fifths as often as integers of their size. A candidate is accepted about 0.7 times as often as 3.2 estimated.
+- **`σ` is 1**, where 3.2 needed 0.075 to 0.173: no odd prime candidate was refused, for the bound, for coprimality or by admission. 3.2 now derives why for each.
+- **The cap `box` stays at 65,536** (O-3.4, for `box` and R2's 64). It is at least 3.7 times what `2⁻⁶⁴` needs at the measured rate. The last column takes the pooled rate as each class's; the most candidates for one key are what a geometric count of the set's mean gives as the largest of 512.
+- **That is for a class admission takes.** A refused class exhausts the box at any cap, and the question that leaves is below.
+
+The least norm of each key's class, which is F9 run on F8's input (bits: count):
+
+| Set | Least, most common, most | Keys by bit length |
+| --- | --- | --- |
+| `p248` | 120, 124, 125 | 120: 1, 121: 3, 122: 15, 123: 68, 124: 260, 125: 165 |
+| `p324` | 158, 162, 163 | 158: 1, 159: 3, 160: 14, 161: 110, 162: 374, 163: 10 |
+| `p376` | 185, 190, 191 | 185: 1, 187: 9, 188: 19, 189: 80, 190: 297, 191: 106 |
+| `p500` | 248, 252, 252 | 248: 2, 249: 11, 250: 53, 251: 189, 252: 257 |
+| `p664` | 329, 333, 334 | 329: 2, 330: 5, 331: 19, 332: 78, 333: 291, 334: 117 |
+
+The share of keys with `n < 2^k` is `c·4^k/p` with `c` between 2.9 and 3.5 at every `k` with 87 keys or more below it. The guard refuses below `√p/1024`, five to seven bits under the least `n` seen, where that law gives about `3.3·2⁻²⁰`.
+
+**Measured: the tail, where it can be counted** (`cd scripts && python3 -B class_tail.py 500000 <label>` for the labels 1 to 8, the counts added; standard library and the oracle; about ten minutes a label). At the prime `2⁶⁰ + 91`, of 61 bits, and a prime norm of 128 bits, 4,000,000 ideals drawn by the sampler's rule and reduced by the oracle's exact step:
+
+| `n` below `√p/2^k`, `k` | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ideals | 3,275,114 | 819,425 | 204,805 | 51,215 | 12,960 | 3,343 | 813 | 202 | 53 | 11 |
+| `c` | 3.28 | 3.28 | 3.28 | 3.28 | 3.32 | 3.42 | 3.33 | 3.31 | 3.47 | 2.88 |
+
+The guard refuses 11 of them, the same 11 as the last column. So the law holds down to the guard at that size, and the mass of the refused classes is about `3·10⁻⁶`: one call of key generation in about 320,000. This is one small prime and not a set; the sets' own tails are not counted.
+
+F9 on a key's signing intersections, which is the measurement 3.10 asks: each of the 512 keys with 8 challenge ideals, sampled by F7 at the oracle's three challenge degrees, the intersection taken in the guarded class and reduced by Stage 2.
+
+| Set | Intersections | Refused by the constructor | Refused by F9 | `n` even | Bits of `⌊√(p/2)⌋` | Bits of `n`: least, most common, most | `n` at the bound's length |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| `p248` | 4,096 | 0 | 0 | 2,048 | 125 | 118, 124, 125 | 1,393 |
+| `p324` | 4,096 | 0 | 0 | 2,046 | 163 | 157, 162, 163 | 110 |
+| `p376` | 4,096 | 0 | 0 | 2,064 | 191 | 185, 190, 191 | 764 |
+| `p500` | 4,096 | 0 | 0 | 2,063 | 252 | 245, 252, 252 | 2,103 |
+| `p664` | 4,096 | 0 | 0 | 2,025 | 334 | 328, 333, 334 | 956 |
+
+Half are even, as on the ideals of norm `D` of the first pull request, and the lengths are the same. 3.5.1 quoted two in five from the rows of 2.4.2 and now gives both.
+
+**Ran: mutation.** `cargo mutants -p prism-norm-equation --test-package prism-norm-equation --no-shuffle -f` on `candidate.rs`, `equivalent.rs` and `error.rs` (cargo-mutants 27.1.0, the development machine) at `a3a0ee9`: 195 mutants, 72 caught, 121 unviable, 2 missed. Both are fixed in `5921d45` by a test or a structural change, with no entry in `MUTANTS.toml`: `&&` for `||` in the test of the completion's determinant, an invariant no test reached, which is now a function a test gives five wrong completions; and the tally's hand-written `drop` removed, which is now two fields of `Zeroizing` and no `drop`. `candidate.rs` again at `5921d45`: 99 mutants, 32 caught, 67 unviable, 0 missed. The arithmetic tool's sites in `candidate.rs` and `equivalent.rs`, by the scratch driver of the first pull request that calls the tool's own `inventory` and `trial`, at `a3a0ee9`: 103 sites, 89 caught, 12 unviable, 2 missed. The two are the sum and the difference in the root `conj(ε)·g`: every pair the tests gave F8 was the reducer's or the order's, whose unit is 1, so half of each expression was zero. The oracle now writes 792 lines `turned`, the candidates of every sixty-fourth toy ideal on the pair `(Jᵏ·U, V)` for `k` = 1, 2, 3, each offer held to the product of lattices, and across them the unit is each of the four; the Rust's test of them fails with either sign exchanged (applied by hand, both). The oracle's file is 3,380 lines. The nightly's jobs on this branch are the follow-up below.
+
+**Gates.** `check_norm_equation_surface.py`: 119 lines, and its self-test; `Equivalent` and the tally are marked secret, with no `Debug`, `Display` or comparison, and two `compile_fail` doctests hold that. `no_error_formats_an_integer` covers the two new caps. `check_secret_exits.py`, the signer label, copyright, `test_arith_mutants.py`, `mutants_scope.py --selftest`, the commit-trailer check, `cargo fmt` and `cargo clippy --all-targets -- -D warnings`: pass.
+
+**Departures from the section and the brief, and why.**
+
+- F8's code is a private module `candidate`, re-exported from `equivalent`, where R10 names the module `equivalent` for F8 and F9: the two together are 1,600 lines, and the arithmetic list names files.
+- `Above the bound` and `not coprime` are reached at toy size only, and admission's refusal through the private search with a small cap: the first cannot happen at a set, the second needs a principal ideal, and the third at the public cap is 65,536 candidates.
+- The estimate of 3.2 is replaced by the measurement and two derivations, not kept beside them.
+- `scripts/class_tail.py` is a measurement the brief did not ask for. It is not in CI.
+- The tally of refusals is returned with the key and wiped with it. The brief asks that exhaustions are counted and never retried silently: F8 retries nothing, and a call that fails returns the error alone.
+
+**Open, put to Rick.** What F8 or key generation does with a class admission refuses. As built such a call draws 65,536 candidates and ends in `Exhausted(box)`, about once in 320,000 calls, which is not below the `2⁻⁶⁴` the brief sets and which no cap changes. Ledger O45 has the finding; O-3.4 is closed for `box` and R2's 64 and open for this.
+
+**Not run here.** The big-endian job (it leaves this crate out); `cargo deny` locally (CI runs it); anything of F10.
+
+**Who.** Rick ruled (2026-12-25: F8 does not go through F9's terminal test) and briefed (2026-12-24). The coding agent (Claude Code, `claude-fable-5-2`) wrote the oracle, the code, the checks and this entry. Not reviewed.
