@@ -27,13 +27,14 @@ empty: a piece is hexadecimal without a prefix, or one byte and a count,
 `ff*128`, for that byte repeated. A result that is an error is the error's name: `exhausted:` and the
 cap, `source`, `invariant`, or the integer layer's `modulus`.
 
-Part 3b: F1 (`uniform`, `symmetric`).
+Part 3b: F1 (`uniform`, `symmetric`), F2 (`sqrt`; `none` is a non-residue).
 
 Standard library only.
 """
 
 import argparse
 import hashlib
+import math
 import os
 import sys
 
@@ -193,8 +194,307 @@ def uniform_lines(limbs):
     return lines
 
 
+# The parameter sets, read from the committed constants.
+
+
+def parameter_sets():
+    """`name → (limbs, e, f, D)`: the general width of 2.1.2, and the set's constants (1.7 for `D`)."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sets = {}
+    for name, limbs in zip(("p248", "p324", "p376", "p500", "p664"), WIDTHS[2:]):
+        fields = {}
+        with open(os.path.join(root, "prism-vectors", "data", "signer", name + ".txt")) as handle:
+            for line in handle:
+                key, _, value = line.strip().partition(" ")
+                fields[key] = value
+        norm = int.from_bytes(bytes.fromhex(fields["secret_norm"]), "little")
+        sets[name] = (limbs, int(fields["e"]), int(fields["f"]), norm)
+    return sets
+
+
+SETS = parameter_sets()
+BY_LIMBS = {limbs: (name, e, f, norm) for name, (limbs, e, f, norm) in SETS.items()}
+
+
+# Primality, for the operands and for F3: Baillie–PSW as docs/VERIFIER_SPEC.md
+# states it, written here from that statement.
+
+TRIAL_PRIMES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97)
+
+
+def jacobi(a, n):
+    """The Jacobi symbol, for `n` odd and positive."""
+    assert n > 0 and n % 2 == 1
+    a %= n
+    symbol = 1
+    while a:
+        while a % 2 == 0:
+            a //= 2
+            if n % 8 in (3, 5):
+                symbol = -symbol
+        a, n = n, a
+        if a % 4 == 3 and n % 4 == 3:
+            symbol = -symbol
+        a %= n
+    return symbol if n == 1 else 0
+
+
+def isqrt_exact(value):
+    root = math.isqrt(value) if value >= 0 else -1
+    return root if root >= 0 and root * root == value else None
+
+
+def strong_base_2(n):
+    odd, twos = n - 1, 0
+    while odd % 2 == 0:
+        odd //= 2
+        twos += 1
+    power = pow(2, odd, n)
+    if power in (1, n - 1):
+        return True
+    for _ in range(twos - 1):
+        power = power * power % n
+        if power == n - 1:
+            return True
+    return False
+
+
+def strong_lucas_selfridge(n):
+    if isqrt_exact(n) is not None:
+        return False
+    discriminant = 5
+    while jacobi(discriminant, n) != -1:
+        discriminant = -discriminant - 2 if discriminant > 0 else -discriminant + 2
+    p, q = 1, (1 - discriminant) // 4
+    odd, twos = n + 1, 0
+    while odd % 2 == 0:
+        odd //= 2
+        twos += 1
+    half = (n + 1) // 2
+    u, v, q_power = 1, p, q % n
+    for bit in bin(odd)[3:]:
+        u, v = u * v % n, (v * v - 2 * q_power) % n
+        q_power = q_power * q_power % n
+        if bit == "1":
+            u, v = (p * u + v) * half % n, (discriminant * u + p * v) * half % n
+            q_power = q_power * q % n
+    if u == 0 or v == 0:
+        return True
+    for _ in range(twos - 1):
+        v = (v * v - 2 * q_power) % n
+        q_power = q_power * q_power % n
+        if v == 0:
+            return True
+    return False
+
+
+def is_prime(n):
+    if n < 2:
+        return False
+    for prime in TRIAL_PRIMES:
+        if n == prime:
+            return True
+        if n % prime == 0:
+            return False
+    return strong_base_2(n) and strong_lucas_selfridge(n)
+
+
+# F2. A square root modulo an odd prime.
+
+CAP_NONRESIDUE_LAST = 1024
+
+
+def least_nonresidue(modulus):
+    """The least `z` from 2 with `(z / ℓ) = −1`, of the candidates 2 to 1,024 (3.2, the cap `nonresidue`)."""
+    for candidate in range(2, CAP_NONRESIDUE_LAST + 1):
+        symbol = jacobi(candidate, modulus)
+        if symbol == -1:
+            return candidate
+        if symbol == 0 and candidate % modulus:
+            raise Refused("invariant")
+    raise Refused("exhausted:nonresidue")
+
+
+def sqrt_mod(a, modulus, limbs):
+    """3.3, F2. `None` for a non-residue.
+
+    Which root, by the residue of `ℓ` (2.1.4): 3 modulo 4, `a^((ℓ+1)/4)`;
+    5 modulo 8, `a^((ℓ+3)/8)` when `a^((ℓ−1)/4)` is 1 and
+    `2a·(4a)^((ℓ−5)/8)` otherwise; 1 modulo 8, with `ℓ − 1 = Q·2^S`, `z`
+    the least non-residue and `c = z^Q`, the root `a^((Q+1)/2)·c^k` for
+    the one `k` in `[0, 2^(S−1))` with `c^(2k)·a^Q = 1`. Tonelli–Shanks
+    finds that `k` from its high bits; here it is found from its low
+    bits, which is another computation of the same number.
+    """
+    if modulus < 3 or modulus % 2 == 0 or modulus.bit_length() > 32 * limbs:
+        raise Refused("modulus")
+    a %= modulus
+    if a == 0:
+        return 0
+    symbol = jacobi(a, modulus)
+    if symbol == -1:
+        return None
+    if symbol == 0:
+        raise Refused("invariant")
+    if modulus % 4 == 3:
+        root = pow(a, (modulus + 1) // 4, modulus)
+    elif modulus % 8 == 5:
+        if pow(a, (modulus - 1) // 4, modulus) == 1:
+            root = pow(a, (modulus + 3) // 8, modulus)
+        else:
+            root = 2 * a * pow(4 * a, (modulus - 5) // 8, modulus) % modulus
+    else:
+        z = least_nonresidue(modulus)
+        odd, twos = modulus - 1, 0
+        while odd % 2 == 0:
+            odd //= 2
+            twos += 1
+        c, t = pow(z, odd, modulus), pow(a, odd, modulus)
+        k = 0
+        for bit in range(twos - 1):
+            probe = pow(pow(c, 2 * k, modulus) * t % modulus, 1 << (twos - 2 - bit), modulus)
+            if probe == modulus - 1:
+                k |= 1 << bit
+            elif probe != 1:
+                raise Refused("invariant")
+        root = pow(a, (odd + 1) // 2, modulus) * pow(c, k, modulus) % modulus
+    if root * root % modulus != a:
+        raise Refused("invariant")
+    return root
+
+
+SIEVE = [n for n in range(3, 4000, 2) if all(n % d for d in range(3, int(n ** 0.5) + 1, 2))]
+
+
+def search_prime(n):
+    """`is_prime`, after a longer trial division: for the searches that write this file, where most candidates fall to it."""
+    return all(n % prime or n == prime for prime in SIEVE) and is_prime(n)
+
+
+def value_or_refusal(function, *operands):
+    """The result fields of a line without a stream: the values, `none`, or the error's name."""
+    try:
+        got = function(*operands)
+    except Refused as refusal:
+        return [refusal.args[0]]
+    if got is None:
+        return ["none"]
+    return [show(part) for part in (got if isinstance(got, tuple) else (got,))]
+
+
+def prime_from(stream, bits, residue, modulus):
+    """A prime of exactly `bits` bits that is `residue` modulo `modulus`, the first at or above a drawn start."""
+    start = stream.exact(bits)
+    candidate = start - start % modulus + residue
+    while not (candidate.bit_length() == bits and search_prime(candidate)):
+        candidate += modulus
+        assert candidate.bit_length() <= bits
+    return candidate
+
+
+def high_nonresidue_prime():
+    """A prime 1 modulo 8 whose least non-residue is above 61: `1 + k·8·∏(odd primes ≤ 61)`.
+
+    It is 1 modulo each odd prime up to 61 and 1 modulo 4, so by
+    reciprocity each of them is a residue modulo it; 2 is, modulo a prime
+    that is 1 modulo 8. So is every product of them, which is every
+    integer below 67.
+    """
+    product = 8
+    for prime in TRIAL_PRIMES[1:18]:
+        product *= prime
+    assert TRIAL_PRIMES[17] == 61
+    k = 1
+    while not is_prime(1 + k * product):
+        k += 1
+    prime = 1 + k * product
+    assert all(jacobi(z, prime) == 1 for z in range(2, 67))
+    return prime
+
+
+HIGH_NONRESIDUE = high_nonresidue_prime()
+# 1031 is the least prime above the last candidate, so no candidate shares a
+# factor with its square, and every candidate is a residue modulo a square.
+SQUARE_MODULUS = 1031 * 1031
+
+
+def sqrt_moduli(limbs):
+    """`(ℓ, exhaustive)`: the moduli of the lines at this width, and whether every residue is taken."""
+    stream = Stream("sqrt moduli", limbs)
+    moduli = []
+    if limbs <= 2:
+        # Every residue of every odd prime below 200 at one limb: each class modulo 8, many times.
+        last = 200 if limbs == 1 else 20
+        moduli += [(prime, True) for prime in range(3, last) if is_prime(prime)]
+        sizes = (31, 32) if limbs == 1 else (61, 64)
+    else:
+        name, e, _, norm = BY_LIMBS[limbs]
+        assert norm % 4 == 3 and is_prime(norm), name
+        moduli.append((norm, False))
+        # A challenge degree of the set: q = 2^(2e−5) − s² for an odd s (2.4.1).
+        while True:
+            s = stream.exact(e - 3) | 1
+            q = (1 << (2 * e - 5)) - s * s
+            if search_prime(q):
+                break
+        assert q % 8 == 7
+        moduli.append((q, False))
+        moduli.append((HIGH_NONRESIDUE, False))
+        # The size of a cofactor of the norm equation's target (3.7).
+        sizes = (e + 2, 32 * limbs)
+    for size in sizes:
+        moduli.append((prime_from(stream, size, 3, 4), False))
+        moduli.append((prime_from(stream, size, 9, 16), False))
+        # The longest modulus the width takes is searched for in two classes only:
+        # the search is the cost of writing this file.
+        if size == 32 * limbs and limbs > 2:
+            continue
+        moduli.append((prime_from(stream, size, 5, 8), False))
+        moduli.append((prime_from(stream, size, 1, 8), False))
+        # A long chain of squarings in the last branch: ℓ ≡ 1 modulo 2^20.
+        moduli.append((prime_from(stream, size, 1, 1 << 20), False))
+    return moduli
+
+
+def sqrt_lines(limbs):
+    lines = []
+    stream = Stream("sqrt", limbs)
+
+    def line(a, modulus):
+        lines.append(["sqrt", str(limbs), show(a), show(modulus), "="] + value_or_refusal(sqrt_mod, a, modulus, limbs))
+
+    for modulus, exhaustive in sqrt_moduli(limbs):
+        if exhaustive:
+            residues = list(range(modulus))
+        else:
+            residues = [0, 1, 2, 3, 4, modulus - 1, modulus - 2]
+            for _ in range(6):
+                drawn = stream.below(modulus)
+                residues += [drawn, drawn * drawn % modulus]
+        for a in residues:
+            line(a, modulus)
+        # An operand outside [0, ℓ) is reduced first.
+        fits = 1 << (64 * limbs)
+        if modulus * 3 + 2 < fits:
+            line(modulus * 3 + 2, modulus)
+        line(-4, modulus)
+        line(-stream.below(modulus), modulus)
+    # Not a modulus: below three, even, negative, or too long for a product of residues to fit.
+    for modulus in (0, 1, 2, 4, 10, -7, (1 << (32 * limbs)) + 1):
+        line(1, modulus)
+    # Composite moduli. Only the outcomes that do not depend on how the root is searched for:
+    # an operand sharing a factor; an operand of Jacobi symbol 1 that is no square; and a
+    # square modulus, modulo which no candidate is a non-residue, so the cap is reached.
+    if limbs <= 2:
+        for a, modulus in ((3, 21), (7, 21), (5, 21), (2, 15), (8, 15), (3, 35), (5, 9), (2, 9)):
+            line(a, modulus)
+    for a in (1, 2, 4, 1030, SQUARE_MODULUS - 1):
+        line(a, SQUARE_MODULUS)
+    return lines
+
+
 def lines_for(limbs):
-    return uniform_lines(limbs)
+    return uniform_lines(limbs) + sqrt_lines(limbs)
 
 
 def selfcheck():
@@ -210,6 +510,16 @@ def selfcheck():
             if value < bound:
                 seen[value] += 1
         assert set(seen) == {1 << (8 * count - bits)}, bound
+    # F2 returns a root of every residue and `None` for every non-residue,
+    # at each prime below 400; and the oracle's primality test is right there.
+    for modulus in range(3, 400, 2):
+        prime = all(modulus % d for d in range(3, modulus, 2))
+        assert is_prime(modulus) == prime, modulus
+        if prime:
+            squares = {x * x % modulus for x in range(modulus)}
+            for a in range(modulus):
+                root = sqrt_mod(a, modulus, 1)
+                assert (root is None) == (a not in squares) and (root is None or root * root % modulus == a)
 
 
 def text():
