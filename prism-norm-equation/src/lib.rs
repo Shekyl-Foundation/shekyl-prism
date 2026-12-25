@@ -12,9 +12,11 @@
 //! hardening stage starts from that list.
 //!
 //! What exists: [`number`], the number theory on public integers, F1 to
-//! F6 of section 3.3 (part 3b); and [`sample`], the random left ideal of
-//! a given prime norm, F7 of section 3.4 (part 3c). The equivalent ideals
-//! and the norm equation are the rest of part 3c and part 3d.
+//! F6 of section 3.3 (part 3b); [`sample`], the random left ideal of a
+//! given prime norm, F7 of section 3.4; and [`equivalent`], the shortest
+//! equivalent ideal, F9 of section 3.5 (both part 3c). The equivalent
+//! ideal of small prime norm, F8, and the norm equation, F10, are not
+//! built.
 //!
 //! # Rules every function here keeps
 //!
@@ -34,6 +36,7 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 
 mod cornacchia;
+pub mod equivalent;
 mod error;
 mod lattice;
 pub mod number;

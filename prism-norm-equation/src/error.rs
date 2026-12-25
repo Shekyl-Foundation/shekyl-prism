@@ -73,10 +73,23 @@ pub(crate) mod invariant {
         "close_vector: a coordinate of the difference is above one half";
 
     pub(crate) const ROOT: &str = "sample_root: the root is out of range or is no root";
+    pub(crate) const SHORTEST_MARKED: &str =
+        "shortest_equivalent: a value of the pair, the form or the norm is marked";
+    pub(crate) const SHORTEST_NORM: &str =
+        "shortest_equivalent: the norm is not positive, or does not divide the first diagonal";
+    pub(crate) const SHORTEST_SECOND: &str =
+        "shortest_equivalent: the norm does not divide the second diagonal";
+    pub(crate) const SHORTEST_HERMITIAN: &str =
+        "shortest_equivalent: the norm does not divide the Hermitian product";
+    pub(crate) const SHORTEST_UNIT: &str =
+        "shortest_equivalent: the determinant over the norm is not a unit";
+    pub(crate) const SHORTEST_FORM: &str = "shortest_equivalent: the form is not the pair's";
+    pub(crate) const SHORTEST_BOUND: &str =
+        "shortest_equivalent: the least norm is above its bound";
 
     /// Every name above.
     #[cfg(test)]
-    pub(crate) const ALL: [&str; 14] = [
+    pub(crate) const ALL: [&str; 21] = [
         SQRT_SHARED_OPERAND,
         SQRT_WRONG_ROOT,
         SQRT_SHARED_CANDIDATE,
@@ -91,6 +104,13 @@ pub(crate) mod invariant {
         NOT_IN_LATTICE,
         NOT_CLOSE,
         ROOT,
+        SHORTEST_MARKED,
+        SHORTEST_NORM,
+        SHORTEST_SECOND,
+        SHORTEST_HERMITIAN,
+        SHORTEST_UNIT,
+        SHORTEST_FORM,
+        SHORTEST_BOUND,
     ];
 }
 
@@ -218,6 +238,7 @@ mod tests {
             include_str!("square_root.rs"),
             include_str!("uniform.rs"),
             include_str!("sample.rs"),
+            include_str!("equivalent.rs"),
             include_str!("width.rs"),
         ];
         for source in sources {

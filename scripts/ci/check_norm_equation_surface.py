@@ -49,7 +49,7 @@ SCRIPT = "check_norm_equation_surface.py"
 SUBJECT = ("pub fn uniform<", "pub fn sqrt_mod<", "pub fn is_probable_prime<", "pub fn cornacchia_prime<",
            "pub fn cornacchia_extended<", "pub fn reduce_lattice<", "pub fn close_vector<", "pub enum Error",
            "pub enum Cap", "pub trait RandomSource", "pub use error::{Cap, Error}", "pub fn sample_root<",
-           "pub struct Root<")
+           "pub struct Root<", "pub fn shortest_equivalent<", "pub struct Shortest<")
 # A variant of the error type with a payload that is not the cap, the
 # integer layer's own error or a static name.
 CARRIED = re.compile(r"^\s+(\w+)\((?!Cap\)|IntError\)|&'static str\))", re.M)

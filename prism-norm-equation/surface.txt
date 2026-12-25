@@ -8,6 +8,14 @@
     pub const fn valuation_steps<const N: usize>() -> u32
     pub fn cornacchia_extended<W: DegreeWidth, const N: usize>(target: &Int<N>) -> Result<Option<TwoSquares<N>>, Error>
 
+[equivalent.rs]
+pub struct Shortest<const G: usize>
+impl<const G: usize> Shortest<G>
+    pub fn norm(&self) -> &Int<G>
+    pub fn generator(&self) -> &[Int<G>; 2]
+    pub fn unit(&self) -> &[Int<G>; 2]
+    pub fn shortest_equivalent<const W: usize, const G: usize>(prime: &Int<G>, norm: &SecretInt<W>, reduced: &Reduced<W>) -> Result<Shortest<G>, Error>
+
 [error.rs]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cap
@@ -37,6 +45,7 @@ impl std::error::Error for Error
     pub fn close_vector<const N: usize>(n: &Int<N>, x: &Int<N>, basis: &Basis2<N>, target: &Int<N>) -> Result<Vector2<N>, Error>
 
 [lib.rs]
+pub mod equivalent
 pub mod number
 pub mod sample
 pub use error::{Cap, Error}
