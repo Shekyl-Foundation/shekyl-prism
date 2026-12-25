@@ -1849,3 +1849,86 @@ Of the 121 first-run misses, 19 are identities recorded by site. Thirty retained
 **Not done.** No code in this entry. The earlier entries of this date keep the proposal's name `prism-normeq` and their open questions as they were written.
 
 **Who.** Rick ruled and posted the issue through the coding agent (Claude Code, `claude-fable-5-2`), which drafted nothing of its text: the text was drafted in the reviewer's session (Claude, `claude-fable-5-2`). The coding agent checked the draft against the pinned reference at `87fad7d` before posting (the line, the comment's list and the two norms modulo 8) and recorded the rulings.
+
+## 2026-12-24 — Stage 3 part 3b: the number theory on public integers (F1 to F6)
+
+**Built.** The crate `prism-norm-equation`, module `number`: F1 (uniform by rejection, and the symmetric interval), F2 (the square root modulo an odd prime), F3 (the probable-prime test), F4 and F5 (the two sums of two squares) and F6 (the reduction in dimension 2 and the close vector), with the error type (`Exhausted` with the cap's name, `Source`, `Int`, `Invariant`) and the random-source trait. The front crate re-exports it as `hazmat::norm_equation` under `signer`. Not built: F7 to F10, any ideal, any curve, any constant-time work.
+
+**O-3.1, answered (Read).** `prism-prime`'s test could not take Stage 3's operands as the crate stood: its test of a given integer, `is_baillie_psw`, was private. It is public again (`4800443`) and F3 calls it. There is one primality test in the workspace and ledger O34 is closed. **This changes an existing crate's public surface by one function**, which the verifier re-exports; the brief's acceptance says no existing surface changes. The other way to close O-3.1 is a second implementation, which is what O34 exists to prevent. Put to Rick; not ruled when this entry was written.
+
+**The oracle before the Rust.** `scripts/stage3_oracle.py`, standard library only, writes `prism-norm-equation/tests/data/number.tsv` (17,017 lines), which the crate's test reads at one and two limbs and at the five general widths. Each function's oracle is a commit of its own before the Rust it checks: `e1521dc` then `007a480` (F1), `548d826` then `6ef2571` (F2), `36ffa4c` then `9ace2e6` (F3), `b11b317` then `1b2fdbd` (F4), `44c51a4` then `cd840b2` (F5), `14bc6d9` then `a2419cb` (F6).
+
+**Disagreements between the oracle and the Rust: none.** Each function agreed with its lines on the first run. One failure on the way was neither's: a unit test of F2 built the prime with least non-residue 67 with the multiplier 13 where the oracle's, and the prime's, is 12 (`0x4a82a5ce75b5bfa6fa321`); the test was wrong.
+
+**Ran: the reference's values** (`9604b0e`; `PRISM_REF_BUILD=<the pinned reference's build> sh scripts/check_number_conventions.sh`; the reference at `87fad7d`, Release, mini-gmp, built on the development machine). The oracle's `sqrt`, `cornacchia` and `extended` lines were given to `ibz_sqrt_mod_p`, `ibz_cornacchia_prime` with `n = 1`, and `ibz_cornacchia_extended` with each level's parameters:
+
+| Level, widths in limbs | Roots and refusals of a root | The residue zero | Primes: pair or none | Extended: pair or none | Outside the reference's contract | Refused by our width | Differences |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lvl1: 1, 2, 26 | 5,032 | 84 | 205 | 722 | 305 | 1 | 0 |
+| lvl3: 38 | 210 | 10 | 19 | 47 | 25 | 1 | 0 |
+| lvl5: 49 | 210 | 10 | 19 | 47 | 25 | 1 | 0 |
+
+6,615 comparisons. All 448 pairs are the reference's in order and in sign. So F2's root convention is the reference's (2.1.4), F4's "larger first" is what the reference's stopping remainder is on every prime tried, and F5 multiplies the same factors in the same order. The one difference of convention is the one 3.3 states: for a residue of zero the reference writes zero and returns "no root". A line outside the reference's contract is not given to it: a composite or non-positive modulus (it can search for a non-residue for ever, or divide by zero) and a target below one (its division loop does not end). Four planted faults, one at a time, each failed the check: a wrong pair at 38 limbs, a root where there is none at 49, a wrong extended pair at 26, and the other root `ℓ − r` at one limb. **The message of commit `9604b0e` says 5,112 roots and refusals; the figure is 5,452.** The commit is not rewritten.
+
+**Ran: mutation.** `cargo mutants -p prism-norm-equation --test-package prism-norm-equation --no-shuffle` (cargo-mutants 27.1.0), whole, on the development machine:
+
+| At | Mutants | Caught | Unviable | Missed | Timeout |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| the tree before `e125f62` | 192 | 114 | 70 | 8 | 0 |
+| `e125f62` | 190 | 120 | 70 | 0 | 0 |
+| `aa17e36` | 195 | 120 | 74 | 0 | 1 |
+| `3ddfd98`, `square_root.rs` alone, the one file changed since | 45 | 29 | 16 | 0 | 0 |
+
+The eight misses and what each got: the count of Cornacchia's divisions not rising (a test: the cap's test asked for one division only); either conjunction of the reduction's check (a structural change, `require_reduced`, and a test of each condition alone); the length and oddness of F2's modulus, twice (a test: the root of zero modulo each refused modulus, which the integer layer does not refuse later); the guard on a candidate that is a multiple of the modulus, twice (a structural change: the guard was never false, and is gone); the test after Tonelli–Shanks's outer loop (a structural change: it was unreachable). The timeout was the inner loop's count not rising, which a composite modulus then never leaves; the loop is now a range over the order.
+
+`scripts/ci/arith_mutants.py`'s list has the crate's five source files; the tool now runs the tests of the crate a site is in. The crate's sites alone, by a scratch driver that calls the tool's own `inventory` and `trial` (not committed; the nightly's twelve shards run them with the ideal layer's):
+
+| At | Sites | Caught | Unviable | Missed |
+| --- | ---: | ---: | ---: | ---: |
+| `e320e99` | 88 | 72 | 14 | 2 |
+| `aa17e36` | 84 | 70 | 14 | 0 |
+
+The two misses: the factor of two in the close vector's bound (a test, of `require_close`), and `modulus − 1` against `modulus + 1` in the exponent `(ℓ − 1)/4` of the branch 5 modulo 8. The second is an equivalence, checked: for `ℓ = 8k + 5` both shifts give `2k + 1`. The exponent is now `ℓ >> 2`, the same integer, and the site is gone. The inventory at `3ddfd98` is 555 sites, 84 of them this crate's.
+
+**Every `Invariant` is reached by a test that names it** (`aa17e36`): thirteen names, in one module. Five are checks a right function never fails; each is a function of its own that a test gives a wrong value. Composite moduli reach four of F2's. A test formats every error and finds no integer in it, and the surface check refuses an error variant that carries one.
+
+**Caps.** Each is reached by a test, with its name: `uniform` (128 draws of `0xff` at a bound of 3, in the oracle's file and through the public function), `nonresidue` (1,023 candidates: the prime above with least non-residue 67 at a count of 65, and the square of 1,031 through the public function), `euclid` and `valuation` (the private function at a count below the one needed, for F4, F5 and F6).
+
+**Ran: widths** (`2574a54`; `python3 -B -S scripts/ideal_widths.py`, in CI). Eight rows of 3.7 are recomputed from the parameter files, every cell. A changed cell and a removed row each fail it.
+
+**Measured** (`c332444`; `python3 -B scripts/stage3_oracle.py --measure`). 3.10's row for this part, over the oracle's operand sets, by width in limbs. The five sets are 26, 33, 38, 49 and 65. **Read with care:** these operands were chosen to reach every branch and refusal, so the counts say what the tests cover and are not rates a signer would see. The rates are 3c's and 3d's to measure, on keys.
+
+| | 1 | 2 | 26 | 33 | 38 | 49 | 65 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| F1 `uniform`: calls that returned / draws / most in a call | 54 / 1,840 / 128 | 54 / 1,967 / 128 | 57 / 1,974 / 128 | 55 / 1,968 / 128 | 55 / 1,967 / 128 | 57 / 1,967 / 128 | 55 / 1,969 / 128 |
+| F1 `uniform`: exhausted / source refused / bound below one | 14 / 34 / 2 | 15 / 39 / 2 | 15 / 36 / 2 | 15 / 38 / 2 | 15 / 38 / 2 | 15 / 36 / 2 | 15 / 38 / 2 |
+| F1 symmetric: calls that returned / draws / most in a call | 11 / 10 / 2 | 11 / 13 / 3 | 11 / 11 / 3 | 10 / 12 / 3 | 9 / 8 / 3 | 10 / 12 / 3 | 9 / 10 / 4 |
+| F1 symmetric: source refused / radius below zero | 4 / 1 | 4 / 1 | 4 / 1 | 5 / 1 | 6 / 1 | 5 / 1 | 6 / 1 |
+| F2: a root, modulus 3 modulo 4 | 1,139 | 44 | 53 | 53 | 59 | 54 | 53 |
+| F2: a root, 5 modulo 8, first case / second case | 339 / 333 | 15 / 20 | 9 / 5 | 12 / 5 | 4 / 8 | 6 / 9 | 9 / 6 |
+| F2: a root, 1 modulo 8 (Tonelli–Shanks) | 493 | 113 | 84 | 90 | 88 | 86 | 87 |
+| F2: no root / the residue zero | 2,220 / 56 | 106 / 18 | 59 / 10 | 50 / 10 | 51 / 10 | 55 / 10 | 55 / 10 |
+| F2: modulus refused / `nonresidue` exhausted / invariant | 7 / 5 / 8 | 7 / 5 / 8 | 7 / 5 / 0 | 7 / 5 / 0 | 7 / 5 / 0 | 7 / 5 / 0 | 7 / 5 / 0 |
+| F4: a pair | 50 | 50 | 12 | 12 | 12 | 12 | 12 |
+| F4: none, below two / not 1 modulo 4 | 4 / 107 | 4 / 107 | 4 / 11 | 4 / 11 | 4 / 11 | 4 / 11 | 4 / 11 |
+| F4: on a composite: invariant / `nonresidue` exhausted / modulus refused | 48 / 1 / 1 | 48 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 |
+| F5: a pair, cofactor one / cofactor a prime | 183 / 4 | 24 / 8 | 23 / 8 | 23 / 8 | 23 / 8 | 23 / 8 | 23 / 8 |
+| F5: none, below one / cofactor composite / cofactor a prime 3 modulo 4 | 2 / 180 / 258 | 2 / 8 / 10 | 2 / 7 / 9 | 2 / 7 / 9 | 2 / 7 / 9 | 2 / 7 / 9 | 2 / 7 / 9 |
+| F5: the cofactor longer than the test's width | 0 | 0 | 1 | 1 | 1 | 1 | 1 |
+
+No F4 line is a prime that is 1 modulo 4 without a pair, and no F5 line a cofactor with a pair that was refused: the measurement fails if it finds one.
+
+**Departures from the section, and why.**
+
+- `is_baillie_psw` of `prism-prime` is public (above).
+- The crate has one external dependency, `zeroize` at `prism-int`'s pin, where 3.10 said none: F1 wipes the buffer it draws into, which holds what becomes a secret. It is already in the signer's build through `prism-int`. 3.10 now says so.
+- F3 and F5 take the width of the primality test as a type parameter, since no parameter set is bound in this part.
+- Tonelli–Shanks's outer loop has no counter of its own: the order of `c` falls at every turn and is its count. Its inner loop is a range over that order.
+- 3.3 said a composite modulus of F2 gives `Invariant`. It gives that, `Exhausted(nonresidue)`, `None` or a true root, and never a wrong root; 3.3 now says so.
+- The nightly job is two shards: the crate's mutants are some 45 minutes of one core.
+
+**Also changed.** The operation-count records carry a digest of their sources, which include `prism-prime` and the lock file; the digest's line changed in the three records and no count did (`e320e99`). `scripts/ci/check_research_boundary.py` knows the `signer` feature's third crate.
+
+**Not run here.** The nightly's twelve arithmetic shards as a whole, the big-endian job (it leaves this crate out, as it does the integers and the ideal layer), and anything at a set's own sampled operands.
+
+**Who.** Rick ruled and briefed (the brief of 2026-12-24, evening). The coding agent (Claude Code, `claude-fable-5-2`) wrote the oracle, the crate, the checks and this entry. Not reviewed.
