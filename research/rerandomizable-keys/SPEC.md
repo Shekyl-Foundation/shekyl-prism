@@ -1,8 +1,9 @@
 # Rerandomizable keys: research specification
 
 Part 1 of the rerandomizable-keys research line (ledger O52 on `dev`).
-Written 2026-12-24. Documents and one table script; nothing here is run
-against the library, and nothing here is on `dev`.
+Written 2026-12-24, and amended the same day (below). Part 2
+implemented sections B.1 to B.7 twice, in `sage/` and in `rust/`;
+`REPORT.md` has what was run. Nothing here is on `dev`.
 
 Paths under `docs/` and crate paths are on `dev` at `27f8c2d` unless a
 line says otherwise. The `research` branch does not carry the Round 0
@@ -37,6 +38,26 @@ changes.
 - **A5. Small (A, README).** The Robert PDF is on `dev`. The line has
   five parts, not four.
 
+**2026-12-24, from part 2.** Found while writing the two
+implementations. None changes a byte or a refusal of the function.
+
+- **P1. An accepted key is supersingular (B.2).** Derived: a key that
+  passes row 6 has `(p+1)²` points, at the five sets. So what section B
+  derives from "Frobenius acts as `[−p]`" holds for every key
+  `check_public` accepts and not only for an honest one.
+- **P2. Two rows share a name twice (B.1).** Rows 1 and 7 are both
+  `Length` and rows 6 and 11 both `Basis`. The vectors record the row
+  with the name.
+- **P3. `walk_agrees` read two ways (G).** "At least 1,000 tweaks a set
+  … on at least 4 keys a set" is 1,000 tweaks in all, or 1,000 on each
+  key. It is the second.
+- **P4. `model_is_pinned` on abscissas (G).** An implementation that
+  uses B.9 row 2 cannot start hop 1 from the two models in which the
+  kernel is above `(0,0)`; it covers four of the six.
+- **P5. `walk_vectors` has more columns (G).**
+- **P6. Labels.** The two "Derived, spot-checked" statements and B.5's
+  "reached for free" are now **Ran**, by committed tests.
+
 ## Labels
 
 Every statement of fact carries one of four labels, as
@@ -51,10 +72,10 @@ Every statement of fact carries one of four labels, as
   independent or as typical without proof. No byte, refusal or security
   claim of this document depends on one.
 
-Two statements below were also checked with throwaway programs that are
-not in this folder. They are marked **Derived, spot-checked**, and the
-check is described where it is used. Part 2 replaces them with
-committed tests (section G).
+Two statements of part 1 were checked then with throwaway programs and
+marked "Derived, spot-checked". Part 2 committed the tests (section G),
+and they are now **Ran**, with the test named where the statement is
+(P6). For part 2, **Ran** means the runs recorded in `REPORT.md`.
 
 ## A. Scope and status
 
@@ -148,6 +169,10 @@ The names are `VerifyError`'s.
 | 4 | `Singular` | `A² = 4` | no |
 | 5 | `Model` | `A² − 4` is not a square; or `A² = 3`; or `2·A² = 9`; or `A` is not the least coefficient of its class (B.2) | yes, for a key |
 | 6 | `Basis` | the basis-index search finds no index within the set's search bound, or the points the index names are not a basis of `E[2^e]` | no |
+
+Two names are used twice (P2): `Length` for rows 1 and 7, and `Basis`
+for rows 6 and 11 below. A refusal is its row. The vectors of part 2
+write `row:name`.
 
 Rows 1 to 4 and 6 are `PublicKey::<S>::from_bytes` of
 `VERIFIER_SPEC.md`, "The two entries", unchanged (**Read**). Row 5 is
@@ -266,11 +291,37 @@ does not, and `R` does not.
   of the two, has order `2^e`, so its `a` is odd; the other is
   `2P − Q`, whose `a` differs from it by an even number and is odd too.
   So both are above `(0,0)`.
-- **Derived, spot-checked.** A throwaway test called `basis_hint` and
-  `even_basis` on the 113 distinct keys of the committed vectors
-  (`p248`, `p376`, `p500`) and took the top of each of the three points:
-  `Q` was above `(0,0)` on all 113, and `P` and `R` on none (61 keys
-  with `A` a square, 52 without).
+- **Ran** (`q_is_above_zero`, in Sage on full points and in Rust on
+  abscissas). On the 113 distinct keys of the committed vectors
+  (`p248`, `p376`, `p500`), as given and in their least models, and on
+  the 20 test keys: both candidates are above `(0,0)`, and `P` and `R`
+  are not (61 of the 113 with `A` a square, 52 without). The walk's `Q`
+  is the verifier's on 64 of the 113 as given.
+
+**A key that passes row 6 is supersingular (P1; Derived).** At the five
+sets.
+
+- The index search returns an abscissa on the curve, in both branches
+  (**Read**, `basis.rs`): the first branch's test makes
+  `x·(x² + A·x + 1)` a product of two non-squares, and the second tests
+  it. `R`'s abscissa is on the curve when `P`'s is, since their ratio
+  is a square (above). So `P` and `Q` are points of `E_A(F_p²)`, not of
+  its twist.
+- Row 6 says they are a basis of `E_A[2^e]`, so `2^(2e)` divides
+  `#E_A(F_p²) = p² + 1 − t`, with `|t| ≤ 2p`.
+- `p² + 1 = f²·2^(2e) − 2p`, so `t ≡ −2p (mod 2^(2e))`. The next such
+  value is `−2p + 2^(2e)`, which exceeds `2p` when `2^e > 4f`. That
+  holds at the five sets, and not at every toy prime.
+- So `t = −2p`: the curve has `(p+1)²` points and is supersingular, and
+  its Frobenius is `[−p]`, because `(π + p)² = 0` in a ring without
+  nilpotents.
+
+What follows: every statement of section B that starts from "Frobenius
+acts as `[−p]`" holds for every key `check_public` accepts, honest or
+not, and on every curve the walk reaches from it. No accepted key
+brings the walk to a state this section does not define. An ordinary
+curve's coefficient is always refused, by row 5 or row 6
+(`refuses_non_supersingular`).
 
 The module documentation of `prism-isogeny/src/torsion.rs` says "`R` is
 the point above `(0, 0)`" (line 13, and again at `even_basis`). By the
@@ -370,8 +421,9 @@ condition 2 the sign.
 point of it and an order on the field. It does not name an isogeny
 formula, a chain strategy or the model hop 1 started from.
 
-**Implementations reach it for free (Derived; part 2 confirms it in
-both implementations).** The 2-isogeny with kernel `(α, 0)`, `α ≠ 0`,
+**Implementations reach it for free (Derived; Ran in both
+implementations: the top of `ψ₁(C)` was `(0,0)` in the model the chain
+returned on every walk of part 2).** The 2-isogeny with kernel `(α, 0)`, `α ≠ 0`,
 has codomain coefficient `2·(1 − 2α²)` under `x → x·(α·x − 1)/(x − α)`,
 which sends both other points of order 2 to `(0,0)`: the codomain's
 `(0,0)` is the dual's kernel. A chain of such steps, or of 4-isogeny
@@ -419,10 +471,9 @@ qualifies, the refusal is `SecondPoint`.
   not `(0,0)` and not zero. So the tops of `P₂` and `Q₂` differ and the
   two points are a basis of `E₁[2^e]`. No comparison with `Q₂` is made:
   the model of B.5 makes the independence automatic.
-- **Derived, spot-checked.** A throwaway program built 12 curves a set
-  in the model of B.5 (chains of the 2-isogeny of B.5 from `A = 0`) at
-  all five primes, applied the rule, and confirmed order `2^e` and a
-  top other than `(0,0)` on all 60. The first qualifying `n` was 1 to 4.
+- **Ran** (`second_point`, in Sage on full points and in Rust on
+  abscissas): order `2^e` and a top other than `(0,0)` on every walk of
+  part 2. `REPORT.md` has the distribution of `n`.
 - **The bound.** Each candidate qualifies with probability about 1/2,
   so `SecondPoint` has probability about `2^−128` (heuristic, from
   treating the candidates as independent; B.8).
@@ -1079,14 +1130,14 @@ no test can show.
 
 | Name | What it shows |
 | --- | --- |
-| `walk_agrees` | Sage and Rust return the same derived key bytes for at least 1,000 tweaks a set at all five sets, on at least 4 keys a set. Keys at `p324` and `p664` are built without a signer, by a walk from a known curve. |
-| `walk_vectors` | A committed file of `(set, key, tweak, k₁, d, k₂, A₁, n, D₂, derived key)` from the Sage reference, including every intermediate value of B.3 to B.7, so that a disagreement is located. All three values of `d` appear at every set. |
+| `walk_agrees` | Sage and Rust return the same derived key bytes for at least 1,000 tweaks on each of at least 4 keys a set, at all five sets (P3). Keys at `p324` and `p664` are built without a signer, by a walk from a known curve. |
+| `walk_vectors` | A committed file of `(set, key, tweak, k₁, d, k₂, A₁, n, D₂, derived key)` from the Sage reference, including every intermediate value of B.3 to B.7, so that a disagreement is located. All three values of `d` appear at every set. The files of part 2 also carry the stream, `x(P)`, `x(R)`, `x(Q)`, `x(K₁)`, `x(Q₂)`, `x(P₂)`, `x(K₂)`, `j(E′)` and the refusal (P5). |
 | `stream_layout` | The stream's bytes for fixed inputs, against an independent cSHAKE256; the three fields and their masks at every set, including a stream of all `0xff` bytes. |
 | `hop1_covers_once` | At a toy prime `f·2^e − 1` with small `e`, every `(d, k₁)` gives a distinct subgroup and their number is `3·2^(e−1)`. |
 | `hop2_never_backtracks` | No hop-2 kernel contains the top of `Q₂`: at a toy prime for every `k₂`, and at the five sets for every walk of `walk_agrees`. Equivalently the composite's kernel is cyclic of order `2^(2e)`. |
 | `hop2_covers_once` | At a toy prime, the `2^e` values of `k₂` give `2^e` distinct subgroups. |
 | `walk_uniform_toy` | At a toy prime, over all `3·2^(2e−1)` walks from one key, the endpoint counts match the count of cyclic `2^(2e)`-isogenies to each curve. |
-| `model_is_pinned` | The intermediate coefficient does not depend on the starting model: hop 1 from each of the key's six models gives the same `A₁` and `x(Q₂)`. |
+| `model_is_pinned` | The intermediate coefficient does not depend on the starting model: hop 1 from each of the key's six models gives the same `A₁` and `x(Q₂)`. An implementation on abscissas that uses B.9 row 2 starts from the four models in which the kernel is not above `(0,0)` (P4); one on full points covers the six. |
 | `q_is_above_zero` | On every committed key and every key of the tests, both candidates for `Q`, `P − R` and `P + R`, are above `(0,0)`, and `P` and `R` are not (B.2). It reports on how many keys the walk's `Q` is the verifier's. |
 | `second_point` | `P₂` has order `2^e` and a top other than `(0,0)` for every walk; the index `n` is recorded and its distribution reported. |
 | `derived_is_a_key` | Every derived key passes `check_public` and `PublicKey::from_bytes`. |

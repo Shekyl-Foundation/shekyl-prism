@@ -6,9 +6,10 @@
 //! `walk_agrees`: recompute every line of the Sage reference's walks
 //! files and compare every cell.
 //!
-//!     agree DIR
+//!     agree DIR [SET…]
 //!
-//! `DIR` holds `<set>.tsv` as `sage/agree.py walks` writes them. On a
+//! `DIR` holds `<set>.tsv` as `sage/agree.py walks` writes them; with no
+//! `SET` all five are read. On a
 //! difference it names the first differing walk and its first differing
 //! value, and exits with status 1.
 
@@ -63,9 +64,13 @@ fn run<L: prism_field::ParameterSet>(name: &str, text: &str) -> bool {
 }
 
 fn main() {
-    let directory = std::env::args().nth(1).expect("usage: agree DIR");
+    let directory = std::env::args().nth(1).expect("usage: agree DIR [SET…]");
+    let chosen: Vec<String> = std::env::args().skip(2).collect();
     let mut ok = true;
     for name in SETS {
+        if !chosen.is_empty() && !chosen.iter().any(|set| set == name) {
+            continue;
+        }
         let path = Path::new(&directory).join(format!("{name}.tsv"));
         let text = std::fs::read_to_string(&path)
             .unwrap_or_else(|_| panic!("cannot read {}", path.display()));
