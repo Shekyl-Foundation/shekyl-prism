@@ -721,6 +721,11 @@ jobs:
         run: PRISM_REF_BUILD=/tmp/prism-v2-ref sh scripts/check_int_conventions.sh
       - name: The reference's square root and sums of two squares agree with stage 3's vectors
         run: PRISM_REF_BUILD=/tmp/prism-v2-ref sh scripts/check_number_conventions.sh
+      # F9's least norm n against the norm of the reference's shortest
+      # equivalent ideal, on the committed ideals of the three sets the
+      # reference builds for (docs/SIGNER_SPEC.md 3.5.3, 3.8).
+      - name: The reference's shortest equivalent ideal has stage 3's least norm
+        run: PRISM_REF_BUILD=/tmp/prism-v2-ref sh scripts/check_shortest_conventions.sh
 
   native-signer:
     name: native-signer
