@@ -11,9 +11,10 @@
 //! The specification's inventory (3.9) lists every such place, and the
 //! hardening stage starts from that list.
 //!
-//! Part 3b, which is what exists, is [`number`]: the number theory on
-//! public integers, F1 to F6 of section 3.3. The sampler, the equivalent
-//! ideals and the norm equation are parts 3c and 3d.
+//! What exists: [`number`], the number theory on public integers, F1 to
+//! F6 of section 3.3 (part 3b); and [`sample`], the random left ideal of
+//! a given prime norm, F7 of section 3.4 (part 3c). The equivalent ideals
+//! and the norm equation are the rest of part 3c and part 3d.
 //!
 //! # Rules every function here keeps
 //!
@@ -37,9 +38,11 @@ mod error;
 mod lattice;
 pub mod number;
 mod prime;
+pub mod sample;
 mod source;
 mod square_root;
 mod uniform;
+mod width;
 
 pub use error::{Cap, Error};
 pub use source::{RandomSource, SourceRefused};

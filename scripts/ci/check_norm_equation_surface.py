@@ -22,6 +22,14 @@ part).
    can be about a secret, and is formatted by whoever receives it
    (`docs/SIGNER_SPEC.md` 3.2).
 
+4. A type that holds a secret cannot be printed or compared. Every
+   `struct` with fields says in its documentation which it is, with
+   `**A secret.**` or `**Public.**`. One that holds a secret has no
+   `derive` of `Debug`, `PartialEq`, `Eq`, `PartialOrd`, `Ord` or `Hash`,
+   and the crate has no hand-written `impl` of one of those or of
+   `Display` for it (`docs/SIGNER_SPEC.md` 3.2). The type's compile-fail
+   examples hold the same from the other side.
+
 Within a file the list stops at `#[cfg(test)]`, as `prism-int`'s does.
 
 `--write` rewrites the committed file. `--selftest` plants each breach.
@@ -40,7 +48,8 @@ LIST = f"{CRATE}/surface.txt"
 SCRIPT = "check_norm_equation_surface.py"
 SUBJECT = ("pub fn uniform<", "pub fn sqrt_mod<", "pub fn is_probable_prime<", "pub fn cornacchia_prime<",
            "pub fn cornacchia_extended<", "pub fn reduce_lattice<", "pub fn close_vector<", "pub enum Error",
-           "pub enum Cap", "pub trait RandomSource", "pub use error::{Cap, Error}")
+           "pub enum Cap", "pub trait RandomSource", "pub use error::{Cap, Error}", "pub fn sample_root<",
+           "pub struct Root<")
 # A variant of the error type with a payload that is not the cap, the
 # integer layer's own error or a static name.
 CARRIED = re.compile(r"^\s+(\w+)\((?!Cap\)|IntError\)|&'static str\))", re.M)
@@ -62,6 +71,41 @@ def error_fault(texts):
     return None
 
 
+# A struct with its documentation and attributes: the lines above it that
+# are comments or attributes, then its name, then `{` if it has fields.
+STRUCT = re.compile(r"((?:^[ \t]*(?:///|#\[)[^\n]*\n)*)^[ \t]*(?:pub(?:\([a-z]+\))? )?struct (\w+)[^;{(]*([;{(])", re.M)
+SECRET_MARK = "**A secret.**"
+PUBLIC_MARK = "**Public.**"
+SHOWN = ("Debug", "Display", "PartialEq", "Eq", "PartialOrd", "Ord", "Hash")
+
+
+def secret_fault(texts):
+    """Rule 4, read from every source up to its test module."""
+    secrets = []
+    for name, text in sorted(texts.items()):
+        body = text.split("#[cfg(test)]", 1)[0]
+        for found in STRUCT.finditer(body):
+            above, struct, opener = found[1], found[2], found[3]
+            if opener == ";":
+                continue
+            if SECRET_MARK in above:
+                derived = re.findall(r"#\[derive\(([^)]*)\)\]", above)
+                for trait in SHOWN:
+                    if any(re.search(rf"\b{trait}\b", group) for group in derived):
+                        return f"{name}: `{struct}` holds a secret and derives `{trait}`"
+                secrets.append(struct)
+            elif PUBLIC_MARK not in above:
+                return (f"{name}: the documentation of `{struct}` says neither `{SECRET_MARK}` nor "
+                        f"`{PUBLIC_MARK}`")
+    for name, text in sorted(texts.items()):
+        body = text.split("#[cfg(test)]", 1)[0]
+        for struct in secrets:
+            written = re.search(rf"impl\b[^{{;]*\b({'|'.join(SHOWN)})\b[^{{;]*\bfor {struct}\b", body)
+            if written:
+                return f"{name}: `{struct}` holds a secret and has an `impl` of `{written[1]}`"
+    return None
+
+
 def fault(texts, committed):
     """The first breach, or None."""
     if "lib.rs" not in texts:
@@ -70,7 +114,7 @@ def fault(texts, committed):
     for wanted in SUBJECT:
         if wanted not in listing:
             return f"the surface read from the sources has no `{wanted}`"
-    problem = error_fault(texts)
+    problem = error_fault(texts) or secret_fault(texts)
     if problem:
         return problem
     if listing != committed:
@@ -99,10 +143,23 @@ def selftest():
     cases.append(("an error variant carrying an integer", changed, surface(changed), "carries a value"))
     plant = "\n#[cfg(test)]\nmod more {\n    pub fn helper() {}\n}\n"
     cases.append(("a public function in a test module", {**texts, "lattice.rs": lattice + plant}, committed, None))
-    cases.append(("the crate root gone", {"lattice.rs": lattice, "error.rs": error}, committed, "absent"))
+    sample = texts["sample.rs"]
+    assert "pub struct Root<" in sample
+    changed = {**texts, "sample.rs": sample.replace("pub struct Root<", "#[derive(Clone, Debug)]\npub struct Root<", 1)}
+    cases.append(("a secret type that derives Debug", changed, surface(changed), "derives `Debug`"))
+    changed = {**texts, "sample.rs": sample.replace("pub struct Root<", "#[derive(PartialEq)]\npub struct Root<", 1)}
+    cases.append(("a secret type that derives a comparison", changed, surface(changed), "derives `PartialEq`"))
+    written = "\nimpl<const N: usize> core::fmt::Display for Root<N> {}\n"
+    changed = {**texts, "sample.rs": sample.replace("\n#[cfg(test)]", written + "\n#[cfg(test)]", 1)}
+    cases.append(("a secret type with a Display written for it", changed, surface(changed), "an `impl` of `Display`"))
+    changed = {**texts, "sample.rs": sample.replace(SECRET_MARK, "A secret.", 1)}
+    cases.append(("a type with fields that does not say which it is", changed, surface(changed), "says neither"))
+    cases.append(("the crate root gone", {name: text for name, text in texts.items() if name != "lib.rs"},
+                  committed, "absent"))
     failed = 0
     for label, sources, listing, expected in cases:
-        if expected and sources.get("lattice.rs") == lattice and sources.get("error.rs") == error and "lib.rs" in sources:
+        if expected and all(sources.get(name) == texts[name] for name in ("lattice.rs", "error.rs", "sample.rs")) \
+                and "lib.rs" in sources:
             print(f"selftest: {label}: the plant did not apply", file=sys.stderr)
             failed = 1
         got = fault(sources, listing)

@@ -27,7 +27,7 @@ import time
 SOURCES = {
     "prism-ideal": ("admission", "geometry", "intersection", "modulus", "reduce"),
     # Signer stage 3 (docs/SIGNER_SPEC.md 3.10): all of the crate's arithmetic.
-    "prism-norm-equation": ("cornacchia", "lattice", "prime", "square_root", "uniform"),
+    "prism-norm-equation": ("cornacchia", "lattice", "prime", "sample", "square_root", "uniform", "width"),
 }
 FILES = tuple(f"{crate}/src/{name}.rs" for crate, names in SOURCES.items() for name in names)
 ROOT = Path(__file__).resolve().parents[2]
