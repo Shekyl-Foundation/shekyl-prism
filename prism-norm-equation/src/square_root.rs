@@ -290,6 +290,31 @@ mod tests {
         assert_eq!(reached(4, 697), invariant::SQRT_ORDER);
     }
 
+    /// The branch for 1 modulo 8 read by itself, on primes with three,
+    /// four and five factors of two in the prime less one. Through
+    /// `sqrt_mod` a wrong root is refused by that function's own check,
+    /// which says the root is wrong and not that this branch computed it.
+    #[test]
+    fn the_branch_for_one_modulo_eight_returns_a_root_of_its_operand() {
+        for (operand, prime, roots) in [
+            (2u64, 17u64, [6u64, 11]),
+            (2, 41, [17, 24]),
+            (5, 41, [13, 28]),
+            (2, 97, [14, 83]),
+        ] {
+            let root = tonelli_shanks(
+                &Int::<2>::from_u64(operand),
+                &Int::from_u64(prime),
+                NONRESIDUE_CANDIDATES,
+            )
+            .unwrap();
+            assert!(
+                roots.iter().any(|value| root == Int::from_u64(*value)),
+                "operand {operand} modulo {prime}"
+            );
+        }
+    }
+
     /// The branch for 1 modulo 8 given a modulus of one, which its caller
     /// never gives it: the modulus less one has no last set bit.
     #[test]
