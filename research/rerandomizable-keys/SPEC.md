@@ -60,9 +60,11 @@ implementations. None changes a byte or a refusal of the function.
 - **P7. Zero is a square (Notation).** B.6 takes the least `n` with
   `x_n² + A₁·x_n + 1` a non-square, and that value is zero when `x_n` is
   the abscissa of a point of order 2. Part 1 did not say which way zero
-  counts. It is a square, so such a candidate is passed over; both
-  implementations had it so, each from its library's convention, and no
-  walk of part 2 met the case.
+  counts. It is a square, so such a candidate is passed over. **Ran**
+  (`zero_is_a_square`, in both implementations): with
+  `A₁ = −(u² + 1)/u` the search passes over `n = 1`. Both had it so
+  before the test, each from its library's convention, and no walk of
+  part 2 met the case (counted on the 20,000 of `walk_agrees`).
 
 ## Labels
 

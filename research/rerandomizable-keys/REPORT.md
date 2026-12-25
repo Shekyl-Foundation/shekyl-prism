@@ -28,7 +28,7 @@ figure below is the floor device's (part 5).
 
 | | |
 | --- | --- |
-| Tree | branch `experiment/rerandomizable-keys-walk`; the Sage and Rust sources are those of commit `a82bc55` |
+| Tree | branch `experiment/rerandomizable-keys-walk`; the Sage runs are from commit `a82bc55`; the Rust tests, the Rust comparison and the second `checks` run are from the commit that adds this file's last revision, which differs from it in two tests and two counts (below) |
 | Machine | one x86-64 laptop: Intel Core i9-11950H (8 cores, 16 threads, 2.6 GHz nominal), 125 GiB of memory, Debian 13, Linux 6.12. A build machine, not the floor device |
 | Sage | SageMath 10.7 in the image `scripts/sage/run_container.sh` pins, by digest: `sagemath/sagemath@sha256:4f5589eb6c565949a006f8665de2876b8414410daf5ac554f4434a15d4f3d528` |
 | Rust | 1.97.1 (`rust/rust-toolchain.toml`), `--release`, one thread |
@@ -42,12 +42,12 @@ exit status beside it. `target/` is not committed.
 | Step | Command | Wall time | Exit |
 | --- | --- | ---: | ---: |
 | Toy primes | `sage/run_container.sh final-toy toy 12` | 45 min | 0 |
-| Five-set checks | `sage/run_container.sh final-checks checks 12` | 5 min | 0 |
+| Five-set checks | `sage/run_container.sh final-checks checks 12`, and again with 8 workers after `zero_is_a_square` was added | 5 min, 3 min | 0 |
 | Test keys | `sage/run_container.sh final-keys keys` | 47 s | 0 |
 | Refusal cases | `sage/run_container.sh final-refusals refusals` | 2 min 25 s | 0 |
 | Committed walks | `sage/run_container.sh final-vectors vectors 12` | 2 min 43 s | 0 |
 | Agreement walks | `sage/run_container.sh agree-1 agree-1000 15` | 3 h 25 min | 0 |
-| Rust against them | `rust/target/release/agree target/agree-1/walks` | 19 min for the four larger sets; `p248` was run apart | 0 |
+| Rust against them | `rust/target/release/agree target/agree-1/walks SET`, the five sets at once | 25 s at `p248` to 6 min 9 s at `p664` | 0 |
 | Rust tests | `cargo test --release` in `rust/` | under 1 min | 0 |
 | Stream vectors | `python3 stream_vectors.py --check` | 1 s | 0 |
 
@@ -60,6 +60,12 @@ longer on the branch. The five SHA-256 values that file records are
 those of `sage/agree.py`, `sage/shards.py`, `sage/toy.py`,
 `sage/walk.py` and `scripts/challenge_scalar.py` at `a82bc55` (checked
 with `sha256sum -c`). The rewrite changed messages and no file.
+
+After the agreement run, `sage/agree.py` gained the test
+`zero_is_a_square` in its `checks` step and the Rust comparison program
+gained two counts (below). `sage/walk.py`, which is the walk, is
+unchanged since that run (SHA-256 `aaa07bb0…a584`), and the Rust
+comparison was run again in full with the program as committed.
 
 ## Agreement at the five sets (`walk_agrees`)
 
@@ -85,17 +91,27 @@ program recomputed every line and compared every value.
 | `p664` | 4,000 | 4 | 0 | 1,312 / 1,390 / 1,298 | 11 | 75 min | yes |
 
 The count is section G's as P3 fixed it: 1,000 tweaks on each of four
-keys a set. The Sage rate was 1.0 s a walk at `p248` and 4.7 s at
-`p664` on one core, so the full count was reachable and nothing was
-shrunk.
+keys a set. Nothing was shrunk. A bare walk in Sage, timed alone on one
+core before the run, took 1.0 s at `p248` and 4.7 s at `p664`. In the
+run, with the checks below on every walk and 15 workers on 8 cores
+beside other jobs, a walk cost 3.6 worker-seconds at `p248` and 17 at
+`p664`.
 
-On each of the 20,000 walks, in both implementations:
+On each of the 20,000 walks:
 
-- `hop2_never_backtracks`: the top of `K₂` is not `(0,0)`.
-- `second_point`: `P₂` has order `2^e` and a top other than `(0,0)`.
-- `derived_is_a_key`: the derived key passes `check_public`.
-- B.5's "reached for free": the top of `ψ₁(C)` is `(0,0)` in the model
-  the chain returns.
+- `hop2_never_backtracks`, in both: the top of `K₂` is not `(0,0)`.
+- `second_point`, in both: `P₂` has order `2^e` and a top other than
+  `(0,0)`.
+- B.5's "reached for free", in both: the top of `ψ₁(C)` is `(0,0)` in
+  the model the chain returns.
+- `derived_is_a_key`. In Rust the derived key passes every row of
+  `check_public`, on all 20,000. In Sage the walk runs row 6 on the
+  derived key and rows 1 to 5 are not run again; they hold by
+  construction (B.7). Section G also names `PublicKey::from_bytes`,
+  which is in the front crate; `PreparedKey::prepare`, which it calls,
+  stands in for it and is run on the 120 committed walks.
+- P7's case did not occur: no candidate passed over before `n` had a
+  test value of zero (counted in Rust).
 
 The Sage reference also compared the codomain of hop 1 with Sage's own
 generic isogeny, by `j`-invariant, on 12 sampled walks a set; all agree.
@@ -202,8 +218,10 @@ Sage, on full points, at the five sets (`checks`):
 - `model_is_pinned` on 120 first hops, from the six models, every `d` at
   every set.
 - `walk_refusals_by_construction`.
+- `zero_is_a_square` (P7): with `A₁ = −(u² + 1)/u` the first candidate's
+  test value is zero and the search passes over it.
 
-Rust, `cargo test --release`: 17 passed, 0 failed.
+Rust, `cargo test --release`: 18 passed, 0 failed.
 
 | Test | What it ran |
 | --- | --- |
@@ -213,6 +231,7 @@ Rust, `cargo test --release`: 17 passed, 0 failed.
 | `refuses_non_least`, `refuses_excluded`, `refuses_non_supersingular`, `refuses_lengths`, `refuses_canonical`, `refusal_order` | the 245 cases of `vectors/refusals.tsv`, whose verdicts the Sage reference wrote |
 | `refusals_cover_rows_1_to_7`, `refusal_rows_and_names` | each of rows 1 to 7 occurs; rows and names are B.1's |
 | `walk_refusals_by_construction` | the class test and a search with bound zero |
+| `zero_is_a_square` | P7, as in Sage, at the five sets |
 | `second_point_b0_is_the_table` | `b₀` = 5, 2, 6, 4, 5 |
 | `model_is_pinned` | four of the six models (P4) |
 | `q_is_above_zero` | the 113 committed keys and the 20 test keys, on abscissas |
@@ -243,7 +262,7 @@ every set; 245 refusal cases; 65 streams.
 
 `rust/target/release/bench 201`: one thread, 201 calls a set over the
 four test keys, the median. Run three times; the table has the first
-run and the three agree within 5%. The machine was **not idle**: another
+run and the three agree within 6%. The machine was **not idle**: another
 job held about three of its sixteen threads. These are this laptop's
 figures for variable-time code. They are not the floor device's and not
 a fixed-work walk's.
@@ -274,7 +293,7 @@ Written in the notebook before any code of the walk (2026-12-24).
 | No refusal of the walk at the five sets | none in 20,000 | held |
 | At toy primes `Intermediate` and `Endpoint` occur | both did | held |
 | `rerandomize_public` at 2 to 4 times B.10: 3 to 6 ms at `p248`, 22 to 44 at `p500`, 50 to 100 at `p664` | 2.5, 17.9 and 39.5 ms; 1.6 to 1.8 times | **failed**: faster than the range at every set |
-| `check_public` at 1 to 2 times B.10: 0.3 to 0.5 ms at `p248`, 1.9 to 3.8 at `p500` | 0.55 and 3.7 ms; 1.9 to 2.1 times | at the top of the range, and over it at `p248` |
+| `check_public` at 1 to 2 times B.10: 0.3 to 0.5 ms at `p248`, 1.9 to 3.8 at `p500` | 0.55 and 3.7 ms; 1.9 to 2.1 times | **failed** at `p248`, `p324` and `p376` (2.05, 2.12 and 2.02 times); inside at `p500` and `p664`. The other job on the machine cannot be excluded as the cause |
 | The first comparison disagrees somewhere | every value of 120 walks equal at the first build | **failed** |
 | The toy counts match the recurrence | they do, on nine keys | held |
 | The Sage rate: unknown | 1.0 to 4.7 s a walk; the full count ran | |

@@ -457,6 +457,19 @@ def run_checks(workers):
         for raw in keys[set_name]:
             assert not w.excluded_class(par.decode(raw))
             assert w.second_point(par, par.decode(raw), bound=0) is None
+    # P7: zero is a square. With A1 = -(u^2 + 1)/u the first candidate is the
+    # abscissa of a point of order 2, its test value is zero, and the search
+    # passes over it.
+    for set_name in w.SETS:
+        par = w.params(set_name)
+        A1 = -(par.u * par.u + 1) / par.u
+        assert par.u * par.u + A1 * par.u + 1 == 0
+        assert par.Fp2(0).is_square()
+        assert w.second_point(par, A1, bound=1) is None
+        found = w.second_point(par, A1)
+        assert found is not None and found[0] > 1
+    print("CHECKS zero_is_a_square: with A1 = -(u^2 + 1)/u the first candidate's test value is zero "
+          "and the second-point search passes over it, at the five sets")
     print("CHECKS walk_refusals_by_construction: the class test holds on A = 0, A^2 = 3 and 2 A^2 = 9 "
           "and on no test key; the second-point search with a bound of zero finds nothing. "
           "No key or tweak that reaches Intermediate, SecondPoint, Endpoint or the walk's Basis is known.")

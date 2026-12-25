@@ -13,8 +13,11 @@
 //! difference it names the first differing walk and its first differing
 //! value, and exits with status 1.
 
+use prism_field::Field;
 use rerandomizable_keys_walk::at_set;
-use rerandomizable_keys_walk::vectors::{compare_walk, rows, SETS};
+use rerandomizable_keys_walk::check_public;
+use rerandomizable_keys_walk::vectors::{compare_walk, rows, unhex, SETS};
+use rerandomizable_keys_walk::walk::second_point_b0;
 use rerandomizable_keys_walk::xonly::Scale;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -25,6 +28,9 @@ fn run<L: prism_field::ParameterSet>(name: &str, text: &str) -> bool {
     let mut keys: BTreeMap<String, u64> = BTreeMap::new();
     let (mut walks, mut refusals) = (0u64, 0u64);
     let (mut dual, mut second, mut forward) = (0u64, 0u64, 0u64);
+    let (mut is_key, mut zero_candidates) = (0u64, 0u64);
+    let b0 = L::Ext::from_u64(second_point_b0::<L>().expect("b0"));
+    let u = L::Ext::one().add(L::ext_i().mul(b0));
     for (index, cells) in rows(text).iter().enumerate() {
         match compare_walk::<L>(cells, &mut Scale::none()) {
             Err(mismatch) => {
@@ -41,8 +47,22 @@ fn run<L: prism_field::ParameterSet>(name: &str, text: &str) -> bool {
             Ok(compared) => {
                 walks += 1;
                 *keys.entry(cells[1].to_string()).or_default() += 1;
-                if compared.derived.is_none() {
-                    refusals += 1;
+                match &compared.derived {
+                    None => refusals += 1,
+                    // derived_is_a_key: every row of `check_public`.
+                    Some(derived) => is_key += u64::from(check_public::<L>(derived).is_ok()),
+                }
+                // P7: a candidate before `n` whose test value is zero.
+                if let (Some(a1), Ok(n)) = (
+                    unhex(cells[11]).and_then(|bytes| L::ext_decode(&bytes)),
+                    u64::from_str_radix(cells[13], 16),
+                ) {
+                    let mut x = L::Ext::zero();
+                    for _ in 1..n {
+                        x = x.add(u);
+                        zero_candidates +=
+                            u64::from(x.square().add(a1.mul(x)).add(L::Ext::one()).is_zero());
+                    }
                 }
                 let trace = compared.trace;
                 *d_counts.entry(trace.d.unwrap_or_default()).or_default() += 1;
@@ -57,10 +77,14 @@ fn run<L: prism_field::ParameterSet>(name: &str, text: &str) -> bool {
     }
     println!(
         "AGREE {name}: {walks} walks on {} keys, every cell equal; refusals {refusals}; d {d_counts:?}; n {n_counts:?}; \
-         (0,0) is the dual's kernel on {dual}; second_point holds on {second}; hop2_never_backtracks holds on {forward}",
+         (0,0) is the dual's kernel on {dual}; second_point holds on {second}; hop2_never_backtracks holds on {forward}; \
+         derived_is_a_key (check_public) holds on {is_key}; passed-over candidates with a zero test value: {zero_candidates}",
         keys.len()
     );
-    dual == walks && second + refusals >= walks && forward + refusals >= walks
+    dual == walks
+        && second + refusals >= walks
+        && forward + refusals >= walks
+        && is_key + refusals == walks
 }
 
 fn main() {

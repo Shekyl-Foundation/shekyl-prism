@@ -359,6 +359,38 @@ fn walk_refusals_by_construction_at<L: ParameterSet>(set: &str) {
     }
 }
 
+/// P7: zero is a square. With `A₁ = −(u² + 1)/u` the first candidate,
+/// `x₁ = u`, is the abscissa of a point of order 2 and its test value is
+/// zero; the search passes over it.
+fn zero_is_a_square_at<L: ParameterSet>(set: &str) {
+    let b0 = L::Ext::from_u64(second_point_b0::<L>().expect("b0"));
+    let u = L::Ext::one().add(L::ext_i().mul(b0));
+    let a1 = u
+        .square()
+        .add(L::Ext::one())
+        .mul(u.inv().expect("u is not zero"))
+        .negate();
+    assert!(
+        u.square().add(a1.mul(u)).add(L::Ext::one()).is_zero(),
+        "{set}"
+    );
+    assert!(L::Ext::zero().is_square(), "{set}");
+    let found = row_4_second_point::<L>(a1, SECOND_POINT_BOUND);
+    assert!(
+        found.is_some_and(|(n, _)| n > 1),
+        "{set}: the first candidate is passed over, {:?}",
+        found.map(|(n, _)| n)
+    );
+    assert!(row_4_second_point::<L>(a1, 1).is_none(), "{set}");
+}
+
+#[test]
+fn zero_is_a_square() {
+    for set in SETS {
+        at_set!(set, zero_is_a_square_at(set));
+    }
+}
+
 #[test]
 fn walk_refusals_by_construction() {
     for set in SETS {
