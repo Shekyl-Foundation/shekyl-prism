@@ -56,6 +56,7 @@ Neither folder depends on the other.
 | [`sage/agree.py`](sage/agree.py) | Writes the test keys, the refusal cases and the walks the Rust is compared with; runs the five-set tests that need full points. |
 | [`sage/shards.py`](sage/shards.py) | Runs tasks in child interpreters. |
 | [`sage/run_container.sh`](sage/run_container.sh) | Runs one step in the pinned Sage image and keeps its log and provenance. |
+| [`review/third_walk.py`](review/third_walk.py) | A third implementation of the walk, written by the reviewer of part 2 from `SPEC.md`, in plain Python. Needs pycryptodome. |
 | [`stream_vectors.py`](stream_vectors.py) | Writes `vectors/stream.tsv` with the Python cSHAKE256 of `scripts/challenge_scalar.py`. Standard library only. |
 | [`rust/`](rust/) | The Rust walk: a standalone crate, on abscissas, with its own arithmetic. `src/walk.rs` is the walk, one function a row of `SPEC.md` B.9; `tests/part2.rs` is the named tests; `src/bin/agree.rs` and `src/bin/bench.rs` are the agreement run and the timing. |
 | [`vectors/`](vectors/) | `keys.tsv`: 4 test keys a set. `<set>.tsv`: 24 walks a set from the Sage reference, every intermediate value. `refusals.tsv`: the refusal cases and the Sage reference's verdicts. `stream.tsv`: the stream and its fields. |
@@ -84,6 +85,15 @@ sage/run_container.sh RUN refusals       # rewrites vectors/refusals.tsv
 sage/run_container.sh RUN vectors 14     # rewrites vectors/<set>.tsv
 sage/run_container.sh RUN agree-1000 15  # 1,000 tweaks a key into target/RUN/walks/
 python3 stream_vectors.py --check        # vectors/stream.tsv is what the script writes
+```
+
+The third implementation, written in review, with Python 3 and
+`pip install pycryptodome` (a virtual environment will do):
+
+```
+python3 review/third_walk.py compare p248 vectors/p248.tsv   # every column of a walks file; one set a call
+python3 review/third_walk.py refusals vectors/refusals.tsv   # both verdicts of every refusal case
+python3 review/third_walk.py emit p248 IN.tsv OUT.tsv        # walks for set<TAB>key<TAB>tweak lines
 ```
 
 The Rust, from `rust/`, with the toolchain its `rust-toolchain.toml`
@@ -128,8 +138,9 @@ the library's are private and stay so.
   return the same bytes and the same intermediate values on 20,000
   walks, 4,000 at each of the five sets, and neither refused one
   (`REPORT.md`).
-- One author wrote both from one reading of the specification, so the
-  agreement does not show that the specification reads one way. Seven
+- One author wrote both from one reading of the specification. A
+  second reader wrote a third in review (`review/third_walk.py`), and it
+  agrees on the 120 committed walks and the 245 refusal cases. Seven
   hand-made faults in the Rust were each found by the comparison.
 - At three toy primes the walk reaches each curve as often as a count
   that uses no point and no isogeny code says it should, over every

@@ -1189,3 +1189,17 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **Who.** Rick wrote the brief and ruled A1. The research agent (Claude Code, `claude-fable-5-2`) amended the specification, wrote the Sage and the Rust, ran everything above and wrote the report; the session's advisor model reviewed the approach before the report was written. Nobody has checked the implementations or the report independently.
 
 **Correction, 2026-12-25, the same day.** The entry under-reports one failed expectation. `check_public` was over its predicted range of 1 to 2 times B.10's estimate at three sets, not one: 2.05, 2.12 and 2.02 times at `p248`, `p324` and `p376`. The machine was not idle, and that cannot be excluded as the cause. Added after the entry was written, at the reviewer's prompting: the test `zero_is_a_square` in both implementations (`SPEC.md` P7), and the full `check_public` on each of the 20,000 derived keys in Rust, which all pass. `cargo test --release` is now 18 passed. The sources are those of the commit that carries this correction.
+
+## 2026-12-25 — Rerandomizable keys, part 2: a third implementation, from the review
+
+**Question.** Does a second reader of `SPEC.md` arrive at the same bytes?
+
+**Expected.** Not written before the result: the reviewer ran it before this entry existed and reported agreement, so there was no prediction to make here.
+
+**Done.** `research/rerandomizable-keys/review/third_walk.py`, in the commit that carries this entry. `python3 review/third_walk.py compare SET vectors/SET.tsv` at the five sets and `python3 review/third_walk.py refusals vectors/refusals.tsv`, with Python 3.13.5 and pycryptodome 4.8.0.
+
+**Result.** **Ran**, on the author's build machine: every column equal on the 120 committed walks; both verdicts equal on 245 of 245 refusal cases. **Reported by the reviewer, not repeated here:** 280 walks on tweaks of the reviewer's choosing, written by the third implementation and recomputed by the Rust, every cell equal.
+
+**Conclusion.** Three programs and two readers agree on those inputs. The review also found that B.2 defined `P` only by reference; the search is now stated in `SPEC.md` (P8). Not covered by the third implementation: row 11, the toy primes, the 20,000 walks.
+
+**Who.** The reviewer of pull request #87 (Claude, `claude-fable-5-2`, in a session apart from the author's, read-only on the repository) wrote `third_walk.py` on 2026-12-25 and proposed committing it and stating the search; Rick passed the review and the file on. The research agent (Claude Code, `claude-fable-5-2`) added the copyright header, ran the two commands above and wrote this entry. The reviewer and the author are one model briefed apart, which is weaker than two people.

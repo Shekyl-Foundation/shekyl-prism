@@ -18,6 +18,9 @@ figure below is the floor device's (part 5).
 - They agreed at the first build. The expectation was that they would
   not (notebook, 2026-12-24). See "What the agreement does and does not
   show".
+- A third implementation, written in review by a second reader from
+  `SPEC.md`, returns the same values on the 120 committed walks and the
+  same verdicts on the 245 refusal cases.
 - At three toy primes, over every walk from each of three keys, the
   endpoint counts equal the counts of a recurrence on coefficients that
   uses no point and no isogeny code.
@@ -163,11 +166,47 @@ tried and is not a committed test.
 both implementations from one reading of `SPEC.md`, the Sage first.
 Neither was read while the other was written, and no failing comparison
 forced it, because none failed. Two people would be a stronger test.
-The sentences where a choice was made are P2 to P7 of `SPEC.md` and the
-pull request's description; an independent third implementation from
-`SPEC.md` is the check this part cannot supply.
+The sentences where a choice was made are P2 to P8 of `SPEC.md` and the
+pull request's description. A third implementation by a second reader
+was written in review; the next section has what it covers.
 
-**It does not show the walk is right**, only that two programs agree.
+## The third implementation, from the review
+
+`review/third_walk.py` was written by the reviewer of this part's pull
+request (Claude, `claude-fable-5-2`, 2026-12-25), from `SPEC.md` at
+`3d18735` and the "Canonical public-key basis" section of
+`VERIFIER_SPEC.md`, before reading `sage/` or `rust/` beyond file and
+function names. Python integers, full affine points, single steps of
+degree 2, and pycryptodome's cSHAKE256, which is neither the
+repository's Keccak nor the `sha3` crate. It is committed as the
+reviewer pasted it, with the copyright header added. SHA-256
+`d8b8da5e…da22`.
+
+Run here, on the machine above, Python 3.13.5 and pycryptodome 4.8.0 in
+a virtual environment:
+
+| Command | Result | Time |
+| --- | --- | ---: |
+| `review/third_walk.py compare SET vectors/SET.tsv`, the five sets | 24 walks a set, 120 in all: every column equal, the stream, the three scalars and the twelve field values among them | 17 s at `p248` to 6 min at `p664` |
+| `review/third_walk.py refusals vectors/refusals.tsv` | 245 of 245 cases, both verdicts equal | 45 s |
+
+The reviewer also reports, on another machine: 280 walks on tweaks of
+the reviewer's choosing (the all-zero and all-`0xff` tweaks among
+them), written by `third_walk.py emit` and recomputed by this part's
+`agree`, every cell equal. That run was not repeated here.
+
+What it adds: a second reader of the specification, with a third
+program, arrives at the same bytes on those inputs. It wrote the index
+search of B.2 from a plain statement (now P8), which neither of the
+other two did.
+
+What it does not cover: row 11, the basis test on the derived key; the
+toy primes; the 20,000 walks. `P` and `R` are per key, so its reading
+of the index search is tested on the 20 test keys. The reviewer and the
+author are the same model, briefed apart; that is weaker than two
+people.
+
+**The agreement does not show the walk is right**, only that the programs agree.
 What bears on right is the toy run below, the comparison with Sage's
 generic isogeny, and the checks made on every walk.
 
@@ -306,4 +345,5 @@ Written in the notebook before any code of the walk (2026-12-24).
 - Anything on the secret side: no signer produced or used a derived key.
 - No change on `dev` and none to a library crate.
 - No run on the floor device (part 5).
-- No second author. See above.
+- No second human author. A second reader wrote the third
+  implementation; see above.
