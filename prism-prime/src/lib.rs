@@ -7,8 +7,10 @@
 //! challenge degree.
 //!
 //! [`degree_is_prime`] and [`challenge_degree`] are the two public
-//! functions. Both take the width as a type and the exponent as a
-//! number. For a parameter set, the verifier's
+//! functions for a challenge degree. Both take the width as a type and
+//! the exponent as a number. [`is_baillie_psw`] is the test itself, on a
+//! given integer: the signer's stage 3 calls it on its own operands
+//! (`docs/SIGNER_SPEC.md` 3.3, F3). For a parameter set, the verifier's
 //! `ChallengeScalar::degree_is_prime` passes the set's own width and
 //! chain exponent, and is the call to prefer.
 //!
@@ -682,8 +684,12 @@ const SMALLEST_PRIME: u64 = 2;
 
 /// `true` when the little-endian integer `bytes` passes Baillie–PSW.
 ///
-/// An integer wider than the width is refused rather than truncated.
-pub(crate) fn is_baillie_psw<W: DegreeWidth>(bytes: &[u8]) -> bool {
+/// An integer wider than the width is refused rather than truncated: the
+/// answer is `false`, which is also the answer for a composite. A caller
+/// that must tell the two apart checks the length first.
+///
+/// "Prime" is Baillie–PSW's verdict, as for [`degree_is_prime`].
+pub fn is_baillie_psw<W: DegreeWidth>(bytes: &[u8]) -> bool {
     Nat::<W>::from_le_bytes(bytes).is_some_and(is_prime)
 }
 
