@@ -178,6 +178,7 @@ dependencies = [
  "prism-ideal",
  "prism-int",
  "prism-prime",
+ "sha3",
  "zeroize",
 ]
 

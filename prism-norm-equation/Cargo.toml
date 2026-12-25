@@ -21,5 +21,11 @@ prism-ideal = { workspace = true }
 # same pin, so this adds no crate to the workspace.
 zeroize = "=1.8.2"
 
+[dev-dependencies]
+# The deterministic stream of the measurement example: SHAKE256, the hash
+# the workspace already has, at the workspace's pin. No crate is added to
+# the lock file. Not a dependency of the library.
+sha3 = { workspace = true }
+
 [lints]
 workspace = true
