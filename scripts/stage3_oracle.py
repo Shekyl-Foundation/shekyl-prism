@@ -29,7 +29,8 @@ cap, `source`, `invariant`, or the integer layer's `modulus`.
 
 Part 3b: F1 (`uniform`, `symmetric`), F2 (`sqrt`; `none` is a non-residue),
 F3 (`prime`, with the width of the test in bits; 1 is prime, 0 is not),
-F4 (`cornacchia`: `x`, `y`, or `none`).
+F4 (`cornacchia`: `x`, `y`, or `none`),
+F5 (`extended`, with the width of the test: `x`, `y`, or `none`).
 
 Standard library only.
 """
@@ -627,8 +628,131 @@ def cornacchia_lines(limbs):
     return lines
 
 
+# F5. The extended form.
+
+
+def small_primes():
+    """Item 17 of 1.3: 2 and the first 100 primes that are 1 modulo 4, as defined and as committed."""
+    listed = [2]
+    candidate = 5
+    while len(listed) < 101:
+        if is_prime(candidate):
+            listed.append(candidate)
+        candidate += 4
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "prism-vectors", "data", "signer", "shared.txt")) as handle:
+        for line in handle:
+            if line.startswith("small_primes "):
+                assert [int(word) for word in line.split()[1:]] == listed
+                return tuple(listed)
+    raise AssertionError("shared.txt has no small_primes")
+
+
+SMALL_PRIMES = small_primes()
+
+
+def cap_valuation(limbs):
+    """The cap `valuation` of 3.2: a value of 64·G bits has no larger valuation."""
+    return 64 * limbs
+
+
+def cornacchia_extended(target, limbs, width):
+    """3.3, F5: `(x, y)` with `x² + y² = M`, or `None`. The signs are what the products give."""
+    if target < 1:
+        return None
+    cofactor = target
+    valuations = []
+    for prime in SMALL_PRIMES:
+        valuation = 0
+        while cofactor % prime == 0:
+            if valuation == cap_valuation(limbs):
+                raise Refused("exhausted:valuation")
+            cofactor //= prime
+            valuation += 1
+        valuations.append(valuation)
+    if cofactor == 1:
+        x, y = 1, 0
+    else:
+        if not probable_prime(cofactor, width):
+            return None
+        pair = cornacchia_prime(cofactor, limbs)
+        if pair is None:
+            return None
+        x, y = pair
+    # In Z[i]: the cofactor's x + y·i, times (1 + i)^a, times (x_ℓ + y_ℓ·i)^v for each listed prime.
+    for prime, valuation in zip(SMALL_PRIMES, valuations):
+        if valuation == 0:
+            continue
+        factor = cornacchia_prime(prime, limbs)
+        for _ in range(valuation):
+            x, y = x * factor[0] - y * factor[1], x * factor[1] + y * factor[0]
+    if x * x + y * y != target:
+        raise Refused("invariant")
+    return (x, y)
+
+
+def extended_lines(limbs):
+    lines = []
+    stream = Stream("extended", limbs)
+    top = 1 << (64 * limbs)
+    width = max(candidate for candidate in PRIME_WIDTHS if candidate <= 64 * limbs or candidate == 64)
+
+    def line(target):
+        if abs(target) < top:
+            lines.append(["extended", str(limbs), str(width), show(target), "="]
+                         + value_or_refusal(cornacchia_extended, target, limbs, width))
+
+    def smooth(bits):
+        """A product of listed primes of about `bits` bits, with repeats."""
+        product = 1
+        while product.bit_length() < bits:
+            product *= SMALL_PRIMES[stream.below(len(SMALL_PRIMES))] ** (1 + stream.below(3))
+        return product
+
+    for target in (-5, 0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 25, 65, 325, 1105, 1237, 1237 * 1237, 1249, 2 * 1249):
+        line(target)
+    if limbs == 1:
+        for target in range(11, 600):
+            line(target)
+    # Powers: of two alone, of one listed prime alone, and the longest that fits.
+    for power in (1, 2, 3, 31, 62, 64 * limbs - 2, 64 * limbs - 1):
+        line(1 << power)
+    line(5 ** (64 * limbs * 100 // 233))
+    line(1237 ** (64 * limbs // 11))
+    if limbs <= 2:
+        sizes = (40, 60) if limbs == 1 else (90, 120)
+        cofactors = (31, 61)
+    else:
+        name, e, f, norm = BY_LIMBS[limbs]
+        # The size of the norm equation's target (3.7).
+        sizes = (e + 2,)
+        cofactors = (64, e // 2, e - 20)
+    for size in sizes:
+        for bits in cofactors:
+            if bits >= size:
+                continue
+            part = smooth(size - bits)
+            line(part)
+            for residue, modulus in ((5, 8), (1, 8), (3, 4)):
+                line(part * prime_from(stream, bits, residue, modulus))
+            # A cofactor that is composite: two primes that are 1 modulo 4. It has pairs, and F3 refuses it.
+            half = prime_from(stream, bits // 2, 1, 4)
+            line(part * half * prime_from(stream, bits - bits // 2, 1, 4))
+            # A factor 3, which is not listed and has no pair; and 9, which has one, (3, 0), that this
+            # method does not find.
+            line(part * 3)
+            line(part * 9)
+    if limbs > 2:
+        # A cofactor longer than the width of the test is an error and not a refusal.
+        long_prime = prime_from(stream, 1345, 1, 4) if 64 * limbs > 1345 + 8 else None
+        if long_prime:
+            line(5 * long_prime)
+    return lines
+
+
 def lines_for(limbs):
-    return uniform_lines(limbs) + sqrt_lines(limbs) + prime_lines(limbs) + cornacchia_lines(limbs)
+    return (uniform_lines(limbs) + sqrt_lines(limbs) + prime_lines(limbs) + cornacchia_lines(limbs)
+            + extended_lines(limbs))
 
 
 def selfcheck():
@@ -660,6 +784,17 @@ def selfcheck():
         if is_prime(c):
             pairs = [(x, y) for x in range(45) for y in range(x + 1) if x * x + y * y == c]
             assert cornacchia_prime(c, 1) == (pairs[0] if pairs else None) and len(pairs) <= 1, c
+    # F5 returns a pair for exactly the targets it can: a product of listed primes times 1 or
+    # one prime that is 1 modulo 4. Every pair it returns satisfies the equation.
+    for target in range(1, 3000):
+        cofactor = target
+        for prime in SMALL_PRIMES:
+            while cofactor % prime == 0:
+                cofactor //= prime
+        expected = cofactor == 1 or (is_prime(cofactor) and cofactor % 4 == 1)
+        pair = cornacchia_extended(target, 1, 64)
+        assert (pair is not None) == expected, target
+        assert pair is None or pair[0] ** 2 + pair[1] ** 2 == target
 
 
 def text():
