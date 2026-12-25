@@ -607,6 +607,123 @@ def gaussian_combination(u, v, a, b):
     return stage2.combine(stage2.columns(u, v), (a[0], a[1], b[0], b[1]))
 
 
+# F8. The equivalent ideal of small prime norm (3.5.2).
+
+BOX = 64
+CAP_BOX = 65536
+CAP_GAUSS = 32
+
+
+def gaussian_norm(value):
+    return value[0] * value[0] + value[1] * value[1]
+
+
+def gaussian_nearest(numerator, denominator):
+    """The Gaussian integer nearest `numerator/denominator`, each component rounded to nearest and a half up."""
+    size = gaussian_norm(denominator)
+    scaled = gaussian_times(numerator, (denominator[0], -denominator[1]))
+    return tuple((2 * part + size) // (2 * size) for part in scaled)
+
+
+def gaussian_minus(left, right):
+    return (left[0] - right[0], left[1] - right[1])
+
+
+def complete(a, b, steps=CAP_GAUSS):
+    """3.5.2, step 3: `(c, d)` with `a·d − b·c = 1`, or None when `gcd(a, b)` is not a unit. And the steps taken.
+
+    Euclid's algorithm in `Z[i]` with the nearest quotient, carrying the
+    two cofactors: at every step `r = s·a + t·b`.
+    """
+    r0, s0, t0 = a, (1, 0), (0, 0)
+    r1, s1, t1 = b, (0, 0), (1, 0)
+    taken = 0
+    while r1 != (0, 0):
+        if taken == steps:
+            raise Refused("exhausted:gauss")
+        taken += 1
+        q = gaussian_nearest(r0, r1)
+        r0, r1 = r1, gaussian_minus(r0, gaussian_times(q, r1))
+        s0, s1 = s1, gaussian_minus(s0, gaussian_times(q, s1))
+        t0, t1 = t1, gaussian_minus(t0, gaussian_times(q, t1))
+    if r0 not in UNITS:
+        return None, taken
+    # 1/r₀ is conj(r₀) for a unit. (s₀/r₀)·a + (t₀/r₀)·b = 1, so d = s₀/r₀ and c = −t₀/r₀.
+    inverse_unit = (r0[0], -r0[1])
+    d = gaussian_times(s0, inverse_unit)
+    c = gaussian_times((-t0[0], -t0[1]), inverse_unit)
+    return (c, d), taken
+
+
+def divides(divisor, value):
+    """A Gaussian integer divides another, by the norm and one exact division."""
+    scaled = gaussian_times(value, (divisor[0], -divisor[1]))
+    size = gaussian_norm(divisor)
+    return scaled[0] % size == 0 and scaled[1] % size == 0
+
+
+def coprime_by_search(a, b):
+    """`gcd(a, b)` is a unit, with no use of Euclid: no Gaussian integer of norm above 1 divides both."""
+    if a == (0, 0) and b == (0, 0):
+        return False
+    reach = isqrt(max(gaussian_norm(a), gaussian_norm(b)))
+    return not any(divides((x, y), a) and divides((x, y), b)
+                   for x in range(-reach, reach + 1) for y in range(-reach, reach + 1) if x * x + y * y > 1)
+
+
+COMPLETE_BOX = 5
+COMPLETE_EDGE = 192
+
+
+def check_complete():
+    """Step 3 on every `(a, b)` of a small box, and on a sample at the edge of F8's. Returns what it reports.
+
+    The completion has determinant 1 exactly when the search finds no
+    common divisor, its entries are within the 8 bits the width table
+    takes, and the steps stay under the cap.
+    """
+    counts = dict(pairs=0, coprime=0, steps=0, entry=0)
+
+    def one(a, b):
+        found, taken = complete(a, b)
+        counts["pairs"] += 1
+        counts["steps"] = max(counts["steps"], taken)
+        assert (found is not None) == coprime_by_search(a, b), (a, b)
+        if found is None:
+            return
+        c, d = found
+        assert gaussian_minus(gaussian_times(a, d), gaussian_times(b, c)) == (1, 0), (a, b)
+        counts["coprime"] += 1
+        counts["entry"] = max(counts["entry"], *(abs(part) for part in (*c, *d)))
+
+    reach = range(-COMPLETE_BOX, COMPLETE_BOX + 1)
+    for a in itertools.product(reach, reach):
+        for b in itertools.product(reach, reach):
+            one(a, b)
+    stream = Stream("complete", "edge")
+    for _ in range(COMPLETE_EDGE):
+        parts = [BOX - stream.bits(2) if stream.bits(1) else stream.bits(2) - BOX for _ in range(4)]
+        one((parts[0], parts[1]), (parts[2], parts[3]))
+    return counts
+
+
+def complete_lines():
+    """Pairs for the Rust: the corners of F8's box, a sample of its edge, and small ones of each kind."""
+    pairs = [((BOX, BOX), (BOX, BOX)), ((BOX, -BOX), (-BOX, BOX - 1)), ((BOX, BOX - 1), (BOX - 1, BOX)),
+             ((0, 0), (0, 0)), ((1, 0), (0, 0)), ((0, 0), (0, -1)), ((2, 0), (0, 0)), ((0, 0), (1, 1)),
+             ((3, 0), (0, 3)), ((2, 1), (1, 3)), ((5, 0), (2, 1)), ((7, 3), (4, -5)), ((-64, 1), (1, 64))]
+    stream = Stream("complete", "lines")
+    for _ in range(24):
+        parts = [stream.bits(7) - BOX for _ in range(4)]
+        pairs.append(((parts[0], parts[1]), (parts[2], parts[3])))
+    lines = []
+    for a, b in pairs:
+        found, _ = complete(a, b)
+        results = ["none"] if found is None else [show(part) for part in (*found[0], *found[1])]
+        lines.append(["complete", "toy", *(show(part) for part in (*a, *b)), "="] + results)
+    return lines
+
+
 TOY_SHORTEST_PRIMES = (3, 7, 11, 19, 23, 31, 43)
 TOY_SHORTEST_NORMS = range(1, 20, 2)
 
@@ -949,12 +1066,14 @@ def selfcheck():
             assert sorted(produced) == ideal_roots(prime, modulus), (prime, modulus)
             assert failed == modulus - 1, (prime, modulus, failed)
     # F9: D19's checks and the two lemmas of 3.5 (O-3.8), and the controls.
-    return check_shortest(), check_controls()
+    # F8: the completion of step 3.
+    return check_shortest(), check_controls(), check_complete()
 
 
 def text():
     lines = ["# Written by scripts/stage3c_oracle.py. Do not edit: run it, or run it with --check."]
-    lines += ["\t".join(fields) for fields in root_lines_small() + ideals_lines() + toy_shortest_lines()]
+    lines += ["\t".join(fields) for fields in root_lines_small() + ideals_lines() + toy_shortest_lines()
+              + complete_lines()]
     for name in NAMES:
         lines += ["\t".join(fields) for fields in lines_for(name)]
     return "\n".join(lines) + "\n"
@@ -967,9 +1086,10 @@ def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     relative = os.path.join("prism-norm-equation", "tests", "data", "ideal.tsv")
     path = os.path.join(root, relative)
-    shortest, controls = selfcheck()
+    shortest, controls, completion = selfcheck()
     print("F9, every toy ideal: " + ", ".join(f"{key} {value}" for key, value in shortest.items()))
     print("F9, the controls: " + ", ".join(f"{key} {value}" for key, value in controls.items()))
+    print("F8, the completion: " + ", ".join(f"{key} {value}" for key, value in completion.items()))
     made = text()
     if args.check:
         with open(path) as handle:
