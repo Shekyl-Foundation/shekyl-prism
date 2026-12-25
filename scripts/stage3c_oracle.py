@@ -833,6 +833,10 @@ def check_candidates():
             image = stage2.columns((2 * value, 0, 0, 0), (root[0], root[1], 1, 0))
             assert same_lattice(image, right_multiple(prime, norm, basis, element)), (prime, norm, coefficients)
             assert is_left_ideal(prime, image, value), (prime, norm, coefficients)
+            # The reduced form's diagonal is the class's: admission's guard
+            # is passed by every ideal of a class or by none.
+            image_form = terminal_pair(prime, value, root)[2]
+            assert image_form[:2] == form[:2], (prime, norm, coefficients)
             counts["offered"] += 1
     assert all(counts.values()), counts
     return counts
@@ -1180,31 +1184,119 @@ def bound_bits_of(name):
     return (prime_of(name).bit_length() + 1) // 2 + 32
 
 
-def equivalent_lines(name):
-    """F8 at a set: the ideal of norm `D` of each of the first `norm-d` roots, and a fixed stream for the box.
+def equivalent_line(name, norm, lifted, label):
+    """One line `equivalent`: F8 on the ideal of this norm and root, with the box's stream named by `label`."""
+    prime = prime_of(name)
+    u, v, form = terminal_pair(prime, norm, lifted)
+    source = Bytes([Stream("box", name, *label).octets(EQUIVALENT_BYTES)])
+    drawn, refused, coefficients, value, found, element, reduced = small_prime_equivalent(
+        prime, norm, u, v, form, bound_bits_of(name), source)
+    # P-b and P-d again at this size, the image as a product of lattices.
+    assert stage2.inner(prime, element, element) == 4 * norm * value
+    image = stage2.columns((2 * value, 0, 0, 0), (found[0], found[1], 1, 0))
+    assert same_lattice(image, right_multiple(prime, norm, stage2.columns(u, v), element)), (name, label)
+    used = source.data[:source.used]
+    line = ["equivalent", name, show(norm), show(lifted[0]), show(lifted[1]), show_bytes([used]), "=",
+            str(drawn), *(str(refused[kind]) for kind in REFUSALS),
+            *(show(part) for part in (*coefficients, value, *found, *element, *reduced[0], *reduced[1],
+                                      *reduced[2]))]
+    return line, refused
 
-    The stream is cut to the bytes the call used, so the Rust must use
-    exactly those.
+
+GUARD = 1024
+# How far inside the guard the least norm of the admitted class is taken,
+# as a shift of `√p/1024`: 2⁻¹⁹ of it is enough (see `class_ideal`).
+INSIDE_SHIFT = 18
+REFUSED_CANDIDATES = 2048
+
+
+def guarded(prime, form):
+    """A11 on a class, from its reduced form: `N4(V) = 4·N·F22`, so the guard is `F22² ≤ 2¹⁶·p` at every norm."""
+    return 16 * form[1] * form[1] <= prime * GUARD * GUARD
+
+
+def class_ideal(name, inside):
+    """An ideal of odd prime norm in a class at the edge of the guard: just inside it, or just outside.
+
+    Admission asks `N4(V)² ≤ p·(1024·N)²` of the terminal pair (A11), and
+    `N4(V) = 4·N·F22` with `F22` the second entry of the reduced form,
+    which every ideal of the class shares (`check_candidates`). So
+    admission refuses a class whole or not at all. `F22` lies in
+    `[p/(4n), p/(4n) + n/2]` for the least norm `n`: a class with `n`
+    below `√p/1024` is refused, and one with `n` above
+    `(√p/1024)·(1 + 2⁻¹⁹)` is not. No sampled key is near either.
+
+    A prime `N₀` on the side asked, 3 modulo 4; an ideal of that norm,
+    sampled as F7 samples, which is the shortest of its class; then an
+    equivalent ideal of some odd prime norm `T`, found as F8 finds one but
+    with no bound and no admission.
+    """
+    limbs, exponent, _, _ = SETS[name]
+    prime = prime_of(name)
+    edge = isqrt(prime) // GUARD
+    small, step = (edge + (edge >> INSIDE_SHIFT) + 1, 1) if inside else (edge - 1, -1)
+    while small % 4 != 3 or not is_prime(small):
+        small += step
+    label = "inside" if inside else "outside"
+    root = sample_root(small, prime, Bytes(stream_bytes(small, name, "edge class", label, attempts=64)), limbs)
+    u, v, form = terminal_pair(prime, small, lift(root, small, prime))
+    assert form[0] == small and u == (2 * small, 0, 0, 0), name
+    assert guarded(prime, form) == inside, name
+    stream = Stream("edge class", name, label, "equivalent")
+    # Any odd prime the generic class takes: below 2^(B + 2e − 5) (3.5.1).
+    limit = bound_bits_of(name) + 2 * exponent - 5
+    while True:
+        coefficients = tuple(stream.below(2 * BOX + 1) - BOX for _ in range(4))
+        try:
+            norm, found, _ = candidate(prime, small, u, v, form, limit, coefficients)
+        except Refused as refusal:
+            assert refusal.args[0] in REFUSALS, refusal.args
+            continue
+        return norm, found
+
+
+def refused_line(name):
+    """F8 on an ideal of a class outside the guard, with the cap `box` at `REFUSED_CANDIDATES`: it is exhausted.
+
+    The counts by kind are the oracle's, for the Rust's private search at
+    the same cap; every candidate that reaches admission is refused there.
+    """
+    prime = prime_of(name)
+    norm, lifted = class_ideal(name, inside=False)
+    u, v, form = terminal_pair(prime, norm, lifted)
+    source = Bytes([Stream("box", name, "outside").octets(EQUIVALENT_BYTES)])
+    refused = dict.fromkeys(REFUSALS, 0)
+    for _ in range(REFUSED_CANDIDATES):
+        coefficients = tuple(uniform(2 * BOX + 1, source) - BOX for _ in range(4))
+        try:
+            value, root, _ = candidate(prime, norm, u, v, form, bound_bits_of(name), coefficients)
+        except Refused as refusal:
+            refused[refusal.args[0]] += 1
+            continue
+        verdict, reduced = admitted(prime, value, root, bound_bits_of(name))
+        assert not verdict and not guarded(prime, reduced[2]), name
+        refused["admission"] += 1
+    assert refused["admission"], (name, refused)
+    used = source.data[:source.used]
+    return ["equivalent-refused", name, show(norm), show(lifted[0]), show(lifted[1]), show_bytes([used]),
+            str(REFUSED_CANDIDATES), "=", *(str(refused[kind]) for kind in REFUSALS), "exhausted:box"]
+
+
+def equivalent_lines(name):
+    """F8 at a set, the stream cut to the bytes the call used, so the Rust must use exactly those.
+
+    The ideal of norm `D` of each of the first `norm-d` roots; one ideal
+    of a class just inside the guard; and one of a class just outside it,
+    which no call returns from.
     """
     limbs, _, _, fixed = SETS[name]
     prime = prime_of(name)
     lines = []
     for index in range(EQUIVALENT_ROOTS):
         root = sample_root(fixed, prime, Bytes(stream_bytes(fixed, name, "norm-d", index, attempts=64)), limbs)
-        lifted = lift(root, fixed, prime)
-        u, v, form = terminal_pair(prime, fixed, lifted)
-        source = Bytes([Stream("box", name, index).octets(EQUIVALENT_BYTES)])
-        drawn, refused, coefficients, value, found, element, reduced = small_prime_equivalent(
-            prime, fixed, u, v, form, bound_bits_of(name), source)
-        # P-b and P-d again at this size, the image as a product of lattices.
-        assert stage2.inner(prime, element, element) == 4 * fixed * value
-        image = stage2.columns((2 * value, 0, 0, 0), (found[0], found[1], 1, 0))
-        assert same_lattice(image, right_multiple(prime, fixed, stage2.columns(u, v), element)), (name, index)
-        used = source.data[:source.used]
-        lines.append(["equivalent", name, show(lifted[0]), show(lifted[1]), show_bytes([used]), "=",
-                      str(drawn), *(str(refused[kind]) for kind in REFUSALS),
-                      *(show(part) for part in (*coefficients, value, *found, *element, *reduced[0], *reduced[1],
-                                                *reduced[2]))])
+        lines.append(equivalent_line(name, fixed, lift(root, fixed, prime), (index,))[0])
+    lines.append(equivalent_line(name, *class_ideal(name, inside=True), ("inside",))[0])
+    lines.append(refused_line(name))
     return lines
 
 
