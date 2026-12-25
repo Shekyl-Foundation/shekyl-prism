@@ -30,7 +30,9 @@ cap, `source`, `invariant`, or the integer layer's `modulus`.
 Part 3b: F1 (`uniform`, `symmetric`), F2 (`sqrt`; `none` is a non-residue),
 F3 (`prime`, with the width of the test in bits; 1 is prime, 0 is not),
 F4 (`cornacchia`: `x`, `y`, or `none`),
-F5 (`extended`, with the width of the test: `x`, `y`, or `none`).
+F5 (`extended`, with the width of the test: `x`, `y`, or `none`),
+F6 (`lattice`: `n`, `x`, then the two vectors of the reduced basis; `close`: `n`, `x`, a
+basis and the target `τ`, then the vector).
 
 Standard library only.
 """
@@ -750,9 +752,153 @@ def extended_lines(limbs):
     return lines
 
 
+# F6. Dimension 2.
+
+
+def sign(value):
+    return (value > 0) - (value < 0)
+
+
+def div_round(a, b):
+    """The nearest integer to `a/b`, a tie going toward zero (2.1.4)."""
+    quotient = sign(a) * sign(b) * (abs(a) // abs(b))
+    if 2 * abs(a - quotient * b) > abs(b):
+        quotient += sign(a) * sign(b)
+    return quotient
+
+
+def dot(u, v):
+    return u[0] * v[0] + u[1] * v[1]
+
+
+def in_lattice(n, x, vector):
+    """Λ = {(A, B) : A + x·B ≡ 0 modulo n}."""
+    return (vector[0] + x * vector[1]) % n == 0
+
+
+def fits(limbs, *values):
+    """The integer layer's refusal of a value that does not fit the width."""
+    if any(abs(value) >> (64 * limbs) for value in values):
+        raise Refused("overflow")
+
+
+def reduce_lattice(n, x, limbs):
+    """3.3, F6 (a): a Lagrange-reduced basis of Λ, from (n, 0) and (−x, 1), by nearest-integer steps."""
+    if n < 1 or not 0 <= x < n:
+        raise Refused("invariant")
+    first, second = (n, 0), (-x, 1)
+    steps = 0
+    while True:
+        fits(limbs, dot(first, first), dot(second, second))
+        if dot(second, second) < dot(first, first):
+            first, second = second, first
+        quotient = div_round(dot(first, second), dot(first, first))
+        if quotient == 0:
+            break
+        if steps == cap_euclid(limbs):
+            raise Refused("exhausted:euclid")
+        second = (second[0] - quotient * first[0], second[1] - quotient * first[1])
+        steps += 1
+    determinant = first[0] * second[1] - first[1] * second[0]
+    if not (in_lattice(n, x, first) and in_lattice(n, x, second) and abs(determinant) == n
+            and dot(first, first) <= dot(second, second) and 2 * abs(dot(first, second)) <= dot(first, first)):
+        raise Refused("invariant")
+    return first + second
+
+
+def close_vector(n, x, basis, target, limbs):
+    """3.3, F6 (b): Babai's rounding of the target (τ, 0) in a basis of Λ."""
+    first, second = basis[:2], basis[2:]
+    if n < 1 or not 0 <= x < n:
+        raise Refused("invariant")
+    determinant = first[0] * second[1] - first[1] * second[0]
+    if not (in_lattice(n, x, first) and in_lattice(n, x, second) and abs(determinant) == n):
+        raise Refused("invariant")
+    # (τ, 0) = c₁·b₁ + c₂·b₂ with c₁ = τ·b₂[1]/det and c₂ = −τ·b₁[1]/det.
+    numerators = (target * second[1], -target * first[1])
+    fits(limbs, *numerators)
+    c1, c2 = (div_round(numerator, determinant) for numerator in numerators)
+    vector = (c1 * first[0] + c2 * second[0], c1 * first[1] + c2 * second[1])
+    fits(limbs, *vector)
+    if not in_lattice(n, x, vector):
+        raise Refused("invariant")
+    for numerator, coefficient in zip(numerators, (c1, c2)):
+        if 2 * abs(numerator - coefficient * determinant) > abs(determinant):
+            raise Refused("invariant")
+    return vector
+
+
+def lattice_lines(limbs):
+    lines = []
+    stream = Stream("lattice", limbs)
+    half = 1 << (32 * limbs)
+
+    def line(n, x, targets=()):
+        result = value_or_refusal(reduce_lattice, n, x, limbs)
+        lines.append(["lattice", str(limbs), show(n), show(x), "="] + result)
+        if len(result) != 4:
+            return
+        basis = reduce_lattice(n, x, limbs)
+        for target in targets:
+            lines.append(["close", str(limbs), show(n), show(x)] + [show(part) for part in basis]
+                         + [show(target), "="] + value_or_refusal(close_vector, n, x, basis, target, limbs))
+
+    def targets_for(n):
+        return [0, 1, -1, n // 2, n - 1, n, -n, 3 * n + 1, stream.below(n), -stream.below(n), stream.below(n)]
+
+    if limbs == 1:
+        # Every lattice of determinant up to 40; up to 9, with every target of two periods.
+        for n in range(1, 41):
+            for x in range(n):
+                line(n, x, range(-n - 1, n + 2) if n <= 9 else (0, 1, n // 2, n - 1, -n - 1))
+    cases = [(1, 0), (2, 1), (3, 1)]
+    # Neighbours of the Fibonacci sequence: the slowest operands of a Euclidean reduction.
+    a, b = 1, 1
+    while b.bit_length() < 32 * limbs - 2:
+        a, b = b, a + b
+    cases += [(b, a), (b, b - a)]
+    if limbs <= 2:
+        sizes = (20, 30) if limbs == 1 else (50, 62)
+    else:
+        name, e, f, norm = BY_LIMBS[limbs]
+        # The size of the norm of the shortest equivalent ideal (3.7), and the longest a square fits.
+        sizes = (((f << e).bit_length() + 1) // 2, 32 * limbs - 2)
+    for size in sizes:
+        for _ in range(6):
+            n = stream.exact(size)
+            cases += [(n, stream.below(n))]
+        n = prime_from(stream, min(size, 200), 1, 4)
+        cases += [(n, 0), (n, 1), (n, n - 1), (n, n // 2), (n, sqrt_mod(n - 1, n, limbs))]
+        # A square determinant with a root of it: the lattice of a scaled square.
+        root = stream.exact(size // 2)
+        cases += [(root * root, root), (root * root, 0)]
+    for n, x in cases:
+        line(n, x, targets_for(n))
+    # Outside the contract: no lattice, or an x outside [0, n).
+    for n, x in ((0, 0), (-5, 1), (7, 7), (7, -1), (7, 12)):
+        line(n, x)
+    # A determinant whose square does not fit is the integer layer's refusal.
+    line(half, 1)
+    line(half + 12345, half // 3)
+    # A basis that is not one of the lattice, for (b): a vector outside it, and a sublattice.
+    for n, x, basis in ((7, 3, (7, 0, 1, 1)), (7, 3, (14, 0, -3, 1)), (7, 3, (4, 1, 1, 2)), (7, 9, (7, 0, -3, 1))):
+        lines.append(["close", str(limbs), show(n), show(x)] + [show(part) for part in basis] + [show(5), "="]
+                     + value_or_refusal(close_vector, n, x, basis, 5, limbs))
+    # A basis of the lattice that is not reduced is still taken: (b) asks for a basis.
+    lines.append(["close", str(limbs), show(7), show(3), show(7), show(0), show(-3), show(1), show(5), "="]
+                 + value_or_refusal(close_vector, 7, 3, (7, 0, -3, 1), 5, limbs))
+    # A target so long that a product does not fit.
+    n, x = cases[-1]
+    basis = reduce_lattice(n, x, limbs)
+    long_target = (1 << (64 * limbs)) - 1
+    lines.append(["close", str(limbs), show(n), show(x)] + [show(part) for part in basis] + [show(long_target), "="]
+                 + value_or_refusal(close_vector, n, x, basis, long_target, limbs))
+    return lines
+
+
 def lines_for(limbs):
     return (uniform_lines(limbs) + sqrt_lines(limbs) + prime_lines(limbs) + cornacchia_lines(limbs)
-            + extended_lines(limbs))
+            + extended_lines(limbs) + lattice_lines(limbs))
 
 
 def selfcheck():
@@ -795,6 +941,18 @@ def selfcheck():
         pair = cornacchia_extended(target, 1, 64)
         assert (pair is not None) == expected, target
         assert pair is None or pair[0] ** 2 + pair[1] ** 2 == target
+    # F6: the first vector of the reduced basis is a shortest non-zero vector of the lattice, and the
+    # second a shortest among those independent of it, found here by search over a box.
+    for n in range(1, 60):
+        for x in range(n):
+            basis = reduce_lattice(n, x, 1)
+            first, second = basis[:2], basis[2:]
+            reach = math.isqrt(dot(second, second)) + 1
+            points = [(a, b) for a in range(-reach, reach + 1) for b in range(-reach, reach + 1)
+                      if (a, b) != (0, 0) and in_lattice(n, x, (a, b))]
+            assert dot(first, first) == min(dot(point, point) for point in points), (n, x)
+            independent = [point for point in points if point[0] * first[1] != point[1] * first[0]]
+            assert dot(second, second) == min(dot(point, point) for point in independent), (n, x)
 
 
 def text():
