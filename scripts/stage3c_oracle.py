@@ -60,6 +60,9 @@ TOY_NORM_BOUND = 20
 FULL_ENUMERATION = (3, 7)
 
 
+HALF_LIMB_BITS = 32
+
+
 def prime_of(name):
     _, exponent, cofactor, _ = SETS[name]
     return (cofactor << exponent) - 1
@@ -74,6 +77,9 @@ def sample_root(modulus, prime, source, limbs, attempts=CAP_ROOT):
     Each attempt draws `⌈b(ℓ − 1)/8⌉` bytes and one more, whatever follows.
     """
     if modulus < 3 or modulus % 4 != 3 or modulus == prime:
+        raise Refused("modulus")
+    # The modular product takes a modulus of at most half the width (2.1.4).
+    if modulus.bit_length() > HALF_LIMB_BITS * limbs:
         raise Refused("modulus")
     bits = (modulus - 1).bit_length()
     count = (bits + 7) // 8
@@ -176,6 +182,8 @@ def root_lines_small():
         for modulus, prime in ((5, 7), (13, 7), (8, 7), (2, 7), (1, 7), (0, 7), (-7, 11), (9, 7), (7, 7),
                                (11, 11), (1019, 1019)):
             lines.append(root_line(str(limbs), modulus, prime, bytes(64), limbs))
+        # One bit longer than half the width, refused before any draw.
+        lines.append(root_line(str(limbs), (1 << (HALF_LIMB_BITS * limbs)) + 3, 7, bytes(64), limbs))
     # x = 0: −p is a square `y²` modulo ℓ. Both coins, at every such `y`.
     for prime, modulus in ((7, 11), (7, 23), (19, 23), (11, 3), (23, 3), (31, 43)):
         for y in range(modulus):
@@ -200,6 +208,7 @@ def root_lines(name):
         lines.append(root_line(str(limbs), modulus, prime, bytes(count), limbs))
     lines.append(root_line(str(limbs), prime, prime, bytes(64), limbs))
     lines.append(root_line(str(limbs), norm + 2, prime, bytes(64), limbs))
+    lines.append(root_line(str(limbs), (1 << (HALF_LIMB_BITS * limbs)) + 3, prime, bytes(64), limbs))
     return lines
 
 

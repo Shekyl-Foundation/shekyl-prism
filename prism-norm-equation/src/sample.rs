@@ -39,6 +39,14 @@ const LEAST_MODULUS: u64 = 3;
 /// is dropped. What it holds is read through the functions below, each
 /// of which says who takes the value.
 ///
+/// The type is named as the two examples after this one name it, so
+/// that they fail for the reason they give and for no other:
+///
+/// ```
+/// fn named<T>() {}
+/// named::<prism_norm_equation::sample::Root<4>>();
+/// ```
+///
 /// ```compile_fail
 /// fn prints<T: core::fmt::Debug>() {}
 /// prints::<prism_norm_equation::sample::Root<4>>();
@@ -157,7 +165,11 @@ fn sample_root_within<const N: usize>(
     source: &mut impl RandomSource,
     attempts: u32,
 ) -> Result<Root<N>, Error> {
-    if *modulus < Int::from_u64(LEAST_MODULUS) || modulus.low_bits(2)? != 3 || modulus == prime {
+    if *modulus < Int::from_u64(LEAST_MODULUS)
+        || modulus.low_bits(2)? != 3
+        || modulus == prime
+        || modulus.bit_length() > Int::<N>::BITS / 2
+    {
         return Err(Error::Int(IntError::Modulus));
     }
     let bits = modulus.sub(&Int::one())?.bit_length();
@@ -288,11 +300,11 @@ mod tests {
                         match one(y, coin, modulus, prime) {
                             Ok((r0, r1)) => {
                                 assert!(u64::from(y) < modulus && r1 == u64::from(y));
-                                assert_eq!((r0 * r0 + r1 * r1 + prime) % modulus, 0);
+                                assert!((r0 * r0 + r1 * r1 + prime) % modulus == 0);
                                 roots.push((r0, r1));
                             }
                             Err(error) => {
-                                assert_eq!(error, Error::Exhausted(Cap::Root));
+                                assert!(error == Error::Exhausted(Cap::Root));
                                 failed += u64::from(u64::from(y) < modulus);
                             }
                         }
@@ -306,8 +318,8 @@ mod tests {
                     produced,
                     "a root twice: p {prime}, l {modulus}"
                 );
-                assert_eq!(produced as u64, modulus + 1, "p {prime}, l {modulus}");
-                assert_eq!(failed, modulus - 1, "p {prime}, l {modulus}");
+                assert!(produced as u64 == modulus + 1, "p {prime}, l {modulus}");
+                assert!(failed == modulus - 1, "p {prime}, l {modulus}");
             }
         }
     }
@@ -352,65 +364,82 @@ mod tests {
     #[test]
     fn the_check_refuses_what_the_sampler_never_gives_it() {
         let int = Int::<2>::from_i64;
-        let check = |r0: i64, r1: i64| {
+        let check = |modulus: i64, r0: i64, r1: i64| {
             require_root(
                 &Root {
-                    modulus: int(19),
+                    modulus: int(modulus),
                     residues: [int(r0), int(r1)],
                 },
                 &int(7),
             )
         };
-        // 1 + 49 + 7 = 57 = 3·19.
-        assert_eq!(check(1, 7), Ok(()));
-        assert_eq!(check(18, 7), Ok(()));
+        // 1 + 49 + 7 = 57 = 3·19, and 4 + 0 + 7 = 11.
+        assert!(check(19, 1, 7) == Ok(()));
+        assert!(check(19, 18, 7) == Ok(()));
+        assert!(check(11, 2, 0) == Ok(()) && check(11, 0, 2) == Ok(()));
         let refused = Err(Error::Invariant(invariant::ROOT));
-        for (r0, r1) in [
-            (1, 8),
-            (2, 7),
-            (20, 7),
-            (1, 26),
-            (-1, 7),
-            (1, -7),
-            (19, 7),
-            (0, 0),
+        // No root; a root with a residue one modulus too high or too
+        // low; and the modulus itself in place of a zero residue, which
+        // satisfies the congruence and is out of range.
+        for (modulus, r0, r1) in [
+            (19, 1, 8),
+            (19, 2, 7),
+            (19, 20, 7),
+            (19, 1, 26),
+            (19, -1, 7),
+            (19, 1, -7),
+            (19, 0, 0),
+            (11, 2, 11),
+            (11, 11, 2),
+            (11, -9, 0),
+            (11, 0, -9),
         ] {
-            assert_eq!(check(r0, r1), refused, "{r0}, {r1}");
+            assert!(check(modulus, r0, r1) == refused, "{modulus}, {r0}, {r1}");
         }
     }
 
     /// The largest values the widths of 3.7 allow, through each change
-    /// of limb count, at every set's general and coordinate widths: a
-    /// root whose lift is `2^(64·W) − 1` crosses, and one bit more is
-    /// refused, in each form.
+    /// of limb count, at every set's general width `G` and coordinate
+    /// width `W`. The largest modulus F7 is given is `D`, of `b(D)` bits
+    /// (the row "F7: the modulus `D`"; a challenge degree is shorter).
+    /// The largest root of the largest integer of that length crosses in
+    /// both forms: its lift is `2^(b(D) + 1) − 3`.
+    /// `scripts/ideal_widths.py` reads the three numbers of each line
+    /// below and holds them to the table.
+    ///
+    /// The refusal is at the type's limit: a residue or a lift of
+    /// `64·W + 1` bits does not cross.
     #[test]
     fn the_largest_root_crosses_and_one_bit_more_is_refused() {
-        fn at<const G: usize, const W: usize>() {
+        fn at<const G: usize, const W: usize>(norm_bits: u32) {
             let overflow = Some(Error::Int(IntError::Overflow));
-            let bits = u32::try_from(64 * W).unwrap();
-            // ℓ = 2^(64·W − 1) − 1 and both residues ℓ − 1, which is even:
-            // the lift is (ℓ − 1, 2ℓ − 1), and 2ℓ − 1 = 2^(64·W) − 3.
-            let modulus = Int::<G>::one()
-                .shl(bits - 1)
-                .unwrap()
-                .sub(&Int::one())
-                .unwrap();
-            let residue = modulus.sub(&Int::one()).unwrap();
-            let fits = Root {
-                modulus: modulus.clone(),
+            let one = Int::<G>::one();
+            // ℓ = 2^b(D) − 1 and both residues ℓ − 1, which is even: the
+            // lift is (ℓ − 1, 2ℓ − 1).
+            let modulus = one.shl(norm_bits).unwrap().sub(&one).unwrap();
+            let residue = modulus.sub(&one).unwrap();
+            let largest = Root {
+                modulus,
                 residues: [residue.clone(), residue],
             };
-            assert!(fits.gaussian::<W>().is_ok() && fits.generic::<W>().is_ok());
+            assert!(largest.lift().unwrap()[1].bit_length() == norm_bits + 1);
+            assert!(largest.gaussian::<W>().is_ok() && largest.generic::<W>().is_ok());
+            // ℓ = 2^(64·W − 1) − 1: the lift 2ℓ − 1 fills the coordinate
+            // width and crosses.
+            let bits = u32::try_from(64 * W).unwrap();
+            let modulus = one.shl(bits - 1).unwrap().sub(&one).unwrap();
+            let residue = modulus.sub(&one).unwrap();
+            let full = Root {
+                modulus,
+                residues: [residue.clone(), residue],
+            };
+            assert!(full.gaussian::<W>().is_ok() && full.generic::<W>().is_ok());
             // ℓ = 2^(64·W) + 3: the residue ℓ − 1 has one bit too many,
             // and so has the lift of a residue that fits.
-            let modulus = Int::<G>::one()
-                .shl(bits)
-                .unwrap()
-                .add(&Int::from_u64(3))
-                .unwrap();
+            let modulus = one.shl(bits).unwrap().add(&Int::from_u64(3)).unwrap();
             let wide = Root {
                 modulus: modulus.clone(),
-                residues: [modulus.sub(&Int::one()).unwrap(), Int::one()],
+                residues: [modulus.sub(&one).unwrap(), Int::one()],
             };
             assert!(wide.gaussian::<W>().err() == overflow);
             assert!(wide.generic::<W>().err() == overflow);
@@ -421,12 +450,12 @@ mod tests {
             assert!(lifted.gaussian::<W>().is_ok());
             assert!(lifted.generic::<W>().err() == overflow);
         }
-        at::<26, 11>();
-        at::<33, 14>();
-        at::<38, 16>();
-        at::<49, 21>();
-        at::<65, 27>();
-        // The lift itself is checked at its own width: 2ℓ must fit.
+        at::<26, 11>(513);
+        at::<33, 14>(769);
+        at::<38, 16>(769);
+        at::<49, 21>(1025);
+        at::<65, 27>(1537);
+        // The lift itself is checked at its own width: 2ℓ − 2 must fit.
         let top = Root {
             modulus: Int::<1>::from_u64(u64::MAX - 4),
             residues: [Int::from_u64(u64::MAX - 6), Int::one()],
@@ -453,7 +482,7 @@ mod tests {
                     let [r0, r1] = root.residues().clone().map(|v| v.low_bits(64).unwrap());
                     assert!(x % 2 == 0 && y % 2 == 1 && x < 2 * modulus && y < 2 * modulus);
                     assert!(x % modulus == r0 && y % modulus == r1);
-                    assert_eq!((x * x + y * y + prime) % (4 * modulus), 0);
+                    assert!((x * x + y * y + prime) % (4 * modulus) == 0);
                 }
             }
         }

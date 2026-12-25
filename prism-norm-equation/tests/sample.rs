@@ -170,11 +170,14 @@ fn every_ideal_of_a_toy_norm_is_produced_exactly_once() {
                 match sample_root(&modulus, &prime, &mut source) {
                     Ok(root) => {
                         let [r0, r1] = root.residues().each_ref().map(|v| v.low_bits(64).unwrap());
-                        assert_eq!(r1, y);
+                        assert!(r1 == y, "p and l: {operands:?}, y {y}, coin {coin}");
                         produced.push((r0, r1));
                     }
                     Err(error) => {
-                        assert_eq!(error, Error::Source, "p {operands:?}, y {y}, coin {coin}");
+                        assert!(
+                            error == Error::Source,
+                            "p and l: {operands:?}, y {y}, coin {coin}"
+                        );
                         failed += u64::from(y < ell);
                     }
                 }
@@ -182,8 +185,8 @@ fn every_ideal_of_a_toy_norm_is_produced_exactly_once() {
             }
         }
         produced.sort_unstable();
-        assert_eq!(produced, ideals, "p and l: {operands:?}");
-        assert_eq!(failed, ell - 1, "p and l: {operands:?}");
+        assert!(produced == ideals, "p and l: {operands:?}");
+        assert!(failed == ell - 1, "p and l: {operands:?}");
         norms += 1;
     }
     assert_eq!(norms, 17);
