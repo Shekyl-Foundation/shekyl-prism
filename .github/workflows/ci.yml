@@ -200,6 +200,8 @@ jobs:
       # read are what it writes. About twenty seconds.
       - name: The stage 3 oracle's vectors are what is committed
         run: python3 -B scripts/stage3_oracle.py --check
+      - name: The stage 3 oracle's vectors for part 3c are what is committed
+        run: python3 -B scripts/stage3c_oracle.py --check
       # This repository is public, and a pull request runs its author's
       # code. No workflow a pull request can start has a job on the
       # Foundation's own runners, directly or through a workflow it calls:

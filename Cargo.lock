@@ -175,6 +175,7 @@ name = "prism-norm-equation"
 version = "0.1.0"
 dependencies = [
  "prism-field",
+ "prism-ideal",
  "prism-int",
  "prism-prime",
  "zeroize",

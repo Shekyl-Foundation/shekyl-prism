@@ -8,7 +8,7 @@
 # part=one-basis-search: basis_hint on the key, counted alone. The reporter
 # fails unless sum plus one-basis-search equals byte-level on every vector.
 # The fields are those of op-counts.txt.
-# Sources: sha256 bd2628ae110984a906866e8d41a4806a6070b9abfda84608aafd1ea89997daaa
+# Sources: sha256 6e77359df9daad384c104881e0278b73356689d26a1b83ccf2a26b0ae514f889
 set=p248 vector=s5_i_r40.txt part=key ext_mul=6040 ext_square=3008 ext_inv=3 ext_sqrt=2 ext_is_square=3 base_mul=0 base_square=0 base_inv=0 base_sqrt=0 base_is_square=8
 set=p248 vector=s5_i_r40.txt part=signature ext_mul=6 ext_square=3 ext_inv=3 ext_sqrt=3 ext_is_square=0 base_mul=0 base_square=0 base_inv=0 base_sqrt=0 base_is_square=0
 set=p248 vector=s5_i_r40.txt part=verify ext_mul=131924 ext_square=90983 ext_inv=66 ext_sqrt=1 ext_is_square=0 base_mul=0 base_square=0 base_inv=0 base_sqrt=0 base_is_square=0
