@@ -1300,9 +1300,39 @@ def equivalent_lines(name):
     return lines
 
 
+def largest_line(name):
+    """The largest candidate the width table of 3.7 allows at a set, for the Rust's width test.
+
+    A prime of the set's length, `2^L − 1`, and the ideal `O0·t` with
+    `t²` of the length of `D`: its pair is `(2t, 0, 0, 0)`, `(0, −t, t, 0)`
+    and its form `(1, (p + 1)/4, 0, −1)`, so `N4(V) = (p + 1)·t²`, at the
+    table's bound. With no bound on `N'`, the first coefficients at the
+    corner of the box whose candidate is offered: `N'` is then at
+    least 10 bits longer than `p`. Nothing here is a field prime or a key.
+    """
+    length = prime_of(name).bit_length()
+    norm_bits = SETS[name][3].bit_length()
+    prime = (1 << length) - 1
+    scale = 1 << ((norm_bits - 1) // 2)
+    norm = scale * scale
+    assert norm.bit_length() == norm_bits
+    u, v, form = (2 * scale, 0, 0, 0), (0, -scale, scale, 0), (1, (prime + 1) // 4, 0, -1)
+    for first, second in itertools.product(range(BOX, 0, -1), repeat=2):
+        coefficients = (first, 1 - BOX, second, BOX)
+        try:
+            value, root, element = candidate(prime, norm, u, v, form, length + 14, coefficients)
+        except Refused as refusal:
+            assert refusal.args[0] in REFUSALS, refusal.args
+            continue
+        assert value.bit_length() >= length + 10
+        return ["largest", name, str(length), str(norm_bits), *(show(part) for part in coefficients), "=",
+                *(show(part) for part in (value, *root, *element))]
+    raise AssertionError(name)
+
+
 def lines_for(name):
     return (root_lines(name) + challenge_lines(name) + norm_d_lines(name) + shortest_lines(name)
-            + equivalent_lines(name))
+            + equivalent_lines(name) + [largest_line(name)])
 
 
 def selfcheck():
