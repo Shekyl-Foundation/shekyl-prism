@@ -37,6 +37,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import arith_mutants
+
 
 def compiled_sources(packages, features):
     """Read the selected packages' library and binary dep-info from this build."""
@@ -189,6 +191,7 @@ RUN_BODY_INDENT = " " * 10
 SHELL_VARIABLE = re.compile(r"\$\{?(\w+)\}?")
 # The shard workflow gives shard zero the checks that run once for a job.
 SELFTEST_SHARD = "0"
+ARITH_JOB = "mutants-arith"
 
 
 def unquoted(value):
@@ -282,6 +285,12 @@ def workflow_failures(nightly, shard):
     modes = set()
     for job, given in sorted(jobs.items()):
         inputs = {**defaults, **given, "shard": SELFTEST_SHARD}
+        # The fault of 2026-12-25: a crate joined the arithmetic list and
+        # not this job's packages, and every shard's sites fell outside
+        # the compiled sources.
+        if job == ARITH_JOB and inputs.get("mutate", "").split() != list(arith_mutants.SOURCES):
+            failures.append(f"{job}: mutate is {inputs.get('mutate', '')!r}, "
+                            f"the arithmetic list has {list(arith_mutants.SOURCES)}")
         commands = shard_commands(shard, inputs)
         if not commands:
             failures.append(f"{job}: the shard workflow never runs this script")
@@ -367,6 +376,12 @@ def selftest():
     )
     shard = SHARD_WORKFLOW.read_text()
     failures += workflow_failures(NIGHTLY.read_text(), shard)
+    if ARITH_JOB not in nightly_jobs(NIGHTLY.read_text()):
+        failures.append(f"the nightly has no {ARITH_JOB} job")
+    listed = "mutate: " + " ".join(arith_mutants.SOURCES)
+    if not any(ARITH_JOB in failure for failure in workflow_failures(
+            NIGHTLY.read_text().replace(listed, "mutate: " + next(iter(arith_mutants.SOURCES))), shard)):
+        failures.append("an arithmetic job without one of its crates was accepted")
     # The fault of 2026-11-27: the filter as a word of its own. The check
     # above must refuse the shard workflow written that way.
     joined = '--control-tests="$CONTROL_TESTS"'
