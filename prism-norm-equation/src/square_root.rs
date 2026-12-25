@@ -151,16 +151,21 @@ fn tonelli_shanks<const N: usize>(
         if t == one {
             return Ok(root);
         }
-        // The least `i` with `t^(2^i) = 1`.
+        // The least `i` with `t^(2^i) = 1`, which is below the order of `c`
+        // when the modulus is prime. The squarings are counted by that
+        // order, whatever the modulus.
         let mut probe = t.clone();
-        let mut i = 0;
-        while probe != one {
-            i += 1;
-            if i >= order {
-                return Err(COMPOSITE);
-            }
+        let mut least = None;
+        for i in 1..order {
             probe = probe.mul_mod(&probe, modulus)?;
+            if probe == one {
+                least = Some(i);
+                break;
+            }
         }
+        let Some(i) = least else {
+            return Err(COMPOSITE);
+        };
         let mut b = c;
         for _ in 0..order - i - 1 {
             b = b.mul_mod(&b, modulus)?;
