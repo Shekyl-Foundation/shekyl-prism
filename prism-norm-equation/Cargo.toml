@@ -1,0 +1,22 @@
+[package]
+name = "prism-norm-equation"
+description = "Stage 3 of the PRISM signer, functional and not constant time: number theory on public integers, and later the sampler, the equivalent ideals and the norm equation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+prism-int = { workspace = true }
+# The width of the probable-prime test, a type of the field crate.
+prism-field = { workspace = true }
+# Baillie–PSW: the verifier's test, called here and not copied
+# (docs/SIGNER_SPEC.md 3.3, F3; ledger O34).
+prism-prime = { workspace = true }
+# Wipes the byte buffers a draw passes through. The integer crate has the
+# same pin, so this adds no crate to the workspace.
+zeroize = "=1.8.2"
+
+[lints]
+workspace = true

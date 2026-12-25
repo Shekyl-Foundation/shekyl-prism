@@ -171,6 +171,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "prism-norm-equation"
+version = "0.1.0"
+dependencies = [
+ "prism-field",
+ "prism-int",
+ "prism-prime",
+ "zeroize",
+]
+
+[[package]]
 name = "prism-prime"
 version = "0.1.0"
 dependencies = [
