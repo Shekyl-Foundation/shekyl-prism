@@ -6,10 +6,12 @@ Vercauteren, Wesolowski); `shekyl-prism` implements it. This folder does
 not change the verifier, the signer, the signature format or any
 parameter set, and nothing in it is on `dev`.
 
-Status: **in progress.** Parts 1 and 2 of 5 are here: the research
-specification, amended on 2026-12-24 (its "Amendments" list), and two
-implementations of the public walk that agree byte for byte.
-[`REPORT.md`](REPORT.md) is what part 2 ran and found.
+Status: **in progress.** Parts 1 to 3 of 5 are here: the research
+specification, amended since (its "Amendments" list); two
+implementations of the public walk that agree byte for byte; and the
+positive control, a committed signature carried across the walk with
+the library's verifier judging each step. [`REPORT.md`](REPORT.md) is
+what parts 2 and 3 ran and found.
 
 **Nothing here is for use.** Both implementations are variable time.
 The secret side does not exist, unforgeability under derived keys is
@@ -39,8 +41,8 @@ Neither folder depends on the other.
 | Part | What | Status |
 | ---: | --- | --- |
 | 1 | The research specification, and the mixing table | merged (#82) |
-| 2 | The public walk in Sage and in Rust, agreeing byte for byte | this pull request (#87) |
-| 3 | The positive control: a signature moved across the walk | not started |
+| 2 | The public walk in Sage and in Rust, agreeing byte for byte | merged (#87) |
+| 3 | The positive control: a signature moved across the walk | this pull request |
 | 4 | The fixed-work walk | not started |
 | 5 | The floor-device run | not started; on Rick's word |
 
@@ -49,17 +51,19 @@ Neither folder depends on the other.
 | File | What |
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | The specification: `check_public` and `rerandomize_public` to the byte; the mixing bound; what `rerandomize_secret` asks of the Rust signer; the security statement and the status of each step of its proof; the positive control as a procedure; the named tests for parts 2 and 3; corrections to the Round 0 note. |
-| [`REPORT.md`](REPORT.md) | Part 2: what was run, on what, and what came out, with the commands and the hashes. |
+| [`REPORT.md`](REPORT.md) | Parts 2 and 3: what was run, on what, and what came out, with the commands and the hashes. |
 | [`mixing_table.py`](mixing_table.py) | Prints the tables of `SPEC.md` section C from Theorem 1 of ePrint 2026/1169, with exact integers. Standard library only. |
 | [`sage/walk.py`](sage/walk.py) | The Sage reference: `check_public` and `rerandomize_public` on full points of Sage's own curve objects. |
 | [`sage/toy.py`](sage/toy.py) | The toy-prime tests, with the recurrence on Montgomery coefficients that `walk_uniform_toy` counts against. |
 | [`sage/agree.py`](sage/agree.py) | Writes the test keys, the refusal cases and the walks the Rust is compared with; runs the five-set tests that need full points. |
 | [`sage/shards.py`](sage/shards.py) | Runs tasks in child interpreters. |
 | [`sage/run_container.sh`](sage/run_container.sh) | Runs one step in the pinned Sage image and keeps its log and provenance. |
+| [`sage/control.py`](sage/control.py) | Part 3's mover: carries a committed signature across the walk one step of degree 2 at a time, on full points, and puts the four candidates of each step to the judge. |
+| [`sage/run_control.sh`](sage/run_control.sh) | One run of the positive control: the mover in the pinned Sage image and the judge on the host, joined by two named pipes. |
 | [`review/third_walk.py`](review/third_walk.py) | A third implementation of the walk, written by the reviewer of part 2 from `SPEC.md`, in plain Python. Needs pycryptodome. |
 | [`stream_vectors.py`](stream_vectors.py) | Writes `vectors/stream.tsv` with the Python cSHAKE256 of `scripts/challenge_scalar.py`. Standard library only. |
-| [`rust/`](rust/) | The Rust walk: a standalone crate, on abscissas, with its own arithmetic. `src/walk.rs` is the walk, one function a row of `SPEC.md` B.9; `tests/part2.rs` is the named tests; `src/bin/agree.rs` and `src/bin/bench.rs` are the agreement run and the timing. |
-| [`vectors/`](vectors/) | `keys.tsv`: 4 test keys a set. `<set>.tsv`: 24 walks a set from the Sage reference, every intermediate value. `refusals.tsv`: the refusal cases and the Sage reference's verdicts. `stream.tsv`: the stream and its fields. |
+| [`rust/`](rust/) | The Rust walk: a standalone crate, on abscissas, with its own arithmetic. `src/walk.rs` is the walk, one function a row of `SPEC.md` B.9; `tests/part2.rs` is the named tests; `src/bin/agree.rs` and `src/bin/bench.rs` are the agreement run and the timing. For part 3: `src/bin/judge.rs` is the library's verifier behind three requests, `src/bin/plan.rs` picks the signatures and tweaks, and `tests/part3.rs` puts every moved signature to the verifier again without Sage. |
+| [`vectors/`](vectors/) | `keys.tsv`: 4 test keys a set. `<set>.tsv`: 24 walks a set from the Sage reference, every intermediate value. `refusals.tsv`: the refusal cases and the Sage reference's verdicts. `stream.tsv`: the stream and its fields. `control_plan.tsv`, `control.tsv`, `control_steps.tsv`: part 3's runs, its 24 moved signatures with their verdicts, and the record of every step. |
 
 ## The test keys are test inputs only
 
@@ -94,6 +98,16 @@ The third implementation, written in review, with Python 3 and
 python3 review/third_walk.py compare p248 vectors/p248.tsv   # every column of a walks file; one set a call
 python3 review/third_walk.py refusals vectors/refusals.tsv   # both verdicts of every refusal case
 python3 review/third_walk.py emit p248 IN.tsv OUT.tsv        # walks for set<TAB>key<TAB>tweak lines
+```
+
+The positive control of part 3. The judge is built first, and each run
+is one line of `vectors/control_plan.tsv`:
+
+```
+(cd rust && cargo build --release)
+rust/target/release/plan > vectors/control_plan.tsv           # the inputs and the tweaks
+sage/run_control.sh SET VECTOR TWEAK KIND DERIVED             # one run, into target/control/
+sage -python control.py collect ../vectors/control_plan.tsv ../target/control ../vectors   # in the image, from sage/
 ```
 
 The Rust, from `rust/`, with the toolchain its `rust-toolchain.toml`
@@ -131,7 +145,12 @@ The crate takes `PreparedKey::prepare` for row 6 of `check_public`, and
 verifier's. Its doubling, addition, ladders and isogenies are its own;
 the library's are private and stay so.
 
-## What parts 1 and 2 establish, and what they do not
+For part 3 the crate enables `prism-verify`'s feature
+`research-reduced-width` and calls `verify` and
+`research::verify_scalar`. `REPORT.md` compares the verifier on this
+branch with `dev`'s, file by file.
+
+## What parts 1 to 3 establish, and what they do not
 
 - The function from `(set, key bytes, tweak)` to derived key bytes is
   defined (`SPEC.md`) and implemented twice. The two implementations
@@ -157,7 +176,15 @@ the library's are private and stay so.
   floor device.
 - Unforgeability under derived keys is **not proved**, here or anywhere.
   `SPEC.md` section E lists the six steps and where each stands.
-- The positive control is a derived procedure. It has **not been run**.
+- A signature moves across the walk. On 24 runs at `p248`, `p376` and
+  `p500`, a committed signature was carried from its key to the derived
+  key one step of degree 2 at a time; at each of 17,984 steps exactly
+  one of four candidates passed the library's verifier at the old
+  scalar. The moved signature satisfies the relation under the derived
+  key, and `verify` refuses it there because the key's bytes are in the
+  challenge: `Composite` on 18, `Image` on the 6 whose degree is prime.
+  That is an instance, on these runs, judged by the verifier. It is not
+  a proof, and the backward move was not run.
 - No signer has produced or used a derived key.
 - Neither implementation is constant-time, and no fixed-work walk
   exists.

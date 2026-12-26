@@ -1221,3 +1221,32 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 - **Time, on the build machine.** One accepted verification took 0.05, 0.15 and 0.19 s. A step costs the judge about two and a half of them (one pass, one refusal late in the relation, two early): 1, 5 and 8 minutes a run. The mover in Sage is unmeasured: a step is two isogenies of degree 2, two changes of model, five Weil pairings of order `2^e` and four discrete logarithms. The guess is 1 to 3 s a step at `p500`, so a run of 15 to 50 minutes there.
 
 **Who.** The research agent (Claude Code, `claude-fable-5-2`) wrote these after building the judge and the plan and before writing the mover.
+
+## 2026-12-25 — Rerandomizable keys, part 3: the positive control
+
+**Question.** The one of the entry above: can a committed signature be carried from its key to the derived key of a tweak one step of degree 2 at a time, with the library's verifier deciding each step, and is the key's bytes in the challenge then the only thing that refuses it?
+
+**Expected.** The entry above, written before the mover.
+
+**Done.** Sources at `aef97eb` on `experiment/rerandomizable-keys-control`, cut from `research` at `b7daed9`. The mover is `research/rerandomizable-keys/sage/control.py`, Sage 10.7 in the image pinned by digest; the judge is `rust/src/bin/judge.rs`, the library's `verify` and `verify_scalar` behind three requests, Rust 1.97.1. `rust/target/release/plan` chose the inputs; `sage/run_control.sh` ran each of its 24 lines; `control.py collect` wrote `vectors/control.tsv` and `vectors/control_steps.tsv`; `cargo test --release` re-checks the verdicts from those files. Commands, machine, times and hashes are in `research/rerandomizable-keys/REPORT.md`, part 3.
+
+**Built up as the brief's wargame says.** The judge's pair against the vector file's, and the committed signature through the mover's own encoding giving its own bytes; then three steps on one `p248` vector; then that whole walk; then the 24. Nothing failed at any of the four. The first step ever run had one candidate of four passing.
+
+**Result.**
+
+- **Ran.** 16 of the 107 committed accepted signatures are under a key in its least model, the sixteen the brief lists.
+- **Ran.** On 24 runs (two keys a set at `p248`, `p376`, `p500`; on each a tweak for each `d` and one whose degree under the derived key is prime), exactly one of four candidates passed `verify_scalar` with the old scalar at each of 17,984 steps. No step was untestable.
+- **Ran.** The three wrong candidates at every step: `Codomain` for the one that differs from the right one by the point of order 2 that pairs trivially with the known images, `Pairing` for the other two.
+- **Ran.** Every run ends on the bytes of the Rust `rerandomize_public`, and the moved signature passes `verify_scalar` under them with the old `s`.
+- **Ran.** `verify` on the derived key, the original message and the moved signature: `Composite` on 18, `Image` on the 6 with a prime degree.
+- **Ran.** One bit changed in a moved point: `Kernel`, 96 of 96. The unmoved signature under the derived key at the old scalar: `Pairing`, 24 of 24. The unmoved signature with points of order 2 added, under the master key, sign rule applied again: all fifteen refused for each of the six sources, 8 `Pairing`, 6 `Codomain`, 1 `Image`.
+- **Read from six sources, with a script that is not committed.** The one `Image` is the pair (top of `P_sig`, top of `Q_sig`), which multiplies both points by `1 + 2^(e−1)`.
+- **Ran.** The research branch's verifier against `dev`'s at `53ad771`, by git object: `prism-field`, `prism-isogeny` and eleven of thirteen source files of `prism-verify` are the same objects; the differences are the primality module's place, visibility and lints, two tests, and one line of the scalar's length check that the brief does not list and that is equal on a 64-bit machine.
+
+**Against the expectations.** Held: one of four at every step; two `Pairing` and one from the relation; the end bytes; `Composite`, and `Image` on a prime degree; `Kernel`; `Pairing`; eight and seven of the fifteen; the count of verifications; the mover's rate (1.04 s a step at `p500`, a run of 24 minutes). **Failed:** the name of the third wrong candidate, guessed `Image`, is `Codomain`. `Sign` on "about half" of the fifteen pairs as added is 4 of 15 on five sources and 8 on one: it follows `T₁` alone. The judge's share was under the estimate at `p248` and `p376` (0.6 and 2.7 minutes against 1 and 5).
+
+**Conclusion.** The forward move of section F exists and was found, on these 24 runs, by a mover that knows the tweak, the signature and the verifier's verdicts. Under the derived key the moved signature fails only where the key's bytes enter: the challenge. Section F's status in `SPEC.md` is now Ran, with eight corrections (C1 to C8); E.3's step 5 is Ran on these instances and its step 2 says the forward move was exhibited. No step of E.3 is written that was not before.
+
+**Open.** The backward move. A proof of E.3. The mover's branch for an untestable step has never run. Parts 4 and 5.
+
+**Who.** Rick wrote the brief, with Claude. The research agent (Claude Code, `claude-fable-5-2`) wrote the judge's wrapper, the plan, the mover and the tests, ran everything above and wrote the report; the session's advisor model reviewed the approach before the mover was written. Nobody has checked the mover or the report independently.

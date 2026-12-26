@@ -1,14 +1,17 @@
-# Rerandomizable keys, part 2: what was run
+# Rerandomizable keys, parts 2 and 3: what was run
 
-Part 2 of the rerandomizable-keys research line. It implements
+Two parts of the rerandomizable-keys research line. Part 2 implements
 `check_public` and `rerandomize_public` of `SPEC.md` (sections B.1 to
 B.7) twice, in Sage on full points (`sage/`) and in Rust on abscissas
-(`rust/`), and compares them. Written 2026-12-25.
+(`rust/`), and compares them; it was written 2026-12-25 and is the
+first half of this file. Part 3 runs the positive control of `SPEC.md`
+section F; it is the second half, "Part 3: the positive control", and
+was written the same day.
 
 Nothing here is for use. Both implementations are variable-time and make
 no constant-time claim. Unforgeability under derived keys is not proved
-(`SPEC.md` section E), the positive control is not run (part 3), and no
-figure below is the floor device's (part 5).
+(`SPEC.md` section E), and no figure below is the floor device's
+(part 5).
 
 ## Result
 
@@ -341,9 +344,282 @@ Written in the notebook before any code of the walk (2026-12-24).
 ## Not done in this part
 
 - No fixed-work method, and so no `fixed_work_agrees` (part 4).
-- The positive control (part 3).
+- The positive control. Part 3 ran it; see below.
 - Anything on the secret side: no signer produced or used a derived key.
 - No change on `dev` and none to a library crate.
 - No run on the floor device (part 5).
 - No second human author. A second reader wrote the third
   implementation; see above.
+
+# Part 3: the positive control
+
+Section F of `SPEC.md`: carry a committed, accepted signature from its
+key to the derived key of a tweak, one step of degree 2 at a time, with
+the library's verifier deciding every step. Written 2026-12-25.
+
+## Result
+
+- **A signature moves.** On 24 runs, two keys and four tweaks a key at
+  `p248`, `p376` and `p500`, exactly one of the four candidates passed
+  `verify_scalar` with the old scalar at every one of 17,984 steps. No
+  step was untestable.
+- **It ends on the derived key.** Every run ended on the bytes the Rust
+  `rerandomize_public` returns for the key and the tweak, and the moved
+  signature passes `verify_scalar` under them with the old `s`.
+- **Only the hash refuses it.** `verify` on the derived key, the
+  original message and the moved signature refused all 24: `Composite`
+  on the 18 whose degree under the derived key is composite, and
+  `Image` on the 6 whose degree is prime.
+- **What refuses a wrong candidate.** At every step the same three
+  names: `Codomain` for the candidate that differs from the right one
+  by the point of order 2 the pairing cannot see, and `Pairing` for the
+  other two.
+- Nothing that `SPEC.md` F.4 lists as falsifying happened.
+- Eight places where section F was wrong or silent are in `SPEC.md` as
+  C1 to C8, and one sentence left from the review of part 2 as P9.
+
+## What ran, and where
+
+| | |
+| --- | --- |
+| Tree | branch `experiment/rerandomizable-keys-control`, cut from `research` at `b7daed9`. The 24 runs are from commit `aef97eb`; the Rust tests are from the commit that adds this section |
+| Machine | the laptop of part 2: Intel Core i9-11950H (8 cores, 16 threads), 125 GiB of memory, Debian 13, Linux 6.12. A build machine, not the floor device. Twelve runs at a time, beside another job |
+| Mover | `sage/control.py`, SageMath 10.7 in the image pinned by digest: `sagemath/sagemath@sha256:4f5589eb6c565949a006f8665de2876b8414410daf5ac554f4434a15d4f3d528` |
+| Judge | `rust/src/bin/judge.rs`, Rust 1.97.1, `--release`, on the host. One process a run |
+
+The judge is built on the host and does not load in the image (the
+image's C library is older), so the two are joined by two named pipes
+in the run's folder. `sage/run_control.sh` does that, and writes the
+head commit, the image digest and the SHA-256 of `sage/control.py`,
+`sage/walk.py`, `scripts/challenge_scalar.py` and the judge's binary to
+`target/control/RUN/provenance.txt` before it starts. All 24 provenance
+files name `aef97eb`, the image above, and the same four hashes.
+`target/` is not committed.
+
+| Step | Command | Wall time | Exit |
+| --- | --- | ---: | ---: |
+| Build | `cargo build --release` in `rust/` | under 1 min | 0 |
+| The plan | `rust/target/release/plan > vectors/control_plan.tsv` | 29 s | 0 |
+| One run | `sage/run_control.sh SET VECTOR TWEAK KIND DERIVED`, the five values of a line of the plan | 3 min 46 s at `p248`, 11 min 56 s at `p376`, 24 min 17 s at `p500` (means of 8) | 0, all 24 |
+| All 24 | the plan's lines, twelve at a time | 35 min | 0 |
+| Collect | `sage -python control.py collect ../vectors/control_plan.tsv ../target/control ../vectors`, in the image | seconds | 0 |
+| Rust tests | `cargo test --release` in `rust/` | under 1 min | 0 |
+
+SHA-256 of the sources the runs used and of the files they left:
+
+| File | SHA-256 |
+| --- | --- |
+| `sage/control.py` | `09a3e0eceb8872c0f249089ee3b794fddbd17362634d161a22945b6558e5f01e` |
+| `sage/walk.py` | `aaa07bb0bab138b24de4ec9731ee145a15fd3941a64fa8932338a65a3f33a584` |
+| `scripts/challenge_scalar.py` | `40301a8a4502ef1429d73c47bb7e59ca4ad4e3f0b4be225706f3d9675b558bc0` |
+| `vectors/control_plan.tsv` | `795ed18a52826f6bb145433919e6eb8b21b697fa2615bc6b5ceae3cab7e5c9a8` |
+| `vectors/control.tsv` | `74a41c61d8b18621ea965403a14f1fa253daa0401f1ebe5f59a001f66061c926` |
+| `vectors/control_steps.tsv` | `8d8ef4fcd27926bc058de8dd5c551d9b9b28d6ae6298e7d8b8bf0e8bf96c082a` |
+
+## The judge is the library's verifier
+
+`rust/` depends by path on this branch's `prism-verify` with the
+feature `research-reduced-width`, and the judge calls
+`prism_verify::verify` and `prism_verify::research::verify_scalar`.
+The brief says the research branch's verifier is `dev`'s but for its
+programs and the place of the primality module. Compared here, `dev` at
+`53ad771` against `research` at `b7daed9`, by git object:
+
+| Path | `dev` `53ad771` | `research` `b7daed9` |
+| --- | --- | --- |
+| `prism-field` (tree) | `66ebda7d498d` | the same |
+| `prism-isogeny` (tree) | `4d7fd4f6a665` | the same |
+| `prism-verify/src/`: `accept.rs`, `basis.rs`, `identity.rs`, `mark.rs`, `model.rs`, `prepared.rs`, `relation.rs`, `research.rs`, `set.rs`, `signature.rs`, `stage.rs` | `735633e1d6d1`, `dbf530226b86`, `8daf28d0e8e8`, `ff884219b77d`, `4973fd9d8bf7`, `aa5310393e3b`, `aafd6273f7c3`, `3161599ce4ba`, `815c4b010d27`, `0c9b5b2d3b71`, `0199e64874f8` | the same eleven |
+| `prism-verify/src/lib.rs` | `d49d5e23acd6` | `c7191bea99e9` |
+| `prism-verify/src/challenge.rs` | `1b61a81ad4c3` | `ab6f5786e742` |
+| The primality test | `prism-prime/src/lib.rs`, `baaa16ed1682` | `prism-verify/src/prime/mod.rs`, `6c11a5db8746` |
+| `sha3` in the lock file | 0.10.9 | the same, and in `rust/Cargo.lock` |
+
+- `lib.rs` differs in how the primality module is named (`pub use
+  prism_prime as prime` against `pub mod prime`) and in two tests of
+  that module that live in `lib.rs` on `research`.
+- The primality test differs in documentation, in two crate-level lint
+  lines, and in `pub` against `pub(crate)` on `is_baillie_psw`. No line
+  of arithmetic differs (`git diff 53ad771:prism-prime/src/lib.rs
+  b7daed9:prism-verify/src/prime/mod.rs`).
+- **One difference the brief does not list.** `challenge.rs` differs in
+  one line of `ChallengeScalar::research_bytes`, the length check
+  `verify_scalar` makes on its scalar: `usize::try_from(bits).ok()?` on
+  `dev`, `bits as usize` on `research`. `bits` is a `u32` and the
+  machine's `usize` is 64 bits, so the two are equal on every input
+  here.
+
+`scripts/ci/check_research_boundary.py` and
+`scripts/ci/check_op_count_isolation.py` pass with the feature enabled
+in `rust/Cargo.toml`: no workspace member's build gains it.
+
+## The inputs (`control_inputs`)
+
+`plan` puts every committed accepted signature to `check_public`. 16 of
+the 107 are under a key in its least model: 4 of 20 at `p248`, 4 of 47
+at `p376`, 8 of 40 at `p500`, sixteen distinct keys. They are the
+sixteen the brief lists, and no others. The control uses the first two
+keys of each set by file name:
+
+| Set | Vectors |
+| --- | --- |
+| `p248` | `s5_i_r52`, `s5_i_r59` |
+| `p376` | `s5_iii_1170`, `s5_iii_180` |
+| `p500` | `s5_v_50`, `s5_v_p1` |
+
+Tweak number `k` is `k` as 32 little-endian bytes. On each key, `plan`
+walks tweaks 0, 1, 2, … with the Rust `rerandomize_public` and takes
+the first of each `d` whose degree under the derived key is composite,
+and the first whose degree is prime. It reads primality from the
+verifier without changing it: `verify` on the derived key, the message
+and the unmoved signature refuses `Composite` before it looks at a
+point, so any other name says the degree is prime. The mover confirms
+each with Sage's own test on `2^(2e−5) − s′²`, `s′` from
+`scripts/challenge_scalar.py`: all 24 agree.
+
+| Set | Vector | Tweaks, with `d` | First prime degree at tweak |
+| --- | --- | --- | ---: |
+| `p248` | `s5_i_r52` | 0 (`d = 0`), 1 (1), 3 (2) | 13 (`d = 0`), the 14th tried |
+| `p248` | `s5_i_r59` | 0 (1), 1 (2), 5 (0) | 32 (2), the 33rd |
+| `p376` | `s5_iii_1170` | 0 (0), 1 (2), 9 (1) | 386 (1), the 387th |
+| `p376` | `s5_iii_180` | 0 (1), 1 (2), 4 (0) | 519 (1), the 520th |
+| `p500` | `s5_v_50` | 0 (2), 1 (1), 2 (0) | 107 (1), the 108th |
+| `p500` | `s5_v_p1` | 0 (1), 4 (2), 15 (0) | 178 (2), the 179th |
+
+The brief expects a prime degree at about one tweak in 170, 260 and
+345. Six waiting times are too few to test a rate; none is far from it.
+
+## The verdicts
+
+`vectors/control.tsv` has one line a run. All 24 lines read the same
+way.
+
+| Verdict | Test | Found, at each of the three sets |
+| --- | --- | --- |
+| 0. The judge can say yes | `the_judge_can_say_yes` | each committed signature: `verify` accepted, `verify_scalar` on its `s` accepted |
+| 1. One candidate a step | `one_candidate_per_step` | 4 tested and 1 passed at each of the `2e` steps of each of 8 runs: 3,968, 6,016 and 8,000 steps |
+| 2. The relation holds at the end | `moved_signature_satisfies_relation` | the end curve's bytes are the Rust derived key in 8 of 8; `verify_scalar` on the derived key, the moved signature and the old `s`: accepted, 8 of 8 |
+| 3. The hash refuses | `moved_signature_refused_by_hash` | `verify` on the derived key, the message and the moved signature: `Composite` on the 6 ordinary tweaks, `Image` on the 2 with a prime degree |
+| 4. The control's controls | `control_negatives` | below |
+
+The mover also checks its stepwise walk against part 2's own values at
+the join of the hops: `A₁`, `x(Q₂)`, `n`, `x(P₂)`, `D₂` and `x(K₂)` are
+the Sage reference's on every run, and the Sage reference's derived key
+is the Rust's.
+
+### What refuses a wrong candidate
+
+At each step the three wrong candidates differ from the right one by
+the three points of order 2 of the response curve. One of the three
+pairs trivially with the images already known; it generates the kernel
+of the dual of the step on the response side.
+
+| The wrong candidate differs by | Refusal | Steps |
+| --- | --- | ---: |
+| that point | `Codomain` | 17,984 of 17,984 |
+| either of the other two | `Pairing` | 35,968 of 35,968 |
+
+No wrong candidate was `Image`, `Kernel`, `Sign` or `Model`. So of the
+two bits a step leaves open, the pairing equation holds one and the
+comparison of the two chains' codomains holds the other. This is what
+`docs/ACCEPTANCE_ARGUMENT.md` states and, as far as the brief knows,
+nothing had measured.
+
+`vectors/control_steps.tsv` has the line of every step. A SHA-256 over
+the four candidate signatures of every step with their verdicts, in the
+order of their bytes, is in the last column of `control.tsv`; the
+intermediate signatures are not kept.
+
+### The control's own controls
+
+Each on all 24 runs unless said.
+
+| Negative | Under | Found |
+| --- | --- | --- |
+| Bit 0 of `x(P)`, `y(P)`, `x(Q)` or `y(Q)` of the moved signature changed | `verify_scalar`, derived key, old `s` | `Kernel`, all 96 |
+| The unmoved signature | `verify_scalar`, derived key, old `s` | `Pairing`, all 24 |
+| The unmoved signature | `verify`, derived key, the message | `Composite` on the 18 ordinary tweaks, `Pairing` on the 6 with a prime degree |
+| The unmoved signature with points of order 2 `(T₁, T₂)` added to `(P_sig, Q_sig)`, the fifteen pairs other than `(O, O)`, sign rule applied again | `verify`, **master** key, the message | all refused. For each of the 6 source signatures: 8 `Pairing`, 6 `Codomain`, 1 `Image` |
+| The same, ordinates left as the addition gives them | the same | all refused. `Sign` on 4 of the fifteen for five sources and on 8 for `s5_v_50`; the rest as above |
+
+The brief does not name the key for the fifteen pairs. Under the
+derived key every one is `Composite` whatever is added, which shows
+nothing, so they are put under the master key, where the challenge is
+the signature's own.
+
+The pairing is kept by 7 of the fifteen, as derived before the run:
+those with `T₁` zero or the top of `Q_sig` and `T₂` zero or the top of
+`P_sig`, and those with neither. Six of the seven are `Codomain`. The
+seventh, `Image`, is the same pair for every source: `T₁` the top of
+`P_sig` and `T₂` the top of `Q_sig`. Adding to each point its own top
+multiplies both by `1 + 2^(e−1)`, which changes no multiple of them by
+4 and so no kernel the verifier builds; the chains run to the right
+codomain and the comparison of images is what refuses it. Found with a
+throwaway Sage script that printed the tops' indices; it is not
+committed, and the statement is a reading of six sources, not a test.
+
+The Rust test computes the fifteen sums with its own arithmetic and the
+verifier's own decoder, and gets the mover's names for all of them.
+
+## Counts and times
+
+| | `p248` | `p376` | `p500` |
+| --- | ---: | ---: | ---: |
+| Steps a run, `2e` | 496 | 752 | 1,000 |
+| `verify_scalar` calls a run: `8e` at the steps and 7 for verdicts 0, 2 and 4 | 1,991 | 3,015 | 4,007 |
+| Requests for a pair a run | 497 | 753 | 1,001 |
+| `verify` calls a run | 33 | 33 | 33 |
+| One run, mean of 8 | 3 min 46 s | 11 min 56 s | 24 min 17 s |
+| Of it in the judge, mean | 33 s | 2 min 42 s | 6 min 56 s |
+| The mover, a step | 0.39 s | 0.74 s | 1.04 s |
+
+72,104 `verify_scalar` calls in all, 71,936 of them at the steps. The
+times are with twelve runs at once on eight cores beside another job;
+one run alone at `p248` took 2 min 35 s.
+
+## Against the expectations
+
+Written in the notebook before the mover existed (2026-12-25).
+
+| Expected | Found | |
+| --- | --- | --- |
+| One of four at every step; no step untestable | so, at 17,984 steps | held |
+| Two wrong candidates `Pairing`, one from the relation | so | held |
+| The one from the relation is `Codomain` or `Image`; the guess was `Image` | `Codomain`, every step | the guess **failed** |
+| The end bytes are the Rust derived key; `verify_scalar` accepts | 24 of 24 | held |
+| `verify`: `Composite` on a composite degree | 18 of 18 | held |
+| `verify`: `Image` on a prime degree | 6 of 6 | held |
+| A changed bit: `Kernel` | 96 of 96 | held |
+| The unmoved signature under the derived key: `Pairing` | 24 of 24 | held |
+| Fifteen pairs, sign rule applied: 8 `Pairing`, 7 from the relation | 8, and 6 `Codomain` with 1 `Image` | held |
+| Fifteen pairs as added: `Sign` on about half | 4 of 15 on five sources, 8 on one | **failed**: `Sign` follows `T₁` alone, one or two of its three values |
+| `8e` verifications a run; 71,936 in all | 71,936 at the steps | held |
+| The judge: 1, 5 and 8 minutes a run | 0.6, 2.7 and 6.9 | under at `p248` and `p376` |
+| The mover: 1 to 3 s a step at `p500`; a run of 15 to 50 minutes | 1.04 s; 24 min | held |
+
+## What it shows and what it does not
+
+`SPEC.md` F.5 has this in full. In short:
+
+- The forward move of a signature along the walk exists as bytes the
+  verifier accepts, and the mover found it from the tweak, the
+  signature and the verifier's verdicts alone.
+- The backward move was not run. Nothing here is a reduction, and
+  `SPEC.md` E.3 has no step written that it did not have before; steps
+  2 and 5 now say what was exhibited.
+- No signature here verifies under a derived key with that key's own
+  challenge. There is no signer for a derived key.
+- The verifier judged every step, so every verdict is conditional on it.
+  The mover and the judge share no code: the mover takes a key's three
+  abscissas and a verdict.
+- The mover's branch for a step that cannot be tested never ran.
+- One author wrote the mover, the judge's wrapper and the tests.
+
+## Not done in this part
+
+- A proof of `SPEC.md` E.3.
+- Fixed-work methods (part 4), anything on the secret side, the
+  floor-device run (part 5).
+- No change on `dev` and none to a library crate on this branch.
+- The other ten least-model vectors and the ninety-one under a
+  key that is not least were not moved.
