@@ -177,9 +177,37 @@ class Mutation:
 
 OPPOSITE = {"add": "sub", "sub": "add", "mul": "add", "and": "or", "or": "and",
             "shl": "shr", "shr": "shl", "shl_secret": "shr_secret", "shr_secret": "shl_secret",
-            "resize": "truncate"}
+            "resize": "truncate", "truncate": "resize"}
 RULE = {"add": "add-sub", "sub": "add-sub", "mul": "mul-add", "and": "and-or", "or": "and-or",
-        "resize": "resize-truncate", **dict.fromkeys(("shl", "shr", "shl_secret", "shr_secret"), "shift-dir")}
+        "resize": "resize-truncate", "truncate": "truncate-resize",
+        **dict.fromkeys(("shl", "shr", "shl_secret", "shr_secret"), "shift-dir")}
+# The methods a site is read from, by the number of arguments of the call.
+# `add`, `sub` and `mul` with two operands are the challenge ring's
+# (`Modulus`): the receiver names the modulus, the operands are residues.
+NO_ARGUMENT = ("abs", "neg", "resize", "truncate", "not", "is_odd", "is_negative", "bit_length", "is_zero")
+TWO_ARGUMENTS = ("mul_mod", "pow_mod")
+RING = ("add", "sub", "mul")
+# A two-operand `add`, `sub` or `mul` is a site only on these receivers:
+# the name every scoped file gives a `Modulus`, and `self` inside its own
+# methods. Another receiver is not a site, and the self-test lists it.
+RING_RECEIVERS = ("ring", "self")
+OTHER = ("select", "neg", "abs", "not", "ct_lt", "ct_eq", "is_odd", "is_negative", "low_bits_zero", "mark_if",
+         "mul_low", "mul_word", "bit_length", "magnitude_bit", "mul_mod", "pow_mod", "rem_euclid", "div_exact",
+         "low_bits", "swap", "is_zero")
+# A method named as a function item, `Scalar::resize` in `.map(Scalar::resize)`.
+ITEMS = ("resize", "truncate", "bit_length")
+# The crate whose integers are the public type: its fallible methods
+# return `Result`, its predicates `bool`. Everywhere else a scoped file's
+# arithmetic is on the secret type.
+PUBLIC = "prism-norm-equation"
+
+
+def ring_call(tree, i):
+    """A two-operand `add`, `sub` or `mul` on a named modulus, or `None`; else the reason it is not one."""
+    w = tree.words
+    if w[i] not in RING or w[i-1] != "." or w[i+1:i+2] != ["("] or len(tree.args(i+1)) != 2:
+        return None
+    return w[i-2] in RING_RECEIVERS and tree.receiver(i-2) == i-2
 
 
 def inventory(file, source):
@@ -193,10 +221,23 @@ def inventory(file, source):
             scope = w[i+1]
         if i == 0 or (w[i-1] not in (".", "::") and method != "select"):
             continue
-        if method not in OPPOSITE and method not in (
-            "select", "neg", "abs", "not", "ct_lt", "ct_eq", "is_odd",
-            "is_negative", "low_bits_zero", "mark_if",
-        ):
+        if method not in OPPOSITE and method not in OTHER:
+            continue
+        if (method in ITEMS and w[i-1] == "::" and w[i+1:i+2] in ([")"], [","])
+                and i >= 3 and w[i-2][:1].isupper() and w[i-3] in ("(", ",")):
+            # A function item in argument position. A `use` line, a
+            # definition, a path call and a longer path are none of these.
+            site = f"{scope}: " + " ".join(w[i-2:i+1])
+            seen[site] += 1
+            if seen[site] > 1:
+                site += f" (occurrence {seen[site]})"
+            lo, hi = tree.offsets[i-2][0], tree.offsets[i][1]
+            if method == "bit_length":
+                for op, sign in (("add", "+"), ("sub", "-")):
+                    closure = f"|value| value.bit_length().{op}(&prism_int::SecretInt::one())"
+                    yield Mutation(file, "length-count", f"{site} {sign}1", lo, hi, closure)
+            else:
+                yield Mutation(file, RULE[method], site, tree.offsets[i][0], hi, OPPOSITE[method])
             continue
         opening = i+1
         if w[opening:opening+2] == ["::", "<"]:
@@ -213,13 +254,24 @@ def inventory(file, source):
             if len(args) != 3:
                 continue
             start = tree.receiver(i)
+        elif method == "swap":
+            # The secret type's conditional exchange, a statement:
+            # `Scalar::swap(a, b, &bit);`. `core::mem::swap` has two
+            # arguments and is not one.
+            if w[i-1] != "::" or len(args) != 3 or w[end+1:end+2] != [";"]:
+                continue
+            start = tree.receiver(i)
         else:
             if w[i-1] != ".":
                 continue
-            arity = 0 if method in ("abs", "neg", "resize", "not", "is_odd", "is_negative") else 1
+            ring = ring_call(tree, i)
+            if method == "is_zero" and crate_of(file) != PUBLIC:
+                continue
+            arity = 0 if method in NO_ARGUMENT else 2 if method in TWO_ARGUMENTS or ring else 1
             if len(args) != arity:
                 continue
             start = tree.receiver(i-2)
+        public = crate_of(file) == PUBLIC
         site = f"{scope}: " + " ".join(w[start:end+1])
         seen[site] += 1
         if seen[site] > 1:
@@ -229,17 +281,81 @@ def inventory(file, source):
             return Mutation(file, rule, site + variant, tree.offsets[lo][0],
                             tree.offsets[hi][1], replacement)
 
+        if method not in ("select", "swap") and ring:
+            # The challenge ring: the same names as the integers', with
+            # two operands. Its mutants are its own rules.
+            if method == "mul":
+                yield change("ring-mul-add", i, i, "add")
+            else:
+                yield change("ring-add-sub", i, i, OPPOSITE[method])
+            if method == "sub":
+                a, b = args
+                between = source[tree.offsets[a[1]][1]:tree.offsets[b[0]][0]]
+                yield change("ring-sub-swap", a[0], b[1], tree.text(*b) + between + tree.text(*a))
+            continue
         if method == "shl" and w[end+1:end+6] == [".", "ok", "(", ")", "?"]:
             # Public Int::shl returns Result, Int::shr is infallible.
             # Keep the value type seen by the enclosing expression.
             yield change("shift-dir", i, end+5, "shr" + tree.text(opening, end))
+        elif public and method == "shl" and w[end+1:end+2] == ["?"]:
+            yield change("shift-dir", i, end+1, "shr" + tree.text(opening, end))
+        elif public and method == "shr":
+            yield change("shift-dir", i, end, "shl" + tree.text(opening, end) + "?")
         elif method in OPPOSITE:
             yield change(RULE[method], i, i, OPPOSITE[method])
         if method in ("neg", "abs", "not"):
             # Indexing borrows an array element. Preserve ownership of the
             # result where removing the arithmetic would move that element.
-            replacement = ".clone()" if method in ("neg", "abs") and w[i-2] == "]" else ""
-            yield change("drop-not" if method == "not" else "drop-neg", i-1, end, replacement)
+            # The public integer is not Copy and is often held by reference.
+            owned = method in ("neg", "abs") and (public or w[i-2] == "]")
+            yield change("drop-not" if method == "not" else "drop-neg", i-1, end, ".clone()" if owned else "")
+        if method == "mul" and not public:
+            # The secret type's two products: checked, and the low half.
+            yield change("low-checked", i, i, "mul_low")
+        if method == "mul_low":
+            yield change("low-checked", i, i, "mul")
+        if method == "mul_word":
+            yield change("word-mul-add", i, end, f"add(&({tree.text(*args[0])}).resize())")
+        if method == "bit_length":
+            whole = tree.text(start, end)
+            if public:
+                forms = ((" +1", f"({whole} + 1)"), (" -1", f"({whole} - 1)"))
+            else:
+                # The ideal layer takes the length of public and of secret
+                # integers, and the type is not in the text: both forms at
+                # every site, and the one of the other type does not build.
+                one = "(&prism_int::SecretInt::one())"
+                forms = ((" +1", f"{whole}.add{one}"), (" -1", f"{whole}.sub{one}"),
+                         (" +1 public", f"({whole} + 1)"), (" -1 public", f"({whole} - 1)"))
+            for variant, replacement in forms:
+                yield change("length-count", start, end, replacement, variant)
+        if method == "magnitude_bit":
+            for op in ("+", "-"):
+                yield change("index-count", *args[0], f"({tree.text(*args[0])}) {op} 1", f" {op}1")
+        if method == "mul_mod":
+            a, modulus = args
+            yield change("modmul-add", i, end, f"add({tree.text(*a)})?.rem_euclid({tree.text(*modulus)})")
+        if method == "pow_mod":
+            for op, sign in (("add", "+"), ("sub", "-")):
+                moved = f"&({tree.text(*args[0])}).{op}(&prism_int::Int::one())?"
+                yield change("exponent-count", *args[0], moved, f" {sign}1")
+        if method in ("rem_euclid", "div_exact"):
+            # The reduction, or the division, is not made. The result is
+            # the receiver, owned: the call's `Result` goes with it, with
+            # the `?`, `.ok()?` or `.map_err(..)?` that unwrapped it.
+            last = end
+            if w[end+1:end+2] == ["?"]:
+                last = end+1
+            elif w[end+1:end+2] == ["."] and w[end+2:end+3] in (["ok"], ["map_err"]) and w[end+3:end+4] == ["("]:
+                closing = tree.pairs[end+3]
+                if w[closing+1:closing+2] == ["?"]:
+                    last = closing+1
+                elif w[end+2] == "map_err":
+                    # The mapped `Result` is the value of the expression.
+                    name = "drop-rem" if method == "rem_euclid" else "drop-div"
+                    yield change(name, start, closing, f"Ok({tree.text(start, i-2)}.clone())")
+                    continue
+            yield change("drop-rem" if method == "rem_euclid" else "drop-div", i-1, last, ".clone()")
         if method == "and":
             # SecretBit is not Copy or Clone. Two complements preserve the
             # bit and its mark and produce an owned result from either operand.
@@ -249,15 +365,20 @@ def inventory(file, source):
             swapped = f"({tree.text(*args[0])}).ct_lt(&({tree.text(start, i-2)}))"
             yield change("cmp-swap", start, end, swapped)
             yield change("cmp-boundary", start, end, swapped + ".not()")
-        if method in ("ct_eq", "ct_lt", "is_odd", "is_negative", "low_bits_zero"):
+        if method == "swap":
+            yield change("drop-swap", start, end+1, "")
+            continue
+        if method in ("ct_eq", "ct_lt", "is_odd", "is_negative", "low_bits_zero", "is_zero"):
             rule = "cmp-negate" if method.startswith("ct_") else "pred-negate"
             if w[start-1] in ("if", "!") and w[end+1:end+2] != ["."]:
                 # In an if condition or under !, the returned predicate is
                 # a public bool. Its complement uses the Rust operator.
                 yield change(rule, start, end, f"!({tree.text(start, end)})")
+            elif public:
+                yield change(rule, start, end, f"(!({tree.text(start, end)}))")
             else:
                 yield change(rule, end, end, ").not()")
-        if method in ("shl", "shr", "low_bits_zero"):
+        if method in ("shl", "shr", "low_bits_zero", "low_bits"):
             for op in ("+", "-"):
                 yield change("shift-count", *args[0], f"({tree.text(*args[0])}) {op} 1", f" {op}1")
         if method == "mark_if" and w[end+1:end+2] == [";"]:

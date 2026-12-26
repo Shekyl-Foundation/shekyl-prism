@@ -487,4 +487,25 @@ mod tests {
             }
         }
     }
+
+    /// The prime is reduced before it is added: at one limb, with a prime
+    /// that fills the limb, the sum would not fit otherwise.
+    #[test]
+    fn a_prime_that_fills_the_width_is_reduced_before_it_is_added() {
+        // 2^64 − 1 is 1 modulo 7, and 3² + 2² + 1 = 14.
+        let prime = Int::<1>::from_u64(u64::MAX);
+        let modulus = Int::<1>::from_u64(7);
+        let root = Root {
+            modulus: modulus.clone(),
+            residues: [Int::from_u64(3), Int::from_u64(2)],
+        };
+        assert!(require_root(&root, &prime) == Ok(()));
+        // y = 2 and the coin 0: x² = −(1 + 4) = 2 modulo 7, so x is 3 or 4.
+        let Ok(root) = sample_root(&modulus, &prime, &mut Recorded(&[2, 0])) else {
+            panic!("the sampler refused a prime that fills the width");
+        };
+        let [x, y] = &root.residues;
+        assert!(*y == Int::from_u64(2));
+        assert!(*x == Int::from_u64(3) || *x == Int::from_u64(4));
+    }
 }

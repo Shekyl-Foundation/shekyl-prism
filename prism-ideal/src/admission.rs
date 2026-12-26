@@ -794,4 +794,58 @@ mod tests {
         each_check_at::<P500, _, _>();
         each_check_at::<P664, _, _>();
     }
+
+    /// A product that does not fit marks its check: no wrapped value is
+    /// compared. Each input is made so that the low half of the one
+    /// product alone would pass the comparison, and every other product
+    /// of the check fits.
+    #[test]
+    fn a_product_that_does_not_fit_marks_its_check() {
+        type X = Scalar<11>;
+        const BITS: u32 = 64 * 11;
+        let power = |bits: u32| X::one().shl(bits);
+        let two = X::from_u64(2);
+        let unit = [1, 0, 0, 0].map(X::from_i64);
+        let columns = [unit.clone(), rotate(&unit), unit.clone(), rotate(&unit)];
+        // Whether A5 and A11 are marked.
+        let marked = |norm: &X, u: &Vector<11>, v: &Vector<11>| {
+            let (checks, _) = GuardedIdeal::<P248, 11, 22>::checks(norm, &columns, u, v).unwrap();
+            [
+                fixture_bit(checks.pair_index.and(&checks.pair_index)).is_err(),
+                fixture_bit(checks.pair_guarded.and(&checks.pair_guarded)).is_err(),
+            ]
+        };
+        let five = X::from_u64(5);
+        assert_eq!(marked(&five, &unit, &unit), [false, false]);
+
+        // A5. With m one bit below the width, N = 2^m − 2 and the
+        // determinant 2^(2m + 1) + 2N: its square is 4N² modulo the wide
+        // width, and does not fit it. Real, then imaginary.
+        let m = BITS - 1;
+        let norm = power(m).sub(&two);
+        // 2^(m + 1) − 2, formed so that no step leaves the width.
+        let first = power(m).sub(&X::one()).shl(1);
+        check_bit(first.is_negative(), false);
+        let u = [first, X::zero(), X::zero(), X::zero()];
+        let factor = power(m).add(&two);
+        let real = [X::zero(), X::zero(), factor.clone(), X::zero()];
+        let imaginary = [X::zero(), X::zero(), X::zero(), factor];
+        assert!(marked(&norm, &u, &real)[0]);
+        assert!(marked(&norm, &u, &imaginary)[0]);
+
+        // A11, the square of N4(v): v = 2^(BITS/2) has N4 = 2^BITS, whose
+        // square is zero modulo the wide width, below any cap.
+        let long = [power(BITS / 2), X::zero(), X::zero(), X::zero()];
+        assert!(marked(&five, &unit, &long)[1]);
+        // A11, the square of the cap: N = 2^(BITS − s) + 1 for the cap's
+        // shift s, so the cap is 2^BITS + 2^s; the low half of its square
+        // times p is far above N4(v)² = 1.
+        let shift = DENOMINATOR_SQUARE_BITS + GUARD_BITS;
+        let norm = power(BITS - shift).add(&X::one());
+        assert!(marked(&norm, &unit, &unit)[1]);
+        // A11, p times the squared cap: the cap is 2^(BITS − 100), its
+        // square fits, and p times it does not; the low half is not zero.
+        let norm = power(BITS - shift - 100);
+        assert!(marked(&norm, &unit, &unit)[1]);
+    }
 }
