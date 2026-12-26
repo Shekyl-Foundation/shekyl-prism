@@ -768,15 +768,28 @@ def admitted(prime, norm, root, bound_bits):
     return norm < 1 << bound_bits and guarded, (u, v, form)
 
 
-REFUSALS = ("even", "above", "composite", "coprime", "admission")
+REFUSALS = ("even", "above", "composite", "coprime")
+GUARD = 1024
+
+
+def guarded(prime, form):
+    """A11 on a class, from its reduced form: `N4(V) = 4·N·F22`, so the guard is `F22² ≤ 2¹⁶·p` at every norm."""
+    return 16 * form[1] * form[1] <= prime * GUARD * GUARD
 
 
 def small_prime_equivalent(prime, norm, u, v, form, bound_bits, source, cap=CAP_BOX):
     """F8 (3.5.2): candidates from the box until one is admitted. Four draws of F1 each, in the order `Re a, Im a, Re b, Im b`.
 
+    Before any draw the form is held to admission's guard: a class
+    outside it is refused as `class`, with nothing drawn. After that an
+    offered candidate that admission refuses is an invariant, and the
+    call ends there.
+
     Returns the candidates drawn, the refusals by kind, the coefficients,
     `N'`, the root, `2β`, and the admitted ideal's terminal pair and form.
     """
+    if not guarded(prime, form):
+        raise Refused("class")
     refused = dict.fromkeys(REFUSALS, 0)
     for drawn in range(1, cap + 1):
         coefficients = tuple(uniform(2 * BOX + 1, source) - BOX for _ in range(4))
@@ -789,8 +802,7 @@ def small_prime_equivalent(prime, norm, u, v, form, bound_bits, source, cap=CAP_
             continue
         verdict, reduced = admitted(prime, value, root, bound_bits)
         if not verdict:
-            refused["admission"] += 1
-            continue
+            raise Refused("invariant:admission")
         return drawn, refused, coefficients, value, root, element, reduced
     raise Refused("exhausted:box")
 
@@ -1241,16 +1253,10 @@ def equivalent_line(name, norm, lifted, label):
     return line, refused
 
 
-GUARD = 1024
 # How far inside the guard the least norm of the admitted class is taken,
 # as a shift of `√p/1024`: 2⁻¹⁹ of it is enough (see `class_ideal`).
 INSIDE_SHIFT = 18
 REFUSED_CANDIDATES = 2048
-
-
-def guarded(prime, form):
-    """A11 on a class, from its reduced form: `N4(V) = 4·N·F22`, so the guard is `F22² ≤ 2¹⁶·p` at every norm."""
-    return 16 * form[1] * form[1] <= prime * GUARD * GUARD
 
 
 def class_ideal(name, inside):
@@ -1293,31 +1299,78 @@ def class_ideal(name, inside):
         return norm, found
 
 
-def refused_line(name):
-    """F8 on an ideal of a class outside the guard, with the cap `box` at `REFUSED_CANDIDATES`: it is exhausted.
+def refused_lines(name):
+    """F8 on an ideal of a class outside the guard: refused as `class`, with no byte drawn.
 
-    The counts by kind are the oracle's, for the Rust's private search at
-    the same cap; every candidate that reaches admission is refused there.
+    The oracle also walks `REFUSED_CANDIDATES` candidates of that ideal
+    without the test: every one that is offered is refused by admission,
+    which is why the class is refused before the first draw.
+
+    The second line is the same ideal with the second diagonal of its
+    form replaced by 1, which passes the test and is not the ideal's
+    form. The candidate `(1, 0, 0, 0)` does not read that entry: its
+    `N'` is the class's least norm, a prime, and admission refuses it.
+    That is the invariant, after one candidate and four bytes.
     """
     prime = prime_of(name)
     norm, lifted = class_ideal(name, inside=False)
     u, v, form = terminal_pair(prime, norm, lifted)
-    source = Bytes([Stream("box", name, "outside").octets(EQUIVALENT_BYTES)])
-    refused = dict.fromkeys(REFUSALS, 0)
+    stream = Stream("box", name, "outside").octets(EQUIVALENT_BYTES)
+    source = Bytes([stream])
+    try:
+        small_prime_equivalent(prime, norm, u, v, form, bound_bits_of(name), source)
+        raise AssertionError(name)
+    except Refused as refusal:
+        assert refusal.args[0] == "class" and source.used == 0, (name, refusal.args)
+    source = Bytes([stream])
+    offered = 0
     for _ in range(REFUSED_CANDIDATES):
         coefficients = tuple(uniform(2 * BOX + 1, source) - BOX for _ in range(4))
         try:
             value, root, _ = candidate(prime, norm, u, v, form, bound_bits_of(name), coefficients)
         except Refused as refusal:
-            refused[refusal.args[0]] += 1
+            assert refusal.args[0] in REFUSALS, refusal.args
             continue
         verdict, reduced = admitted(prime, value, root, bound_bits_of(name))
         assert not verdict and not guarded(prime, reduced[2]), name
-        refused["admission"] += 1
-    assert refused["admission"], (name, refused)
-    used = source.data[:source.used]
-    return ["equivalent-refused", name, show(norm), show(lifted[0]), show(lifted[1]), show_bytes([used]),
-            str(REFUSED_CANDIDATES), "=", *(str(refused[kind]) for kind in REFUSALS), "exhausted:box"]
+        offered += 1
+    assert offered, name
+    first = ["equivalent-refused", name, show(norm), show(lifted[0]), show(lifted[1]), "=", "class"]
+    # The bytes of the candidate (1, 0, 0, 0): each draw of F1 below 129
+    # is one byte, and the coefficient is the draw less 64.
+    octets = bytes([BOX + 1, BOX, BOX, BOX])
+    source = Bytes([octets])
+    assert tuple(uniform(2 * BOX + 1, source) - BOX for _ in range(4)) == (1, 0, 0, 0) and source.used == 4
+    moved = (form[0], 1, form[2], form[3])
+    assert guarded(prime, moved) and is_prime(form[0]) and form[0] % 2
+    source = Bytes([octets])
+    try:
+        small_prime_equivalent(prime, norm, u, v, moved, bound_bits_of(name), source)
+        raise AssertionError(name)
+    except Refused as refusal:
+        assert refusal.args[0] == "invariant:admission" and source.used == 4, (name, refusal.args)
+    second = ["equivalent-moved", name, show(norm), show(lifted[0]), show(lifted[1]), show(moved[1]),
+              show_bytes([octets]), "=", "invariant:admission"]
+    return [first, second]
+
+
+def guard_lines():
+    """The test of the class at its edge: `F22² ≤ 2¹⁶·p`, with equality taken.
+
+    At each set the largest second diagonal the test takes and the one
+    above it. No prime gives equality, since `2¹⁶·p` is no square; the
+    toy lines give the function 9 and 25 in the prime's place, where
+    `256·3` and `256·5` are equal to the bound and are taken.
+    """
+    lines = []
+    for name, prime in [("toy", 9), ("toy", 25)] + [(name, prime_of(name)) for name in NAMES]:
+        edge = isqrt(GUARD * GUARD * prime // 16)
+        assert (16 * edge * edge == GUARD * GUARD * prime) == (name == "toy")
+        for second in (edge, edge + 1):
+            verdict = guarded(prime, (1, second, 0, 0))
+            assert verdict == (second == edge)
+            lines.append(["guard", name, show(prime), show(second), "=", "taken" if verdict else "refused"])
+    return lines
 
 
 def equivalent_lines(name):
@@ -1325,7 +1378,8 @@ def equivalent_lines(name):
 
     The ideal of norm `D` of each of the first `norm-d` roots; one ideal
     of a class just inside the guard; and one of a class just outside it,
-    which no call returns from.
+    which is refused before a draw, and that ideal with a form moved
+    inside it, which reaches the invariant.
     """
     limbs, _, _, fixed = SETS[name]
     prime = prime_of(name)
@@ -1334,7 +1388,7 @@ def equivalent_lines(name):
         root = sample_root(fixed, prime, Bytes(stream_bytes(fixed, name, "norm-d", index, attempts=64)), limbs)
         lines.append(equivalent_line(name, fixed, lift(root, fixed, prime), (index,))[0])
     lines.append(equivalent_line(name, *class_ideal(name, inside=True), ("inside",))[0])
-    lines.append(refused_line(name))
+    lines += refused_lines(name)
     return lines
 
 
@@ -1409,7 +1463,7 @@ def selfcheck():
 def text():
     lines = ["# Written by scripts/stage3c_oracle.py. Do not edit: run it, or run it with --check."]
     lines += ["\t".join(fields) for fields in root_lines_small() + ideals_lines() + toy_shortest_lines()
-              + complete_lines() + candidate_lines() + turned_lines()]
+              + complete_lines() + candidate_lines() + turned_lines() + guard_lines()]
     for name in NAMES:
         lines += ["\t".join(fields) for fields in lines_for(name)]
     return "\n".join(lines) + "\n"
