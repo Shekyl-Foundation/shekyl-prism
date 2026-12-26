@@ -811,8 +811,8 @@ mod tests {
         let marked = |norm: &X, u: &Vector<11>, v: &Vector<11>| {
             let (checks, _) = GuardedIdeal::<P248, 11, 22>::checks(norm, &columns, u, v).unwrap();
             [
-                checks.pair_index.declassify().is_err(),
-                checks.pair_guarded.declassify().is_err(),
+                fixture_bit(checks.pair_index.and(&checks.pair_index)).is_err(),
+                fixture_bit(checks.pair_guarded.and(&checks.pair_guarded)).is_err(),
             ]
         };
         let five = X::from_u64(5);

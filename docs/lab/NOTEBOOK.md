@@ -2129,7 +2129,8 @@ In `prism-ideal` no error names an identity, and a function's own check shows as
 - `drop-swap` and `pred-negate` on public `is_zero` are not in the brief. `swap` is a public method of the secret type with no rule, and `is_zero` stands beside `is_odd`.
 - `Scalar::bit_length` as a function item is mutated through a closure, because a count cannot be added to a path.
 - One assertion of the existing self-test changed, from two names to four: a secret product is now a site of two rules.
-- The dispatch is at `63cf594`, not at the head. The commits after it change the test module of `square_root.rs` and documents only, and the list of sites at the head is the list the twelve shards ran, name for name.
+- The dispatch is at `63cf594`, not at the head. The commits after it change the test modules of `square_root.rs` and `admission.rs` and documents only, and the list of sites at the head is the list the twelve shards ran, name for name. **Ruled by Rick, 2026-12-25:** the run at `63cf594` is accepted without a second dispatch; a miss in the nightly on `dev` is fixed in the next pull request.
+- The admission test first read its two marks with `declassify`, which the secret-exit count and the taint check refuse in that file (hosted CI was red on it at `7ae2faa`). It reads them through the crate's test fixture `fixture_bit` now; the five mutants it was written for still fail it, applied by the tool one at a time.
 
 **Gates.** `test_arith_mutants.py` (six tests: golden text for each new rule and form, the non-sites, the 606 names, the receivers), `mutants_scope.py --selftest`, `cargo fmt`, `cargo clippy --all-targets -- -D warnings`, the tests of the two crates, the commit-trailer check: pass.
 
