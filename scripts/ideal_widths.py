@@ -166,6 +166,12 @@ def stage3_ideal_rows(name, general_limbs):
     candidate = 4 * (2 * BOX_RADIUS**2) * second // (4 * most_t)
     accepted_bits = (length + 1) // 2 + 32
     assert numerator.bit_length() <= general and candidate.bit_length() <= general
+    # The test of the class (3.5.2, step 0): the form's second diagonal
+    # is N4(V)/(4T) ≤ p/2, and its square is compared with 2¹⁶·p.
+    diagonal_square = (second // (4 * most_t)) ** 2
+    assert diagonal_square.bit_length() <= general and (most_p << 16).bit_length() <= general
+    assert "prime.shl(2 * GUARD_BITS)" in source and "use prism_ideal::geometry::GUARD_BITS;" in source
+    assert "pub const GUARD_BITS: u32 = 8;" in (ROOT / "prism-ideal/src/geometry.rs").read_text()
     # An accepted norm and its root, below twice it, cross to Stage 2.
     assert accepted_bits + 1 <= coordinate
     rows = {
@@ -176,6 +182,7 @@ def stage3_ideal_rows(name, general_limbs):
         "F8: a numerator before the division by `2T`": numerator.bit_length(),
         "F8: a candidate norm before the test of Q4": candidate.bit_length(),
         "F8: an accepted norm": accepted_bits,
+        "F8: the square of the form's second diagonal, in the test of the class": diagonal_square.bit_length(),
     }
     # F7's modular products take a modulus of at most half the general
     # width, and a lift (one bit more than its modulus) crosses to Stage 2.

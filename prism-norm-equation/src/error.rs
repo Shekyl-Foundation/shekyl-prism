@@ -164,7 +164,7 @@ pub enum Error {
     Invariant(&'static str),
     /// F8: the ideal's class is one Stage 2's admission refuses whole,
     /// so no equivalent ideal is admitted (`docs/SIGNER_SPEC.md` 3.5.2,
-    /// step 1). Nothing was drawn from the source. The caller draws
+    /// step 0). Nothing was drawn from the source. The caller draws
     /// another ideal.
     RefusedClass,
 }

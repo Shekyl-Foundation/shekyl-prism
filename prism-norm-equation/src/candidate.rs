@@ -166,7 +166,7 @@ fn combine<const G: usize>(
 }
 
 /// Why a candidate of the box was not returned, in the order the tests
-/// are made (3.5.2, steps 3 and 4).
+/// are made (3.5.2, steps 2 and 3).
 ///
 /// The counts by kind are a measurement (3.10). Which kind a candidate
 /// meets depends on the secret ideal.
@@ -215,14 +215,14 @@ impl Refusal {
 /// What one candidate came to before admission: a refusal, or a norm and
 /// root to offer.
 pub(crate) enum Step<const G: usize> {
-    /// Refused at step 3 or 4.
+    /// Refused at step 2 or 3.
     Refused(Refusal),
     /// `N'`, the root of `I·conj(β)/T` in `[0, 2N')²`, and the
     /// numerators `a·U + b·V` of `β`.
     Offer(Int<G>, Gaussian<G>, [Int<G>; 4]),
 }
 
-/// Steps 3 to 5 of 3.5.2 for the coefficients `(Re a, Im a, Re b, Im b)`
+/// Steps 2 to 4 of 3.5.2 for the coefficients `(Re a, Im a, Re b, Im b)`
 /// on the pair `(u, v)` with form `F00, F22, F20, F21` of an ideal of
 /// norm `norm`, with `bound = 2^B`. `P` is the width of the primality
 /// test.
@@ -417,7 +417,7 @@ fn enter_each<const W: usize, const G: usize>(
 }
 
 /// Whether admission's guard takes the class whose reduced form has the
-/// second diagonal `second`: step 1 of 3.5.2.
+/// second diagonal `second`: step 0 of 3.5.2.
 ///
 /// A11 asks `N4(V)² ≤ p·(2^GUARD_BITS·4·N')²` of the terminal pair of
 /// the offered ideal, and `N4(V) = 4·N'·F22` with `F22` the class's, so
