@@ -459,20 +459,32 @@ def statement(prime, norm, u, v):
     return first, g, unit
 
 
+def pair_form(prime, norm, u, v):
+    """The form of a pair of an ideal of norm `T`, from the pair: `F00, F22, F20, F21`, and `ε`."""
+    first, g, unit = statement(prime, norm, u, v)
+    second = exact(stage2.inner(prime, v, v), 4 * norm)
+    return (first // 2, second, *g), unit
+
+
+def terminal_form(form):
+    """The terminal state of 2.3 on a form: ordered, and both entries of `g` in `[−n, n)`."""
+    n, second, a, b = form
+    return n <= second and -n <= a < n and -n <= b < n
+
+
 def shortest_equivalent(prime, norm, u, v, form):
     """F9: `n`, `g`, `ε` from a terminal pair and its form, which must be the pair's."""
-    first, g, unit = statement(prime, norm, u, v)
-    n = first // 2
-    second = exact(stage2.inner(prime, v, v), 4 * norm)
-    if (n, second, *g) != tuple(form):
+    found, unit = pair_form(prime, norm, u, v)
+    if found != tuple(form):
         raise Refused("invariant")
+    n = found[0]
     # 3.5.3: n ≤ ⌊√(p/2)⌋, which is 2n² ≤ p.
     if 2 * n * n > prime:
         raise Refused("invariant")
     # 3.5.3: the pair is terminal (2.3, on the form), so `J`'s pair is.
-    if not (n <= second and -n <= g[0] < n and -n <= g[1] < n):
+    if not terminal_form(found):
         raise Refused("invariant")
-    return n, g, unit
+    return n, found[2:], unit
 
 
 def conjugate(vector):
@@ -758,11 +770,16 @@ def candidate(prime, norm, u, v, form, bound_bits, coefficients):
 
 
 def admitted(prime, norm, root, bound_bits):
-    """What admission asks of a true ideal offered by its norm and root (2.2.3): A2, and A11 on its terminal pair.
+    """What admission asks of an ideal offered by its norm and root (2.2.3): that the root is one for the
+    prime, A2, and A11 on its terminal pair.
 
     The other checks hold for every ideal's normal form and terminal pair.
     Returns the verdict, and the pair and form.
     """
+    x, y = root
+    if x % 2 or not y % 2 or (x * x + y * y + prime) % (4 * norm):
+        # No root of a generic normal form for this prime: no ideal is offered.
+        return False, None
     u, v, form = terminal_pair(prime, norm, root)
     guarded = stage2.inner(prime, v, v) ** 2 <= prime * (1024 * norm) ** 2
     return norm < 1 << bound_bits and guarded, (u, v, form)
@@ -777,17 +794,36 @@ def guarded(prime, form):
     return 16 * form[1] * form[1] <= prime * GUARD * GUARD
 
 
-def small_prime_equivalent(prime, norm, u, v, form, bound_bits, source, cap=CAP_BOX):
+def held_input(prime, norm, u, v, form):
+    """F8's test of its input, before anything else: the form is the pair's, and the pair is terminal.
+
+    The same two tests F9 makes of the same input, without F9's bound on
+    the least norm. Each failure has its name.
+    """
+    try:
+        found, _ = pair_form(prime, norm, u, v)
+    except Refused:
+        raise Refused("invariant:input-pair") from None
+    if found != tuple(form):
+        raise Refused("invariant:input-form")
+    if not terminal_form(found):
+        raise Refused("invariant:input-terminal")
+
+
+def small_prime_equivalent(prime, norm, u, v, form, bound_bits, source, cap=CAP_BOX, set_prime=None):
     """F8 (3.5.2): candidates from the box until one is admitted. Four draws of F1 each, in the order `Re a, Im a, Re b, Im b`.
 
-    Before any draw the form is held to admission's guard: a class
-    outside it is refused as `class`, with nothing drawn. After that an
-    offered candidate that admission refuses is an invariant, and the
-    call ends there.
+    Before any draw the input is tested (`held_input`), and then its
+    form is held to admission's guard: a class outside it is refused as
+    `class`. Nothing is drawn before either. After that an offered
+    candidate that admission refuses is an invariant, and the call ends
+    there. `set_prime` is the prime admission holds, when the caller's
+    is another.
 
     Returns the candidates drawn, the refusals by kind, the coefficients,
     `N'`, the root, `2β`, and the admitted ideal's terminal pair and form.
     """
+    held_input(prime, norm, u, v, form)
     if not guarded(prime, form):
         raise Refused("class")
     refused = dict.fromkeys(REFUSALS, 0)
@@ -800,7 +836,7 @@ def small_prime_equivalent(prime, norm, u, v, form, bound_bits, source, cap=CAP_
                 raise
             refused[refusal.args[0]] += 1
             continue
-        verdict, reduced = admitted(prime, value, root, bound_bits)
+        verdict, reduced = admitted(set_prime or prime, value, root, bound_bits)
         if not verdict:
             raise Refused("invariant:admission")
         return drawn, refused, coefficients, value, root, element, reduced
@@ -1306,11 +1342,18 @@ def refused_lines(name):
     without the test: every one that is offered is refused by admission,
     which is why the class is refused before the first draw.
 
-    The second line is the same ideal with the second diagonal of its
-    form replaced by 1, which passes the test and is not the ideal's
-    form. The candidate `(1, 0, 0, 0)` does not read that entry: its
-    `N'` is the class's least norm, a prime, and admission refuses it.
-    That is the invariant, after one candidate and four bytes.
+    The lines after it are inputs the test of the input refuses, each
+    with no byte drawn. The same ideal with `V` moved by `U`: a true pair
+    and its true form, not terminal, and its second diagonal is outside
+    the guard, so the test of the input comes before the test of the
+    class. And the terminal pair with the second diagonal of its form
+    replaced by 1, which would pass the guard and is not the pair's.
+
+    The last line is an input every test of F8 takes and admission
+    refuses: a terminal pair and form of an ideal of norm `D` for another
+    prime, the largest below the set's that is 3 modulo 4, given with
+    that prime. The first candidate offered is no ideal for the set's
+    prime, and that is the invariant.
     """
     prime = prime_of(name)
     norm, lifted = class_ideal(name, inside=False)
@@ -1336,22 +1379,43 @@ def refused_lines(name):
         offered += 1
     assert offered, name
     first = ["equivalent-refused", name, show(norm), show(lifted[0]), show(lifted[1]), "=", "class"]
-    # The bytes of the candidate (1, 0, 0, 0): each draw of F1 below 129
-    # is one byte, and the coefficient is the draw less 64.
-    octets = bytes([BOX + 1, BOX, BOX, BOX])
-    source = Bytes([octets])
-    assert tuple(uniform(2 * BOX + 1, source) - BOX for _ in range(4)) == (1, 0, 0, 0) and source.used == 4
-    moved = (form[0], 1, form[2], form[3])
-    assert guarded(prime, moved) and is_prime(form[0]) and form[0] % 2
+    lines = [first]
+    n, second, g0, g1 = form
+    shifted = tuple(x + y for x, y in zip(v, u, strict=True))
+    wrong = [(u, shifted, (n, second + g0 + n, g0 + 2 * n, g1), "invariant:input-terminal"),
+             (u, v, (n, 1, g0, g1), "invariant:input-form")]
+    assert pair_form(prime, norm, u, shifted)[0] == wrong[0][2] and not guarded(prime, wrong[0][2]), name
+    assert guarded(prime, wrong[1][2]), name
+    for pair_u, pair_v, entries, outcome in wrong:
+        source = Bytes([stream])
+        try:
+            small_prime_equivalent(prime, norm, pair_u, pair_v, entries, bound_bits_of(name), source)
+            raise AssertionError(name)
+        except Refused as refusal:
+            assert refusal.args[0] == outcome and source.used == 0, (name, refusal.args)
+        lines.append(["equivalent-input", name, show(norm)] + [show(value) for value in (*pair_u, *pair_v, *entries)]
+                     + ["=", outcome])
+    limbs, _, _, first_norm = SETS[name]
+    other = prime - 4
+    while not is_prime(other):
+        other -= 4
+    assert other % 4 == 3 and other.bit_length() == prime.bit_length(), name
+    root = sample_root(first_norm, other, Bytes(stream_bytes(first_norm, name, "other prime", attempts=64)), limbs)
+    u, v, form = terminal_pair(other, first_norm, lift(root, first_norm, other))
+    octets = Stream("box", name, "other prime").octets(EQUIVALENT_BYTES)
     source = Bytes([octets])
     try:
-        small_prime_equivalent(prime, norm, u, v, moved, bound_bits_of(name), source)
+        small_prime_equivalent(other, first_norm, u, v, form, bound_bits_of(name), source, set_prime=prime)
         raise AssertionError(name)
     except Refused as refusal:
-        assert refusal.args[0] == "invariant:admission" and source.used == 4, (name, refusal.args)
-    second = ["equivalent-moved", name, show(norm), show(lifted[0]), show(lifted[1]), show(moved[1]),
-              show_bytes([octets]), "=", "invariant:admission"]
-    return [first, second]
+        assert refusal.args[0] == "invariant:admission" and source.used, (name, refusal.args)
+    # With its own prime in admission's place the same call returns.
+    again = Bytes([octets])
+    small_prime_equivalent(other, first_norm, u, v, form, bound_bits_of(name), again)
+    assert again.used == source.used, name
+    lines.append(["equivalent-moved", name, show(other), show(first_norm)] + [show(value) for value in (*u, *v, *form)]
+                 + [show_bytes([octets[:source.used]]), "=", "invariant:admission"])
+    return lines
 
 
 def guard_lines():
