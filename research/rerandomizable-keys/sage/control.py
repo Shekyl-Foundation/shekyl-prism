@@ -9,7 +9,10 @@ It carries a committed, accepted signature from its key to the derived
 key of a tweak, one step of degree 2 at a time, on full points. At every
 step it forms the four candidate signatures of F.2 and puts each to the
 judge, which is the library's verifier (`../rust/src/bin/judge.rs`). The
-mover decides nothing: it keeps the candidate the judge accepts.
+mover decides nothing: it keeps the candidate the judge accepts. It
+then carries the moved signature back along the dual walk, the same
+way, and compares what it ends on with the committed signature's bytes
+(the round trip, F.3's verdict 5).
 
     control.py run SET VECTOR TWEAK KIND DERIVED OUT TO_JUDGE FROM_JUDGE [STEPS]
     control.py collect PLAN RUNS OUT
@@ -388,7 +391,8 @@ def step(par, judge, committed, states, record):
         passed += len(accepted)
         for signature, verdict, _, _, _ in sorted(results, key=lambda result: result[0]):
             lines.append(key_bytes.hex() + " " + signature.hex() + " " + verdict)
-        for _, _, Y, U, V in accepted:
+        for signature, _, Y, U, V in accepted:
+            record["kept"].append((key_bytes, signature))
             following.append(State(new["A"], P1, Q1, new["A_sig"], U, V, K, new["left"], C))
             for _, verdict, other, _, _ in results:
                 if other == Y:
@@ -483,44 +487,57 @@ def run(arguments):
     K1, C = W.hop1_kernel(key, d, k1)
     assert K1[0] == trace.xK1
 
-    digest = hashlib.sha256()
-    steps = []
-    states = [State(key.A, P, Q, committed.A_sig, committed.U, committed.V, K1, e, C)]
-    for index in range(2 * e):
-        if limit is not None and index >= limit:
-            break
-        if index == e:
-            # Hop 2's kernel is defined in the model of B.5: build it
-            # there and carry it to the least model.
-            for state in states:
-                assert state.left == 0 and state.K.is_zero()
-                A1, Q2 = W.pin_intermediate(par, state.A, state.C)
-                assert A1 == trace.A1 and Q2[0] == trace.xQ2, "the stepwise hop 1 is not part 2's"
-                n, P2, D2, Q2_signed = second_hop_kernel(par, A1, Q2)
-                assert (n, P2[0], D2) == (trace.n, trace.xP2, trace.D2)
-                K2 = P2 + k2 * Q2_signed
-                assert K2[0] == trace.xK2
-                back, moved = least_model(A1, [K2])
-                assert back == state.A
-                state.K, state.left, state.C = moved[0], e, None
-        clock = time.time()
-        record = {"untestable": []}
-        states = step(par, judge, committed, states, record)
-        for line in record["lines"]:
-            digest.update(line.encode() + b"\n")
-        steps.append(record)
-        say(
-            f"step {index + 1}/{2 * e}: tested {record['tested']}, passed {record['passed']},",
-            " ".join(record["names"]) or "-",
-            f"({time.time() - clock:.2f} s)",
-        )
-        if record["untestable"]:
-            say("  untestable:", record["untestable"])
-        if record["tested"] and record["passed"] != 1:
-            say("FINDING: not exactly one candidate passed;", record.get("no_pass", ""))
+    def walk_steps(states, count, way, at_join):
+        """`count` steps of F.2 from `states`; `at_join` sets the second hop's kernel."""
+        digest = hashlib.sha256()
+        steps = []
+        for index in range(count):
+            if limit is not None and index >= limit:
+                break
+            if index == e:
+                for state in states:
+                    assert state.left == 0 and state.K.is_zero()
+                    at_join(state)
+            clock = time.time()
+            record = {"untestable": [], "kept": []}
+            states = step(par, judge, committed, states, record)
             for line in record["lines"]:
-                say("  " + line)
-            raise Finding(f"step {index + 1}: {record['passed']} of {record['tested']} passed")
+                digest.update(line.encode() + b"\n")
+            steps.append(record)
+            say(
+                f"{way} step {index + 1}/{count}: tested {record['tested']}, passed {record['passed']},",
+                " ".join(record["names"]) or "-",
+                f"({time.time() - clock:.2f} s)",
+            )
+            if record["untestable"]:
+                say("  untestable:", record["untestable"])
+            if record["tested"] and record["passed"] != 1:
+                say("FINDING: not exactly one candidate passed;", record.get("no_pass", ""))
+                for line in record["lines"]:
+                    say("  " + line)
+                raise Finding(f"{way} step {index + 1}: {record['passed']} of {record['tested']} passed")
+        return states, steps, digest.hexdigest()
+
+    join = {}
+
+    def forward_join(state):
+        # Hop 2's kernel is defined in the model of B.5: build it there
+        # and carry it to the least model. `Q₂` goes with it: it
+        # generates the kernel of hop 1's dual, and its image under hop 2
+        # the kernel of hop 2's dual, which the way back needs.
+        A1, Q2 = W.pin_intermediate(par, state.A, state.C)
+        assert A1 == trace.A1 and Q2[0] == trace.xQ2, "the stepwise hop 1 is not part 2's"
+        n, P2, D2, Q2_signed = second_hop_kernel(par, A1, Q2)
+        assert (n, P2[0], D2) == (trace.n, trace.xP2, trace.D2)
+        K2 = P2 + k2 * Q2_signed
+        assert K2[0] == trace.xK2
+        back, moved = least_model(A1, [K2, Q2])
+        assert back == state.A
+        state.K, state.left, state.C = moved[0], e, moved[1]
+        join["A"], join["Q2"] = state.A, moved[1]
+
+    states = [State(key.A, P, Q, committed.A_sig, committed.U, committed.V, K1, e, C)]
+    states, steps, forward_digest = walk_steps(states, 2 * e, "forward", forward_join)
     if limit is not None:
         say(f"stopped after {limit} steps, as asked; {time.time() - started:.0f} s")
         return
@@ -558,18 +575,48 @@ def run(arguments):
     say("  order 2, as added:", " ".join(result["order_two_as_added"]))
 
     result["steps"] = len(steps)
-    result["trace_sha256"] = digest.hexdigest()
+    result["trace_sha256"] = forward_digest
+
+    # Verdict 5: the round trip. Back along the dual walk with the same
+    # step procedure: `e` steps with kernel <psi2(Q2)> from the derived
+    # key, then `e` steps with kernel <Q2> from the curve reached.
+    def backward_join(state):
+        assert state.A == join["A"], "the way back does not pass the forward walk's E1"
+        state.K, state.left, state.C = join["Q2"], e, None
+
+    assert not (2 ** (e - 1) * state.C).is_zero() and (2**e * state.C).is_zero()
+    back = [State(state.A, state.G1, state.G2, state.A_sig, state.I1, state.I2, state.C, e, None)]
+    back, back_steps, back_digest = walk_steps(back, 2 * e, "backward", backward_join)
+    assert len(back) == 1
+    end = back[0]
+    end_signature = encode_signature(par, end.A_sig, end.I1, end.I2, committed.salt)
+    result["back_end_is_master"] = par.encode(end.A) == committed.key_bytes
+    result["back_signature_is_committed"] = end_signature == committed.signature
+    # Step by step: the curve and the accepted signature of backward
+    # step j against those of the forward walk at the same curve.
+    forward_kept = [record["kept"] for record in steps]
+    there = [[(committed.key_bytes, committed.signature)]] + forward_kept[:-1]
+    same = sum(
+        1 for j, record in enumerate(back_steps) if record["kept"] == there[2 * e - 1 - j]
+    )
+    result["back_same_as_forward"] = same
+    result["back_steps"] = len(back_steps)
+    result["back_trace_sha256"] = back_digest
+    say("verdict 5:", result["back_end_is_master"], result["back_signature_is_committed"],
+        f"{same} of {len(back_steps)} backward steps give the forward walk's curve and signature")
     result["scalar"] = committed.scalar.hex()
     result["message"] = committed.message.hex()
     result["judge"] = dict(judge.asked)
     result["seconds"] = round(time.time() - started)
     result["judge_seconds"] = round(judge.seconds)
     with open(out / "steps.tsv", "w") as handle:
-        for index, record in enumerate(steps):
-            names = record["names"] + ["-"] * (3 - len(record["names"]))
-            handle.write(
-                f"{index + 1}\t{record['tested']}\t{record['passed']}\t" + "\t".join(names) + "\n"
-            )
+        for way, records in (("forward", steps), ("backward", back_steps)):
+            for index, record in enumerate(records):
+                names = record["names"] + ["-"] * (3 - len(record["names"]))
+                handle.write(
+                    f"{way}\t{index + 1}\t{record['tested']}\t{record['passed']}\t"
+                    + "\t".join(names) + "\n"
+                )
     with open(out / "result.tsv", "w") as handle:
         for name, value in result.items():
             if isinstance(value, list):
@@ -587,6 +634,8 @@ VECTOR_COLUMNS = (
     "verify_committed", "scalar_committed", "end_is_derived", "scalar_moved",
     "verify_moved", "degree_is_prime", "verify_unmoved_derived", "scalar_unmoved_derived",
     "flips", "order_two_normalized", "order_two_as_added", "steps", "trace_sha256",
+    "back_end_is_master", "back_signature_is_committed", "back_same_as_forward",
+    "back_steps", "back_trace_sha256",
 )
 
 
@@ -599,14 +648,18 @@ def collect(arguments):
         "# order_two_*: verify on the master key, the message and the committed signature with",
         "#   points of order 2 added, the pairs (T1, T2) in the order (0,1) (0,2) (0,3) (1,0) ... (3,3);",
         "#   0 adds nothing, 1 is (0,0), 2 and 3 the other two by the fp2 order of their abscissas.",
+        "# back_*: the round trip. The moved signature carried back along the dual walk: whether it",
+        "#   ends on the master key and on the committed signature's bytes, and at how many of the",
+        "#   backward steps the curve and the accepted signature are the forward walk's at that curve.",
         "# " + "\t".join(VECTOR_COLUMNS),
     ]
     steps = [
-        "# The positive control, a line a step: how many candidates were put to verify_scalar and",
+        "# The positive control, a line a step, forward and then backward along the dual walk:",
+        "# how many candidates were put to verify_scalar and",
         "# how many passed, then the refusal of each wrong one. The first name is the candidate that",
         "# differs from the passing one by the point of order 2 that pairs trivially with the known",
         "# images; the other two are in alphabetical order.",
-        "# set\tvector\ttweak\tstep\ttested\tpassed\tdual\tother\tother",
+        "# set\tvector\ttweak\tway\tstep\ttested\tpassed\tdual\tother\tother",
     ]
     for line in plan.read_text().splitlines():
         if not line or line.startswith("#"):
@@ -620,7 +673,8 @@ def collect(arguments):
             steps.append(f"{set_name}\t{vector}\t{tweak[:8]}\t{row}")
     (out / "control.tsv").write_text("\n".join(vectors) + "\n")
     (out / "control_steps.tsv").write_text("\n".join(steps) + "\n")
-    print(f"{len(vectors) - 7} runs, {len(steps) - 5} steps")
+    headers = sum(1 for line in vectors if line.startswith("#")), sum(1 for line in steps if line.startswith("#"))
+    print(f"{len(vectors) - headers[0]} runs, {len(steps) - headers[1]} steps")
 
 
 if __name__ == "__main__":
