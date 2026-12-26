@@ -26,6 +26,10 @@ pub enum Cap {
     Valuation,
     /// F7: attempts until a root is found.
     Root,
+    /// F8: candidates drawn from the box.
+    Box,
+    /// F8: steps of Euclid's algorithm in `Z[i]` on the coefficients.
+    Gauss,
 }
 
 impl Cap {
@@ -38,6 +42,8 @@ impl Cap {
             Self::Nonresidue => "nonresidue",
             Self::Valuation => "valuation",
             Self::Root => "root",
+            Self::Box => "box",
+            Self::Gauss => "gauss",
         }
     }
 }
@@ -88,9 +94,34 @@ pub(crate) mod invariant {
         "shortest_equivalent: the least norm is above its bound";
     pub(crate) const SHORTEST_TERMINAL: &str = "shortest_equivalent: the pair is not terminal";
 
+    pub(crate) const EQUIVALENT_MARKED: &str =
+        "small_prime_equivalent: a value of the pair or the form is marked";
+    pub(crate) const EQUIVALENT_NORM: &str =
+        "small_prime_equivalent: the norm is not positive, or does not divide the element's norm";
+    pub(crate) const EQUIVALENT_FORM: &str =
+        "small_prime_equivalent: the form's value is not the element's norm over the ideal's";
+    pub(crate) const EQUIVALENT_HERMITIAN: &str =
+        "small_prime_equivalent: the norm does not divide the Hermitian product";
+    pub(crate) const EQUIVALENT_UNIT: &str =
+        "small_prime_equivalent: the determinant over the norm is not a unit";
+    pub(crate) const EQUIVALENT_INPUT_FIRST: &str =
+        "small_prime_equivalent: the norm does not divide the first diagonal of the input pair";
+    pub(crate) const EQUIVALENT_INPUT_SECOND: &str =
+        "small_prime_equivalent: the norm does not divide the second diagonal of the input pair";
+    pub(crate) const EQUIVALENT_INPUT_HERMITIAN: &str =
+        "small_prime_equivalent: the norm does not divide the Hermitian product of the input pair";
+    pub(crate) const EQUIVALENT_INPUT_UNIT: &str =
+        "small_prime_equivalent: the determinant of the input pair over the norm is not a unit";
+    pub(crate) const EQUIVALENT_INPUT_FORM: &str =
+        "small_prime_equivalent: the form is not the input pair's";
+    pub(crate) const EQUIVALENT_INPUT_TERMINAL: &str =
+        "small_prime_equivalent: the input pair is not terminal";
+    pub(crate) const EQUIVALENT_ADMISSION: &str =
+        "small_prime_equivalent: admission refused a candidate of a class inside the guard";
+    pub(crate) const COMPLETION: &str = "complete: the completion's determinant is not one";
     /// Every name above.
     #[cfg(test)]
-    pub(crate) const ALL: [&str; 22] = [
+    pub(crate) const ALL: [&str; 35] = [
         SQRT_SHARED_OPERAND,
         SQRT_WRONG_ROOT,
         SQRT_SHARED_CANDIDATE,
@@ -113,6 +144,19 @@ pub(crate) mod invariant {
         SHORTEST_FORM,
         SHORTEST_BOUND,
         SHORTEST_TERMINAL,
+        EQUIVALENT_MARKED,
+        EQUIVALENT_NORM,
+        EQUIVALENT_FORM,
+        EQUIVALENT_HERMITIAN,
+        EQUIVALENT_UNIT,
+        EQUIVALENT_INPUT_FIRST,
+        EQUIVALENT_INPUT_SECOND,
+        EQUIVALENT_INPUT_HERMITIAN,
+        EQUIVALENT_INPUT_UNIT,
+        EQUIVALENT_INPUT_FORM,
+        EQUIVALENT_INPUT_TERMINAL,
+        EQUIVALENT_ADMISSION,
+        COMPLETION,
     ];
 }
 
@@ -136,6 +180,11 @@ pub enum Error {
     /// which. Reached only by an input outside the function's contract,
     /// or by an error in the specification.
     Invariant(&'static str),
+    /// F8: the ideal's class is one Stage 2's admission refuses whole,
+    /// so no equivalent ideal is admitted (`docs/SIGNER_SPEC.md` 3.5.2,
+    /// step 0). Nothing was drawn from the source. The caller draws
+    /// another ideal.
+    RefusedClass,
 }
 
 impl From<IntError> for Error {
@@ -157,6 +206,7 @@ impl fmt::Display for Error {
             Self::Source => f.write_str("the random source refused"),
             Self::Int(error) => write!(f, "the integer layer refused: {error}"),
             Self::Invariant(name) => write!(f, "an invariant did not hold: {name}"),
+            Self::RefusedClass => f.write_str("admission refuses the ideal's class"),
         }
     }
 }
@@ -178,6 +228,8 @@ mod tests {
             Cap::Nonresidue,
             Cap::Valuation,
             Cap::Root,
+            Cap::Box,
+            Cap::Gauss,
         ];
         let integer = [
             IntError::Overflow,
@@ -188,7 +240,7 @@ mod tests {
             IntError::Count,
             IntError::StepBound,
         ];
-        let mut errors = vec![Error::Source];
+        let mut errors = vec![Error::Source, Error::RefusedClass];
         errors.extend(caps.map(Error::Exhausted));
         errors.extend(integer.map(Error::Int));
         errors.extend(invariant::ALL.map(Error::Invariant));
@@ -220,11 +272,21 @@ mod tests {
             Cap::Nonresidue,
             Cap::Valuation,
             Cap::Root,
+            Cap::Box,
+            Cap::Gauss,
         ]
         .map(Cap::name);
         assert_eq!(
             names,
-            ["uniform", "euclid", "nonresidue", "valuation", "root"]
+            [
+                "uniform",
+                "euclid",
+                "nonresidue",
+                "valuation",
+                "root",
+                "box",
+                "gauss"
+            ]
         );
     }
 
@@ -241,18 +303,49 @@ mod tests {
             include_str!("uniform.rs"),
             include_str!("sample.rs"),
             include_str!("equivalent.rs"),
+            include_str!("candidate.rs"),
             include_str!("width.rs"),
         ];
         for source in sources {
             let library = source.split("#[cfg(test)]").next().unwrap();
             for (at, _) in library.match_indices("Error::Invariant(") {
                 let rest = &library[at + "Error::Invariant(".len()..];
-                // A name of the module, or the parameter of the one check
-                // that two functions share, whose callers are read below.
+                // A name of the module, or the parameter of a check that
+                // two functions share, whose callers are read below.
                 assert!(
-                    rest.trim_start().starts_with("invariant::") || rest.starts_with("name)"),
+                    rest.trim_start().starts_with("invariant::")
+                        || rest.starts_with("name)")
+                        || rest.starts_with("names.form)"),
                     "{}",
                     &rest[..40]
+                );
+            }
+            // The statement's two quotients are shared by F8 and F9: each
+            // call names both of its invariants, or passes on the two it
+            // was given.
+            for (at, _) in library.match_indices("generator_and_unit(") {
+                let call = &library[at..];
+                let call = &call[..call.find(')').unwrap()];
+                assert!(
+                    call.matches("invariant::").count() == 2
+                        || call.contains("names.hermitian, names.unit")
+                        || call.contains("<const G"),
+                    "{call}"
+                );
+            }
+            // The test of the input pair's form is shared likewise: each
+            // set of its names is five names of the module.
+            for (at, _) in library.match_indices("FormNames = FormNames {") {
+                let names = &library[at..];
+                let names = &names[..names.find('}').unwrap()];
+                assert!(names.matches(": invariant::").count() == 5, "{names}");
+            }
+            for (at, _) in library.match_indices("pair_form(") {
+                let call = &library[at..];
+                let call = &call[..call.find(')').unwrap()];
+                assert!(
+                    call.contains("&NAMES") || call.contains("&INPUT") || call.contains("<const G"),
+                    "{call}"
                 );
             }
             for (at, _) in library.match_indices("require_two_squares(") {

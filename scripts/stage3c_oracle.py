@@ -59,7 +59,8 @@ import os
 import sys
 
 import stage2c_oracle as stage2
-from stage3_oracle import SETS, Bytes, Refused, Stream, is_prime, search_prime, show, show_bytes, sqrt_mod
+from stage3_oracle import (SETS, Bytes, Refused, Stream, is_prime, search_prime, show, show_bytes, sqrt_mod,
+                           uniform)
 
 NAMES = tuple(SETS)
 # The cap of 3.2 on F7's attempts.
@@ -458,20 +459,32 @@ def statement(prime, norm, u, v):
     return first, g, unit
 
 
+def pair_form(prime, norm, u, v):
+    """The form of a pair of an ideal of norm `T`, from the pair: `F00, F22, F20, F21`, and `ε`."""
+    first, g, unit = statement(prime, norm, u, v)
+    second = exact(stage2.inner(prime, v, v), 4 * norm)
+    return (first // 2, second, *g), unit
+
+
+def terminal_form(form):
+    """The terminal state of 2.3 on a form: ordered, and both entries of `g` in `[−n, n)`."""
+    n, second, a, b = form
+    return n <= second and -n <= a < n and -n <= b < n
+
+
 def shortest_equivalent(prime, norm, u, v, form):
     """F9: `n`, `g`, `ε` from a terminal pair and its form, which must be the pair's."""
-    first, g, unit = statement(prime, norm, u, v)
-    n = first // 2
-    second = exact(stage2.inner(prime, v, v), 4 * norm)
-    if (n, second, *g) != tuple(form):
+    found, unit = pair_form(prime, norm, u, v)
+    if found != tuple(form):
         raise Refused("invariant")
+    n = found[0]
     # 3.5.3: n ≤ ⌊√(p/2)⌋, which is 2n² ≤ p.
     if 2 * n * n > prime:
         raise Refused("invariant")
     # 3.5.3: the pair is terminal (2.3, on the form), so `J`'s pair is.
-    if not (n <= second and -n <= g[0] < n and -n <= g[1] < n):
+    if not terminal_form(found):
         raise Refused("invariant")
-    return n, g, unit
+    return n, found[2:], unit
 
 
 def conjugate(vector):
@@ -607,8 +620,339 @@ def gaussian_combination(u, v, a, b):
     return stage2.combine(stage2.columns(u, v), (a[0], a[1], b[0], b[1]))
 
 
+# F8. The equivalent ideal of small prime norm (3.5.2).
+
+BOX = 64
+CAP_BOX = 65536
+CAP_GAUSS = 32
+
+
+def gaussian_norm(value):
+    return value[0] * value[0] + value[1] * value[1]
+
+
+def gaussian_nearest(numerator, denominator):
+    """The Gaussian integer nearest `numerator/denominator`, each component rounded to nearest and a half up."""
+    size = gaussian_norm(denominator)
+    scaled = gaussian_times(numerator, (denominator[0], -denominator[1]))
+    return tuple((2 * part + size) // (2 * size) for part in scaled)
+
+
+def gaussian_minus(left, right):
+    return (left[0] - right[0], left[1] - right[1])
+
+
+def complete(a, b, steps=CAP_GAUSS):
+    """3.5.2, step 3: `(c, d)` with `a·d − b·c = 1`, or None when `gcd(a, b)` is not a unit. And the steps taken.
+
+    Euclid's algorithm in `Z[i]` with the nearest quotient, carrying the
+    two cofactors: at every step `r = s·a + t·b`.
+    """
+    r0, s0, t0 = a, (1, 0), (0, 0)
+    r1, s1, t1 = b, (0, 0), (1, 0)
+    taken = 0
+    while r1 != (0, 0):
+        if taken == steps:
+            raise Refused("exhausted:gauss")
+        taken += 1
+        q = gaussian_nearest(r0, r1)
+        r0, r1 = r1, gaussian_minus(r0, gaussian_times(q, r1))
+        s0, s1 = s1, gaussian_minus(s0, gaussian_times(q, s1))
+        t0, t1 = t1, gaussian_minus(t0, gaussian_times(q, t1))
+    if r0 not in UNITS:
+        return None, taken
+    # 1/r₀ is conj(r₀) for a unit. (s₀/r₀)·a + (t₀/r₀)·b = 1, so d = s₀/r₀ and c = −t₀/r₀.
+    inverse_unit = (r0[0], -r0[1])
+    d = gaussian_times(s0, inverse_unit)
+    c = gaussian_times((-t0[0], -t0[1]), inverse_unit)
+    return (c, d), taken
+
+
+def divides(divisor, value):
+    """A Gaussian integer divides another, by the norm and one exact division."""
+    scaled = gaussian_times(value, (divisor[0], -divisor[1]))
+    size = gaussian_norm(divisor)
+    return scaled[0] % size == 0 and scaled[1] % size == 0
+
+
+def coprime_by_search(a, b):
+    """`gcd(a, b)` is a unit, with no use of Euclid: no Gaussian integer of norm above 1 divides both."""
+    if a == (0, 0) and b == (0, 0):
+        return False
+    reach = isqrt(max(gaussian_norm(a), gaussian_norm(b)))
+    return not any(divides((x, y), a) and divides((x, y), b)
+                   for x in range(-reach, reach + 1) for y in range(-reach, reach + 1) if x * x + y * y > 1)
+
+
+COMPLETE_BOX = 5
+COMPLETE_EDGE = 192
+
+
+def check_complete():
+    """Step 3 on every `(a, b)` of a small box, and on a sample at the edge of F8's. Returns what it reports.
+
+    The completion has determinant 1 exactly when the search finds no
+    common divisor, its entries are within the 8 bits the width table
+    takes, and the steps stay under the cap.
+    """
+    counts = dict(pairs=0, coprime=0, steps=0, entry=0)
+
+    def one(a, b):
+        found, taken = complete(a, b)
+        counts["pairs"] += 1
+        counts["steps"] = max(counts["steps"], taken)
+        assert (found is not None) == coprime_by_search(a, b), (a, b)
+        if found is None:
+            return
+        c, d = found
+        assert gaussian_minus(gaussian_times(a, d), gaussian_times(b, c)) == (1, 0), (a, b)
+        counts["coprime"] += 1
+        counts["entry"] = max(counts["entry"], *(abs(part) for part in (*c, *d)))
+
+    reach = range(-COMPLETE_BOX, COMPLETE_BOX + 1)
+    for a in itertools.product(reach, reach):
+        for b in itertools.product(reach, reach):
+            one(a, b)
+    stream = Stream("complete", "edge")
+    for _ in range(COMPLETE_EDGE):
+        parts = [BOX - stream.bits(2) if stream.bits(1) else stream.bits(2) - BOX for _ in range(4)]
+        one((parts[0], parts[1]), (parts[2], parts[3]))
+    return counts
+
+
+def complete_lines():
+    """Pairs for the Rust: the corners of F8's box, a sample of its edge, and small ones of each kind."""
+    pairs = [((BOX, BOX), (BOX, BOX)), ((BOX, -BOX), (-BOX, BOX - 1)), ((BOX, BOX - 1), (BOX - 1, BOX)),
+             ((0, 0), (0, 0)), ((1, 0), (0, 0)), ((0, 0), (0, -1)), ((2, 0), (0, 0)), ((0, 0), (1, 1)),
+             ((3, 0), (0, 3)), ((2, 1), (1, 3)), ((5, 0), (2, 1)), ((7, 3), (4, -5)), ((-64, 1), (1, 64))]
+    stream = Stream("complete", "lines")
+    for _ in range(24):
+        parts = [stream.bits(7) - BOX for _ in range(4)]
+        pairs.append(((parts[0], parts[1]), (parts[2], parts[3])))
+    lines = []
+    for a, b in pairs:
+        found, _ = complete(a, b)
+        results = ["none"] if found is None else [show(part) for part in (*found[0], *found[1])]
+        lines.append(["complete", "toy", *(show(part) for part in (*a, *b)), "="] + results)
+    return lines
+
+
+def form_value(form, coefficients):
+    """`cᵀ·F·c` for the form of 2.4.3 on the columns `U, JU, V, JV`, from its four entries `F00, F22, F20, F21`."""
+    f00, f22, f20, f21 = form
+    c0, c1, c2, c3 = coefficients
+    return (f00 * (c0 * c0 + c1 * c1) + f22 * (c2 * c2 + c3 * c3)
+            + f20 * (c0 * c2 + c1 * c3) + f21 * (c1 * c2 - c0 * c3))
+
+
+def candidate(prime, norm, u, v, form, bound_bits, coefficients):
+    """3.5.2, steps 2 to 4, for one candidate: `N'`, the root of `I·conj(β)/T`, and `2β`. Or the refusal's name."""
+    a, b = tuple(coefficients[:2]), tuple(coefficients[2:])
+    value = form_value(form, coefficients)
+    if value % 2 == 0:
+        raise Refused("even")
+    if value >= 1 << bound_bits:
+        raise Refused("above")
+    if not is_prime(value):
+        raise Refused("composite")
+    found, _ = complete(a, b)
+    if found is None:
+        raise Refused("coprime")
+    first = gaussian_combination(u, v, a, b)
+    second = gaussian_combination(u, v, *found)
+    pivot, g, unit = statement(prime, norm, first, second)
+    if pivot != 2 * value:
+        raise Refused("invariant")
+    # conj(ε)·g, reduced into [0, 2N')².
+    x = (unit[0] * g[0] + unit[1] * g[1]) % pivot
+    y = (unit[0] * g[1] - unit[1] * g[0]) % pivot
+    return value, (x, y), first
+
+
+def admitted(prime, norm, root, bound_bits):
+    """What admission asks of an ideal offered by its norm and root (2.2.3): that the root is one for the
+    prime, A2, and A11 on its terminal pair.
+
+    The other checks hold for every ideal's normal form and terminal pair.
+    Returns the verdict, and the pair and form.
+    """
+    x, y = root
+    if x % 2 or not y % 2 or (x * x + y * y + prime) % (4 * norm):
+        # No root of a generic normal form for this prime: no ideal is offered.
+        return False, None
+    u, v, form = terminal_pair(prime, norm, root)
+    guarded = stage2.inner(prime, v, v) ** 2 <= prime * (1024 * norm) ** 2
+    return norm < 1 << bound_bits and guarded, (u, v, form)
+
+
+REFUSALS = ("even", "above", "composite", "coprime")
+GUARD = 1024
+
+
+def guarded(prime, form):
+    """A11 on a class, from its reduced form: `N4(V) = 4·N·F22`, so the guard is `F22² ≤ 2¹⁶·p` at every norm."""
+    return 16 * form[1] * form[1] <= prime * GUARD * GUARD
+
+
+def held_input(prime, norm, u, v, form):
+    """F8's test of its input, before anything else: the form is the pair's, and the pair is terminal.
+
+    The same two tests F9 makes of the same input, without F9's bound on
+    the least norm. Each failure has its name.
+    """
+    try:
+        found, _ = pair_form(prime, norm, u, v)
+    except Refused:
+        raise Refused("invariant:input-pair") from None
+    if found != tuple(form):
+        raise Refused("invariant:input-form")
+    if not terminal_form(found):
+        raise Refused("invariant:input-terminal")
+
+
+def small_prime_equivalent(prime, norm, u, v, form, bound_bits, source, cap=CAP_BOX, set_prime=None):
+    """F8 (3.5.2): candidates from the box until one is admitted. Four draws of F1 each, in the order `Re a, Im a, Re b, Im b`.
+
+    Before any draw the input is tested (`held_input`), and then its
+    form is held to admission's guard: a class outside it is refused as
+    `class`. Nothing is drawn before either. After that an offered
+    candidate that admission refuses is an invariant, and the call ends
+    there. `set_prime` is the prime admission holds, when the caller's
+    is another.
+
+    Returns the candidates drawn, the refusals by kind, the coefficients,
+    `N'`, the root, `2β`, and the admitted ideal's terminal pair and form.
+    """
+    held_input(prime, norm, u, v, form)
+    if not guarded(prime, form):
+        raise Refused("class")
+    refused = dict.fromkeys(REFUSALS, 0)
+    for drawn in range(1, cap + 1):
+        coefficients = tuple(uniform(2 * BOX + 1, source) - BOX for _ in range(4))
+        try:
+            value, root, element = candidate(prime, norm, u, v, form, bound_bits, coefficients)
+        except Refused as refusal:
+            if refusal.args[0] not in REFUSALS:
+                raise
+            refused[refusal.args[0]] += 1
+            continue
+        verdict, reduced = admitted(set_prime or prime, value, root, bound_bits)
+        if not verdict:
+            raise Refused("invariant:admission")
+        return drawn, refused, coefficients, value, root, element, reduced
+    raise Refused("exhausted:box")
+
+
+CANDIDATES_EACH = 24
+# At toy size no norm reaches a set's `2^B`. The test of Q4 is given a
+# bound that does bite, on every other ideal.
+TOY_BOUND_BITS = (64, 7)
+
+
+def toy_coefficients(index):
+    """Coefficients for a toy ideal: the first few are small, the rest from the whole box."""
+    stream = Stream("candidate", index)
+    small = [tuple(stream.bits(2) - 1 for _ in range(4)) for _ in range(CANDIDATES_EACH // 2)]
+    return small + [tuple(stream.below(2 * BOX + 1) - BOX for _ in range(4)) for _ in range(CANDIDATES_EACH // 2)]
+
+
+def check_candidates():
+    """P-a to P-d of 3.5.2 on toy ideals, with the image computed as a product of lattices. Returns what it reports.
+
+    For every toy ideal and each of its coefficient vectors: the form's
+    value is `nrd(β)/T` computed from the vector itself; and a candidate
+    that is not refused gives a root whose generic form is the lattice
+    `I·conj(β)/T`, a left ideal of norm `N'`.
+    """
+    counts = dict(candidates=0, offered=0, **dict.fromkeys(REFUSALS[:4], 0))
+    for index, (prime, norm, _, u, v, form) in enumerate(toy_ideals()):
+        basis = stage2.columns(u, v)
+        bound_bits = TOY_BOUND_BITS[index % 2]
+        for coefficients in toy_coefficients(index):
+            counts["candidates"] += 1
+            element = gaussian_combination(u, v, coefficients[:2], coefficients[2:])
+            assert stage2.inner(prime, element, element) == 4 * norm * form_value(form, coefficients)
+            try:
+                value, root, twice = candidate(prime, norm, u, v, form, bound_bits, coefficients)
+            except Refused as refusal:
+                counts[refusal.args[0]] += 1
+                continue
+            assert twice == element and is_prime(value) and value < 1 << bound_bits
+            image = stage2.columns((2 * value, 0, 0, 0), (root[0], root[1], 1, 0))
+            assert same_lattice(image, right_multiple(prime, norm, basis, element)), (prime, norm, coefficients)
+            assert is_left_ideal(prime, image, value), (prime, norm, coefficients)
+            # The reduced form's diagonal is the class's: admission's guard
+            # is passed by every ideal of a class or by none.
+            image_form = terminal_pair(prime, value, root)[2]
+            assert image_form[:2] == form[:2], (prime, norm, coefficients)
+            counts["offered"] += 1
+    assert all(counts.values()), counts
+    return counts
+
+
+CANDIDATE_LINES_EVERY = 16
+
+
+def candidate_lines():
+    """Toy candidates for the Rust: every sixteenth toy ideal, with each of its coefficient vectors."""
+    lines = []
+    for index, (prime, norm, _, u, v, form) in enumerate(toy_ideals()):
+        if index % CANDIDATE_LINES_EVERY:
+            continue
+        bound_bits = TOY_BOUND_BITS[(index // CANDIDATE_LINES_EVERY) % 2]
+        for coefficients in toy_coefficients(index):
+            operands = [show(value) for value in (prime, norm, *u, *v, *form, bound_bits, *coefficients)]
+            try:
+                value, root, element = candidate(prime, norm, u, v, form, bound_bits, coefficients)
+                results = [show(part) for part in (value, *root, *element)]
+            except Refused as refusal:
+                results = [refusal.args[0]]
+            lines.append(["candidate", "toy", *operands, "="] + results)
+    kinds = {line[-1] for line in lines if len(line[line.index("=") + 1:]) == 1}
+    assert kinds == set(REFUSALS[:4]), kinds
+    return lines
+
+
 TOY_SHORTEST_PRIMES = (3, 7, 11, 19, 23, 31, 43)
 TOY_SHORTEST_NORMS = range(1, 20, 2)
+
+
+TURNED_LINES_EVERY = 64
+
+
+def turned_lines():
+    """Toy candidates on a pair that is not the reducer's: `(Jᵏ·U, V)` for `k` = 1, 2, 3, with its own form.
+
+    Such a pair's determinant over `2T` is the terminal pair's times
+    `iᵏ`, so across the lines the unit `ε` of step 4 takes all four
+    values and the root uses both of its components. Each offer is held
+    to the product of lattices, as in `check_candidates`.
+    """
+    lines, units, offers = [], set(), 0
+    for index, (prime, norm, _, u, v, _) in enumerate(toy_ideals()):
+        if index % TURNED_LINES_EVERY:
+            continue
+        for turns in (1, 2, 3):
+            first = u
+            for _ in range(turns):
+                first = stage2.times_i(first)
+            whole = stage2.norm_form(prime, stage2.columns(first, v), norm)
+            form = (whole[0][0], whole[2][2], whole[2][0], whole[2][1])
+            units.add(statement(prime, norm, first, v)[2])
+            for coefficients in toy_coefficients(index):
+                operands = [show(value) for value in (prime, norm, *first, *v, *form, TOY_BOUND_BITS[0], *coefficients)]
+                try:
+                    value, root, element = candidate(prime, norm, first, v, form, TOY_BOUND_BITS[0], coefficients)
+                except Refused as refusal:
+                    lines.append(["turned", "toy", *operands, "=", refusal.args[0]])
+                    continue
+                image = stage2.columns((2 * value, 0, 0, 0), (root[0], root[1], 1, 0))
+                basis = stage2.columns(first, v)
+                assert same_lattice(image, right_multiple(prime, norm, basis, element)), (prime, norm, coefficients)
+                offers += 1
+                lines.append(["turned", "toy", *operands, "="] + [show(part) for part in (value, *root, *element)])
+    assert len(units) == 4 and offers, (units, offers)
+    return lines
 
 
 def toy_ideals():
@@ -916,8 +1260,235 @@ def shortest_lines(name):
     return lines
 
 
+EQUIVALENT_ROOTS = 8
+# A box draw takes one byte and is accepted 129 times in 256.
+EQUIVALENT_BYTES = 1 << 16
+
+
+def bound_bits_of(name):
+    """`B = ⌈L/2⌉ + 32` (Q4)."""
+    return (prime_of(name).bit_length() + 1) // 2 + 32
+
+
+def equivalent_line(name, norm, lifted, label):
+    """One line `equivalent`: F8 on the ideal of this norm and root, with the box's stream named by `label`."""
+    prime = prime_of(name)
+    u, v, form = terminal_pair(prime, norm, lifted)
+    source = Bytes([Stream("box", name, *label).octets(EQUIVALENT_BYTES)])
+    drawn, refused, coefficients, value, found, element, reduced = small_prime_equivalent(
+        prime, norm, u, v, form, bound_bits_of(name), source)
+    # P-b and P-d again at this size, the image as a product of lattices.
+    assert stage2.inner(prime, element, element) == 4 * norm * value
+    image = stage2.columns((2 * value, 0, 0, 0), (found[0], found[1], 1, 0))
+    assert same_lattice(image, right_multiple(prime, norm, stage2.columns(u, v), element)), (name, label)
+    used = source.data[:source.used]
+    line = ["equivalent", name, show(norm), show(lifted[0]), show(lifted[1]), show_bytes([used]), "=",
+            str(drawn), *(str(refused[kind]) for kind in REFUSALS),
+            *(show(part) for part in (*coefficients, value, *found, *element, *reduced[0], *reduced[1],
+                                      *reduced[2]))]
+    return line, refused
+
+
+# How far inside the guard the least norm of the admitted class is taken,
+# as a shift of `√p/1024`: 2⁻¹⁹ of it is enough (see `class_ideal`).
+INSIDE_SHIFT = 18
+REFUSED_CANDIDATES = 2048
+
+
+def class_ideal(name, inside):
+    """An ideal of odd prime norm in a class at the edge of the guard: just inside it, or just outside.
+
+    Admission asks `N4(V)² ≤ p·(1024·N)²` of the terminal pair (A11), and
+    `N4(V) = 4·N·F22` with `F22` the second entry of the reduced form,
+    which every ideal of the class shares (`check_candidates`). So
+    admission refuses a class whole or not at all. `F22` lies in
+    `[p/(4n), p/(4n) + n/2]` for the least norm `n`: a class with `n`
+    below `√p/1024` is refused, and one with `n` above
+    `(√p/1024)·(1 + 2⁻¹⁹)` is not. No sampled key is near either.
+
+    A prime `N₀` on the side asked, 3 modulo 4; an ideal of that norm,
+    sampled as F7 samples, which is the shortest of its class; then an
+    equivalent ideal of some odd prime norm `T`, found as F8 finds one but
+    with no bound and no admission.
+    """
+    limbs, exponent, _, _ = SETS[name]
+    prime = prime_of(name)
+    edge = isqrt(prime) // GUARD
+    small, step = (edge + (edge >> INSIDE_SHIFT) + 1, 1) if inside else (edge - 1, -1)
+    while small % 4 != 3 or not is_prime(small):
+        small += step
+    label = "inside" if inside else "outside"
+    root = sample_root(small, prime, Bytes(stream_bytes(small, name, "edge class", label, attempts=64)), limbs)
+    u, v, form = terminal_pair(prime, small, lift(root, small, prime))
+    assert form[0] == small and u == (2 * small, 0, 0, 0), name
+    assert guarded(prime, form) == inside, name
+    stream = Stream("edge class", name, label, "equivalent")
+    # Any odd prime the generic class takes: below 2^(B + 2e − 5) (3.5.1).
+    limit = bound_bits_of(name) + 2 * exponent - 5
+    while True:
+        coefficients = tuple(stream.below(2 * BOX + 1) - BOX for _ in range(4))
+        try:
+            norm, found, _ = candidate(prime, small, u, v, form, limit, coefficients)
+        except Refused as refusal:
+            assert refusal.args[0] in REFUSALS, refusal.args
+            continue
+        return norm, found
+
+
+def refused_lines(name):
+    """F8 on an ideal of a class outside the guard: refused as `class`, with no byte drawn.
+
+    The oracle also walks `REFUSED_CANDIDATES` candidates of that ideal
+    without the test: every one that is offered is refused by admission,
+    which is why the class is refused before the first draw.
+
+    The lines after it are inputs the test of the input refuses, each
+    with no byte drawn. The same ideal with `V` moved by `U`: a true pair
+    and its true form, not terminal, and its second diagonal is outside
+    the guard, so the test of the input comes before the test of the
+    class. And the terminal pair with the second diagonal of its form
+    replaced by 1, which would pass the guard and is not the pair's.
+
+    The last line is an input every test of F8 takes and admission
+    refuses: a terminal pair and form of an ideal of norm `D` for another
+    prime, the largest below the set's that is 3 modulo 4, given with
+    that prime. The first candidate offered is no ideal for the set's
+    prime, and that is the invariant.
+    """
+    prime = prime_of(name)
+    norm, lifted = class_ideal(name, inside=False)
+    u, v, form = terminal_pair(prime, norm, lifted)
+    stream = Stream("box", name, "outside").octets(EQUIVALENT_BYTES)
+    source = Bytes([stream])
+    try:
+        small_prime_equivalent(prime, norm, u, v, form, bound_bits_of(name), source)
+        raise AssertionError(name)
+    except Refused as refusal:
+        assert refusal.args[0] == "class" and source.used == 0, (name, refusal.args)
+    source = Bytes([stream])
+    offered = 0
+    for _ in range(REFUSED_CANDIDATES):
+        coefficients = tuple(uniform(2 * BOX + 1, source) - BOX for _ in range(4))
+        try:
+            value, root, _ = candidate(prime, norm, u, v, form, bound_bits_of(name), coefficients)
+        except Refused as refusal:
+            assert refusal.args[0] in REFUSALS, refusal.args
+            continue
+        verdict, reduced = admitted(prime, value, root, bound_bits_of(name))
+        assert not verdict and not guarded(prime, reduced[2]), name
+        offered += 1
+    assert offered, name
+    first = ["equivalent-refused", name, show(norm), show(lifted[0]), show(lifted[1]), "=", "class"]
+    lines = [first]
+    n, second, g0, g1 = form
+    shifted = tuple(x + y for x, y in zip(v, u, strict=True))
+    wrong = [(u, shifted, (n, second + g0 + n, g0 + 2 * n, g1), "invariant:input-terminal"),
+             (u, v, (n, 1, g0, g1), "invariant:input-form")]
+    assert pair_form(prime, norm, u, shifted)[0] == wrong[0][2] and not guarded(prime, wrong[0][2]), name
+    assert guarded(prime, wrong[1][2]), name
+    for pair_u, pair_v, entries, outcome in wrong:
+        source = Bytes([stream])
+        try:
+            small_prime_equivalent(prime, norm, pair_u, pair_v, entries, bound_bits_of(name), source)
+            raise AssertionError(name)
+        except Refused as refusal:
+            assert refusal.args[0] == outcome and source.used == 0, (name, refusal.args)
+        lines.append(["equivalent-input", name, show(norm)] + [show(value) for value in (*pair_u, *pair_v, *entries)]
+                     + ["=", outcome])
+    limbs, _, _, first_norm = SETS[name]
+    other = prime - 4
+    while not is_prime(other):
+        other -= 4
+    assert other % 4 == 3 and other.bit_length() == prime.bit_length(), name
+    root = sample_root(first_norm, other, Bytes(stream_bytes(first_norm, name, "other prime", attempts=64)), limbs)
+    u, v, form = terminal_pair(other, first_norm, lift(root, first_norm, other))
+    octets = Stream("box", name, "other prime").octets(EQUIVALENT_BYTES)
+    source = Bytes([octets])
+    try:
+        small_prime_equivalent(other, first_norm, u, v, form, bound_bits_of(name), source, set_prime=prime)
+        raise AssertionError(name)
+    except Refused as refusal:
+        assert refusal.args[0] == "invariant:admission" and source.used, (name, refusal.args)
+    # With its own prime in admission's place the same call returns.
+    again = Bytes([octets])
+    small_prime_equivalent(other, first_norm, u, v, form, bound_bits_of(name), again)
+    assert again.used == source.used, name
+    lines.append(["equivalent-moved", name, show(other), show(first_norm)] + [show(value) for value in (*u, *v, *form)]
+                 + [show_bytes([octets[:source.used]]), "=", "invariant:admission"])
+    return lines
+
+
+def guard_lines():
+    """The test of the class at its edge: `F22² ≤ 2¹⁶·p`, with equality taken.
+
+    At each set the largest second diagonal the test takes and the one
+    above it. No prime gives equality, since `2¹⁶·p` is no square; the
+    toy lines give the function 9 and 25 in the prime's place, where
+    `256·3` and `256·5` are equal to the bound and are taken.
+    """
+    lines = []
+    for name, prime in [("toy", 9), ("toy", 25)] + [(name, prime_of(name)) for name in NAMES]:
+        edge = isqrt(GUARD * GUARD * prime // 16)
+        assert (16 * edge * edge == GUARD * GUARD * prime) == (name == "toy")
+        for second in (edge, edge + 1):
+            verdict = guarded(prime, (1, second, 0, 0))
+            assert verdict == (second == edge)
+            lines.append(["guard", name, show(prime), show(second), "=", "taken" if verdict else "refused"])
+    return lines
+
+
+def equivalent_lines(name):
+    """F8 at a set, the stream cut to the bytes the call used, so the Rust must use exactly those.
+
+    The ideal of norm `D` of each of the first `norm-d` roots; one ideal
+    of a class just inside the guard; and one of a class just outside it,
+    which is refused before a draw, and that ideal with a form moved
+    inside it, which reaches the invariant.
+    """
+    limbs, _, _, fixed = SETS[name]
+    prime = prime_of(name)
+    lines = []
+    for index in range(EQUIVALENT_ROOTS):
+        root = sample_root(fixed, prime, Bytes(stream_bytes(fixed, name, "norm-d", index, attempts=64)), limbs)
+        lines.append(equivalent_line(name, fixed, lift(root, fixed, prime), (index,))[0])
+    lines.append(equivalent_line(name, *class_ideal(name, inside=True), ("inside",))[0])
+    lines += refused_lines(name)
+    return lines
+
+
+def largest_line(name):
+    """The largest candidate the width table of 3.7 allows at a set, for the Rust's width test.
+
+    A prime of the set's length, `2^L − 1`, and the ideal `O0·t` with
+    `t²` of the length of `D`: its pair is `(2t, 0, 0, 0)`, `(0, −t, t, 0)`
+    and its form `(1, (p + 1)/4, 0, −1)`, so `N4(V) = (p + 1)·t²`, at the
+    table's bound. With no bound on `N'`, the first coefficients at the
+    corner of the box whose candidate is offered: `N'` is then at
+    least 10 bits longer than `p`. Nothing here is a field prime or a key.
+    """
+    length = prime_of(name).bit_length()
+    norm_bits = SETS[name][3].bit_length()
+    prime = (1 << length) - 1
+    scale = 1 << ((norm_bits - 1) // 2)
+    norm = scale * scale
+    assert norm.bit_length() == norm_bits
+    u, v, form = (2 * scale, 0, 0, 0), (0, -scale, scale, 0), (1, (prime + 1) // 4, 0, -1)
+    for first, second in itertools.product(range(BOX, 0, -1), repeat=2):
+        coefficients = (first, 1 - BOX, second, BOX)
+        try:
+            value, root, element = candidate(prime, norm, u, v, form, length + 14, coefficients)
+        except Refused as refusal:
+            assert refusal.args[0] in REFUSALS, refusal.args
+            continue
+        assert value.bit_length() >= length + 10
+        return ["largest", name, str(length), str(norm_bits), *(show(part) for part in coefficients), "=",
+                *(show(part) for part in (value, *root, *element))]
+    raise AssertionError(name)
+
+
 def lines_for(name):
-    return root_lines(name) + challenge_lines(name) + norm_d_lines(name) + shortest_lines(name)
+    return (root_lines(name) + challenge_lines(name) + norm_d_lines(name) + shortest_lines(name)
+            + equivalent_lines(name) + [largest_line(name)])
 
 
 def selfcheck():
@@ -949,12 +1520,14 @@ def selfcheck():
             assert sorted(produced) == ideal_roots(prime, modulus), (prime, modulus)
             assert failed == modulus - 1, (prime, modulus, failed)
     # F9: D19's checks and the two lemmas of 3.5 (O-3.8), and the controls.
-    return check_shortest(), check_controls()
+    # F8: the completion of step 3.
+    return check_shortest(), check_controls(), check_complete(), check_candidates()
 
 
 def text():
     lines = ["# Written by scripts/stage3c_oracle.py. Do not edit: run it, or run it with --check."]
-    lines += ["\t".join(fields) for fields in root_lines_small() + ideals_lines() + toy_shortest_lines()]
+    lines += ["\t".join(fields) for fields in root_lines_small() + ideals_lines() + toy_shortest_lines()
+              + complete_lines() + candidate_lines() + turned_lines() + guard_lines()]
     for name in NAMES:
         lines += ["\t".join(fields) for fields in lines_for(name)]
     return "\n".join(lines) + "\n"
@@ -967,9 +1540,11 @@ def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     relative = os.path.join("prism-norm-equation", "tests", "data", "ideal.tsv")
     path = os.path.join(root, relative)
-    shortest, controls = selfcheck()
+    shortest, controls, completion, candidates = selfcheck()
     print("F9, every toy ideal: " + ", ".join(f"{key} {value}" for key, value in shortest.items()))
     print("F9, the controls: " + ", ".join(f"{key} {value}" for key, value in controls.items()))
+    print("F8, the completion: " + ", ".join(f"{key} {value}" for key, value in completion.items()))
+    print("F8, toy candidates: " + ", ".join(f"{key} {value}" for key, value in candidates.items()))
     made = text()
     if args.check:
         with open(path) as handle:
