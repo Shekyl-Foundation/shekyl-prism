@@ -509,3 +509,99 @@ mutation = "resize-truncate quotient: h . abs ( ) . shr_secret ( & align ) . res
 outcome = "missed"
 count = 1
 reason = "Let A be the diagonal bit length and B the maximum coordinate bit length. The nonnegative magnitude is shifted by k+s, with k=max(A-64,0) and s=max(B-A-60,0). Since B-s is at most A+60, B-s-k is at most min(A,64)+60, hence at most 124 bits. A shift beyond the magnitude produces zero. All limbs above two are therefore zero, the sign after abs is clear, and both conversions retain the same incoming mark."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/admission.rs"
+mutation = "low-checked checks: n . mul ( & n )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. `n` is the norm of W limbs widened to D = 2W at every set, so the square of its magnitude is below 2^(64·D) and the checked product sets no mark; a square is not negative. Both give N² with the mark of `n`."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/intersection.rs"
+mutation = "length-count intersection: exponent . bit_length ( ) +1 public"
+outcome = "missed"
+count = 1
+reason = "The loop runs from the top bit of the exponent down and starts with `inv` at the ring's one. One more leading bit is a zero bit met first: that pass squares one, which is one, and the bit is clear so nothing is multiplied in. Every later pass is the original's. The shift by one more than the length is defined and gives zero."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/intersection.rs"
+mutation = "low-checked intersection: self . norm . mul ( & ring . q )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. `self.norm` is the norm of an admitted ideal, positive and below 2^B (A1, A2), and `q` is positive with the challenge degree's exact bit length, tested above; their product is below the carried-norm bound of SIGNER_SPEC 2.2.4, which `scripts/ideal_widths.py` holds below 2^(64·W) at each set. So the checked product sets no mark and is not negative."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/modulus.rs"
+mutation = "low-checked mul: x . resize :: < D > ( ) . mul ( & y . resize ( ) )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. The operands are W limbs widened to D = 2W, so the product fits. Both are residues in [0, q): every caller passes an output of this type's own `add`, `sub`, `mul` or `encode`, or its fields `one` and `r2` (the comment on the type states the range), so neither is negative."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/modulus.rs"
+mutation = "low-checked mul: self . q . resize :: < D > ( ) . mul ( & lo . resize ( ) )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. `q` is positive and `lo` is the output of `mul_low`, which is never negative; both are W limbs widened to D = 2W, so the product fits."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "low-checked new: q . mul ( & q )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. A square is not negative, and the operand is a public constant of the set: `starting_bounds_match_the_integer_formulas` compares the field built from this product with the integer computed without a width at each of the five sets and finds it equal and unmarked, so the product fits at each."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "low-checked new: q . mul ( & q ) . mul ( & Scalar :: < W > :: from_public ( & p ) . resize ( ) )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. Both operands are positive public constants of the set: `starting_bounds_match_the_integer_formulas` compares the field this product is with the integer computed without a width at each of the five sets and finds it equal and unmarked, so the product fits at each."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "low-checked determinant: g . h [ 0 ] . resize :: < D > ( ) . mul ( & g . h [ 0 ] . resize ( ) )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. The operand is W limbs widened to D = 2W at every set and is multiplied by itself: the square fits and is not negative."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "low-checked determinant: g . h [ 1 ] . resize :: < D > ( ) . mul ( & g . h [ 1 ] . resize ( ) )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. The operand is W limbs widened to D = 2W at every set and is multiplied by itself: the square fits and is not negative."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "low-checked starting_form: wide_v [ 0 ] . mul ( & wide_v [ 0 ] )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. `wide_v` is the vector of W limbs widened to D = 2W at every set, and the entry is multiplied by itself: the square fits and is not negative."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "low-checked starting_form: wide_v [ 1 ] . mul ( & wide_v [ 1 ] )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. `wide_v` is the vector of W limbs widened to D = 2W at every set, and the entry is multiplied by itself: the square fits and is not negative."
+
+[[mutant]]
+job = "mutants-arith"
+file = "prism-ideal/src/reduce.rs"
+mutation = "low-checked from_intersection: first . mul ( & first )"
+outcome = "missed"
+count = 1
+reason = "The checked product and the low product differ in two things only: the low product has no sign and sets no mark of its own. `first` is the form's first entry of W limbs widened to D = 2W at every set, multiplied by itself: the square fits and is not negative."
