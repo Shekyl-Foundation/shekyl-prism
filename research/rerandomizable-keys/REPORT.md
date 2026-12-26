@@ -734,9 +734,11 @@ walk is `c0c1192`.
 
 The 24 runs were made again in full from `c0c1192`, twelve at a time on
 the same machine: 1 h 20 min, all 24 exit 0, after one trial run
-(`s5_i_r52`, tweak 0, 5 min 34 s, the same result as its line below).
+(`s5_i_r52`, tweak 0, 5 min 23 s by its log, the same result as its
+line below).
 The reviewer's `control_check.py derived` on the new `control.tsv`:
-equal on 24 of 24 lines (1 min 13 s).
+equal on 24 of 24 lines (1 min 13 s). Its `family` on the same file:
+the two lines of the section above again, exit 0 (2 min 34 s).
 
 | | `p248` | `p376` | `p500` | All 24 |
 | --- | ---: | ---: | ---: | ---: |
@@ -781,7 +783,7 @@ equal on 24 of 24 lines (1 min 13 s).
 | End on the master key and the committed signature's bytes | 24 of 24 | held |
 | Every backward step equals the forward walk at that curve | 17,984 of 17,984 | held |
 | The forward columns repeat, trace hashes included | all | held |
-| Twice the forward time: 7.5, 24 and 49 minutes a run, 70 minutes for the 24 | 9.8, 29.5 and 55.9 minutes; 80 minutes | **failed**: 2.3 to 2.6 times the first runs. A backward step took no longer than a forward one; the forward steps themselves took 1.6 to 1.8 times what they took in the first runs, on a machine with one more job running |
+| Twice the forward time: 7.5, 24 and 49 minutes a run, 70 minutes for the 24 | 9.8, 29.5 and 55.9 minutes; 80 minutes | **failed** for the batch: 2.3 to 2.6 times the first runs. A backward step took no longer than a forward one. The forward steps themselves, mover and judge together by the logs, took 0.65, 1.16 and 1.89 s against 0.45, 0.94 and 1.44 s in the first runs, 1.2 to 1.4 times; the load on the machine during the second runs was not recorded and is not excluded. One run alone holds the expectation nearly: the trial took 5 min 23 s against 2 min 35 s forward only, 2.1 times |
 
 ## Not done in this part
 

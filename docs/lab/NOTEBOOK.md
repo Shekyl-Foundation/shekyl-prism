@@ -1295,10 +1295,10 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 - The end is the master key's bytes and the committed signature's bytes: held, 24 of 24.
 - Every backward step is the forward walk's key and signature at that curve: held, 17,984 of 17,984.
 - The forward half repeats: held. All 22 forward columns of `control.tsv`, trace hashes included, and all 17,984 forward step lines are the first runs'.
-- Time: **failed.** 9.8, 29.5 and 55.9 minutes a run against 7.5, 24 and 49, and 80 minutes against 70. A backward step took no longer than a forward one (0.52, 1.17, 1.44 s against 0.65, 1.16, 1.89 s); the forward steps took 1.6 to 1.8 times their first-run times, with one more job on the machine.
+- Time: **failed.** 9.8, 29.5 and 55.9 minutes a run against 7.5, 24 and 49, and 80 minutes against 70. A backward step took no longer than a forward one (0.52, 1.17, 1.44 s against 0.65, 1.16, 1.89 s); the forward steps, mover and judge together, took 1.2 to 1.4 times their first-run times (0.45, 0.94, 1.44 s there), and the load on the machine was not recorded. Alone, the trial run took 2.1 times the forward run alone (5 min 23 s against 2 min 35 s).
 
 **What it does not show.** The backward walk's inputs are the forward walk's outputs. No forgery, and no signature made under a derived key, went through it; there is no signer for a derived key.
 
-**Recorded.** `vectors/control.tsv` (SHA-256 `db0ac620…8793`) with five more columns, `vectors/control_steps.tsv` (`0ede440e…8dfc`) with the backward lines, `SPEC.md` C13 with F.3 verdict 5, F.5 and E.3 step 2, `REPORT.md` "The round trip". The reviewer's `control_check.py derived` on the new file: 24 of 24.
+**Recorded.** `vectors/control.tsv` (SHA-256 `db0ac620…8793`) with five more columns, `vectors/control_steps.tsv` (`0ede440e…8dfc`) with the backward lines, `SPEC.md` C13 with F.3 verdict 5, F.5 and E.3 step 2, `REPORT.md` "The round trip". The reviewer's `control_check.py` on the new file: `derived` 24 of 24; `family` none of 7,650 accepted, no verdict off the rule.
 
 **Who.** The research agent (Claude Code, `claude-fable-5-2`). One author wrote the backward walk and its test; the derivation that the bytes must return is the reviewer's.
