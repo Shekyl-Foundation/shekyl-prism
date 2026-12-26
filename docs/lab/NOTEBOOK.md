@@ -1262,3 +1262,24 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **Corrected.** The pair refused as `Image` is not new: it is the scaling of ledger C4 on `dev` and row 9 of the model's negatives; the earlier entry's "first seen" is about this line only. Three places said the derived key shows nothing for the fifteen pairs; that is true of `verify` and not of `verify_scalar`. Four sentences of `SPEC.md` said more or less than was shown (C12).
 
 **Open.** The round trip the review proposes (F5): carry the moved signature back along the dual walk and compare bytes with the committed one. It waits on Rick's word. Not started, and no expectation for it is written.
+
+## 2026-12-25 — Rerandomizable keys, part 3: the round trip, expectations written before the first backward step
+
+**Question.** The review's F5, on Rick's word (in pull request 94): carried back along the dual walk with the same step procedure, does a moved signature return to the committed signature, byte for byte?
+
+**State when this was written.** The mover is as at `aef97eb`: it walks forward only. No line of the backward walk exists and no backward step has been run. This entry is pushed before either.
+
+**How.** After a run's forward walk and its verdicts 2 to 4: `e` steps from the derived key with kernel `⟨ψ₂(Q₂)⟩`, where `Q₂` is carried through hop 2 as a point; then `e` steps with kernel `⟨Q₂⟩` from the curve reached. The step procedure, the judge and the four candidates are the forward walk's.
+
+**Expected.**
+
+- **One of four at every backward step**, 17,984 more steps, none untestable. The three wrong candidates are `Codomain`, `Pairing`, `Pairing`, as forward, by the reviewer's rule.
+- **The join.** After the first `e` backward steps the curve is the forward walk's `E₁` in its least model, the same bytes.
+- **The end.** The curve after `2e` backward steps is the master key's bytes, and the signature there is the committed signature's bytes, on 24 of 24.
+- **Every step, not only the end.** The dual of a cyclic chain of steps of degree 2 is the chain of the duals in reverse, so the backward walk passes the forward walk's curves in reverse order; and the signature the judge accepts on each is the push-forward of the same isogeny, with the same key's pair, least model and sign rule. So at every backward step the key's bytes and the accepted signature's bytes are those of the forward walk at that curve: equal at all `2e` steps of every run. This is more than the review asks; the mover will record the count.
+- **The forward half repeats.** The runs are made again in full. Every forward column of `control.tsv`, the forward trace hashes included, is what is committed now.
+- **Time.** Twice the forward run: about 7.5, 24 and 49 minutes a run at the three sets, and about 70 minutes for the 24, twelve at a time.
+
+**What would be a finding.** A backward step with no candidate or with two. An end signature that is not the committed bytes: then some step, forward or backward, kept a candidate that is not the push-forward, and the verifier accepted it.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`), after Rick chose "in pull request 94" and before writing the backward walk. The derivation that the bytes must return is the reviewer's.
