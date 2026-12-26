@@ -13,9 +13,9 @@
 //!
 //! What exists: [`number`], the number theory on public integers, F1 to
 //! F6 of section 3.3 (part 3b); [`sample`], the random left ideal of a
-//! given prime norm, F7 of section 3.4; and [`equivalent`], the shortest
-//! equivalent ideal, F9 of section 3.5 (both part 3c). The equivalent
-//! ideal of small prime norm, F8, and the norm equation, F10, are not
+//! given prime norm, F7 of section 3.4; and [`equivalent`], the
+//! equivalent ideal of small prime norm, F8, and the shortest equivalent
+//! ideal, F9, of section 3.5 (part 3c). The norm equation, F10, is not
 //! built.
 //!
 //! # Rules every function here keeps
@@ -35,6 +35,7 @@
 // The library does not unwrap. Tests may.
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 
+mod candidate;
 mod cornacchia;
 pub mod equivalent;
 mod error;

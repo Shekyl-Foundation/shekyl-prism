@@ -18,33 +18,15 @@
 
 #[path = "support/fixture.rs"]
 mod fixture;
+#[path = "support/norm.rs"]
+mod norm;
 
 use fixture::{int, lines, public_fixture};
+use norm::secret_norm;
 use prism_field::{P248, P324, P376, P500, P664};
 use prism_ideal::reduce::{Basis, Bounds, Class, ReductionSet, Schedule};
 use prism_ideal::GenericHnf;
 use prism_int::{Int, SecretInt};
-
-/// The norm `D` of the set, from the committed constants.
-fn secret_norm<const W: usize>(set: &str) -> Int<W> {
-    let text = match set {
-        "p248" => include_str!("../../prism-vectors/data/signer/p248.txt"),
-        "p324" => include_str!("../../prism-vectors/data/signer/p324.txt"),
-        "p376" => include_str!("../../prism-vectors/data/signer/p376.txt"),
-        "p500" => include_str!("../../prism-vectors/data/signer/p500.txt"),
-        "p664" => include_str!("../../prism-vectors/data/signer/p664.txt"),
-        other => panic!("no set {other}"),
-    };
-    let hex = text
-        .lines()
-        .find_map(|line| line.strip_prefix("secret_norm "))
-        .expect("the set has a secret norm");
-    let bytes: Vec<u8> = (0..hex.len())
-        .step_by(2)
-        .map(|at| u8::from_str_radix(&hex[at..at + 2], 16).expect("hexadecimal"))
-        .collect();
-    Int::from_le_bytes(&bytes).expect("the norm fits the coordinate width")
-}
 
 /// The number of roots the oracle writes for each set.
 const ROOTS: usize = 48;

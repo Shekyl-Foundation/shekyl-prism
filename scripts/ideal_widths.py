@@ -18,6 +18,10 @@ from stage2c_oracle import ROOT, signer_parameters
 WORD_BITS = 64
 GUARD_FACTOR = 256
 NORM_FACTOR = 4 * GUARD_FACTOR
+# F8's box, and the largest modulus of an entry of the completion of two
+# of its coefficients to determinant 1: √2 times a coefficient's (3.5.2).
+BOX_RADIUS = 64
+COMPLETION_ENTRY = 128
 
 
 def ceil_root(n):
@@ -135,7 +139,8 @@ def stage3_ideal_rows(name, general_limbs):
     F7 is given `D` or a challenge degree `q`; its root is lifted to below
     twice the modulus and passed to Stage 2 at the coordinate width. F9
     takes the terminal pair of an ideal of norm `T` and divides Hermitian
-    numerators by `2T`. F8's rows belong to the pull request that builds it.
+    numerators by `2T`. F8 takes the terminal pair of the ideal of norm `D`
+    and forms Hermitian products of two combinations of it.
     """
     exponent, prime, fixed_norm = signer_parameters(name)
     general = WORD_BITS * general_limbs
@@ -144,11 +149,40 @@ def stage3_ideal_rows(name, general_limbs):
     degree_bits = 2 * exponent - 5
     norm_bits = (length + 1) // 2 + 32 + degree_bits
     hermitian_bits = norm_bits + (length + 1) // 2 + 4
+    # F8 (3.7, "Where each comes from"). The terminal pair has
+    # N4(U) ≤ N4(V) ≤ 2pT. A coefficient of the box has modulus at most
+    # ⌈√(2·64²)⌉ = 91; an entry of the completion at most √2 times that,
+    # 128 (3.5.2, step 3). A Hermitian product of Û = a·U + b·V and W = c·U + d·V is
+    # at most (|a| + |b|)·(|c| + |d|)·N4(V) by Cauchy–Schwarz, and N4(Û)
+    # is below it. A candidate norm is N4(Û)/(4T).
+    box_modulus, completion_modulus = ceil_root(2 * BOX_RADIUS**2), COMPLETION_ENTRY
+    assert box_modulus == 91 and completion_modulus**2 == 2 * (2 * BOX_RADIUS**2)
+    source = (ROOT / "prism-norm-equation/src/candidate.rs").read_text()
+    assert f"pub const BOX_RADIUS: u64 = {BOX_RADIUS};" in source
+    most_p, most_t = (1 << length) - 1, (1 << fixed_norm.bit_length()) - 1
+    second = 2 * most_p * most_t
+    numerator = (2 * box_modulus) * (2 * completion_modulus) * second
+    # (|a| + |b|)² is at most 4·(2·64²) exactly.
+    candidate = 4 * (2 * BOX_RADIUS**2) * second // (4 * most_t)
+    accepted_bits = (length + 1) // 2 + 32
+    assert numerator.bit_length() <= general and candidate.bit_length() <= general
+    # The test of the class (3.5.2, step 0): the form's second diagonal
+    # is N4(V)/(4T) ≤ p/2, and its square is compared with 2¹⁶·p.
+    diagonal_square = (second // (4 * most_t)) ** 2
+    assert diagonal_square.bit_length() <= general and (most_p << 16).bit_length() <= general
+    assert "prime.shl(2 * GUARD_BITS)" in source and "use prism_ideal::geometry::GUARD_BITS;" in source
+    assert "pub const GUARD_BITS: u32 = 8;" in (ROOT / "prism-ideal/src/geometry.rs").read_text()
+    # An accepted norm and its root, below twice it, cross to Stage 2.
+    assert accepted_bits + 1 <= coordinate
     rows = {
         "F7: the modulus `q`": degree_bits,
         "F9, F10 in signing: the norm `T = N·q`": norm_bits,
         "F9: a Hermitian numerator of the input pair": hermitian_bits,
         "F9: `N4(V)` of the input pair": norm_bits + length + 1,
+        "F8: a numerator before the division by `2T`": numerator.bit_length(),
+        "F8: a candidate norm before the test of Q4": candidate.bit_length(),
+        "F8: an accepted norm": accepted_bits,
+        "F8: the square of the form's second diagonal, in the test of the class": diagonal_square.bit_length(),
     }
     # F7's modular products take a modulus of at most half the general
     # width, and a lift (one bit more than its modulus) crosses to Stage 2.
@@ -214,9 +248,18 @@ def main():
                  str(rows["F9, F10 in signing: the norm `T = N·q`"]))
                 for name, capacity, rows in zip(names, general, ideal, strict=True)]
     assert taken == expected, (taken, expected)
+    # The largest candidate F8's test takes at each set is the table's:
+    # the prime's length and the length of D, at the general width, and
+    # at a width of D's limbs, which the element's norm does not fit.
+    candidate = (ROOT / "prism-norm-equation/src/candidate.rs").read_text()
+    taken = re.findall(r'largest::<(\d+), (\d+)>\("(p\d+)", (\d+), (\d+)\);', candidate)
+    expected = [(str(capacity), str(limbs(signer_parameters(name)[2].bit_length())), name,
+                 str(signer_parameters(name)[1].bit_length()), str(signer_parameters(name)[2].bit_length()))
+                for name, capacity in zip(names, general, strict=True)]
+    assert taken == expected, (taken, expected)
     for name, rows in zip(names, ideal, strict=True):
-        print(f"{name}: stage 3 sampler and shortest ideal, {len(rows)} rows of 3.7, "
-              "the largest root and the largest pair cross")
+        print(f"{name}: stage 3 sampler and equivalent ideals, {len(rows)} rows of 3.7, "
+              "the largest root, the largest pair and the largest candidate cross")
 
 
 if __name__ == "__main__":
