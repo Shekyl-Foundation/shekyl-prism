@@ -23,7 +23,9 @@ use prism_ideal::GuardedIdeal;
 use prism_int::{Int, SecretInt};
 use zeroize::Zeroizing;
 
-use crate::equivalent::{exact, generator_and_unit, inner, is_unit, turned};
+use crate::equivalent::{
+    exact, generator_and_unit, inner, is_terminal, is_unit, pair_form, turned, FormNames,
+};
 use crate::error::{invariant, Cap, Error};
 use crate::prime::is_probable_prime;
 use crate::source::RandomSource;
@@ -416,6 +418,35 @@ fn enter_each<const W: usize, const G: usize>(
     Ok([enter(a)?, enter(b)?, enter(c)?, enter(d)?])
 }
 
+const INPUT: FormNames = FormNames {
+    first: invariant::EQUIVALENT_INPUT_FIRST,
+    second: invariant::EQUIVALENT_INPUT_SECOND,
+    hermitian: invariant::EQUIVALENT_INPUT_HERMITIAN,
+    unit: invariant::EQUIVALENT_INPUT_UNIT,
+    form: invariant::EQUIVALENT_INPUT_FORM,
+};
+
+/// The test of the input, before the class is tested and before any
+/// draw: `form` is the form of the pair `(U, V)`, computed from the
+/// pair, and the pair is terminal. They are the tests F9 makes of the
+/// same input, without F9's bound on the least norm. The test of the
+/// class reads the form's second diagonal, which is the class's only
+/// for a terminal pair with its own form.
+///
+/// The pair of a candidate is not reduced and does not come here.
+fn input_is_held<const G: usize>(
+    prime: &Int<G>,
+    norm: &Int<G>,
+    u: &[Int<G>; 4],
+    v: &[Int<G>; 4],
+    form: &[Int<G>; 4],
+) -> Result<(), Error> {
+    if !is_terminal(&pair_form(prime, norm, u, v, form, &INPUT)?) {
+        return Err(Error::Invariant(invariant::EQUIVALENT_INPUT_TERMINAL));
+    }
+    Ok(())
+}
+
 /// Whether admission's guard takes the class whose reduced form has the
 /// second diagonal `second`: step 0 of 3.5.2.
 ///
@@ -446,8 +477,10 @@ fn norm_bound<const G: usize>(prime: &Int<G>) -> Result<Int<G>, Error> {
 /// `bounds` its bounds, and `P` the width of the primality test, which
 /// must hold `B` bits.
 ///
-/// Before any draw the form is held to admission's guard, which is a
-/// property of the ideal's class. Each candidate then takes four draws
+/// Before any draw the input is tested: the form is computed again from
+/// the pair, and the pair is terminal. Then the form is held to
+/// admission's guard, which is a property of the ideal's class. Each
+/// candidate then takes four draws
 /// of F1 from `source`, with bound 129, in the order
 /// `Re a, Im a, Re b, Im b`. The output satisfies, on every
 /// call that returns: its coefficients are in the box; `nrd(β) = T·N'`
@@ -461,9 +494,10 @@ fn norm_bound<const G: usize>(prime: &Int<G>) -> Result<Int<G>, Error> {
 /// nothing drawn: the caller draws another ideal, and this function does
 /// not. [`Error::Exhausted`] with [`Cap::Box`] after [`BOX_CANDIDATES`]
 /// candidates, none returned. [`Error::Invariant`] if a value is marked,
-/// an identity fails, or admission refuses a candidate of a class the
-/// guard takes, which is the input not being a pair and form of an ideal
-/// of that norm. [`Error::Source`] and the errors of F1
+/// the form is not the pair's, the pair is not terminal, an identity
+/// fails, or admission refuses a candidate of a class the guard takes,
+/// which is the input not being a pair and form of an ideal of that
+/// norm for the set's prime. [`Error::Source`] and the errors of F1
 /// from the draws. [`prism_int::IntError::Overflow`] if a value does not
 /// fit its width.
 pub fn small_prime_equivalent<S, P, const W: usize, const D: usize, const G: usize>(
@@ -519,6 +553,7 @@ where
     let u = enter_each(&reduced.u)?;
     let v = enter_each(&reduced.v)?;
     let form = enter_each(&reduced.form)?;
+    input_is_held(prime, &norm, &u, &v, &form)?;
     if !class_is_guarded(prime, &form[1])? {
         return Err(Error::RefusedClass);
     }
@@ -564,8 +599,8 @@ mod tests {
     //! Every value here is a public fixture, so a failing line is named.
 
     use super::{
-        candidate, class_is_guarded, complete, complete_within, completed, norm_bound,
-        small_prime_equivalent, Gaussian, Refusal, Step, GAUSS_STEPS,
+        candidate, class_is_guarded, complete, complete_within, completed, input_is_held,
+        norm_bound, small_prime_equivalent, Gaussian, Refusal, Step, GAUSS_STEPS,
     };
     use crate::error::{invariant, Cap, Error};
     use prism_field::DegreeLimbs;
@@ -984,27 +1019,105 @@ mod tests {
         assert_eq!(refused_class::<P664, 27, 54, 65>("p664"), 367);
     }
 
-    /// The same ideal with a second diagonal that is not its own and
-    /// passes the guard's test. The candidate `(1, 0, 0, 0)` does not
-    /// read that entry; its `N'` is the class's least norm, a prime, and
-    /// admission refuses the ideal: the invariant, after one candidate.
-    fn moved_form<S, const W: usize, const D: usize, const G: usize>(set: &'static str)
+    /// A pair and form given whole on a line: twelve integers.
+    fn whole<const W: usize>(fields: &[&str]) -> Reduced<W> {
+        let four = |at: usize| -> [SecretInt<W>; 4] {
+            core::array::from_fn(|index| SecretInt::from_public(&wide::<W>(fields[at + index])))
+        };
+        Reduced {
+            u: four(0),
+            v: four(4),
+            form: four(8),
+        }
+    }
+
+    /// The inputs the test of the input refuses, each by its name and
+    /// with no byte drawn. The first is a true pair of an ideal outside
+    /// the guard with its true form, not terminal: it is refused as not
+    /// terminal and not as the class, so the input is tested first. The
+    /// second is that ideal's terminal pair with a second diagonal that
+    /// is not its own and would pass the guard.
+    fn refused_input<S, const W: usize, const D: usize, const G: usize>(set: &'static str)
     where
         S: ReductionSet<W, D>,
     {
-        let (prime, norm, mut input, bounds, rest, results) =
-            outside::<S, W, D, G>("equivalent-moved", set);
-        assert_eq!(results, ["invariant:admission"], "{set}");
-        input.form[1] = SecretInt::from_public(&wide::<W>(rest[0]));
+        let bounds = Bounds::<W, D>::new::<S>().expect("the set's bounds fit");
+        let narrow = prism_ideal::field_prime::<S, W, D>().expect("the set has a prime");
+        let prime = wide::<G>(&narrow.public_hex());
+        let found = lines_of("equivalent-input", set);
+        let wanted = [
+            (
+                "invariant:input-terminal",
+                invariant::EQUIVALENT_INPUT_TERMINAL,
+            ),
+            ("invariant:input-form", invariant::EQUIVALENT_INPUT_FORM),
+        ];
+        assert_eq!(found.len(), wanted.len(), "{set}");
+        for ((operands, results), (outcome, name)) in found.iter().zip(wanted) {
+            assert_eq!(results, &[outcome], "{set}");
+            let input = whole::<W>(&operands[1..]);
+            if name == invariant::EQUIVALENT_INPUT_TERMINAL {
+                // Its second diagonal is outside the guard.
+                let second = wide::<G>(operands[10]);
+                assert!(!class_is_guarded(&prime, &second).unwrap(), "{set}");
+            }
+            let mut source = Recorded {
+                bytes: vec![0x40; 64],
+                used: 0,
+            };
+            let outcome = small_prime_equivalent::<S, DegreeLimbs<16>, W, D, G>(
+                &prime,
+                &wide::<W>(operands[0]),
+                &input,
+                &bounds,
+                &mut source,
+            );
+            assert!(
+                outcome.err() == Some(Error::Invariant(name)),
+                "{set}: {name}"
+            );
+            assert_eq!(source.used, 0, "{set}: a byte was drawn");
+        }
+    }
+
+    #[test]
+    fn an_input_that_is_not_terminal_or_not_its_form_is_refused_before_a_draw() {
+        refused_input::<P248, 11, 22, 26>("p248");
+        refused_input::<P324, 14, 28, 33>("p324");
+        refused_input::<P376, 16, 32, 38>("p376");
+        refused_input::<P500, 21, 42, 49>("p500");
+        refused_input::<P664, 27, 54, 65>("p664");
+    }
+
+    /// An input every test of F8 takes and admission refuses: the
+    /// terminal pair and form of an ideal for another prime, given with
+    /// that prime, where admission holds the set's. The first candidate
+    /// offered is no ideal for the set's prime: the invariant, and the
+    /// call ends there, with the bytes of the candidates up to it.
+    fn other_prime<S, const W: usize, const D: usize, const G: usize>(set: &'static str)
+    where
+        S: ReductionSet<W, D>,
+    {
+        let bounds = Bounds::<W, D>::new::<S>().expect("the set's bounds fit");
+        let narrow = prism_ideal::field_prime::<S, W, D>().expect("the set has a prime");
+        let found = lines_of("equivalent-moved", set);
+        assert_eq!(found.len(), 1, "{set}");
+        let (operands, results) = &found[0];
+        assert_eq!(results, &["invariant:admission"], "{set}");
+        let prime = wide::<G>(operands[0]);
+        assert!(prime != wide::<G>(&narrow.public_hex()), "{set}");
+        let input = whole::<W>(&operands[2..]);
+        let taken = octets(operands[14]);
+        let used = taken.len();
         let mut source = Recorded {
-            bytes: octets(rest[1]),
+            bytes: taken,
             used: 0,
         };
-        // More bytes than the one candidate takes: the call ends there.
+        // More bytes than those candidates take: the call ends there.
         source.bytes.extend([0x40; 64]);
         let outcome = small_prime_equivalent::<S, DegreeLimbs<16>, W, D, G>(
             &prime,
-            &norm,
+            &wide::<W>(operands[1]),
             &input,
             &bounds,
             &mut source,
@@ -1013,16 +1126,115 @@ mod tests {
             outcome.err() == Some(Error::Invariant(invariant::EQUIVALENT_ADMISSION)),
             "{set}"
         );
-        assert_eq!(source.used, 4, "{set}: one candidate");
+        assert_eq!(
+            source.used, used,
+            "{set}: the candidates up to the first offered"
+        );
     }
 
     #[test]
     fn a_candidate_admission_refuses_inside_the_guard_is_an_invariant() {
-        moved_form::<P248, 11, 22, 26>("p248");
-        moved_form::<P324, 14, 28, 33>("p324");
-        moved_form::<P376, 16, 32, 38>("p376");
-        moved_form::<P500, 21, 42, 49>("p500");
-        moved_form::<P664, 27, 54, 65>("p664");
+        other_prime::<P248, 11, 22, 26>("p248");
+        other_prime::<P324, 14, 28, 33>("p324");
+        other_prime::<P376, 16, 32, 38>("p376");
+        other_prime::<P500, 21, 42, 49>("p500");
+        other_prime::<P664, 27, 54, 65>("p664");
+    }
+
+    type Vector = [i64; 4];
+
+    /// The test of the input on a pair given whole at toy size, with the
+    /// form it would have if every division were exact (floored where it
+    /// is not), then moved by `moved`. The cases below are those of F9's
+    /// own tests in `equivalent.rs`, which the oracle's lines
+    /// (`not_terminal_lines`) and a search of small pairs gave.
+    fn held(prime: i64, norm: i64, u: Vector, v: Vector, moved: Vector) -> Result<(), Error> {
+        let dot =
+            |x: Vector, y: Vector| x[0] * y[0] + x[1] * y[1] + prime * (x[2] * y[2] + x[3] * y[3]);
+        let turned = [-u[1], u[0], -u[3], u[2]];
+        let form = [
+            dot(u, u).div_euclid(4 * norm) + moved[0],
+            dot(v, v).div_euclid(4 * norm) + moved[1],
+            dot(v, u).div_euclid(2 * norm) + moved[2],
+            dot(v, turned).div_euclid(2 * norm) + moved[3],
+        ];
+        let int = |values: Vector| values.map(Int::<2>::from_i64);
+        input_is_held(
+            &Int::from_i64(prime),
+            &Int::from_i64(norm),
+            &int(u),
+            &int(v),
+            &int(form),
+        )
+    }
+
+    const SAME: Vector = [0; 4];
+
+    fn named(name: &'static str) -> Result<(), Error> {
+        Err(Error::Invariant(name))
+    }
+
+    /// The terminal state of the input, each comparison alone and at its
+    /// edge; every identity holds on each pair.
+    #[test]
+    fn an_input_pair_that_is_not_terminal_is_refused() {
+        let terminal = named(invariant::EQUIVALENT_INPUT_TERMINAL);
+        // p = 7, the order: of the four turns of the second vector two
+        // are terminal.
+        assert!(held(7, 1, [2, 0, 0, 0], [0, -1, 1, 0], SAME) == Ok(()));
+        assert!(held(7, 1, [2, 0, 0, 0], [-1, 0, 0, -1], SAME) == Ok(()));
+        assert!(held(7, 1, [2, 0, 0, 0], [1, 0, 0, 1], SAME) == terminal);
+        assert!(held(7, 1, [2, 0, 0, 0], [0, 1, -1, 0], SAME) == terminal);
+        // p = 3, norm 3: F22 = n = 1 and F21 = −n, terminal.
+        assert!(held(3, 3, [0, 3, 1, 0], [3, 0, 0, 1], SAME) == Ok(()));
+        // V moved by JU: F21 = n. By −U: F20 = −n − 1.
+        assert!(held(3, 3, [0, 3, 1, 0], [0, 0, 0, 2], SAME) == terminal);
+        assert!(held(3, 3, [0, 3, 1, 0], [3, -3, -1, 1], SAME) == terminal);
+        // p = 11, norm 3: F22 = n = 2 and F20 = −n, terminal.
+        assert!(held(11, 3, [2, 3, 1, 0], [1, -1, -1, 1], SAME) == Ok(()));
+        // V moved by U: F20 = n. By −JU: F21 = −n − 1.
+        assert!(held(11, 3, [2, 3, 1, 0], [3, 2, 0, 1], SAME) == terminal);
+        assert!(held(11, 3, [2, 3, 1, 0], [4, -3, -1, 0], SAME) == terminal);
+        // A terminal pair exchanged: F22 = n − 1.
+        assert!(held(19, 3, [4, -1, -1, 0], [2, 1, 1, 0], SAME) == terminal);
+        // Exchanged at p = 7 and p = 19, where F9's bound on the least
+        // norm refuses first. F8 has no such bound: not terminal.
+        assert!(held(7, 1, [0, -1, 1, 0], [2, 0, 0, 0], SAME) == terminal);
+        assert!(held(19, 1, [0, -1, 1, 0], [2, 0, 0, 0], SAME) == terminal);
+    }
+
+    /// Each identity of the input pair, failed alone, by its name, and
+    /// the form entry by entry.
+    #[test]
+    fn each_identity_of_the_input_has_its_refusal() {
+        let all = [-3, -3, -3, -3];
+        assert!(
+            held(7, 1, [-3, -3, -3, -2], [-2, -2, -2, -2], SAME)
+                == named(invariant::EQUIVALENT_INPUT_FIRST)
+        );
+        assert!(
+            held(7, 1, all, [-2, -2, -2, -1], SAME) == named(invariant::EQUIVALENT_INPUT_SECOND)
+        );
+        assert!(
+            held(7, 1, [-3, -2, -3, -2], [-2, -1, -1, -2], SAME)
+                == named(invariant::EQUIVALENT_INPUT_HERMITIAN)
+        );
+        assert!(
+            held(7, 5, [-3, -1, -3, -1], [-2, 1, -1, -2], SAME)
+                == named(invariant::EQUIVALENT_INPUT_UNIT)
+        );
+        assert!(held(7, 1, all, [-2, -2, -2, -2], SAME) == named(invariant::EQUIVALENT_INPUT_UNIT));
+        for index in 0..4 {
+            for step in [-1, 1] {
+                let mut moved = SAME;
+                moved[index] = step;
+                assert!(
+                    held(7, 1, [2, 0, 0, 0], [0, -1, 1, 0], moved)
+                        == named(invariant::EQUIVALENT_INPUT_FORM),
+                    "{index}, {step}"
+                );
+            }
+        }
     }
 
     /// The guard's test at its edge: the largest second diagonal taken

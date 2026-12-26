@@ -182,8 +182,9 @@ pub(crate) fn is_unit<const G: usize>(value: &[Int<G>; 2]) -> bool {
 /// `g = (D(V, U) + D(V, JU)·i)/(2T)` and `ε = det(U, V)/(2T)`.
 ///
 /// The statement holds for any pair of the ideal, reduced or not, and
-/// nothing here asks more: F9 adds its own tests of the terminal state
-/// and F8 has none.
+/// nothing here asks more. F9 and F8 each test their input pair for the
+/// terminal state ([`is_terminal`]); F8 also applies this to the pair of
+/// each candidate, which is not reduced and is not tested for it.
 ///
 /// # Errors
 ///
@@ -224,6 +225,84 @@ pub(crate) fn generator_and_unit<const G: usize>(
     Ok((generator, quotient))
 }
 
+/// **Public.** The names of the refusals of [`pair_form`]. F9 and F8
+/// each have their own.
+pub(crate) struct FormNames {
+    /// The norm does not divide the first diagonal.
+    pub(crate) first: &'static str,
+    /// The norm does not divide the second diagonal.
+    pub(crate) second: &'static str,
+    /// The norm does not divide the Hermitian product.
+    pub(crate) hermitian: &'static str,
+    /// The determinant over the norm is not a unit.
+    pub(crate) unit: &'static str,
+    /// The form given is not the one computed.
+    pub(crate) form: &'static str,
+}
+
+/// **A secret.** The form of a pair, computed from the pair, and the
+/// unit `ε`. It is not printed and not compared whole; its integers are
+/// wiped when it is dropped, as every integer of the crate is.
+pub(crate) struct PairForm<const G: usize> {
+    /// `F00 = N4(U)/(4T)`.
+    pub(crate) first: Int<G>,
+    /// `F22 = N4(V)/(4T)`.
+    pub(crate) second: Int<G>,
+    /// `F20 + F21·i`, the Hermitian quotient `g`.
+    pub(crate) generator: [Int<G>; 2],
+    /// `ε = det(U, V)/(2T)`.
+    pub(crate) unit: [Int<G>; 2],
+}
+
+/// The form of the pair `(U, V)` of an ideal of the positive norm
+/// `norm`, computed from the pair, and held equal to `form`, which is
+/// `F00, F22, F20, F21`. F9 and F8 both test their input with this.
+///
+/// # Errors
+///
+/// [`Error::Invariant`] by the name in `names` if a division is not
+/// exact, the determinant's quotient is no unit, or an entry of `form`
+/// is not the entry computed.
+pub(crate) fn pair_form<const G: usize>(
+    prime: &Int<G>,
+    norm: &Int<G>,
+    u: &[Int<G>; 4],
+    v: &[Int<G>; 4],
+    form: &[Int<G>; 4],
+    names: &FormNames,
+) -> Result<PairForm<G>, Error> {
+    let twice = norm.shl(1)?;
+    let four = norm.shl(2)?;
+    let first = exact(&inner(prime, u, u)?, &four, names.first)?;
+    let second = exact(&inner(prime, v, v)?, &four, names.second)?;
+    let (generator, unit) = generator_and_unit(prime, &twice, u, v, names.hermitian, names.unit)?;
+    if form[0] != first || form[1] != second || form[2] != generator[0] || form[3] != generator[1] {
+        return Err(Error::Invariant(names.form));
+    }
+    Ok(PairForm {
+        first,
+        second,
+        generator,
+        unit,
+    })
+}
+
+/// The terminal state of 2.3 on a form: ordered, and both entries of
+/// `g` in `[−F00, F00)`. `J`'s pair is terminal exactly when this one is.
+pub(crate) fn is_terminal<const G: usize>(found: &PairForm<G>) -> bool {
+    let below = found.first.neg();
+    let within = |entry: &Int<G>| *entry >= below && *entry < found.first;
+    found.first <= found.second && within(&found.generator[0]) && within(&found.generator[1])
+}
+
+const NAMES: FormNames = FormNames {
+    first: invariant::SHORTEST_NORM,
+    second: invariant::SHORTEST_SECOND,
+    hermitian: invariant::SHORTEST_HERMITIAN,
+    unit: invariant::SHORTEST_UNIT,
+    form: invariant::SHORTEST_FORM,
+};
+
 /// F9 on public integers.
 fn from_pair<const G: usize>(
     prime: &Int<G>,
@@ -235,37 +314,19 @@ fn from_pair<const G: usize>(
     if norm.is_negative() || norm.is_zero() {
         return Err(Error::Invariant(invariant::SHORTEST_NORM));
     }
-    let twice = norm.shl(1)?;
-    let four = norm.shl(2)?;
-    let n = exact(&inner(prime, u, u)?, &four, invariant::SHORTEST_NORM)?;
-    let second = exact(&inner(prime, v, v)?, &four, invariant::SHORTEST_SECOND)?;
-    let (generator, unit) = generator_and_unit(
-        prime,
-        &twice,
-        u,
-        v,
-        invariant::SHORTEST_HERMITIAN,
-        invariant::SHORTEST_UNIT,
-    )?;
-    if form[0] != n || form[1] != second || form[2] != generator[0] || form[3] != generator[1] {
-        return Err(Error::Invariant(invariant::SHORTEST_FORM));
-    }
+    let found = pair_form(prime, norm, u, v, form, &NAMES)?;
     // n ≤ ⌊√(p/2)⌋ is n² ≤ ⌊p/2⌋ (3.5.3). The terminal test below
     // implies it; it is a cross-check, and first so that it is reached.
-    if n.mul(&n)? > prime.shr(1) {
+    if found.first.mul(&found.first)? > prime.shr(1) {
         return Err(Error::Invariant(invariant::SHORTEST_BOUND));
     }
-    // The terminal state of 2.3 on the form: ordered, and both entries
-    // of `g` in `[−n, n)`. `J`'s pair is terminal exactly when this one is.
-    let below = n.neg();
-    let within = |entry: &Int<G>| *entry >= below && *entry < n;
-    if n > second || !within(&generator[0]) || !within(&generator[1]) {
+    if !is_terminal(&found) {
         return Err(Error::Invariant(invariant::SHORTEST_TERMINAL));
     }
     Ok(Shortest {
-        norm: n,
-        generator,
-        unit,
+        norm: found.first,
+        generator: found.generator,
+        unit: found.unit,
     })
 }
 
