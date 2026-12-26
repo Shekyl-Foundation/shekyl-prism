@@ -1203,3 +1203,104 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **Conclusion.** Three programs and two readers agree on those inputs. The review also found that B.2 defined `P` only by reference; the search is now stated in `SPEC.md` (P8). Not covered by the third implementation: row 11, the toy primes, the 20,000 walks.
 
 **Who.** The reviewer of pull request #87 (Claude, `claude-fable-5-2`, in a session apart from the author's, read-only on the repository) wrote `third_walk.py` on 2026-12-25 and proposed committing it and stating the search; Rick passed the review and the file on. The research agent (Claude Code, `claude-fable-5-2`) added the copyright header, ran the two commands above and wrote this entry. The reviewer and the author are one model briefed apart, which is weaker than two people.
+
+## 2026-12-25 — Rerandomizable keys, part 3: expectations, written before the first run
+
+**Question.** Section F of `research/rerandomizable-keys/SPEC.md`: can someone who knows the tweak carry a committed signature from the master key to the derived key, one step of degree 2 at a time, with the library's verifier deciding each step; and is the key's bytes in the challenge then the only thing that refuses it?
+
+**State when this was written.** The judge program and the program that plans the runs exist and have run: the judge accepts one committed signature a set under `verify` and under `verify_scalar` with its `s`, and returns the pair the vector file records for the key; the plan found the brief's sixteen vectors and no others (4, 4 and 8, sixteen distinct keys), and a tweak with a prime degree after 14 and 33 tries at `p248`, 387 and 520 at `p376`, 108 and 179 at `p500`. The plan also recorded what `verify` says of the unmoved signature under each derived key; that column had not been read when the lines below were written. No line of the mover exists. Nothing below has been run.
+
+**Expected.**
+
+- **One of four at every step.** At each of the `2e` steps exactly one of the four candidates passes `verify_scalar` with the old `s`. No step is untestable.
+- **The three wrong candidates.** Two are `Pairing` and one is from the relation, at every step. The four candidates differ by a point of order 2 added to the images, and the pairing changes sign for two of the three. The one that keeps the pairing differs from the true image by the point of order 2 that pairs trivially with the known half, which is the kernel of the dual of the step on the response side. Its name: `Codomain` or `Image`, and I cannot derive which. The guess is `Image`, as the changed-salt record of `VERIFIER_SPEC.md`; `Kernel` would surprise me.
+- **The end bytes.** The stepwise walk ends on the bytes the Rust `rerandomize_public` returns, in every run, and the moved signature passes `verify_scalar` under them with the old `s`.
+- **`verify` on the derived key, the original message and the moved signature.** `Composite` on a tweak whose degree is composite. On a tweak whose degree is prime the pairing still holds (it is `e(P_sig, Q_sig) = e(P, Q)^−1` for either scalar), and the name is from the relation: `Image`, as F.3 says by analogy, held with the same doubt as above.
+- **The negatives.** One bit changed in a coordinate of a moved point: `Kernel`, the point is no longer on the curve. The unmoved signature under the derived key with the old `s`: `Pairing`, since the two keys' pairs are unrelated. The unmoved signature with points of order 2 added, under the master key and the original message: all fifteen refused; with the sign rule applied again after the addition, eight `Pairing` and seven from the relation (the pairing is kept exactly when `T₁` is zero or the top of `Q_sig` and `T₂` is zero or the top of `P_sig`, or neither is); without it, `Sign` wherever the addition breaks the rule, about half.
+- **The count.** Four `verify_scalar` calls and one request for a pair at each step: `8e` verifications a run, 1,984, 3,008 and 4,000 at the three sets. Eight runs a set (two keys; a tweak for each `d` and one with a prime degree on each) is 71,936 verifications and 17,984 steps.
+- **Time, on the build machine.** One accepted verification took 0.05, 0.15 and 0.19 s. A step costs the judge about two and a half of them (one pass, one refusal late in the relation, two early): 1, 5 and 8 minutes a run. The mover in Sage is unmeasured: a step is two isogenies of degree 2, two changes of model, five Weil pairings of order `2^e` and four discrete logarithms. The guess is 1 to 3 s a step at `p500`, so a run of 15 to 50 minutes there.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`) wrote these after building the judge and the plan and before writing the mover.
+
+## 2026-12-25 — Rerandomizable keys, part 3: the positive control
+
+**Question.** The one of the entry above: can a committed signature be carried from its key to the derived key of a tweak one step of degree 2 at a time, with the library's verifier deciding each step, and is the key's bytes in the challenge then the only thing that refuses it?
+
+**Expected.** The entry above, written before the mover.
+
+**Done.** Sources at `aef97eb` on `experiment/rerandomizable-keys-control`, cut from `research` at `b7daed9`. The mover is `research/rerandomizable-keys/sage/control.py`, Sage 10.7 in the image pinned by digest; the judge is `rust/src/bin/judge.rs`, the library's `verify` and `verify_scalar` behind three requests, Rust 1.97.1. `rust/target/release/plan` chose the inputs; `sage/run_control.sh` ran each of its 24 lines; `control.py collect` wrote `vectors/control.tsv` and `vectors/control_steps.tsv`; `cargo test --release` re-checks the verdicts from those files. Commands, machine, times and hashes are in `research/rerandomizable-keys/REPORT.md`, part 3.
+
+**Built up as the brief's wargame says.** The judge's pair against the vector file's, and the committed signature through the mover's own encoding giving its own bytes; then three steps on one `p248` vector; then that whole walk; then the 24. Nothing failed at any of the four. The first step ever run had one candidate of four passing.
+
+**Result.**
+
+- **Ran.** 16 of the 107 committed accepted signatures are under a key in its least model, the sixteen the brief lists.
+- **Ran.** On 24 runs (two keys a set at `p248`, `p376`, `p500`; on each a tweak for each `d` and one whose degree under the derived key is prime), exactly one of four candidates passed `verify_scalar` with the old scalar at each of 17,984 steps. No step was untestable.
+- **Ran.** The three wrong candidates at every step: `Codomain` for the one that differs from the right one by the point of order 2 that pairs trivially with the known images, `Pairing` for the other two.
+- **Ran.** Every run ends on the bytes of the Rust `rerandomize_public`, and the moved signature passes `verify_scalar` under them with the old `s`.
+- **Ran.** `verify` on the derived key, the original message and the moved signature: `Composite` on 18, `Image` on the 6 with a prime degree.
+- **Ran.** One bit changed in a moved point: `Kernel`, 96 of 96. The unmoved signature under the derived key at the old scalar: `Pairing`, 24 of 24. The unmoved signature with points of order 2 added, under the master key, sign rule applied again: all fifteen refused for each of the six sources, 8 `Pairing`, 6 `Codomain`, 1 `Image`.
+- **Ran** (`control_negatives`; first seen with a script that is not committed). The one `Image` is the pair (top of `P_sig`, top of `Q_sig`), which multiplies both points by `1 + 2^(e−1)`.
+- **Ran.** The research branch's verifier against `dev`'s at `53ad771`, by git object: `prism-field`, `prism-isogeny` and eleven of thirteen source files of `prism-verify` are the same objects; the differences are the primality module's place, visibility and lints, two tests, and one line of the scalar's length check that the brief does not list and that is equal on a 64-bit machine.
+
+**Against the expectations.** Held: one of four at every step; two `Pairing` and one from the relation; the end bytes; `Composite`, and `Image` on a prime degree; `Kernel`; `Pairing`; eight and seven of the fifteen; the count of verifications; the mover's rate (1.04 s a step at `p500`, a run of 24 minutes). **Failed:** the name of the third wrong candidate, guessed `Image`, is `Codomain`. `Sign` on "about half" of the fifteen pairs as added is 4 of 15 on five sources and 8 on one: it follows `T₁` alone. The judge's share was under the estimate at `p248` and `p376` (0.6 and 2.7 minutes against 1 and 5).
+
+**Conclusion.** The forward move of section F exists and was found, on these 24 runs, by a mover that knows the tweak, the signature and the verifier's verdicts. Under the derived key the moved signature fails only where the key's bytes enter: the challenge. Section F's status in `SPEC.md` is now Ran, with its corrections in the Amendments (C1 to C9); E.3's step 5 is Ran on these instances and its step 2 says the forward move was exhibited. No step of E.3 is written that was not before.
+
+**Open.** The backward move. A proof of E.3. The mover's branch for an untestable step has never run. Parts 4 and 5.
+
+**Who.** Rick wrote the brief, with Claude. The research agent (Claude Code, `claude-fable-5-2`) wrote the judge's wrapper, the plan, the mover and the tests, ran everything above and wrote the report; the session's advisor model reviewed the approach before the mover was written. Nobody has checked the mover or the report independently.
+
+## 2026-12-25 — Rerandomizable keys, part 3: the review, and the reviewer's check
+
+**Question.** Does a second reading, with its own arithmetic, find the verdicts of part 3 on the committed bytes; and do the fifteen negatives exhaust what could be a second encoding of one signature?
+
+**Who wrote what.** The review of pull request 94 is by Claude (`claude-fable-5-2`), the project's design partner: the same model as the author, briefed apart, not an outside review. The reviewer wrote `research/rerandomizable-keys/review/control_check.py` and reports having run it and `cargo test`. Rick passed the review on. The research agent (Claude Code, `claude-fable-5-2`) committed the script as received (its SHA-256 is the one the review gives), ran both modes again, added the assertion F1 asks for, and made the corrections F1 to F4.
+
+**Ran, by the author, repeating the reviewer.** `control_check.py derived`: the third implementation returns the derived key of all 24 lines (1 min 6 s). `control_check.py family`: 255 changes of the two points on each of 30 signatures, 15,330 verifier calls, none accepted, every verdict the reviewer's rule, 192 `Pairing`, 62 `Codomain` and 1 `Image` a signature (2 min 28 s). `cargo test --release`: 18 and 7 pass, with `control_negatives` now adding the fifteen pairs to each moved signature under its derived key by `verify_scalar`: none accepted, 8, 6 and 1 on all 24.
+
+**Corrected.** The pair refused as `Image` is not new: it is the scaling of ledger C4 on `dev` and row 9 of the model's negatives; the earlier entry's "first seen" is about this line only. Three places said the derived key shows nothing for the fifteen pairs; that is true of `verify` and not of `verify_scalar`. Four sentences of `SPEC.md` said more or less than was shown (C12).
+
+**Open.** The round trip the review proposes (F5): carry the moved signature back along the dual walk and compare bytes with the committed one. It waits on Rick's word. Not started, and no expectation for it is written.
+
+## 2026-12-25 — Rerandomizable keys, part 3: the round trip, expectations written before the first backward step
+
+**Question.** The review's F5, on Rick's word (in pull request 94): carried back along the dual walk with the same step procedure, does a moved signature return to the committed signature, byte for byte?
+
+**State when this was written.** The mover is as at `aef97eb`: it walks forward only. No line of the backward walk exists and no backward step has been run. This entry is pushed before either.
+
+**How.** After a run's forward walk and its verdicts 2 to 4: `e` steps from the derived key with kernel `⟨ψ₂(Q₂)⟩`, where `Q₂` is carried through hop 2 as a point; then `e` steps with kernel `⟨Q₂⟩` from the curve reached. The step procedure, the judge and the four candidates are the forward walk's.
+
+**Expected.**
+
+- **One of four at every backward step**, 17,984 more steps, none untestable. The three wrong candidates are `Codomain`, `Pairing`, `Pairing`, as forward, by the reviewer's rule.
+- **The join.** After the first `e` backward steps the curve is the forward walk's `E₁` in its least model, the same bytes.
+- **The end.** The curve after `2e` backward steps is the master key's bytes, and the signature there is the committed signature's bytes, on 24 of 24.
+- **Every step, not only the end.** The dual of a cyclic chain of steps of degree 2 is the chain of the duals in reverse, so the backward walk passes the forward walk's curves in reverse order; and the signature the judge accepts on each is the push-forward of the same isogeny, with the same key's pair, least model and sign rule. So at every backward step the key's bytes and the accepted signature's bytes are those of the forward walk at that curve: equal at all `2e` steps of every run. This is more than the review asks; the mover will record the count.
+- **The forward half repeats.** The runs are made again in full. Every forward column of `control.tsv`, the forward trace hashes included, is what is committed now.
+- **Time.** Twice the forward run: about 7.5, 24 and 49 minutes a run at the three sets, and about 70 minutes for the 24, twelve at a time.
+
+**What would be a finding.** A backward step with no candidate or with two. An end signature that is not the committed bytes: then some step, forward or backward, kept a candidate that is not the push-forward, and the verifier accepted it.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`), after Rick chose "in pull request 94" and before writing the backward walk. The derivation that the bytes must return is the reviewer's.
+
+## 2026-12-25 — Rerandomizable keys, part 3: the round trip, result
+
+**Ran.** The backward walk in `sage/control.py` at `c0c1192` (SHA-256 `21b31306…43d95`), the judge unchanged (`7f195161…`). One trial run first (`s5_i_r52`, tweak 0, 5 min 34 s), then all 24 runs of the plan again in full, twelve at a time on the build machine: 1 h 20 min, all exit 0. `control.py collect` then `cargo test --release`: 18 and 8 pass.
+
+**Against the expectations above.**
+
+- One of four at every backward step, `Codomain`, `Pairing`, `Pairing`: held at 17,984 of 17,984; no step untestable.
+- The join is the forward walk's `E₁`: held, 24 of 24 (the mover asserts it).
+- The end is the master key's bytes and the committed signature's bytes: held, 24 of 24.
+- Every backward step is the forward walk's key and signature at that curve: held, 17,984 of 17,984.
+- The forward half repeats: held. All 22 forward columns of `control.tsv`, trace hashes included, and all 17,984 forward step lines are the first runs'.
+- Time: **failed.** 9.8, 29.5 and 55.9 minutes a run against 7.5, 24 and 49, and 80 minutes against 70. A backward step took no longer than a forward one (0.52, 1.17, 1.44 s against 0.65, 1.16, 1.89 s); the forward steps, mover and judge together, took 1.2 to 1.4 times their first-run times (0.45, 0.94, 1.44 s there), and the load on the machine was not recorded. Alone, the trial run took 2.1 times the forward run alone (5 min 23 s against 2 min 35 s).
+
+**What it does not show.** The backward walk's inputs are the forward walk's outputs. No forgery, and no signature made under a derived key, went through it; there is no signer for a derived key.
+
+**Recorded.** `vectors/control.tsv` (SHA-256 `db0ac620…8793`) with five more columns, `vectors/control_steps.tsv` (`0ede440e…8dfc`) with the backward lines, `SPEC.md` C13 with F.3 verdict 5, F.5 and E.3 step 2, `REPORT.md` "The round trip". The reviewer's `control_check.py` on the new file: `derived` 24 of 24; `family` none of 7,650 accepted, no verdict off the rule.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`). One author wrote the backward walk and its test; the derivation that the bytes must return is the reviewer's.
+
+**Corrected, 2026-12-25, after the reviewer's second look (pull request 94 at `315d0d3`).** The expectations entry above says an end signature off the committed bytes would mean "some step, forward or backward, kept a candidate that is not the push-forward", and the result was written up as if the converse held: that the bytes returning shows every step kept the right candidate. It does not (Derived, by the reviewer, correcting the review's own F5). The one wrong candidate the pairing cannot refuse differs from the right one by the generator of the dual step's kernel on the response side; the step back sends that point to zero and takes the same kernel, so it forms the same response curve and the same four candidates from the wrong state as from the right one. The round trip cannot tell those two apart, the choice between them is the verifier's `Codomain` comparison alone, and the round trip is no check of the verifier. What it shows stands: one of four along the dual chain, the two walks inverse on these inputs at every curve, the forward half repeated. `SPEC.md` C14; F.3 verdict 5 and F.5 restated; one slip in verdict 5 fixed (`Q₂` generates the kernel of hop 1's dual, not hop 2's kernel). No run was made for this correction.

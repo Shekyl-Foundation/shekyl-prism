@@ -14,7 +14,9 @@ publish = false
 [dependencies]
 prism-field = { path = "../../../prism-field" }
 prism-isogeny = { path = "../../../prism-isogeny" }
-prism-verify = { path = "../../../prism-verify" }
+# `research-reduced-width` is the verifier at a scalar the caller supplies
+# (`prism_verify::research::verify_scalar`), which section F's control needs.
+prism-verify = { path = "../../../prism-verify", features = ["research-reduced-width"] }
 sha3 = "=0.10.9"
 
 [lints.rust]

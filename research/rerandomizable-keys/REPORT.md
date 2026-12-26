@@ -1,14 +1,17 @@
-# Rerandomizable keys, part 2: what was run
+# Rerandomizable keys, parts 2 and 3: what was run
 
-Part 2 of the rerandomizable-keys research line. It implements
+Two parts of the rerandomizable-keys research line. Part 2 implements
 `check_public` and `rerandomize_public` of `SPEC.md` (sections B.1 to
 B.7) twice, in Sage on full points (`sage/`) and in Rust on abscissas
-(`rust/`), and compares them. Written 2026-12-25.
+(`rust/`), and compares them; it was written 2026-12-25 and is the
+first half of this file. Part 3 runs the positive control of `SPEC.md`
+section F; it is the second half, "Part 3: the positive control", and
+was written the same day.
 
 Nothing here is for use. Both implementations are variable-time and make
 no constant-time claim. Unforgeability under derived keys is not proved
-(`SPEC.md` section E), the positive control is not run (part 3), and no
-figure below is the floor device's (part 5).
+(`SPEC.md` section E), and no figure below is the floor device's
+(part 5).
 
 ## Result
 
@@ -341,9 +344,465 @@ Written in the notebook before any code of the walk (2026-12-24).
 ## Not done in this part
 
 - No fixed-work method, and so no `fixed_work_agrees` (part 4).
-- The positive control (part 3).
+- The positive control. Part 3 ran it; see below.
 - Anything on the secret side: no signer produced or used a derived key.
 - No change on `dev` and none to a library crate.
 - No run on the floor device (part 5).
 - No second human author. A second reader wrote the third
   implementation; see above.
+
+# Part 3: the positive control
+
+Section F of `SPEC.md`: carry a committed, accepted signature from its
+key to the derived key of a tweak, one step of degree 2 at a time, with
+the library's verifier deciding every step. Written 2026-12-25.
+
+## Result
+
+- **A signature moves.** On 24 runs, two keys and four tweaks a key at
+  `p248`, `p376` and `p500`, exactly one of the four candidates passed
+  `verify_scalar` with the old scalar at every one of 17,984 steps. No
+  step was untestable.
+- **It ends on the derived key.** Every run ended on the bytes the Rust
+  `rerandomize_public` returns for the key and the tweak, and the moved
+  signature passes `verify_scalar` under them with the old `s`.
+- **Only the hash refuses it.** `verify` on the derived key, the
+  original message and the moved signature refused all 24: `Composite`
+  on the 18 whose degree under the derived key is composite, and
+  `Image` on the 6 whose degree is prime.
+- **What refuses a wrong candidate.** At every step the same three
+  names: `Codomain` for the candidate that differs from the right one
+  by the point of order 2 the pairing cannot see, and `Pairing` for the
+  other two.
+- Nothing that `SPEC.md` F.4 lists as falsifying happened.
+- **It moves back.** Carried back along the dual walk by the same
+  procedure, every moved signature returns to the committed signature,
+  byte for byte: 24 of 24, with one of four at each of 17,984 backward
+  steps (the round trip, below).
+- Fourteen corrections to section F and E.3 are in `SPEC.md` as C1 to
+  C14 (C10 to C14 from the review of this part), and one sentence left
+  from the review of part 2 as P9.
+- A second reader's script, sharing no code with the mover, repeats the
+  24 derived keys and puts all 255 changes of a signature's top two
+  bits that keep the verifier's kernels to the verifier, on the 30
+  signatures: none of 7,650 is accepted.
+
+## What ran, and where
+
+| | |
+| --- | --- |
+| Tree | branch `experiment/rerandomizable-keys-control`, cut from `research` at `b7daed9`. The 24 runs were made twice: forward only from commit `aef97eb`, and with the round trip from `c0c1192`. The committed vectors are the second runs'; their forward columns are the first runs', byte for byte (the round trip, below). The times and counts of this section and of the sections before the round trip are the first runs'. The Rust tests are from the commit that adds the round trip |
+| Machine | the laptop of part 2: Intel Core i9-11950H (8 cores, 16 threads), 125 GiB of memory, Debian 13, Linux 6.12. A build machine, not the floor device. Twelve runs at a time, beside another job |
+| Mover | `sage/control.py`, SageMath 10.7 in the image pinned by digest: `sagemath/sagemath@sha256:4f5589eb6c565949a006f8665de2876b8414410daf5ac554f4434a15d4f3d528` |
+| Judge | `rust/src/bin/judge.rs`, Rust 1.97.1, `--release`, on the host. One process a run |
+
+The judge is built on the host and does not load in the image (the
+image's C library is older), so the two are joined by two named pipes
+in the run's folder. `sage/run_control.sh` does that, and writes the
+head commit, the image digest and the SHA-256 of `sage/control.py`,
+`sage/walk.py`, `scripts/challenge_scalar.py` and the judge's binary to
+`target/control/RUN/provenance.txt` before it starts. All 24 provenance
+files of the first runs name `aef97eb`, the image above, and the same
+four hashes; the 24 of the second runs name `c0c1192` and differ only
+in `sage/control.py`.
+`target/` is not committed.
+
+| Step | Command | Wall time | Exit |
+| --- | --- | ---: | ---: |
+| Build | `cargo build --release` in `rust/` | under 1 min | 0 |
+| The plan | `rust/target/release/plan > vectors/control_plan.tsv` | 29 s | 0 |
+| One run | `sage/run_control.sh SET VECTOR TWEAK KIND DERIVED`, the five values of a line of the plan | 3 min 46 s at `p248`, 11 min 56 s at `p376`, 24 min 17 s at `p500` (means of 8) | 0, all 24 |
+| All 24 | the plan's lines, twelve at a time | 35 min | 0 |
+| Collect | `sage -python control.py collect ../vectors/control_plan.tsv ../target/control ../vectors`, in the image | seconds | 0 |
+| Rust tests | `cargo test --release` in `rust/` | under 1 min | 0 |
+
+SHA-256 of the sources the runs used and of the files they left:
+
+| File | SHA-256 |
+| --- | --- |
+| `sage/control.py`, first runs | `09a3e0eceb8872c0f249089ee3b794fddbd17362634d161a22945b6558e5f01e` |
+| `sage/control.py`, with the round trip | `21b3130618f52bae98cd878bc4ae7230cf11a0dd61865be2bdffe564e8f43d95` |
+| `sage/walk.py` | `aaa07bb0bab138b24de4ec9731ee145a15fd3941a64fa8932338a65a3f33a584` |
+| `scripts/challenge_scalar.py` | `40301a8a4502ef1429d73c47bb7e59ca4ad4e3f0b4be225706f3d9675b558bc0` |
+| `vectors/control_plan.tsv` | `795ed18a52826f6bb145433919e6eb8b21b697fa2615bc6b5ceae3cab7e5c9a8` |
+| `vectors/control.tsv`, first runs (at `6943b10`) | `74a41c61d8b18621ea965403a14f1fa253daa0401f1ebe5f59a001f66061c926` |
+| `vectors/control_steps.tsv`, first runs (at `6943b10`) | `8d8ef4fcd27926bc058de8dd5c551d9b9b28d6ae6298e7d8b8bf0e8bf96c082a` |
+| `vectors/control.tsv`, with the round trip | `db0ac62080997b0892844ee3eedadcffffc82384997cf2612bce1df2ead58793` |
+| `vectors/control_steps.tsv`, with the round trip | `0ede440ea70fd681dc3d92dad3d27ceb44290ec399ef5b4cee4ef376633d8dfc` |
+
+## The judge is the library's verifier
+
+`rust/` depends by path on this branch's `prism-verify` with the
+feature `research-reduced-width`, and the judge calls
+`prism_verify::verify` and `prism_verify::research::verify_scalar`.
+The brief says the research branch's verifier is `dev`'s but for its
+programs and the place of the primality module. Compared here, `dev` at
+`53ad771` against `research` at `b7daed9`, by git object:
+
+| Path | `dev` `53ad771` | `research` `b7daed9` |
+| --- | --- | --- |
+| `prism-field` (tree) | `66ebda7d498d` | the same |
+| `prism-isogeny` (tree) | `4d7fd4f6a665` | the same |
+| `prism-verify/src/`: `accept.rs`, `basis.rs`, `identity.rs`, `mark.rs`, `model.rs`, `prepared.rs`, `relation.rs`, `research.rs`, `set.rs`, `signature.rs`, `stage.rs` | `735633e1d6d1`, `dbf530226b86`, `8daf28d0e8e8`, `ff884219b77d`, `4973fd9d8bf7`, `aa5310393e3b`, `aafd6273f7c3`, `3161599ce4ba`, `815c4b010d27`, `0c9b5b2d3b71`, `0199e64874f8` | the same eleven |
+| `prism-verify/src/lib.rs` | `d49d5e23acd6` | `c7191bea99e9` |
+| `prism-verify/src/challenge.rs` | `1b61a81ad4c3` | `ab6f5786e742` |
+| The primality test | `prism-prime/src/lib.rs`, `baaa16ed1682` | `prism-verify/src/prime/mod.rs`, `6c11a5db8746` |
+| `sha3` in the lock file | 0.10.9 | the same, and in `rust/Cargo.lock` |
+
+- `lib.rs` differs in how the primality module is named (`pub use
+  prism_prime as prime` against `pub mod prime`) and in two tests of
+  that module that live in `lib.rs` on `research`.
+- The primality test differs in documentation, in two crate-level lint
+  lines, and in `pub` against `pub(crate)` on `is_baillie_psw`. No line
+  of arithmetic differs (`git diff 53ad771:prism-prime/src/lib.rs
+  b7daed9:prism-verify/src/prime/mod.rs`).
+- **One difference the brief does not list.** `challenge.rs` differs in
+  one line of `ChallengeScalar::research_bytes`, the length check
+  `verify_scalar` makes on its scalar: `usize::try_from(bits).ok()?` on
+  `dev`, `bits as usize` on `research`. `bits` is a `u32` and the
+  machine's `usize` is 64 bits, so the two are equal on every input
+  here.
+
+`scripts/ci/check_research_boundary.py` and
+`scripts/ci/check_op_count_isolation.py` pass with the feature enabled
+in `rust/Cargo.toml`: no workspace member's build gains it.
+
+## The inputs (`control_inputs`)
+
+`plan` puts every committed accepted signature to `check_public`. 16 of
+the 107 are under a key in its least model: 4 of 20 at `p248`, 4 of 47
+at `p376`, 8 of 40 at `p500`, sixteen distinct keys. They are the
+sixteen the brief lists, and no others. The control uses the first two
+keys of each set by file name:
+
+| Set | Vectors |
+| --- | --- |
+| `p248` | `s5_i_r52`, `s5_i_r59` |
+| `p376` | `s5_iii_1170`, `s5_iii_180` |
+| `p500` | `s5_v_50`, `s5_v_p1` |
+
+Tweak number `k` is `k` as 32 little-endian bytes. On each key, `plan`
+walks tweaks 0, 1, 2, … with the Rust `rerandomize_public` and takes
+the first of each `d` whose degree under the derived key is composite,
+and the first whose degree is prime. It reads primality from the
+verifier without changing it: `verify` on the derived key, the message
+and the unmoved signature refuses `Composite` before it looks at a
+point, so any other name says the degree is prime. The mover confirms
+each with Sage's own test on `2^(2e−5) − s′²`, `s′` from
+`scripts/challenge_scalar.py`: all 24 agree.
+
+| Set | Vector | Tweaks, with `d` | First prime degree at tweak |
+| --- | --- | --- | ---: |
+| `p248` | `s5_i_r52` | 0 (`d = 0`), 1 (1), 3 (2) | 13 (`d = 0`), the 14th tried |
+| `p248` | `s5_i_r59` | 0 (1), 1 (2), 5 (0) | 32 (2), the 33rd |
+| `p376` | `s5_iii_1170` | 0 (0), 1 (2), 9 (1) | 386 (1), the 387th |
+| `p376` | `s5_iii_180` | 0 (1), 1 (2), 4 (0) | 519 (1), the 520th |
+| `p500` | `s5_v_50` | 0 (2), 1 (1), 2 (0) | 107 (1), the 108th |
+| `p500` | `s5_v_p1` | 0 (1), 4 (2), 15 (0) | 178 (2), the 179th |
+
+The brief expects a prime degree at about one tweak in 170, 260 and
+345. Six waiting times are too few to test a rate; none is far from it.
+
+## The verdicts
+
+`vectors/control.tsv` has one line a run. All 24 lines read the same
+way.
+
+| Verdict | Test | Found, at each of the three sets |
+| --- | --- | --- |
+| 0. The judge can say yes | `the_judge_can_say_yes` | each committed signature: `verify` accepted, `verify_scalar` on its `s` accepted |
+| 1. One candidate a step | `one_candidate_per_step` | 4 tested and 1 passed at each of the `2e` steps of each of 8 runs: 3,968, 6,016 and 8,000 steps |
+| 2. The relation holds at the end | `moved_signature_satisfies_relation` | the end curve's bytes are the Rust derived key in 8 of 8; `verify_scalar` on the derived key, the moved signature and the old `s`: accepted, 8 of 8 |
+| 3. The hash refuses | `moved_signature_refused_by_hash` | `verify` on the derived key, the message and the moved signature: `Composite` on the 6 ordinary tweaks, `Image` on the 2 with a prime degree |
+| 4. The control's controls | `control_negatives` | below |
+| 5. The round trip | `round_trip_returns_the_committed_signature` | the section "The round trip", below: the committed bytes return, 8 of 8 |
+
+The mover also checks its stepwise walk against part 2's own values at
+the join of the hops: `A₁`, `x(Q₂)`, `n`, `x(P₂)`, `D₂` and `x(K₂)` are
+the Sage reference's on every run, and the Sage reference's derived key
+is the Rust's.
+
+### What refuses a wrong candidate
+
+At each step the three wrong candidates differ from the right one by
+the three points of order 2 of the response curve. One of the three
+pairs trivially with the images already known; it generates the kernel
+of the dual of the step on the response side.
+
+| The wrong candidate differs by | Refusal | Steps |
+| --- | --- | ---: |
+| that point | `Codomain` | 17,984 of 17,984 |
+| either of the other two | `Pairing` | 35,968 of 35,968 |
+
+No wrong candidate was `Image`, `Kernel`, `Sign` or `Model`. So of the
+two bits a step leaves open, the pairing equation holds one and the
+comparison of the two chains' codomains holds the other.
+
+`docs/ACCEPTANCE_ARGUMENT.md` (the same file on `dev` at `53ad771` and
+here, as is `docs/VERIFIER_SPEC.md`) gives the last bits of a
+signature's points to the comparison of images: its
+"second-component comparisons … prevent accepting a basis whose
+low-order lifts do not describe this map's full torsion action". In the
+code the codomain comparison comes first and is what refused every
+wrong candidate the pairing let through. That does not contradict the
+argument: whether the image comparison would also refuse them is not
+measured, because the verifier stops at the first refusal. It is a
+measurement of which check does the work. The image comparison was the
+refusal in one case only, among the control's negatives below, and the
+argument's sentence about low-order lifts is about that one change. The
+others are refused earlier because the chains take the signature's
+points as full points and not as kernel generators alone
+(`VERIFIER_SPEC.md`: "full-point lifts, not x-only kernels"), so the
+points also fix the theta structure the codomain comparison reads
+(derived, by the reviewer).
+
+A step's wrong candidate cannot be that case (derived): it adds
+multiples of one point of order 2 to the two images, and the case below
+adds two different points.
+
+`vectors/control_steps.tsv` has the line of every step. A SHA-256 over
+the four candidate signatures of every step with their verdicts, in the
+order of their bytes, is in the column `trace_sha256` of `control.tsv`; the
+intermediate signatures are not kept. The first whole run, `s5_i_r52`
+at tweak 0 alone on the machine, gave the hash the batch gave for that
+line, so a run reproduces.
+
+### The control's own controls
+
+Each on all 24 runs unless said.
+
+| Negative | Under | Found |
+| --- | --- | --- |
+| Bit 0 of `x(P)`, `y(P)`, `x(Q)` or `y(Q)` of the moved signature changed | `verify_scalar`, derived key, old `s` | `Kernel`, all 96 |
+| The unmoved signature | `verify_scalar`, derived key, old `s` | `Pairing`, all 24 |
+| The unmoved signature | `verify`, derived key, the message | `Composite` on the 18 ordinary tweaks, `Pairing` on the 6 with a prime degree |
+| The unmoved signature with points of order 2 `(T₁, T₂)` added to `(P_sig, Q_sig)`, the fifteen pairs other than `(O, O)`, sign rule applied again | `verify`, **master** key, the message | all refused. For each of the 6 source signatures: 8 `Pairing`, 6 `Codomain`, 1 `Image` |
+| The same, ordinates left as the addition gives them | the same | all refused. `Sign` on 4 of the fifteen for five sources and on 8 for `s5_v_50`; the rest as above |
+| The **moved** signature with the fifteen pairs added, sign rule applied again (added in review; Rust test only) | `verify_scalar`, derived key, old `s` | all refused, on all 24: 8 `Pairing`, 6 `Codomain`, 1 `Image`, the `Image` at the moved signature's own tops |
+
+The brief does not name the key for the fifteen pairs. Under the
+derived key `verify` says `Composite` whatever is added, which shows
+nothing about the relation, so they are put under the master key, where
+the challenge is the signature's own. `verify_scalar` at the old scalar
+has no such stop; the review of this part asked for it, and the row
+above with the moved signature is that.
+
+The pairing is kept by 7 of the fifteen, as derived before the run:
+those with `T₁` zero or the top of `Q_sig` and `T₂` zero or the top of
+`P_sig`, and those with neither. Six of the seven are `Codomain`. The
+seventh, `Image`, is the same pair for every source: `T₁` the top of
+`P_sig` and `T₂` the top of `Q_sig`. Adding to each point its own top
+multiplies both by `1 + 2^(e−1)`, which changes no multiple of them by
+4 and so no kernel the verifier builds; the chains run to the right
+codomain and the comparison of images is what refuses it. Seen here
+first with a throwaway Sage script that printed the tops' indices;
+`control_negatives` asserts it for the six sources and the 24 moved
+signatures: the verdict is `Image` at that pair and at no other.
+
+It is not new. The scaling by `1 + 2^(e−1)` is ledger C4 on `dev`
+("The `[2^{e−1}+1]` scaling passes every earlier check and is refused
+there"), and the model's negatives there
+(`prism-vectors/data/isogeny/s5_model/REPORT.md`) have it at row 9 and
+nine of the fifteen pairs at row 7, with 6 `Pairing` and 3 `Codomain`.
+What part 3 adds is the exhaustion: all fifteen, and with the
+reviewer's check below all 255, of which one is refused by the
+comparison of images and 62 by the comparison of codomains.
+
+The Rust test computes the fifteen sums with its own arithmetic and the
+verifier's own decoder, and gets the mover's names for all of them.
+
+## Counts and times
+
+| | `p248` | `p376` | `p500` |
+| --- | ---: | ---: | ---: |
+| Steps a run, `2e` | 496 | 752 | 1,000 |
+| `verify_scalar` calls a run: `8e` at the steps and 7 for verdicts 0, 2 and 4 | 1,991 | 3,015 | 4,007 |
+| Requests for a pair a run | 497 | 753 | 1,001 |
+| `verify` calls a run | 33 | 33 | 33 |
+| One run, mean of 8 | 3 min 46 s | 11 min 56 s | 24 min 17 s |
+| Of it in the judge, mean | 33 s | 2 min 42 s | 6 min 56 s |
+| The mover, a step | 0.39 s | 0.74 s | 1.04 s |
+
+72,104 `verify_scalar` calls in all, 71,936 of them at the steps. The
+times are with twelve runs at once on eight cores beside another job;
+one run alone at `p248` took 2 min 35 s.
+
+## Against the expectations
+
+Written in the notebook before the mover existed (2026-12-25).
+
+| Expected | Found | |
+| --- | --- | --- |
+| One of four at every step; no step untestable | so, at 17,984 steps | held |
+| Two wrong candidates `Pairing`, one from the relation | so | held |
+| The one from the relation is `Codomain` or `Image`; the guess was `Image` | `Codomain`, every step | the guess **failed** |
+| The end bytes are the Rust derived key; `verify_scalar` accepts | 24 of 24 | held |
+| `verify`: `Composite` on a composite degree | 18 of 18 | held |
+| `verify`: `Image` on a prime degree | 6 of 6 | held |
+| A changed bit: `Kernel` | 96 of 96 | held |
+| The unmoved signature under the derived key: `Pairing` | 24 of 24 | held |
+| Fifteen pairs, sign rule applied: 8 `Pairing`, 7 from the relation | 8, and 6 `Codomain` with 1 `Image` | held |
+| Fifteen pairs as added: `Sign` on about half | 4 of 15 on five sources, 8 on one | **failed**: `Sign` follows `T₁` alone, one or two of its three values |
+| `8e` verifications a run; 71,936 in all | 71,936 at the steps | held |
+| The judge: 1, 5 and 8 minutes a run | 0.6, 2.7 and 6.9 | under at `p248` and `p376` |
+| The mover: 1 to 3 s a step at `p500`; a run of 15 to 50 minutes | 1.04 s; 24 min | held |
+
+## What it shows and what it does not
+
+`SPEC.md` F.5 has this in full. In short:
+
+- The forward move of a signature along the walk exists as bytes the
+  verifier accepts, and the mover found it from the tweak, the
+  signature and the verifier's verdicts alone.
+- The backward procedure runs too, on the moved signatures (the round
+  trip, below). They are images of signatures the signer made, not
+  forgeries. Nothing here is a written step of a proof, and
+  `SPEC.md` E.3 has no step written that it did not have before; steps
+  2 and 5 now say what was exhibited.
+- No signature here verifies under a derived key with that key's own
+  challenge. There is no signer for a derived key.
+- The verifier judged every step, so every verdict is conditional on it.
+  The mover and the judge share no code: the mover takes a key's three
+  abscissas and a verdict.
+- The mover's branch for a step that cannot be tested never ran.
+- One author wrote the mover, the judge's wrapper and the tests.
+
+## The reviewer's check, and its repetition
+
+The review of this part (pull request 94, 2026-12-25) was written by a
+second reader: Claude (`claude-fable-5-2`), the project's design
+partner, the same model as the author, briefed apart. It is not an
+outside review. The reviewer wrote `review/control_check.py`, which
+shares no code with the mover or the Rust tests: its point arithmetic
+is `review/third_walk.py`'s and its judge is this part's `judge`. The
+file is committed as received (SHA-256
+`b721022c3461653db0b51a9fb100ffc1851326b1d292e9062a111afdd0ecd683`, the
+hash the review gives). The reviewer reports both modes run; the author
+ran them again on the build machine, Python 3.13.5 with pycryptodome
+4.8.0 in a throwaway virtual environment, against the judge the runs
+used.
+
+| Command | Time | Result |
+| --- | ---: | --- |
+| `python3 review/control_check.py derived` | 1 min 6 s | `derived key by the third implementation: equal on 24 of 24 lines` |
+| `python3 review/control_check.py family` | 2 min 28 s | the two lines below; exit 0 |
+
+```
+all: order 2 refused Codomain x180; order 2 refused Image x30; order 2 refused Pairing x240; order 4 refused Codomain x1680; order 4 refused Pairing x5520
+verifier calls: 15330; verdicts not as expected: 0
+```
+
+`family` takes each of the 255 changes of a signature's two points
+that leave their multiples by 4 alone (`SPEC.md` F.3, verdict 4; the
+fifteen pairs of order 2 are those with every entry of the matrix
+even), on the 6 committed signatures under their own keys with `verify`
+and on the 24 moved signatures under their derived keys with
+`verify_scalar` at the old scalar.
+
+| | Changed signatures | Accepted | `Pairing` | `Codomain` | `Image` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One signature | 255 | 0 | 192 | 62 | 1 |
+| All 30 | 7,650 | 0 | 5,760 | 1,860 | 30 |
+
+Every verdict is the reviewer's rule: `Pairing` when `x₁₁ + x₂₂` is not
+0 mod 4, `Image` at `X = 2·1`, `Codomain` at the other 62.
+
+- The rule gives `dev`'s own counts for the 45 changes its model's row
+  7 covers: 6 and 3 at order 2, 30 and 6 at order 4.
+- The rule gives the per-step names. A step's wrong candidate adds
+  multiples of one point of order 2 to both images; one of the three
+  points keeps the pairing, and that change is never the scalar. So
+  `Pairing`, `Pairing`, `Codomain`, which is what the 17,984 lines
+  record. The reviewer could not run the mover (no Sage), so this is
+  the corroboration of the per-step names from a second reader: the
+  rule, measured on the right candidate at both ends of every run.
+- It explains the two failed expectations. The third wrong candidate is
+  `Codomain` because a step's change is never the scalar. `Sign` as
+  added follows `T₁` alone, four pairs for each `T₁` whose sum has its
+  ordinate on the wrong side: 0, 4, 8 or 12 of the fifteen.
+
+## The round trip
+
+The review's F5, run on Rick's word in this pull request (`SPEC.md`
+F.3, verdict 5; C13). After its forward walk and verdicts 2 to 4, each
+run carries its moved signature back along the dual walk: `e` steps
+from the derived key with kernel `⟨ψ₂(Q₂)⟩`, then `e` steps with kernel
+`⟨Q₂⟩`, with the forward walk's step procedure, the same judge and all
+four candidates a step. The expectations were committed and pushed
+(`66722f0`) before any line of the backward walk existed; the backward
+walk is `c0c1192`.
+
+The 24 runs were made again in full from `c0c1192`, twelve at a time on
+the same machine: 1 h 20 min, all 24 exit 0, after one trial run
+(`s5_i_r52`, tweak 0, 5 min 23 s by its log, the same result as its
+line below).
+The reviewer's `control_check.py derived` on the new `control.tsv`:
+equal on 24 of 24 lines (1 min 13 s). Its `family` on the same file:
+the two lines of the section above again, exit 0 (2 min 34 s).
+
+| | `p248` | `p376` | `p500` | All 24 |
+| --- | ---: | ---: | ---: | ---: |
+| Backward steps a run, `2e` | 496 | 752 | 1,000 | 17,984 |
+| Tested 4, passed 1 | every step | every step | every step | 17,984 |
+| Refusals of the wrong three | `Codomain`, `Pairing`, `Pairing` | the same | the same | at all 17,984 |
+| Curve after `e` backward steps is the forward walk's `E₁` (asserted by the mover; a run stops otherwise) | 8 of 8 | 8 of 8 | 8 of 8 | 24 of 24 |
+| End curve is the master key's bytes (`back_end_is_master`) | 8 of 8 | 8 of 8 | 8 of 8 | 24 of 24 |
+| End signature is the committed signature's bytes (`back_signature_is_committed`) | 8 of 8 | 8 of 8 | 8 of 8 | 24 of 24 |
+| Backward steps whose key and accepted signature are the forward walk's at that curve (`back_same_as_forward`) | 496 of 496 | 752 of 752 | 1,000 of 1,000 | 17,984 of 17,984 |
+| `verify_scalar` calls a run, both ways | 3,975 | 6,023 | 8,007 | 144,040 |
+| Requests for a pair a run, both ways | 993 | 1,505 | 2,001 | 35,992 |
+| One run, mean of 8 | 9 min 46 s | 29 min 27 s | 55 min 51 s | |
+| Of it in the judge, mean | 1 min 52 s | 7 min 59 s | 18 min 12 s | |
+| The mover and the judge, a forward step | 0.65 s | 1.16 s | 1.89 s | |
+| The same, a backward step | 0.52 s | 1.17 s | 1.44 s | |
+
+- **The forward half repeated.** Every one of the 22 forward columns of
+  `control.tsv`, the 24 forward trace hashes included, is byte for byte
+  what the first runs left, and the 17,984 forward lines of
+  `control_steps.tsv` are the first runs' lines with the word `forward`
+  added.
+- **The record.** `control.tsv` gains five columns: the three of the
+  table, `back_steps`, and `back_trace_sha256`, a SHA-256 over the
+  backward steps' four candidate signatures with their verdicts, as
+  the forward one is over its own. `control_steps.tsv` gains a column `way` and the 17,984
+  backward lines. The Rust test
+  `round_trip_returns_the_committed_signature` asserts the columns on
+  all 24 lines, and `one_candidate_per_step` covers both ways. They
+  read the record: the backward walk itself is the mover's and needs
+  Sage.
+- **What it adds, and what it does not** (corrected after the
+  reviewer's second look; `SPEC.md` C14). The return of the bytes shows
+  the step procedure along a second chain, the two walks inverse on
+  these inputs at every curve, and no second accepted signature at any
+  curve both walks pass. It does not show which of two candidates a
+  step kept. This section first said a wrong candidate kept at any step
+  would have ended on other bytes; that was the review's reason and it
+  is wrong for the one wrong candidate the pairing cannot refuse, the
+  one refused `Codomain`. The step back from that wrong state forms the
+  same response curve and the same four candidates as from the right
+  one (Derived, by the reviewer; `SPEC.md` F.3, verdict 5). So the
+  choice between those two is the verifier's `Codomain` comparison
+  alone, and the round trip is no check of the verifier. It also does
+  not put a forgery through the backward move: the inputs are the
+  forward walk's outputs.
+
+| Expected (notebook, `66722f0`) | Found | |
+| --- | --- | --- |
+| One of four at every backward step, none untestable; `Codomain`, `Pairing`, `Pairing` | so, at 17,984 | held |
+| The join is the forward walk's `E₁` | 24 of 24 | held |
+| End on the master key and the committed signature's bytes | 24 of 24 | held |
+| Every backward step equals the forward walk at that curve | 17,984 of 17,984 | held |
+| The forward columns repeat, trace hashes included | all | held |
+| Twice the forward time: 7.5, 24 and 49 minutes a run, 70 minutes for the 24 | 9.8, 29.5 and 55.9 minutes; 80 minutes | **failed** for the batch: 2.3 to 2.6 times the first runs. A backward step took no longer than a forward one. The forward steps themselves, mover and judge together by the logs, took 0.65, 1.16 and 1.89 s against 0.45, 0.94 and 1.44 s in the first runs, 1.2 to 1.4 times; the load on the machine during the second runs was not recorded and is not excluded. One run alone holds the expectation nearly: the trial took 5 min 23 s against 2 min 35 s forward only, 2.1 times |
+
+## Not done in this part
+
+- A proof of `SPEC.md` E.3.
+- The backward move on a signature that is not the forward walk's
+  output: there is no signer for a derived key, so there is none to
+  try.
+- Fixed-work methods (part 4), anything on the secret side, the
+  floor-device run (part 5).
+- No change on `dev` and none to a library crate on this branch.
+- The other ten least-model vectors and the ninety-one under a
+  key that is not least were not moved.
