@@ -146,6 +146,18 @@ to F4 on pull request 94.
   committed signature, byte for byte, on 24 of 24. Section F had no
   backward walk and F.5 said it was not run.
 
+**2026-12-25, from the reviewer's second look at part 3.**
+
+- **C14. The round trip is no check of the verifier (F.3 verdict 5,
+  F.5). Derived, by the reviewer.** The review's F5 said a wrong
+  candidate accepted at some step would have to cancel exactly for the
+  committed bytes to return, and verdict 5 repeated it. For the one
+  wrong candidate the pairing cannot refuse, the cancellation is exact
+  and automatic: the step back does not see the difference. The
+  sentence is replaced by the derivation. Verdict 5's `Q₂` was also
+  described wrongly: it generates the kernel of hop 1's dual, not hop
+  2's kernel.
+
 ## Labels
 
 Every statement of fact carries one of four labels, as
@@ -1109,7 +1121,7 @@ it is refused only by the hash check on the key's bytes.
 **Ran in part 3** (`sage/control.py` with the judge `rust/src/bin/judge.rs`;
 `REPORT.md`, part 3): 24 runs at `p248`, `p376` and `p500`, 17,984
 steps, with the verdicts of F.3. What the run corrected or settled in
-this section is marked (C1 to C13, in the Amendments). Each run then
+this section is marked (C1 to C14, in the Amendments). Each run then
 carries its moved signature back along the dual walk, 17,984 more
 steps (verdict 5; C13).
 
@@ -1305,8 +1317,8 @@ never that one (**Derived**).
    `round_trip_returns_the_committed_signature`). The moved signature
    is carried back along the dual walk with F.2's step procedure, the
    same judge and all four candidates a step: `e` steps from the
-   derived key with kernel `⟨ψ₂(Q₂)⟩`, where `Q₂` generates hop 2's
-   kernel and is carried through hop 2 as a point, then `e` steps with
+   derived key with kernel `⟨ψ₂(Q₂)⟩`, where `Q₂` generates the kernel of
+   hop 1's dual and is carried through hop 2 as a point, then `e` steps with
    kernel `⟨Q₂⟩`.
    - Exactly one candidate passes at each of the `2e` backward steps,
      and the wrong three are refused `Codomain`, `Pairing`, `Pairing`,
@@ -1322,8 +1334,34 @@ never that one (**Derived**).
      model, the key's pair and the sign rule fix the bytes on each
      curve.
 
-   A wrong candidate kept at any step, forward or backward, and
-   accepted by the verifier would have ended on other bytes.
+   What the return of the bytes does not show (C14; **Derived**, by
+   the reviewer, correcting the review's F5, which said a wrong
+   candidate accepted at a step would have ended on other bytes). Take
+   a forward step `φ: E → E₁` with the response's step `φ′`, and let
+   `τ₁` be the state's map at `E₁`. Let `κ` generate the kernel of the
+   dual of `φ` and `κ′ = τ₁(κ)`, which generates the kernel of the dual
+   of `φ′`. The four candidates give the one unknown image as `Y + t`,
+   `t` zero or of order 2. The pairing refuses two of the wrong three;
+   the one it cannot refuse is `Y + κ′`, the candidate refused
+   `Codomain` (C6). Had it been kept, the state's map would be
+   `τ₁ + λ·κ′`, with `λ` 1 on the half-point and 0 on the known
+   subgroup, so 0 on every point of order 2. The step back along the
+   dual of `φ` uses the state twice. The response's kernel is the image
+   of `κ`, a point of order 2, so it is `κ′` either way. The known
+   images at `E` are the images of the state's under the dual of `φ′`,
+   which sends `κ′` to zero, so they are the true ones either way. From
+   that wrong state the step back forms the same response curve and the
+   same four candidates as from the right one.
+
+   So the round trip cannot tell the right candidate of a step from
+   that one. The choice between the two is the verifier's `Codomain`
+   comparison alone, forward and backward. Keeping either of the other
+   two wrong candidates would not return the bytes, but the pairing
+   refuses those without the verifier's chains. The round trip is
+   therefore no check of the verifier. What it shows is the list above:
+   the step procedure along a second chain, the two walks inverse on
+   these inputs at every curve, and no second accepted signature at
+   any curve both walks pass.
 
 `8e` verifications a run one way without the pairing filter, 1,984 to
 4,000 at the three sets, and `2e` requests for a pair; twice that with
@@ -1367,7 +1405,10 @@ anything else is built.
   that did not come from the forward walk. What the round trip adds is
   that the procedure runs along the dual chain with the same
   uniqueness at every step, and that the two walks are inverse on
-  these inputs.
+  these inputs. The round trip is no check of the verifier (C14): the
+  return of the bytes cannot tell a step's right candidate from the
+  one refused `Codomain`, so the control rests on the verifier's word
+  as much as it did before the round trip.
 - It is not by itself a step of a proof. A reduction may run the
   verifier, which is public and polynomial, so the `8e` questions are
   no obstacle. What the stepwise method would cost a proof is a

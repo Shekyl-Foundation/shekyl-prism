@@ -379,8 +379,8 @@ the library's verifier deciding every step. Written 2026-12-25.
   procedure, every moved signature returns to the committed signature,
   byte for byte: 24 of 24, with one of four at each of 17,984 backward
   steps (the round trip, below).
-- Thirteen corrections to section F and E.3 are in `SPEC.md` as C1 to
-  C13 (C10 to C13 from the review of this part), and one sentence left
+- Fourteen corrections to section F and E.3 are in `SPEC.md` as C1 to
+  C14 (C10 to C14 from the review of this part), and one sentence left
   from the review of part 2 as P9.
 - A second reader's script, sharing no code with the mover, repeats the
   24 derived keys and puts all 255 changes of a signature's top two
@@ -770,11 +770,21 @@ the two lines of the section above again, exit 0 (2 min 34 s).
   all 24 lines, and `one_candidate_per_step` covers both ways. They
   read the record: the backward walk itself is the mover's and needs
   Sage.
-- **What it adds.** A wrong candidate kept at any of the 35,968 steps
-  and accepted by the verifier would have ended on other bytes. The
-  bytes returning says each forward step kept the push-forward and each
-  backward step undid it. It does not put a forgery through the
-  backward move: the inputs are the forward walk's outputs.
+- **What it adds, and what it does not** (corrected after the
+  reviewer's second look; `SPEC.md` C14). The return of the bytes shows
+  the step procedure along a second chain, the two walks inverse on
+  these inputs at every curve, and no second accepted signature at any
+  curve both walks pass. It does not show which of two candidates a
+  step kept. This section first said a wrong candidate kept at any step
+  would have ended on other bytes; that was the review's reason and it
+  is wrong for the one wrong candidate the pairing cannot refuse, the
+  one refused `Codomain`. The step back from that wrong state forms the
+  same response curve and the same four candidates as from the right
+  one (Derived, by the reviewer; `SPEC.md` F.3, verdict 5). So the
+  choice between those two is the verifier's `Codomain` comparison
+  alone, and the round trip is no check of the verifier. It also does
+  not put a forgery through the backward move: the inputs are the
+  forward walk's outputs.
 
 | Expected (notebook, `66722f0`) | Found | |
 | --- | --- | --- |
