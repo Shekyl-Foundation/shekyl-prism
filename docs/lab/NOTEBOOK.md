@@ -1250,3 +1250,15 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **Open.** The backward move. A proof of E.3. The mover's branch for an untestable step has never run. Parts 4 and 5.
 
 **Who.** Rick wrote the brief, with Claude. The research agent (Claude Code, `claude-fable-5-2`) wrote the judge's wrapper, the plan, the mover and the tests, ran everything above and wrote the report; the session's advisor model reviewed the approach before the mover was written. Nobody has checked the mover or the report independently.
+
+## 2026-12-25 — Rerandomizable keys, part 3: the review, and the reviewer's check
+
+**Question.** Does a second reading, with its own arithmetic, find the verdicts of part 3 on the committed bytes; and do the fifteen negatives exhaust what could be a second encoding of one signature?
+
+**Who wrote what.** The review of pull request 94 is by Claude (`claude-fable-5-2`), the project's design partner: the same model as the author, briefed apart, not an outside review. The reviewer wrote `research/rerandomizable-keys/review/control_check.py` and reports having run it and `cargo test`. Rick passed the review on. The research agent (Claude Code, `claude-fable-5-2`) committed the script as received (its SHA-256 is the one the review gives), ran both modes again, added the assertion F1 asks for, and made the corrections F1 to F4.
+
+**Ran, by the author, repeating the reviewer.** `control_check.py derived`: the third implementation returns the derived key of all 24 lines (1 min 6 s). `control_check.py family`: 255 changes of the two points on each of 30 signatures, 15,330 verifier calls, none accepted, every verdict the reviewer's rule, 192 `Pairing`, 62 `Codomain` and 1 `Image` a signature (2 min 28 s). `cargo test --release`: 18 and 7 pass, with `control_negatives` now adding the fifteen pairs to each moved signature under its derived key by `verify_scalar`: none accepted, 8, 6 and 1 on all 24.
+
+**Corrected.** The pair refused as `Image` is not new: it is the scaling of ledger C4 on `dev` and row 9 of the model's negatives; the earlier entry's "first seen" is about this line only. Three places said the derived key shows nothing for the fifteen pairs; that is true of `verify` and not of `verify_scalar`. Four sentences of `SPEC.md` said more or less than was shown (C12).
+
+**Open.** The round trip the review proposes (F5): carry the moved signature back along the dual walk and compare bytes with the committed one. It waits on Rick's word. Not started, and no expectation for it is written.

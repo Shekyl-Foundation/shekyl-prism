@@ -60,6 +60,7 @@ Neither folder depends on the other.
 | [`sage/run_container.sh`](sage/run_container.sh) | Runs one step in the pinned Sage image and keeps its log and provenance. |
 | [`sage/control.py`](sage/control.py) | Part 3's mover: carries a committed signature across the walk one step of degree 2 at a time, on full points, and puts the four candidates of each step to the judge. |
 | [`sage/run_control.sh`](sage/run_control.sh) | One run of the positive control: the mover in the pinned Sage image and the judge on the host, joined by two named pipes. |
+| [`review/control_check.py`](review/control_check.py) | The reviewer's check of part 3: the 24 derived keys by `third_walk.py`, and the 255 changes of a signature's points that keep the verifier's kernels, put to the judge. Needs pycryptodome and the judge built. |
 | [`review/third_walk.py`](review/third_walk.py) | A third implementation of the walk, written by the reviewer of part 2 from `SPEC.md`, in plain Python. Needs pycryptodome. |
 | [`stream_vectors.py`](stream_vectors.py) | Writes `vectors/stream.tsv` with the Python cSHAKE256 of `scripts/challenge_scalar.py`. Standard library only. |
 | [`rust/`](rust/) | The Rust walk: a standalone crate, on abscissas, with its own arithmetic. `src/walk.rs` is the walk, one function a row of `SPEC.md` B.9; `tests/part2.rs` is the named tests; `src/bin/agree.rs` and `src/bin/bench.rs` are the agreement run and the timing. For part 3: `src/bin/judge.rs` is the library's verifier behind three requests, `src/bin/plan.rs` picks the signatures and tweaks, and `tests/part3.rs` puts every moved signature to the verifier again without Sage. |
@@ -114,6 +115,14 @@ Then, in the pinned image with the repository mounted at `/workspace`
 
 ```
 sage -python control.py collect ../vectors/control_plan.tsv ../target/control ../vectors
+```
+
+The reviewer's check of part 3, with the judge built and pycryptodome
+installed:
+
+```
+python3 review/control_check.py derived   # the 24 derived keys, by the third implementation
+python3 review/control_check.py family    # 255 changes on each of 30 signatures; 15,330 verifier calls
 ```
 
 The Rust, from `rust/`, with the toolchain its `rust-toolchain.toml`

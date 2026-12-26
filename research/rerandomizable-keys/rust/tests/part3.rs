@@ -459,6 +459,30 @@ fn negatives_at<L: ParameterSet>(line: &Moved, names: &mut BTreeMap<String, u32>
             }
         }
     }
+    // The same fifteen on the moved signature, under the derived key at
+    // the old scalar: the entry the moved signature passes, so each of
+    // these reaches the relation. None is accepted; 8, 6 and 1; the
+    // `Image` is at the moved signature's own tops.
+    let verdicts: Vec<String> = order_two_signatures::<L>(&line.moved, true)
+        .iter()
+        .map(|signature| scalar_at::<L>(&line.derived, signature, &line.scalar))
+        .collect();
+    let (top_p, top_q) = own_tops::<L>(&line.moved);
+    let own = (top_p * 4 + top_q) - 1;
+    for (index, verdict) in verdicts.iter().enumerate() {
+        assert_ne!(verdict, "accepted", "{label}: moved, pair {index}");
+        assert_eq!(
+            verdict == "Image",
+            index == own,
+            "{label}: moved, pair {index}"
+        );
+    }
+    let count = |name: &str| verdicts.iter().filter(|verdict| *verdict == name).count();
+    assert_eq!(
+        (count("Pairing"), count("Codomain"), count("Image")),
+        (8, 6, 1),
+        "{label}: moved"
+    );
     // The unmoved signature under the derived key, by `verify`.
     let by_hash = verify_at::<L>(&line.derived, &source.message, &source.signature);
     assert_eq!(by_hash, line.cells["verify_unmoved_derived"], "{label}");

@@ -91,8 +91,9 @@ section B.
 - **C2. Whose pair (F.1, F.2).** F.2 said "the canonical basis
   `(P₁, Q₁)`" and did not say that it is the verifier's and not the
   walk's (A1). A signature's points are images of the verifier's pair,
-  whose `Q` a mover cannot compute (ledger O21), so the pair of every
-  curve comes from the verifier.
+  which is defined by the verifier's ladder (ledger O21). The mover
+  does not implement that ladder, so it asks the verifier for the pair
+  of every curve.
 - **C3. The point outside (F.2, step 3).** F.2 took `W` among the next
   curve's basis points. The mover takes a half of the image of the
   basis point above the kernel, which is outside `H` by construction,
@@ -114,12 +115,31 @@ section B.
   salt belong to the committed signature, so tweaks are chosen. The
   refusal there is `Image`, as F.3 expected by analogy; it is now
   **Ran**. Verdict 4's signatures with points of order 2 added are put
-  to `verify` under the master key: under the derived key they are
-  `Composite` whatever is added.
+  to `verify` under the master key: under the derived key `verify`
+  says `Composite` whatever is added. `verify_scalar` at the old scalar
+  has no such stop, and C10 adds it.
 - **C9. The status of two steps of the proof obligation (E.3).** Step 5
   was "Derived, not run" and is Ran on 24 instances. Step 2 gains the
   sentence that the forward move was exhibited. Neither is a written
   step of a proof, and E.3 says so.
+
+**2026-12-25, from the review of part 3.** The reviewer's findings F1
+to F4 on pull request 94.
+
+- **C10. A negative that reaches the relation on a moved signature
+  (F.3, G).** The fifteen pairs of points of order 2 are also added to
+  each moved signature and put to `verify_scalar` under the derived key
+  at the old scalar. None is accepted.
+- **C11. The family of 255 (F.3, G).** The fifteen are the corner of
+  the 255 changes of a signature's points that leave both of the
+  verifier's kernels alone. One rule gives the verdict of each, and the
+  reviewer ran all of them on the 30 signatures
+  (`review/control_check.py`).
+- **C12. Four sentences (F.1, F.5, E.3).** That a mover "cannot
+  compute" the verifier's `Q`; that the control "is not a reduction"
+  because it asks the verifier; that the backward move was not run,
+  without saying what it is; and step 5's "Ran" without the part that
+  is Read. Each is restated.
 
 ## Labels
 
@@ -1030,7 +1050,7 @@ Definition 2 quotes them), with an explicit loss.
 | 2 | The two moves: answer a signing query under a derived key by pushing the oracle's isogeny forward along the walk; turn a forgery under a derived key into an isogeny from the instance curve by pulling it back along the walk's dual | 2026/1169 Proposition 4 | **Proved elsewhere for another scheme and a weaker notion; sketched for ours.** Proposition 4 is for PRISM-RK: degree `q(2^a − q)`, a hash without the key, existential unforgeability, and pushes computed by its Algorithm 2 with slack `f − a`. What carries over is that both moves are bijections on isogenies of a degree coprime to the walk's. ECLIPSE section 9 says its Theorem 3 "extends by one step per case" and that the extension "is sketched here, not written out". Nobody has written it. **The forward move was exhibited in part 3 (Ran):** on 24 runs a signature under the master key was carried to the derived key, and the verifier accepts it there at the old scalar (section F). The backward move was not run, and an exhibited move is not the written step. |
 | 3 | The sampler condition: a pushed-forward oracle isogeny is distributed as a fresh signature under the derived key | 2026/1169 Proposition 2; ECLIPSE fact (i) | **Proved elsewhere given a uniform sampler; open for ours.** Proposition 2 needs the signer's isogeny uniform among those of its degree. ECLIPSE proves `2/(d+1)` for its sampler. Ours has no bound (D.3, condition 1). |
 | 4 | The push-forward is computable by the reduction, although the signature's torsion leaves only two bits of slack | Robert, ePrint 2024/1071, Proposition 6.15 | **Proved elsewhere, as read; see the reading below.** |
-| 5 | The key bytes in the challenge are the only thing that refuses a moved signature | section F | **Ran, on 24 moved signatures at three sets** (part 3). Each passes the relation under its derived key at the old scalar, and `verify` refuses it: `Composite` on 18, and `Image` on the 6 whose degree under the derived key is prime. That is an instance of the statement, not a proof of it. |
+| 5 | The key bytes in the challenge are the only thing that refuses a moved signature | section F | **Ran, on 24 moved signatures at three sets** (part 3). Each passes the relation under its derived key at the old scalar, and `verify` refuses it: `Composite` on 18, and `Image` on the 6 whose degree under the derived key is prime. That is an instance of the statement, not a proof of it. **Read** (`prism-verify/src/lib.rs` `verify`, `research.rs` `verify_scalar`): the two entries are `open` then `accept`, and differ only in where the scalar comes from, the hash of the key's bytes, the salt and the message, or the caller. So "accepted by one and refused by the other" names the scalar as the only difference by the code's construction, on every input; the run adds which names the refusal takes. |
 | 6 | Two randomizers that give the same derived key | this document | **Sketched.** With records kept by randomizer, a second walk to the same curve would let a signature be replayed as a forgery. Two different cyclic walks of degree `2^(2e)` between the same two curves give a non-scalar endomorphism of the key's curve. In the random-oracle model the chance that any two of `Q` queried walks from one key meet is about `Q²` times `12/(p−1)` plus section C's bound. The term must be in the theorem, or the game must record by derived key, as ECLIPSE section 9 does. |
 
 **The reading of Robert's Proposition 6.15.** The proposition: given
@@ -1084,7 +1104,7 @@ it is refused only by the hash check on the key's bytes.
 **Ran in part 3** (`sage/control.py` with the judge `rust/src/bin/judge.rs`;
 `REPORT.md`, part 3): 24 runs at `p248`, `p376` and `p500`, 17,984
 steps, with the verdicts of F.3. What the run corrected or settled in
-this section is marked (C1 to C9, in the Amendments).
+this section is marked (C1 to C12, in the Amendments).
 
 ### F.1 Inputs
 
@@ -1108,9 +1128,10 @@ steps of degree 2.
 degree. The signature's points are `P_sig = τ(P)` and `Q_sig = τ(Q)`
 for `τ = [s⁻¹]σ` on `E[2^e]`, where `σ: E → E_sig` is the response
 isogeny (`SIGNER_SPEC.md` 1.6) and `(P, Q)` is **the verifier's pair**
-for the key, not the walk's (C2): the verifier's `Q` is chosen from its
-ladder's coordinates (ledger O21, A1), so the mover cannot compute it
-and takes the three abscissas `x(P)`, `x(Q)`, `x(P − Q)` of every key
+for the key, not the walk's (C2): the verifier's `Q` is defined by its
+ladder's coordinates (ledger O21, A1). The verifier is public code and
+anyone can compute that `Q`; the mover does not implement the ladder,
+so it takes the three abscissas `x(P)`, `x(Q)`, `x(P − Q)` of every key
 from the verifier. `τ` is a homomorphism on `E[2^e]`. The signature
 fixes it up to one common sign, which the sign rule of the encoding
 removes.
@@ -1235,16 +1256,44 @@ never that one (**Derived**).
    - the unmoved signature with points of order 2 `(T₁, T₂)` added to
      its two points, for the fifteen pairs other than `(O, O)`, is
      refused by `verify` under the master key with the original message
-     (A4). Under the derived key it would be `Composite` whatever was
-     added, which shows nothing. With the sign rule applied again after
-     the addition, each of the six source signatures gives eight
-     `Pairing`, six `Codomain` and one `Image` (**Ran**). The `Image` is
-     the pair (top of `P_sig`, top of `Q_sig`) (**Ran**,
-     `control_negatives`), which multiplies both
+     (A4). Under the derived key `verify` says `Composite` whatever
+     was added, which shows nothing about the relation. With the sign
+     rule applied again after the addition, each of the six source
+     signatures gives eight `Pairing`, six `Codomain` and one `Image`
+     (**Ran**). The `Image` is the pair (top of `P_sig`, top of
+     `Q_sig`) (**Ran**, `control_negatives`), which multiplies both
      points by `1 + 2^(e−1)`: the kernels of the two chains are
-     unchanged and only the comparison of images sees it. Without the
-     sign rule applied again, `Sign` replaces the name wherever the
-     addition breaks the rule (4 or 8 of the fifteen).
+     unchanged and only the comparison of images sees it. That scaling
+     is ledger C4 on `dev` ("The `[2^{e−1}+1]` scaling passes every
+     earlier check and is refused there"), and rows 7 and 9 of
+     `prism-vectors/data/isogeny/s5_model/REPORT.md` there have it and
+     nine of the fifteen; part 3 adds the other six. Without the sign
+     rule applied again, `Sign` replaces the name wherever the addition
+     breaks the rule (4 or 8 of the fifteen);
+   - the same fifteen added to the **moved** signature are refused by
+     `verify_scalar` under the derived key at the old scalar (C10;
+     **Ran**, `control_negatives`, on all 24): eight `Pairing`, six
+     `Codomain`, one `Image` at the moved signature's own tops.
+     `verify_scalar` is the entry the moved signature passes, so these
+     reach the relation under the derived key;
+   - the family of 255 (C11). The verifier's long chain has `e − 2`
+     steps and its short chain `e − 3`, so their kernels are made of
+     multiples by 4 and by 8 of the signature's points. A change of the
+     pair `(U, V)` leaves both kernels alone exactly when it is
+     `U′ = U + x₁₁·U₄ + x₁₂·V₄`, `V′ = V + x₂₁·U₄ + x₂₂·V₄` with
+     `U₄ = [2^(e−2)]U`, `V₄ = [2^(e−2)]V` and a matrix `X` over `Z/4`:
+     255 other than zero, of which the fifteen are those with every
+     entry even. The pairing of the changed pair is the old one to the
+     power `1 + 2^(e−2)·(x₁₁ + x₂₂)`, so `Pairing` refuses exactly when
+     `x₁₁ + x₂₂` is not 0 mod 4, 192 of the 255 (**Derived**, by the
+     reviewer). **Ran** by the reviewer and repeated by the author
+     (`review/control_check.py family`), on the 6 committed signatures
+     under `verify` and the 24 moved ones under `verify_scalar`: none of
+     7,650 accepted; `Pairing` on those 192, `Image` at `X = 2·1`
+     alone, `Codomain` at the other 62, on every signature. The rule
+     gives C6: a step's wrong candidate adds multiples of one point of
+     order 2 to both images, exactly one such point keeps the pairing,
+     and that change is never the scalar `2·1`.
 
 `8e` verifications a run without the pairing filter, 1,984 to 4,000 at
 the three sets, and `2e` requests for a pair.
@@ -1278,10 +1327,17 @@ anything else is built.
   tweak, the signature and the verifier's verdicts. That is the forward
   move of E.3's step 2, exhibited.
 - It does not show the backward move (a forgery under a derived key
-  pulled back along the dual walk); that is the same procedure on the
-  dual steps and was not run.
-- It is not a reduction. The mover asks the verifier `8e` questions; a
-  proof needs the push-forward computed, which is E.3's step 4.
+  pulled back along the dual walk). That is the same procedure on the
+  chain of the dual walk, from the derived key to the master key, and
+  it was not run.
+- It is not by itself a step of a proof. A reduction may run the
+  verifier, which is public and polynomial, so the `8e` questions are
+  no obstacle. What the stepwise method would cost a proof is a
+  premise: that at every step the verifier accepts the true candidate
+  and no other. That is the verifier's completeness together with
+  F.2's uniqueness argument, and so the premise of
+  `docs/ACCEPTANCE_ARGUMENT.md`. E.3's step 4 (Robert's Proposition
+  6.15) needs no such premise.
 - It says nothing about a signer under the derived key. No signature
   here verifies under a derived key with that key's own challenge.
 - The verifier is the judge of every step, so every verdict is
@@ -1336,6 +1392,10 @@ verifier again without Sage, under these names, with `control_inputs`,
 `control_covers_section_g` and `the_judge_can_say_yes`.
 `one_candidate_per_step` is the run: the test of that name reads the
 committed record of it, `vectors/control_steps.tsv`.
+`control_negatives` also adds the fifteen pairs to each moved signature
+under the derived key (C10). `review/control_check.py`, the
+reviewer's, repeats the derived keys with the third implementation of
+the walk and runs the family of 255 (C11).
 
 **Not tests.** Unforgeability against a sender is section E's proof
 obligation. The fixed-work walk is part 4 and the floor-device run is

@@ -375,8 +375,13 @@ the library's verifier deciding every step. Written 2026-12-25.
   by the point of order 2 the pairing cannot see, and `Pairing` for the
   other two.
 - Nothing that `SPEC.md` F.4 lists as falsifying happened.
-- Nine corrections to section F and E.3 are in `SPEC.md` as
-  C1 to C9, and one sentence left from the review of part 2 as P9.
+- Twelve corrections to section F and E.3 are in `SPEC.md` as C1 to
+  C12 (C10 to C12 from the review of this part), and one sentence left
+  from the review of part 2 as P9.
+- A second reader's script, sharing no code with the mover, repeats the
+  24 derived keys and puts all 255 changes of a signature's top two
+  bits that keep the verifier's kernels to the verifier, on the 30
+  signatures: none of 7,650 is accepted.
 
 ## What ran, and where
 
@@ -533,7 +538,13 @@ wrong candidate the pairing let through. That does not contradict the
 argument: whether the image comparison would also refuse them is not
 measured, because the verifier stops at the first refusal. It is a
 measurement of which check does the work. The image comparison was the
-refusal in one case only, among the control's negatives below.
+refusal in one case only, among the control's negatives below, and the
+argument's sentence about low-order lifts is about that one change. The
+others are refused earlier because the chains take the signature's
+points as full points and not as kernel generators alone
+(`VERIFIER_SPEC.md`: "full-point lifts, not x-only kernels"), so the
+points also fix the theta structure the codomain comparison reads
+(derived, by the reviewer).
 
 A step's wrong candidate cannot be that case (derived): it adds
 multiples of one point of order 2 to the two images, and the case below
@@ -557,11 +568,14 @@ Each on all 24 runs unless said.
 | The unmoved signature | `verify`, derived key, the message | `Composite` on the 18 ordinary tweaks, `Pairing` on the 6 with a prime degree |
 | The unmoved signature with points of order 2 `(T₁, T₂)` added to `(P_sig, Q_sig)`, the fifteen pairs other than `(O, O)`, sign rule applied again | `verify`, **master** key, the message | all refused. For each of the 6 source signatures: 8 `Pairing`, 6 `Codomain`, 1 `Image` |
 | The same, ordinates left as the addition gives them | the same | all refused. `Sign` on 4 of the fifteen for five sources and on 8 for `s5_v_50`; the rest as above |
+| The **moved** signature with the fifteen pairs added, sign rule applied again (added in review; Rust test only) | `verify_scalar`, derived key, old `s` | all refused, on all 24: 8 `Pairing`, 6 `Codomain`, 1 `Image`, the `Image` at the moved signature's own tops |
 
 The brief does not name the key for the fifteen pairs. Under the
-derived key every one is `Composite` whatever is added, which shows
-nothing, so they are put under the master key, where the challenge is
-the signature's own.
+derived key `verify` says `Composite` whatever is added, which shows
+nothing about the relation, so they are put under the master key, where
+the challenge is the signature's own. `verify_scalar` at the old scalar
+has no such stop; the review of this part asked for it, and the row
+above with the moved signature is that.
 
 The pairing is kept by 7 of the fifteen, as derived before the run:
 those with `T₁` zero or the top of `Q_sig` and `T₂` zero or the top of
@@ -570,10 +584,19 @@ seventh, `Image`, is the same pair for every source: `T₁` the top of
 `P_sig` and `T₂` the top of `Q_sig`. Adding to each point its own top
 multiplies both by `1 + 2^(e−1)`, which changes no multiple of them by
 4 and so no kernel the verifier builds; the chains run to the right
-codomain and the comparison of images is what refuses it. Found with a
-throwaway Sage script that printed the tops' indices; it is not
-committed. `control_negatives` now asserts it for the six sources: the
-verdict is `Image` at that pair and at no other.
+codomain and the comparison of images is what refuses it. Seen here
+first with a throwaway Sage script that printed the tops' indices;
+`control_negatives` asserts it for the six sources and the 24 moved
+signatures: the verdict is `Image` at that pair and at no other.
+
+It is not new. The scaling by `1 + 2^(e−1)` is ledger C4 on `dev`
+("The `[2^{e−1}+1]` scaling passes every earlier check and is refused
+there"), and the model's negatives there
+(`prism-vectors/data/isogeny/s5_model/REPORT.md`) have it at row 9 and
+nine of the fifteen pairs at row 7, with 6 `Pairing` and 3 `Codomain`.
+What part 3 adds is the exhaustion: all fifteen, and with the
+reviewer's check below all 255, of which one is refused by the
+comparison of images and 62 by the comparison of codomains.
 
 The Rust test computes the fifteen sums with its own arithmetic and the
 verifier's own decoder, and gets the mover's names for all of them.
@@ -621,7 +644,8 @@ Written in the notebook before the mover existed (2026-12-25).
 - The forward move of a signature along the walk exists as bytes the
   verifier accepts, and the mover found it from the tweak, the
   signature and the verifier's verdicts alone.
-- The backward move was not run. Nothing here is a reduction, and
+- The backward move was not run. It is the same procedure on the chain
+  of the dual walk. Nothing here is a written step of a proof, and
   `SPEC.md` E.3 has no step written that it did not have before; steps
   2 and 5 now say what was exhibited.
 - No signature here verifies under a derived key with that key's own
@@ -632,9 +656,66 @@ Written in the notebook before the mover existed (2026-12-25).
 - The mover's branch for a step that cannot be tested never ran.
 - One author wrote the mover, the judge's wrapper and the tests.
 
+## The reviewer's check, and its repetition
+
+The review of this part (pull request 94, 2026-12-25) was written by a
+second reader: Claude (`claude-fable-5-2`), the project's design
+partner, the same model as the author, briefed apart. It is not an
+outside review. The reviewer wrote `review/control_check.py`, which
+shares no code with the mover or the Rust tests: its point arithmetic
+is `review/third_walk.py`'s and its judge is this part's `judge`. The
+file is committed as received (SHA-256
+`b721022c3461653db0b51a9fb100ffc1851326b1d292e9062a111afdd0ecd683`, the
+hash the review gives). The reviewer reports both modes run; the author
+ran them again on the build machine, Python 3.13.5 with pycryptodome
+4.8.0 in a throwaway virtual environment, against the judge the runs
+used.
+
+| Command | Time | Result |
+| --- | ---: | --- |
+| `python3 review/control_check.py derived` | 1 min 6 s | `derived key by the third implementation: equal on 24 of 24 lines` |
+| `python3 review/control_check.py family` | 2 min 28 s | the two lines below; exit 0 |
+
+```
+all: order 2 refused Codomain x180; order 2 refused Image x30; order 2 refused Pairing x240; order 4 refused Codomain x1680; order 4 refused Pairing x5520
+verifier calls: 15330; verdicts not as expected: 0
+```
+
+`family` takes each of the 255 changes of a signature's two points
+that leave their multiples by 4 alone (`SPEC.md` F.3, verdict 4; the
+fifteen pairs of order 2 are those with every entry of the matrix
+even), on the 6 committed signatures under their own keys with `verify`
+and on the 24 moved signatures under their derived keys with
+`verify_scalar` at the old scalar.
+
+| | Changed signatures | Accepted | `Pairing` | `Codomain` | `Image` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One signature | 255 | 0 | 192 | 62 | 1 |
+| All 30 | 7,650 | 0 | 5,760 | 1,860 | 30 |
+
+Every verdict is the reviewer's rule: `Pairing` when `x₁₁ + x₂₂` is not
+0 mod 4, `Image` at `X = 2·1`, `Codomain` at the other 62.
+
+- The rule gives `dev`'s own counts for the 45 changes its model's row
+  7 covers: 6 and 3 at order 2, 30 and 6 at order 4.
+- The rule gives the per-step names. A step's wrong candidate adds
+  multiples of one point of order 2 to both images; one of the three
+  points keeps the pairing, and that change is never the scalar. So
+  `Pairing`, `Pairing`, `Codomain`, which is what the 17,984 lines
+  record. The reviewer could not run the mover (no Sage), so this is
+  the corroboration of the per-step names from a second reader: the
+  rule, measured on the right candidate at both ends of every run.
+- It explains the two failed expectations. The third wrong candidate is
+  `Codomain` because a step's change is never the scalar. `Sign` as
+  added follows `T₁` alone, four pairs for each `T₁` whose sum has its
+  ordinate on the wrong side: 0, 4, 8 or 12 of the fifteen.
+
 ## Not done in this part
 
 - A proof of `SPEC.md` E.3.
+- The backward move: the moved signature carried back along the dual
+  walk and compared, byte for byte, with the committed one. The review
+  proposes it; it waits on Rick's word.
 - Fixed-work methods (part 4), anything on the secret side, the
   floor-device run (part 5).
 - No change on `dev` and none to a library crate on this branch.
