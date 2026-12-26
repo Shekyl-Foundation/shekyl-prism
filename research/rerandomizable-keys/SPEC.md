@@ -3,7 +3,7 @@
 Part 1 of the rerandomizable-keys research line (ledger O52 on `dev`).
 Written 2026-12-24, and amended the same day (below). Part 2
 implemented sections B.1 to B.7 twice, in `sage/` and in `rust/`. Part
-3 ran the positive control of section F. `REPORT.md` has what was run.
+3 ran the positive control of section F, and its round trip. `REPORT.md` has what was run.
 Nothing here is on `dev`.
 
 Paths under `docs/` and crate paths are on `dev` at `27f8c2d` unless a
@@ -140,6 +140,11 @@ to F4 on pull request 94.
   because it asks the verifier; that the backward move was not run,
   without saying what it is; and step 5's "Ran" without the part that
   is Read. Each is restated.
+- **C13. The round trip (F.3 verdict 5, F.5, E.3 step 2, G). Ran.**
+  The review's F5, on Rick's word. Each moved signature is carried back
+  along the dual walk by the same step procedure and returns to the
+  committed signature, byte for byte, on 24 of 24. Section F had no
+  backward walk and F.5 said it was not run.
 
 ## Labels
 
@@ -1047,7 +1052,7 @@ Definition 2 quotes them), with an explicit loss.
 | # | Step | Citation | Status |
 | ---: | --- | --- | --- |
 | 1 | The base theorem: strong unforgeability of the prime-degree variant under Problem 4, with no rerandomization | ECLIPSE Theorem 3 | **Proved elsewhere, for a sibling scheme.** It is proved for ECLIPSE's encoding, hint basis and sampler, with the membership test idealised. Its transfer to our encoding, our acceptance relation (`docs/ACCEPTANCE_ARGUMENT.md`, whose premise is subject to review) and our deterministic primality test (ledger D7, O1) is **sketched** in `docs/SECURITY_ARGUMENT.md` section 6 and not written. |
-| 2 | The two moves: answer a signing query under a derived key by pushing the oracle's isogeny forward along the walk; turn a forgery under a derived key into an isogeny from the instance curve by pulling it back along the walk's dual | 2026/1169 Proposition 4 | **Proved elsewhere for another scheme and a weaker notion; sketched for ours.** Proposition 4 is for PRISM-RK: degree `q(2^a − q)`, a hash without the key, existential unforgeability, and pushes computed by its Algorithm 2 with slack `f − a`. What carries over is that both moves are bijections on isogenies of a degree coprime to the walk's. ECLIPSE section 9 says its Theorem 3 "extends by one step per case" and that the extension "is sketched here, not written out". Nobody has written it. **The forward move was exhibited in part 3 (Ran):** on 24 runs a signature under the master key was carried to the derived key, and the verifier accepts it there at the old scalar (section F). The backward move was not run, and an exhibited move is not the written step. |
+| 2 | The two moves: answer a signing query under a derived key by pushing the oracle's isogeny forward along the walk; turn a forgery under a derived key into an isogeny from the instance curve by pulling it back along the walk's dual | 2026/1169 Proposition 4 | **Proved elsewhere for another scheme and a weaker notion; sketched for ours.** Proposition 4 is for PRISM-RK: degree `q(2^a − q)`, a hash without the key, existential unforgeability, and pushes computed by its Algorithm 2 with slack `f − a`. What carries over is that both moves are bijections on isogenies of a degree coprime to the walk's. ECLIPSE section 9 says its Theorem 3 "extends by one step per case" and that the extension "is sketched here, not written out". Nobody has written it. **The forward move was exhibited in part 3 (Ran):** on 24 runs a signature under the master key was carried to the derived key, and the verifier accepts it there at the old scalar (section F). **The backward procedure was run on the same 24 (Ran; C13):** each moved signature, carried back along the dual walk, is the committed signature byte for byte (F.3, verdict 5). The inputs of the backward walk are images of the forward one, not forgeries, and an exhibited move is not the written step. |
 | 3 | The sampler condition: a pushed-forward oracle isogeny is distributed as a fresh signature under the derived key | 2026/1169 Proposition 2; ECLIPSE fact (i) | **Proved elsewhere given a uniform sampler; open for ours.** Proposition 2 needs the signer's isogeny uniform among those of its degree. ECLIPSE proves `2/(d+1)` for its sampler. Ours has no bound (D.3, condition 1). |
 | 4 | The push-forward is computable by the reduction, although the signature's torsion leaves only two bits of slack | Robert, ePrint 2024/1071, Proposition 6.15 | **Proved elsewhere, as read; see the reading below.** |
 | 5 | The key bytes in the challenge are the only thing that refuses a moved signature | section F | **Ran, on 24 moved signatures at three sets** (part 3). Each passes the relation under its derived key at the old scalar, and `verify` refuses it: `Composite` on 18, and `Image` on the 6 whose degree under the derived key is prime. That is an instance of the statement, not a proof of it. **Read** (`prism-verify/src/lib.rs` `verify`, `research.rs` `verify_scalar`): the two entries are `open` then `accept`, and differ only in where the scalar comes from, the hash of the key's bytes, the salt and the message, or the caller. So "accepted by one and refused by the other" names the scalar as the only difference by the code's construction, on every input; the run adds which names the refusal takes. |
@@ -1104,7 +1109,9 @@ it is refused only by the hash check on the key's bytes.
 **Ran in part 3** (`sage/control.py` with the judge `rust/src/bin/judge.rs`;
 `REPORT.md`, part 3): 24 runs at `p248`, `p376` and `p500`, 17,984
 steps, with the verdicts of F.3. What the run corrected or settled in
-this section is marked (C1 to C12, in the Amendments).
+this section is marked (C1 to C13, in the Amendments). Each run then
+carries its moved signature back along the dual walk, 17,984 more
+steps (verdict 5; C13).
 
 ### F.1 Inputs
 
@@ -1294,9 +1301,33 @@ never that one (**Derived**).
      gives C6: a step's wrong candidate adds multiples of one point of
      order 2 to both images, exactly one such point keeps the pairing,
      and that change is never the scalar `2·1`.
+5. The round trip (C13; **Ran** on all 24,
+   `round_trip_returns_the_committed_signature`). The moved signature
+   is carried back along the dual walk with F.2's step procedure, the
+   same judge and all four candidates a step: `e` steps from the
+   derived key with kernel `⟨ψ₂(Q₂)⟩`, where `Q₂` generates hop 2's
+   kernel and is carried through hop 2 as a point, then `e` steps with
+   kernel `⟨Q₂⟩`.
+   - Exactly one candidate passes at each of the `2e` backward steps,
+     and the wrong three are refused `Codomain`, `Pairing`, `Pairing`,
+     as forward.
+   - After the first `e` backward steps the curve is the forward walk's
+     `E₁` in its least model (asserted by the mover).
+   - The curve at the end is the master key's bytes, and the signature
+     there is the committed signature's bytes.
+   - At every backward step, not only the last, the key's bytes and the
+     accepted signature's bytes are those of the forward walk at that
+     curve: `2e` of `2e` on every run. The dual of a chain of steps of
+     degree 2 is the chain of the duals in reverse, and the least
+     model, the key's pair and the sign rule fix the bytes on each
+     curve.
 
-`8e` verifications a run without the pairing filter, 1,984 to 4,000 at
-the three sets, and `2e` requests for a pair.
+   A wrong candidate kept at any step, forward or backward, and
+   accepted by the verifier would have ended on other bytes.
+
+`8e` verifications a run one way without the pairing filter, 1,984 to
+4,000 at the three sets, and `2e` requests for a pair; twice that with
+the round trip.
 
 ### F.4 What would falsify it
 
@@ -1326,10 +1357,17 @@ anything else is built.
   scalar, on the 24 runs, and that the mover found it knowing only the
   tweak, the signature and the verifier's verdicts. That is the forward
   move of E.3's step 2, exhibited.
-- It does not show the backward move (a forgery under a derived key
-  pulled back along the dual walk). That is the same procedure on the
-  chain of the dual walk, from the derived key to the master key, and
-  it was not run.
+- It shows the backward procedure on the signatures it has (verdict 5;
+  C13). The backward move of E.3's step 2 pulls a signature under a
+  derived key back along the dual walk; that is the same procedure on
+  the dual chain, from the derived key to the master key. It was run on
+  the 24 moved signatures and returns each to the committed bytes. A
+  moved signature is not a forgery: it is the image of a signature the
+  signer made, and nothing here has a signature under a derived key
+  that did not come from the forward walk. What the round trip adds is
+  that the procedure runs along the dual chain with the same
+  uniqueness at every step, and that the two walks are inverse on
+  these inputs.
 - It is not by itself a step of a proof. A reduction may run the
   verifier, which is public and polynomial, so the `8e` questions are
   no obstacle. What the stepwise method would cost a proof is a
@@ -1396,6 +1434,10 @@ committed record of it, `vectors/control_steps.tsv`.
 under the derived key (C10). `review/control_check.py`, the
 reviewer's, repeats the derived keys with the third implementation of
 the walk and runs the family of 255 (C11).
+`round_trip_returns_the_committed_signature` reads the round trip's
+columns of `vectors/control.tsv` (verdict 5; C13), and
+`one_candidate_per_step` covers the backward steps with the forward
+ones.
 
 **Not tests.** Unforgeability against a sender is section E's proof
 obligation. The fixed-work walk is part 4 and the floor-device run is

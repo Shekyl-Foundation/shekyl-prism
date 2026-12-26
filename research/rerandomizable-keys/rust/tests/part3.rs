@@ -55,7 +55,7 @@ struct Moved {
     cells: BTreeMap<&'static str, String>,
 }
 
-const COLUMNS: [&str; 22] = [
+const COLUMNS: [&str; 27] = [
     "set",
     "vector",
     "kind",
@@ -78,6 +78,11 @@ const COLUMNS: [&str; 22] = [
     "order_two_as_added",
     "steps",
     "trace_sha256",
+    "back_end_is_master",
+    "back_signature_is_committed",
+    "back_same_as_forward",
+    "back_steps",
+    "back_trace_sha256",
 ];
 
 fn moved_signatures() -> Vec<Moved> {
@@ -256,46 +261,80 @@ fn the_judge_can_say_yes() {
 // --- verdict 1, as recorded -------------------------------------------------------
 
 /// The committed record of the runs: at every one of the `2e` steps of
-/// every run, four candidates were put to `verify_scalar` and exactly
-/// one passed. This reads the record; the verifications themselves are
-/// the run (`../REPORT.md`).
+/// every run, forward and then backward along the dual walk, four
+/// candidates were put to `verify_scalar` and exactly one passed. This
+/// reads the record; the verifications themselves are the run
+/// (`../REPORT.md`).
 #[test]
 fn one_candidate_per_step() {
     let text = vectors("control_steps.tsv");
-    let mut steps: BTreeMap<(String, String), u32> = BTreeMap::new();
-    let mut names: BTreeMap<String, u32> = BTreeMap::new();
+    let mut steps: BTreeMap<(String, String, String), u32> = BTreeMap::new();
+    let mut names: BTreeMap<(String, String), u32> = BTreeMap::new();
     for cells in rows(&text) {
-        assert_eq!(cells.len(), 9, "the columns of control_steps.tsv");
+        assert_eq!(cells.len(), 10, "the columns of control_steps.tsv");
+        let way = cells[3];
+        assert!(way == "forward" || way == "backward");
         let count = steps
-            .entry((cells[1].to_string(), cells[2].to_string()))
+            .entry((cells[1].to_string(), cells[2].to_string(), way.to_string()))
             .or_default();
         *count += 1;
-        assert_eq!(cells[3], count.to_string(), "the steps are in order");
+        assert_eq!(cells[4], count.to_string(), "the steps are in order");
         assert_eq!(
-            (cells[4], cells[5]),
+            (cells[5], cells[6]),
             ("4", "1"),
-            "{} step {}",
+            "{} {way} step {}",
             cells[1],
-            cells[3]
+            cells[4]
         );
-        for wrong in &cells[6..] {
+        for wrong in &cells[7..] {
             assert!(*wrong != "accepted" && *wrong != "-");
-            *names.entry((*wrong).to_string()).or_default() += 1;
+            *names
+                .entry((way.to_string(), (*wrong).to_string()))
+                .or_default() += 1;
         }
     }
     let lines = moved_signatures();
     assert_eq!(
         steps.len(),
-        lines.len(),
-        "a record for every moved signature"
+        2 * lines.len(),
+        "a record each way for every moved signature"
     );
     for line in &lines {
-        let run = (line.source.name.clone(), hex(&line.tweak[..4]));
         let expected = 2 * exponent(&line.set).expect("a set");
-        assert_eq!(steps.get(&run), Some(&expected), "{run:?}: 2e steps");
+        for way in ["forward", "backward"] {
+            let run = (
+                line.source.name.clone(),
+                hex(&line.tweak[..4]),
+                way.to_string(),
+            );
+            assert_eq!(steps.get(&run), Some(&expected), "{run:?}: 2e steps");
+        }
         assert_eq!(line.cells["steps"], expected.to_string());
+        assert_eq!(line.cells["back_steps"], expected.to_string());
     }
     println!("the wrong candidates' refusals, over every step: {names:?}");
+}
+
+// --- verdict 5, as recorded --------------------------------------------------------
+
+/// The round trip, as the mover recorded it: carried back along the
+/// dual walk, every moved signature ends on the master key and on the
+/// committed signature's bytes, and at every backward step the curve
+/// and the accepted signature are the forward walk's at that curve.
+/// The bytes compared were the mover's; this reads its record.
+#[test]
+fn round_trip_returns_the_committed_signature() {
+    for line in moved_signatures() {
+        let label = &line.source.name;
+        let steps = (2 * exponent(&line.set).expect("a set")).to_string();
+        assert_eq!(line.cells["back_end_is_master"], "True", "{label}");
+        assert_eq!(line.cells["back_signature_is_committed"], "True", "{label}");
+        assert_eq!(line.cells["back_same_as_forward"], steps, "{label}");
+        assert_ne!(
+            line.cells["back_trace_sha256"], line.cells["trace_sha256"],
+            "{label}"
+        );
+    }
 }
 
 // --- verdict 2 ------------------------------------------------------------------

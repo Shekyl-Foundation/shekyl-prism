@@ -375,8 +375,12 @@ the library's verifier deciding every step. Written 2026-12-25.
   by the point of order 2 the pairing cannot see, and `Pairing` for the
   other two.
 - Nothing that `SPEC.md` F.4 lists as falsifying happened.
-- Twelve corrections to section F and E.3 are in `SPEC.md` as C1 to
-  C12 (C10 to C12 from the review of this part), and one sentence left
+- **It moves back.** Carried back along the dual walk by the same
+  procedure, every moved signature returns to the committed signature,
+  byte for byte: 24 of 24, with one of four at each of 17,984 backward
+  steps (the round trip, below).
+- Thirteen corrections to section F and E.3 are in `SPEC.md` as C1 to
+  C13 (C10 to C13 from the review of this part), and one sentence left
   from the review of part 2 as P9.
 - A second reader's script, sharing no code with the mover, repeats the
   24 derived keys and puts all 255 changes of a signature's top two
@@ -387,7 +391,7 @@ the library's verifier deciding every step. Written 2026-12-25.
 
 | | |
 | --- | --- |
-| Tree | branch `experiment/rerandomizable-keys-control`, cut from `research` at `b7daed9`. The 24 runs are from commit `aef97eb`; the Rust tests are from the commit that adds this section |
+| Tree | branch `experiment/rerandomizable-keys-control`, cut from `research` at `b7daed9`. The 24 runs were made twice: forward only from commit `aef97eb`, and with the round trip from `c0c1192`. The committed vectors are the second runs'; their forward columns are the first runs', byte for byte (the round trip, below). The times and counts of this section and of the sections before the round trip are the first runs'. The Rust tests are from the commit that adds the round trip |
 | Machine | the laptop of part 2: Intel Core i9-11950H (8 cores, 16 threads), 125 GiB of memory, Debian 13, Linux 6.12. A build machine, not the floor device. Twelve runs at a time, beside another job |
 | Mover | `sage/control.py`, SageMath 10.7 in the image pinned by digest: `sagemath/sagemath@sha256:4f5589eb6c565949a006f8665de2876b8414410daf5ac554f4434a15d4f3d528` |
 | Judge | `rust/src/bin/judge.rs`, Rust 1.97.1, `--release`, on the host. One process a run |
@@ -398,7 +402,9 @@ in the run's folder. `sage/run_control.sh` does that, and writes the
 head commit, the image digest and the SHA-256 of `sage/control.py`,
 `sage/walk.py`, `scripts/challenge_scalar.py` and the judge's binary to
 `target/control/RUN/provenance.txt` before it starts. All 24 provenance
-files name `aef97eb`, the image above, and the same four hashes.
+files of the first runs name `aef97eb`, the image above, and the same
+four hashes; the 24 of the second runs name `c0c1192` and differ only
+in `sage/control.py`.
 `target/` is not committed.
 
 | Step | Command | Wall time | Exit |
@@ -414,12 +420,15 @@ SHA-256 of the sources the runs used and of the files they left:
 
 | File | SHA-256 |
 | --- | --- |
-| `sage/control.py` | `09a3e0eceb8872c0f249089ee3b794fddbd17362634d161a22945b6558e5f01e` |
+| `sage/control.py`, first runs | `09a3e0eceb8872c0f249089ee3b794fddbd17362634d161a22945b6558e5f01e` |
+| `sage/control.py`, with the round trip | `21b3130618f52bae98cd878bc4ae7230cf11a0dd61865be2bdffe564e8f43d95` |
 | `sage/walk.py` | `aaa07bb0bab138b24de4ec9731ee145a15fd3941a64fa8932338a65a3f33a584` |
 | `scripts/challenge_scalar.py` | `40301a8a4502ef1429d73c47bb7e59ca4ad4e3f0b4be225706f3d9675b558bc0` |
 | `vectors/control_plan.tsv` | `795ed18a52826f6bb145433919e6eb8b21b697fa2615bc6b5ceae3cab7e5c9a8` |
-| `vectors/control.tsv` | `74a41c61d8b18621ea965403a14f1fa253daa0401f1ebe5f59a001f66061c926` |
-| `vectors/control_steps.tsv` | `8d8ef4fcd27926bc058de8dd5c551d9b9b28d6ae6298e7d8b8bf0e8bf96c082a` |
+| `vectors/control.tsv`, first runs (at `6943b10`) | `74a41c61d8b18621ea965403a14f1fa253daa0401f1ebe5f59a001f66061c926` |
+| `vectors/control_steps.tsv`, first runs (at `6943b10`) | `8d8ef4fcd27926bc058de8dd5c551d9b9b28d6ae6298e7d8b8bf0e8bf96c082a` |
+| `vectors/control.tsv`, with the round trip | `db0ac62080997b0892844ee3eedadcffffc82384997cf2612bce1df2ead58793` |
+| `vectors/control_steps.tsv`, with the round trip | `0ede440ea70fd681dc3d92dad3d27ceb44290ec399ef5b4cee4ef376633d8dfc` |
 
 ## The judge is the library's verifier
 
@@ -506,6 +515,7 @@ way.
 | 2. The relation holds at the end | `moved_signature_satisfies_relation` | the end curve's bytes are the Rust derived key in 8 of 8; `verify_scalar` on the derived key, the moved signature and the old `s`: accepted, 8 of 8 |
 | 3. The hash refuses | `moved_signature_refused_by_hash` | `verify` on the derived key, the message and the moved signature: `Composite` on the 6 ordinary tweaks, `Image` on the 2 with a prime degree |
 | 4. The control's controls | `control_negatives` | below |
+| 5. The round trip | `round_trip_returns_the_committed_signature` | the section "The round trip", below: the committed bytes return, 8 of 8 |
 
 The mover also checks its stepwise walk against part 2's own values at
 the join of the hops: `A₁`, `x(Q₂)`, `n`, `x(P₂)`, `D₂` and `x(K₂)` are
@@ -552,7 +562,7 @@ adds two different points.
 
 `vectors/control_steps.tsv` has the line of every step. A SHA-256 over
 the four candidate signatures of every step with their verdicts, in the
-order of their bytes, is in the last column of `control.tsv`; the
+order of their bytes, is in the column `trace_sha256` of `control.tsv`; the
 intermediate signatures are not kept. The first whole run, `s5_i_r52`
 at tweak 0 alone on the machine, gave the hash the batch gave for that
 line, so a run reproduces.
@@ -644,8 +654,9 @@ Written in the notebook before the mover existed (2026-12-25).
 - The forward move of a signature along the walk exists as bytes the
   verifier accepts, and the mover found it from the tweak, the
   signature and the verifier's verdicts alone.
-- The backward move was not run. It is the same procedure on the chain
-  of the dual walk. Nothing here is a written step of a proof, and
+- The backward procedure runs too, on the moved signatures (the round
+  trip, below). They are images of signatures the signer made, not
+  forgeries. Nothing here is a written step of a proof, and
   `SPEC.md` E.3 has no step written that it did not have before; steps
   2 and 5 now say what was exhibited.
 - No signature here verifies under a derived key with that key's own
@@ -710,12 +721,74 @@ Every verdict is the reviewer's rule: `Pairing` when `x₁₁ + x₂₂` is not
   added follows `T₁` alone, four pairs for each `T₁` whose sum has its
   ordinate on the wrong side: 0, 4, 8 or 12 of the fifteen.
 
+## The round trip
+
+The review's F5, run on Rick's word in this pull request (`SPEC.md`
+F.3, verdict 5; C13). After its forward walk and verdicts 2 to 4, each
+run carries its moved signature back along the dual walk: `e` steps
+from the derived key with kernel `⟨ψ₂(Q₂)⟩`, then `e` steps with kernel
+`⟨Q₂⟩`, with the forward walk's step procedure, the same judge and all
+four candidates a step. The expectations were committed and pushed
+(`66722f0`) before any line of the backward walk existed; the backward
+walk is `c0c1192`.
+
+The 24 runs were made again in full from `c0c1192`, twelve at a time on
+the same machine: 1 h 20 min, all 24 exit 0, after one trial run
+(`s5_i_r52`, tweak 0, 5 min 34 s, the same result as its line below).
+The reviewer's `control_check.py derived` on the new `control.tsv`:
+equal on 24 of 24 lines (1 min 13 s).
+
+| | `p248` | `p376` | `p500` | All 24 |
+| --- | ---: | ---: | ---: | ---: |
+| Backward steps a run, `2e` | 496 | 752 | 1,000 | 17,984 |
+| Tested 4, passed 1 | every step | every step | every step | 17,984 |
+| Refusals of the wrong three | `Codomain`, `Pairing`, `Pairing` | the same | the same | at all 17,984 |
+| Curve after `e` backward steps is the forward walk's `E₁` (asserted by the mover; a run stops otherwise) | 8 of 8 | 8 of 8 | 8 of 8 | 24 of 24 |
+| End curve is the master key's bytes (`back_end_is_master`) | 8 of 8 | 8 of 8 | 8 of 8 | 24 of 24 |
+| End signature is the committed signature's bytes (`back_signature_is_committed`) | 8 of 8 | 8 of 8 | 8 of 8 | 24 of 24 |
+| Backward steps whose key and accepted signature are the forward walk's at that curve (`back_same_as_forward`) | 496 of 496 | 752 of 752 | 1,000 of 1,000 | 17,984 of 17,984 |
+| `verify_scalar` calls a run, both ways | 3,975 | 6,023 | 8,007 | 144,040 |
+| Requests for a pair a run, both ways | 993 | 1,505 | 2,001 | 35,992 |
+| One run, mean of 8 | 9 min 46 s | 29 min 27 s | 55 min 51 s | |
+| Of it in the judge, mean | 1 min 52 s | 7 min 59 s | 18 min 12 s | |
+| The mover and the judge, a forward step | 0.65 s | 1.16 s | 1.89 s | |
+| The same, a backward step | 0.52 s | 1.17 s | 1.44 s | |
+
+- **The forward half repeated.** Every one of the 22 forward columns of
+  `control.tsv`, the 24 forward trace hashes included, is byte for byte
+  what the first runs left, and the 17,984 forward lines of
+  `control_steps.tsv` are the first runs' lines with the word `forward`
+  added.
+- **The record.** `control.tsv` gains five columns: the three of the
+  table, `back_steps`, and `back_trace_sha256`, a SHA-256 over the
+  backward steps' four candidate signatures with their verdicts, as
+  the forward one is over its own. `control_steps.tsv` gains a column `way` and the 17,984
+  backward lines. The Rust test
+  `round_trip_returns_the_committed_signature` asserts the columns on
+  all 24 lines, and `one_candidate_per_step` covers both ways. They
+  read the record: the backward walk itself is the mover's and needs
+  Sage.
+- **What it adds.** A wrong candidate kept at any of the 35,968 steps
+  and accepted by the verifier would have ended on other bytes. The
+  bytes returning says each forward step kept the push-forward and each
+  backward step undid it. It does not put a forgery through the
+  backward move: the inputs are the forward walk's outputs.
+
+| Expected (notebook, `66722f0`) | Found | |
+| --- | --- | --- |
+| One of four at every backward step, none untestable; `Codomain`, `Pairing`, `Pairing` | so, at 17,984 | held |
+| The join is the forward walk's `E₁` | 24 of 24 | held |
+| End on the master key and the committed signature's bytes | 24 of 24 | held |
+| Every backward step equals the forward walk at that curve | 17,984 of 17,984 | held |
+| The forward columns repeat, trace hashes included | all | held |
+| Twice the forward time: 7.5, 24 and 49 minutes a run, 70 minutes for the 24 | 9.8, 29.5 and 55.9 minutes; 80 minutes | **failed**: 2.3 to 2.6 times the first runs. A backward step took no longer than a forward one; the forward steps themselves took 1.6 to 1.8 times what they took in the first runs, on a machine with one more job running |
+
 ## Not done in this part
 
 - A proof of `SPEC.md` E.3.
-- The backward move: the moved signature carried back along the dual
-  walk and compared, byte for byte, with the committed one. The review
-  proposes it; it waits on Rick's word.
+- The backward move on a signature that is not the forward walk's
+  output: there is no signer for a derived key, so there is none to
+  try.
 - Fixed-work methods (part 4), anything on the secret side, the
   floor-device run (part 5).
 - No change on `dev` and none to a library crate on this branch.

@@ -58,13 +58,13 @@ Neither folder depends on the other.
 | [`sage/agree.py`](sage/agree.py) | Writes the test keys, the refusal cases and the walks the Rust is compared with; runs the five-set tests that need full points. |
 | [`sage/shards.py`](sage/shards.py) | Runs tasks in child interpreters. |
 | [`sage/run_container.sh`](sage/run_container.sh) | Runs one step in the pinned Sage image and keeps its log and provenance. |
-| [`sage/control.py`](sage/control.py) | Part 3's mover: carries a committed signature across the walk one step of degree 2 at a time, on full points, and puts the four candidates of each step to the judge. |
+| [`sage/control.py`](sage/control.py) | Part 3's mover: carries a committed signature across the walk one step of degree 2 at a time, on full points, and puts the four candidates of each step to the judge; then carries the moved signature back along the dual walk the same way. |
 | [`sage/run_control.sh`](sage/run_control.sh) | One run of the positive control: the mover in the pinned Sage image and the judge on the host, joined by two named pipes. |
 | [`review/control_check.py`](review/control_check.py) | The reviewer's check of part 3: the 24 derived keys by `third_walk.py`, and the 255 changes of a signature's points that keep the verifier's kernels, put to the judge. Needs pycryptodome and the judge built. |
 | [`review/third_walk.py`](review/third_walk.py) | A third implementation of the walk, written by the reviewer of part 2 from `SPEC.md`, in plain Python. Needs pycryptodome. |
 | [`stream_vectors.py`](stream_vectors.py) | Writes `vectors/stream.tsv` with the Python cSHAKE256 of `scripts/challenge_scalar.py`. Standard library only. |
 | [`rust/`](rust/) | The Rust walk: a standalone crate, on abscissas, with its own arithmetic. `src/walk.rs` is the walk, one function a row of `SPEC.md` B.9; `tests/part2.rs` is the named tests; `src/bin/agree.rs` and `src/bin/bench.rs` are the agreement run and the timing. For part 3: `src/bin/judge.rs` is the library's verifier behind three requests, `src/bin/plan.rs` picks the signatures and tweaks, and `tests/part3.rs` puts every moved signature to the verifier again without Sage. |
-| [`vectors/`](vectors/) | `keys.tsv`: 4 test keys a set. `<set>.tsv`: 24 walks a set from the Sage reference, every intermediate value. `refusals.tsv`: the refusal cases and the Sage reference's verdicts. `stream.tsv`: the stream and its fields. `control_plan.tsv`, `control.tsv`, `control_steps.tsv`: part 3's runs, its 24 moved signatures with their verdicts, and the record of every step. |
+| [`vectors/`](vectors/) | `keys.tsv`: 4 test keys a set. `<set>.tsv`: 24 walks a set from the Sage reference, every intermediate value. `refusals.tsv`: the refusal cases and the Sage reference's verdicts. `stream.tsv`: the stream and its fields. `control_plan.tsv`, `control.tsv`, `control_steps.tsv`: part 3's runs, its 24 moved signatures with their verdicts and the round trip's, and the record of every step, forward and backward. |
 
 ## The test keys are test inputs only
 
@@ -107,7 +107,7 @@ is one line of `vectors/control_plan.tsv`:
 ```
 (cd rust && cargo build --release)
 rust/target/release/plan > vectors/control_plan.tsv           # the inputs and the tweaks
-sage/run_control.sh SET VECTOR TWEAK KIND DERIVED             # one run, into target/control/
+sage/run_control.sh SET VECTOR TWEAK KIND DERIVED             # one run, forward and back, into target/control/
 ```
 
 Then, in the pinned image with the repository mounted at `/workspace`
@@ -199,7 +199,9 @@ branch with `dev`'s, file by file.
   key, and `verify` refuses it there because the key's bytes are in the
   challenge: `Composite` on 18, `Image` on the 6 whose degree is prime.
   That is an instance, on these runs, judged by the verifier. It is not
-  a proof, and the backward move was not run.
+  a proof. Carried back along the dual walk the same way, each
+  moved signature returns to the committed one, byte for byte; those
+  are images of signed signatures, not forgeries.
 - No signer has produced or used a derived key.
 - Neither implementation is constant-time, and no fixed-work walk
   exists.

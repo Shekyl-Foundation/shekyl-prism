@@ -1283,3 +1283,22 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **What would be a finding.** A backward step with no candidate or with two. An end signature that is not the committed bytes: then some step, forward or backward, kept a candidate that is not the push-forward, and the verifier accepted it.
 
 **Who.** The research agent (Claude Code, `claude-fable-5-2`), after Rick chose "in pull request 94" and before writing the backward walk. The derivation that the bytes must return is the reviewer's.
+
+## 2026-12-25 — Rerandomizable keys, part 3: the round trip, result
+
+**Ran.** The backward walk in `sage/control.py` at `c0c1192` (SHA-256 `21b31306…43d95`), the judge unchanged (`7f195161…`). One trial run first (`s5_i_r52`, tweak 0, 5 min 34 s), then all 24 runs of the plan again in full, twelve at a time on the build machine: 1 h 20 min, all exit 0. `control.py collect` then `cargo test --release`: 18 and 8 pass.
+
+**Against the expectations above.**
+
+- One of four at every backward step, `Codomain`, `Pairing`, `Pairing`: held at 17,984 of 17,984; no step untestable.
+- The join is the forward walk's `E₁`: held, 24 of 24 (the mover asserts it).
+- The end is the master key's bytes and the committed signature's bytes: held, 24 of 24.
+- Every backward step is the forward walk's key and signature at that curve: held, 17,984 of 17,984.
+- The forward half repeats: held. All 22 forward columns of `control.tsv`, trace hashes included, and all 17,984 forward step lines are the first runs'.
+- Time: **failed.** 9.8, 29.5 and 55.9 minutes a run against 7.5, 24 and 49, and 80 minutes against 70. A backward step took no longer than a forward one (0.52, 1.17, 1.44 s against 0.65, 1.16, 1.89 s); the forward steps took 1.6 to 1.8 times their first-run times, with one more job on the machine.
+
+**What it does not show.** The backward walk's inputs are the forward walk's outputs. No forgery, and no signature made under a derived key, went through it; there is no signer for a derived key.
+
+**Recorded.** `vectors/control.tsv` (SHA-256 `db0ac620…8793`) with five more columns, `vectors/control_steps.tsv` (`0ede440e…8dfc`) with the backward lines, `SPEC.md` C13 with F.3 verdict 5, F.5 and E.3 step 2, `REPORT.md` "The round trip". The reviewer's `control_check.py derived` on the new file: 24 of 24.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`). One author wrote the backward walk and its test; the derivation that the bytes must return is the reviewer's.
