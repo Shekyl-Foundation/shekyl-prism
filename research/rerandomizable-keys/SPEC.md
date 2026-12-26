@@ -116,6 +116,10 @@ section B.
   **Ran**. Verdict 4's signatures with points of order 2 added are put
   to `verify` under the master key: under the derived key they are
   `Composite` whatever is added.
+- **C9. The status of two steps of the proof obligation (E.3).** Step 5
+  was "Derived, not run" and is Ran on 24 instances. Step 2 gains the
+  sentence that the forward move was exhibited. Neither is a written
+  step of a proof, and E.3 says so.
 
 ## Labels
 
@@ -1080,7 +1084,7 @@ it is refused only by the hash check on the key's bytes.
 **Ran in part 3** (`sage/control.py` with the judge `rust/src/bin/judge.rs`;
 `REPORT.md`, part 3): 24 runs at `p248`, `p376` and `p500`, 17,984
 steps, with the verdicts of F.3. What the run corrected or settled in
-this section is marked (C1 to C8, in the Amendments).
+this section is marked (C1 to C9, in the Amendments).
 
 ### F.1 Inputs
 
@@ -1182,7 +1186,10 @@ the same three names:
 So the pairing equation holds one bit of the missing image and the
 comparison of the two chains' codomains holds the other. No wrong
 candidate reached the comparison of images, and none was refused as
-`Kernel`.
+`Kernel`. The one change by points of order 2 that the comparison of
+images refuses (F.3, verdict 4) adds a different point to each image; a
+step's wrong candidate adds multiples of one point to both, so it is
+never that one (**Derived**).
 
 **Three requirements at each step.**
 
@@ -1232,7 +1239,8 @@ candidate reached the comparison of images, and none was refused as
      added, which shows nothing. With the sign rule applied again after
      the addition, each of the six source signatures gives eight
      `Pairing`, six `Codomain` and one `Image` (**Ran**). The `Image` is
-     the pair (top of `P_sig`, top of `Q_sig`), which multiplies both
+     the pair (top of `P_sig`, top of `Q_sig`) (**Ran**,
+     `control_negatives`), which multiplies both
      points by `1 + 2^(e−1)`: the kernels of the two chains are
      unchanged and only the comparison of images sees it. Without the
      sign rule applied again, `Sign` replaces the name wherever the

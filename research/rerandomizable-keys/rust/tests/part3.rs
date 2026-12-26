@@ -28,6 +28,7 @@ use prism_verify::{verify, VerifyError};
 use rerandomizable_keys_walk::control::{committed, exponent, tweak, Committed};
 use rerandomizable_keys_walk::order::{less, two_torsion_roots};
 use rerandomizable_keys_walk::vectors::{hex, rows, unhex};
+use rerandomizable_keys_walk::xonly::{double_times, Curve, Point, Scale};
 use rerandomizable_keys_walk::{at_set, check_public, rerandomize_public};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
@@ -447,11 +448,46 @@ fn negatives_at<L: ParameterSet>(line: &Moved, names: &mut BTreeMap<String, u32>
         );
         assert_eq!(verdicts.join(" "), line.cells[column], "{label}: {column}");
         if normalize {
+            // The one `Image` is the pair (top of P_sig, top of Q_sig).
+            let (top_p, top_q) = own_tops::<L>(&source.signature);
+            let own = (top_p * 4 + top_q) - 1;
+            for (index, verdict) in verdicts.iter().enumerate() {
+                assert_eq!(verdict == "Image", index == own, "{label}: pair {index}");
+            }
             for verdict in verdicts {
                 *names.entry(verdict).or_default() += 1;
             }
         }
     }
+    // The unmoved signature under the derived key, by `verify`.
+    let by_hash = verify_at::<L>(&line.derived, &source.message, &source.signature);
+    assert_eq!(by_hash, line.cells["verify_unmoved_derived"], "{label}");
+    assert_eq!(by_hash == "Composite", line.kind == "ordinary", "{label}");
+}
+
+/// Which point of order 2 is the top of each of the signature's two
+/// points: 1 for `(0,0)`, 2 and 3 for the other two by the fp2 order,
+/// the indices of [`order_two_signatures`].
+fn own_tops<L: ParameterSet>(signature: &[u8]) -> (usize, usize) {
+    let response = Response::<L>::decode(signature).expect("a committed signature");
+    let [first, second] = two_torsion_roots(response.curve).expect("rational points of order 2");
+    let (low, high) = if less::<L>(second, first) {
+        (second, first)
+    } else {
+        (first, second)
+    };
+    let curve = Curve::from_coefficient(response.curve);
+    let top = |x: L::Ext| {
+        let abscissa = double_times(curve, Point::affine(x), L::E - 1, &mut Scale::none())
+            .x_affine()
+            .expect("a point of order 2^e has a finite top");
+        [L::Ext::zero(), low, high]
+            .iter()
+            .position(|root| root.sub(abscissa).is_zero())
+            .expect("the top is a point of order 2")
+            + 1
+    };
+    (top(response.p.x), top(response.q.x))
 }
 
 /// The control's own controls, recomputed here and compared with the

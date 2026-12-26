@@ -107,7 +107,13 @@ is one line of `vectors/control_plan.tsv`:
 (cd rust && cargo build --release)
 rust/target/release/plan > vectors/control_plan.tsv           # the inputs and the tweaks
 sage/run_control.sh SET VECTOR TWEAK KIND DERIVED             # one run, into target/control/
-sage -python control.py collect ../vectors/control_plan.tsv ../target/control ../vectors   # in the image, from sage/
+```
+
+Then, in the pinned image with the repository mounted at `/workspace`
+(as `sage/run_control.sh` mounts it), from `sage/`:
+
+```
+sage -python control.py collect ../vectors/control_plan.tsv ../target/control ../vectors
 ```
 
 The Rust, from `rust/`, with the toolchain its `rust-toolchain.toml`

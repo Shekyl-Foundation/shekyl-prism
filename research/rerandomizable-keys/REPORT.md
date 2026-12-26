@@ -375,8 +375,8 @@ the library's verifier deciding every step. Written 2026-12-25.
   by the point of order 2 the pairing cannot see, and `Pairing` for the
   other two.
 - Nothing that `SPEC.md` F.4 lists as falsifying happened.
-- Eight places where section F was wrong or silent are in `SPEC.md` as
-  C1 to C8, and one sentence left from the review of part 2 as P9.
+- Nine corrections to section F and E.3 are in `SPEC.md` as
+  C1 to C9, and one sentence left from the review of part 2 as P9.
 
 ## What ran, and where
 
@@ -521,14 +521,30 @@ of the dual of the step on the response side.
 
 No wrong candidate was `Image`, `Kernel`, `Sign` or `Model`. So of the
 two bits a step leaves open, the pairing equation holds one and the
-comparison of the two chains' codomains holds the other. This is what
-`docs/ACCEPTANCE_ARGUMENT.md` states and, as far as the brief knows,
-nothing had measured.
+comparison of the two chains' codomains holds the other.
+
+`docs/ACCEPTANCE_ARGUMENT.md` (the same file on `dev` at `53ad771` and
+here, as is `docs/VERIFIER_SPEC.md`) gives the last bits of a
+signature's points to the comparison of images: its
+"second-component comparisons … prevent accepting a basis whose
+low-order lifts do not describe this map's full torsion action". In the
+code the codomain comparison comes first and is what refused every
+wrong candidate the pairing let through. That does not contradict the
+argument: whether the image comparison would also refuse them is not
+measured, because the verifier stops at the first refusal. It is a
+measurement of which check does the work. The image comparison was the
+refusal in one case only, among the control's negatives below.
+
+A step's wrong candidate cannot be that case (derived): it adds
+multiples of one point of order 2 to the two images, and the case below
+adds two different points.
 
 `vectors/control_steps.tsv` has the line of every step. A SHA-256 over
 the four candidate signatures of every step with their verdicts, in the
 order of their bytes, is in the last column of `control.tsv`; the
-intermediate signatures are not kept.
+intermediate signatures are not kept. The first whole run, `s5_i_r52`
+at tweak 0 alone on the machine, gave the hash the batch gave for that
+line, so a run reproduces.
 
 ### The control's own controls
 
@@ -556,7 +572,8 @@ multiplies both by `1 + 2^(e−1)`, which changes no multiple of them by
 4 and so no kernel the verifier builds; the chains run to the right
 codomain and the comparison of images is what refuses it. Found with a
 throwaway Sage script that printed the tops' indices; it is not
-committed, and the statement is a reading of six sources, not a test.
+committed. `control_negatives` now asserts it for the six sources: the
+verdict is `Image` at that pair and at no other.
 
 The Rust test computes the fifteen sums with its own arithmetic and the
 verifier's own decoder, and gets the mover's names for all of them.
