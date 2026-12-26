@@ -151,6 +151,7 @@ fn keys_and_intersections<S, const W: usize, const D: usize, const G: usize>(
         .collect();
     let mut source = Stream::new(&format!("{set} F8 keys"));
     let (mut exhausted, mut candidates, mut most) = (0u64, 0u64, 0u64);
+    let mut refused_class = 0u64;
     let mut refused = [0u64; Refusal::ALL.len()];
     let (mut spread, mut lengths, mut class) = (BTreeMap::new(), BTreeMap::new(), BTreeMap::new());
     let (mut meets, mut unmet, mut marked, mut even) = (0u64, 0u64, 0u64, 0u64);
@@ -176,6 +177,10 @@ fn keys_and_intersections<S, const W: usize, const D: usize, const G: usize>(
             Ok(found) => found,
             Err(Error::Exhausted(Cap::Box)) => {
                 exhausted += 1;
+                continue;
+            }
+            Err(Error::RefusedClass) => {
+                refused_class += 1;
                 continue;
             }
             Err(error) => panic!("F8 at {set}: {error:?}"),
@@ -219,6 +224,7 @@ fn keys_and_intersections<S, const W: usize, const D: usize, const G: usize>(
     println!("f8-keys\t{set}\t{keys}");
     println!("f8-cap\t{set}\t{BOX_CANDIDATES}");
     println!("f8-exhausted\t{set}\t{exhausted}");
+    println!("f8-refused-class\t{set}\t{refused_class}");
     println!("f8-candidates-total\t{set}\t{candidates}");
     println!("f8-candidates-most\t{set}\t{most}");
     histogram("f8-candidates-log2", set, "D", &spread);

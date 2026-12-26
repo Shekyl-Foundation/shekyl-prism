@@ -104,10 +104,12 @@ pub(crate) mod invariant {
         "small_prime_equivalent: the norm does not divide the Hermitian product";
     pub(crate) const EQUIVALENT_UNIT: &str =
         "small_prime_equivalent: the determinant over the norm is not a unit";
+    pub(crate) const EQUIVALENT_ADMISSION: &str =
+        "small_prime_equivalent: admission refused a candidate of a class inside the guard";
     pub(crate) const COMPLETION: &str = "complete: the completion's determinant is not one";
     /// Every name above.
     #[cfg(test)]
-    pub(crate) const ALL: [&str; 28] = [
+    pub(crate) const ALL: [&str; 29] = [
         SQRT_SHARED_OPERAND,
         SQRT_WRONG_ROOT,
         SQRT_SHARED_CANDIDATE,
@@ -135,6 +137,7 @@ pub(crate) mod invariant {
         EQUIVALENT_FORM,
         EQUIVALENT_HERMITIAN,
         EQUIVALENT_UNIT,
+        EQUIVALENT_ADMISSION,
         COMPLETION,
     ];
 }
@@ -159,6 +162,11 @@ pub enum Error {
     /// which. Reached only by an input outside the function's contract,
     /// or by an error in the specification.
     Invariant(&'static str),
+    /// F8: the ideal's class is one Stage 2's admission refuses whole,
+    /// so no equivalent ideal is admitted (`docs/SIGNER_SPEC.md` 3.5.2,
+    /// step 1). Nothing was drawn from the source. The caller draws
+    /// another ideal.
+    RefusedClass,
 }
 
 impl From<IntError> for Error {
@@ -180,6 +188,7 @@ impl fmt::Display for Error {
             Self::Source => f.write_str("the random source refused"),
             Self::Int(error) => write!(f, "the integer layer refused: {error}"),
             Self::Invariant(name) => write!(f, "an invariant did not hold: {name}"),
+            Self::RefusedClass => f.write_str("admission refuses the ideal's class"),
         }
     }
 }
@@ -213,7 +222,7 @@ mod tests {
             IntError::Count,
             IntError::StepBound,
         ];
-        let mut errors = vec![Error::Source];
+        let mut errors = vec![Error::Source, Error::RefusedClass];
         errors.extend(caps.map(Error::Exhausted));
         errors.extend(integer.map(Error::Int));
         errors.extend(invariant::ALL.map(Error::Invariant));

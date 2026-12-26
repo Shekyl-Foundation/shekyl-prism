@@ -10,12 +10,14 @@
 //! prime norm `T`, an element `β = (a·U + b·V)/2` of `I` with Gaussian
 //! coefficients from a box, such that `N' = nrd(β)/T` is a prime below
 //! `2^B` and the ideal `I·conj(β)/T`, of norm `N'`, is admitted by
-//! Stage 2. No lattice is multiplied: the pair `(a, b)` is completed to
+//! Stage 2. A class admission refuses whole is refused before a draw.
+//! No lattice is multiplied: the pair `(a, b)` is completed to
 //! a matrix of determinant 1, and the statement of 2.4.2 on the pair
 //! that gives names the image by its norm and root, which is what
 //! admission takes.
 
 use prism_field::DegreeWidth;
+use prism_ideal::geometry::GUARD_BITS;
 use prism_ideal::reduce::{Basis, Bounds, Reduced, ReductionSet};
 use prism_ideal::GuardedIdeal;
 use prism_int::{Int, SecretInt};
@@ -164,7 +166,7 @@ fn combine<const G: usize>(
 }
 
 /// Why a candidate of the box was not returned, in the order the tests
-/// are made (3.5.2, steps 2, 3 and 5).
+/// are made (3.5.2, steps 3 and 4).
 ///
 /// The counts by kind are a measurement (3.10). Which kind a candidate
 /// meets depends on the secret ideal.
@@ -178,18 +180,15 @@ pub enum Refusal {
     Composite,
     /// `gcd(a, b)` is not a unit.
     NotCoprime,
-    /// Stage 2's admission refused the ideal of norm `N'`.
-    Admission,
 }
 
 impl Refusal {
     /// Every kind, in the order of the tests.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 4] = [
         Self::Even,
         Self::AboveBound,
         Self::Composite,
         Self::NotCoprime,
-        Self::Admission,
     ];
 
     /// The kind's name in the measurements.
@@ -200,7 +199,6 @@ impl Refusal {
             Self::AboveBound => "above",
             Self::Composite => "composite",
             Self::NotCoprime => "coprime",
-            Self::Admission => "admission",
         }
     }
 
@@ -210,7 +208,6 @@ impl Refusal {
             Self::AboveBound => 1,
             Self::Composite => 2,
             Self::NotCoprime => 3,
-            Self::Admission => 4,
         }
     }
 }
@@ -218,14 +215,14 @@ impl Refusal {
 /// What one candidate came to before admission: a refusal, or a norm and
 /// root to offer.
 pub(crate) enum Step<const G: usize> {
-    /// Refused at step 2 or 3.
+    /// Refused at step 3 or 4.
     Refused(Refusal),
     /// `N'`, the root of `I·conj(β)/T` in `[0, 2N')²`, and the
     /// numerators `a·U + b·V` of `β`.
     Offer(Int<G>, Gaussian<G>, [Int<G>; 4]),
 }
 
-/// Steps 2 to 4 of 3.5.2 for the coefficients `(Re a, Im a, Re b, Im b)`
+/// Steps 3 to 5 of 3.5.2 for the coefficients `(Re a, Im a, Re b, Im b)`
 /// on the pair `(u, v)` with form `F00, F22, F20, F21` of an ideal of
 /// norm `norm`, with `bound = 2^B`. `P` is the width of the primality
 /// test.
@@ -419,6 +416,18 @@ fn enter_each<const W: usize, const G: usize>(
     Ok([enter(a)?, enter(b)?, enter(c)?, enter(d)?])
 }
 
+/// Whether admission's guard takes the class whose reduced form has the
+/// second diagonal `second`: step 1 of 3.5.2.
+///
+/// A11 asks `N4(V)² ≤ p·(2^GUARD_BITS·4·N')²` of the terminal pair of
+/// the offered ideal, and `N4(V) = 4·N'·F22` with `F22` the class's, so
+/// the test is `F22² ≤ 2^(2·GUARD_BITS)·p` whatever the candidate. The
+/// guard's bits are Stage 2's constant, read from where admission reads
+/// it.
+fn class_is_guarded<const G: usize>(prime: &Int<G>, second: &Int<G>) -> Result<bool, Error> {
+    Ok(second.mul(second)? <= prime.shl(2 * GUARD_BITS)?)
+}
+
 /// `2^B`, the bound of Q4 for the field prime `prime`.
 fn norm_bound<const G: usize>(prime: &Int<G>) -> Result<Int<G>, Error> {
     let bits = prime.bit_length().div_ceil(2) + NORM_BOUND_SLACK_BITS;
@@ -437,8 +446,10 @@ fn norm_bound<const G: usize>(prime: &Int<G>) -> Result<Int<G>, Error> {
 /// `bounds` its bounds, and `P` the width of the primality test, which
 /// must hold `B` bits.
 ///
-/// Each candidate takes four draws of F1 from `source`, with bound 129,
-/// in the order `Re a, Im a, Re b, Im b`. The output satisfies, on every
+/// Before any draw the form is held to admission's guard, which is a
+/// property of the ideal's class. Each candidate then takes four draws
+/// of F1 from `source`, with bound 129, in the order
+/// `Re a, Im a, Re b, Im b`. The output satisfies, on every
 /// call that returns: its coefficients are in the box; `nrd(β) = T·N'`
 /// and `N'` passed the primality test; the ideal passed
 /// `GuardedIdeal::admit`; and its root is the one the statement of 2.4.2
@@ -446,11 +457,13 @@ fn norm_bound<const G: usize>(prime: &Int<G>) -> Result<Int<G>, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::Exhausted`] with [`Cap::Box`] after [`BOX_CANDIDATES`]
-/// candidates, none returned: the caller decides whether to draw another
-/// ideal, and this function does not. [`Error::Invariant`] if a value is
-/// marked or an identity fails, which is the input not being a pair and
-/// form of an ideal of that norm. [`Error::Source`] and the errors of F1
+/// [`Error::RefusedClass`] if admission refuses the ideal's class, with
+/// nothing drawn: the caller draws another ideal, and this function does
+/// not. [`Error::Exhausted`] with [`Cap::Box`] after [`BOX_CANDIDATES`]
+/// candidates, none returned. [`Error::Invariant`] if a value is marked,
+/// an identity fails, or admission refuses a candidate of a class the
+/// guard takes, which is the input not being a pair and form of an ideal
+/// of that norm. [`Error::Source`] and the errors of F1
 /// from the draws. [`prism_int::IntError::Overflow`] if a value does not
 /// fit its width.
 pub fn small_prime_equivalent<S, P, const W: usize, const D: usize, const G: usize>(
@@ -465,15 +478,8 @@ where
     P: DegreeWidth,
 {
     let mut tally = Tally::new();
-    let (ideal, reduced, norm, coefficients, element) = search::<S, P, W, D, G>(
-        prime,
-        norm,
-        reduced,
-        bounds,
-        source,
-        BOX_CANDIDATES,
-        &mut tally,
-    )?;
+    let (ideal, reduced, norm, coefficients, element) =
+        search::<S, P, W, D, G>(prime, norm, reduced, bounds, source, &mut tally)?;
     Ok(Equivalent {
         ideal,
         reduced,
@@ -500,7 +506,6 @@ fn search<S, P, const W: usize, const D: usize, const G: usize>(
     reduced: &Reduced<W>,
     bounds: &Bounds<W, D>,
     source: &mut impl RandomSource,
-    cap: u32,
     tally: &mut Tally,
 ) -> Result<Found<S, W, D, G>, Error>
 where
@@ -514,9 +519,12 @@ where
     let u = enter_each(&reduced.u)?;
     let v = enter_each(&reduced.v)?;
     let form = enter_each(&reduced.form)?;
+    if !class_is_guarded(prime, &form[1])? {
+        return Err(Error::RefusedClass);
+    }
     let bound = norm_bound(prime)?;
     let radius = Int::<G>::from_u64(BOX_RADIUS);
-    for _ in 0..cap {
+    for _ in 0..BOX_CANDIDATES {
         let coefficients = [
             uniform_symmetric(&radius, source)?,
             uniform_symmetric(&radius, source)?,
@@ -532,10 +540,12 @@ where
                     &[width::to_secret(&root[0])?, width::to_secret(&root[1])?],
                     bounds,
                 );
-                if let Some((ideal, reduced)) = offered {
-                    return Ok((ideal, reduced, value, coefficients, element));
-                }
-                Refusal::Admission
+                // The guard was tested on the class before the first
+                // draw, and the candidate's tests are the rest of what
+                // admission asks of a true ideal.
+                let (ideal, reduced) =
+                    offered.ok_or(Error::Invariant(invariant::EQUIVALENT_ADMISSION))?;
+                return Ok((ideal, reduced, value, coefficients, element));
             }
         };
         tally.refused[refusal.index()] += 1;
@@ -554,8 +564,8 @@ mod tests {
     //! Every value here is a public fixture, so a failing line is named.
 
     use super::{
-        candidate, complete, complete_within, completed, norm_bound, search, Gaussian, Refusal,
-        Step, Tally, GAUSS_STEPS,
+        candidate, class_is_guarded, complete, complete_within, completed, norm_bound,
+        small_prime_equivalent, Gaussian, Refusal, Step, GAUSS_STEPS,
     };
     use crate::error::{invariant, Cap, Error};
     use prism_field::DegreeLimbs;
@@ -792,7 +802,7 @@ mod tests {
         assert_eq!(found.len(), 1008);
         // Each refusal of steps 2 and 3 is reached, and so is an offer.
         assert_eq!(agreement(&found), ([634, 90, 151, 2], 131));
-        assert_eq!(Refusal::ALL.map(Refusal::index), [0, 1, 2, 3, 4]);
+        assert_eq!(Refusal::ALL.map(Refusal::index), [0, 1, 2, 3]);
     }
 
     #[test]
@@ -886,22 +896,31 @@ mod tests {
     }
 
     use prism_field::{P248, P324, P376, P500, P664};
-    use prism_ideal::reduce::{Basis, Bounds, Class, ReductionSet, Schedule};
+    use prism_ideal::reduce::{Basis, Bounds, Class, Reduced, ReductionSet, Schedule};
     use prism_ideal::GenericHnf;
     use prism_int::SecretInt;
 
-    /// A class outside admission's guard: every candidate that reaches
-    /// admission is refused there, so no call returns and the counts are
-    /// seen only here, through the private search at the oracle's cap.
-    /// Returns the bits of `2^B`.
-    fn refused_class<S, const W: usize, const D: usize, const G: usize>(set: &'static str) -> u32
+    /// The ideal of a class outside admission's guard, reduced, with the
+    /// set's prime and bounds; and the fields of its line after the root.
+    #[allow(clippy::type_complexity)]
+    fn outside<S, const W: usize, const D: usize, const G: usize>(
+        name: &str,
+        set: &'static str,
+    ) -> (
+        Int<G>,
+        Int<W>,
+        Reduced<W>,
+        Bounds<W, D>,
+        Vec<&'static str>,
+        Vec<&'static str>,
+    )
     where
         S: ReductionSet<W, D>,
     {
         let bounds = Bounds::<W, D>::new::<S>().expect("the set's bounds fit");
         let narrow = prism_ideal::field_prime::<S, W, D>().expect("the set has a prime");
         let prime = wide::<G>(&narrow.public_hex());
-        let found = lines_of("equivalent-refused", set);
+        let found = lines_of(name, set);
         assert_eq!(found.len(), 1, "{set}");
         let (operands, results) = &found[0];
         let public = wide::<W>(operands[0]);
@@ -910,43 +929,129 @@ mod tests {
         let (u, v) = GenericHnf::from_norm_and_root(&norm, &root).generators();
         let input = Basis::from_intersection(&norm, u, v, Class::Generic, &bounds)
             .reduce(Schedule::StepTable);
-        // The stream of these lines is one run of hexadecimal digits.
-        let digits = operands[3].as_bytes();
-        let bytes = digits
+        (
+            prime,
+            public,
+            input,
+            bounds,
+            operands[3..].to_vec(),
+            results.clone(),
+        )
+    }
+
+    fn octets(digits: &str) -> Vec<u8> {
+        digits
+            .as_bytes()
             .chunks(2)
             .map(|pair| u8::from_str_radix(core::str::from_utf8(pair).unwrap(), 16).unwrap())
-            .collect();
-        let mut source = Recorded { bytes, used: 0 };
-        let cap: u32 = operands[4].parse().unwrap();
-        let mut tally = Tally::new();
-        let outcome = search::<S, DegreeLimbs<16>, W, D, G>(
+            .collect()
+    }
+
+    /// A class outside admission's guard is refused before the first
+    /// draw: the source holds bytes and none is taken. Returns the bits
+    /// of `2^B`.
+    fn refused_class<S, const W: usize, const D: usize, const G: usize>(set: &'static str) -> u32
+    where
+        S: ReductionSet<W, D>,
+    {
+        let (prime, norm, input, bounds, rest, results) =
+            outside::<S, W, D, G>("equivalent-refused", set);
+        assert!(rest.is_empty(), "{set}");
+        assert_eq!(results, ["class"], "{set}");
+        let mut source = Recorded {
+            bytes: vec![0x40; 64],
+            used: 0,
+        };
+        let outcome = small_prime_equivalent::<S, DegreeLimbs<16>, W, D, G>(
             &prime,
-            &public,
+            &norm,
             &input,
             &bounds,
             &mut source,
-            cap,
-            &mut tally,
         );
-        assert!(outcome.err() == Some(Error::Exhausted(Cap::Box)), "{set}");
-        assert_eq!(results[5], "exhausted:box");
-        assert_eq!(source.used, source.bytes.len(), "{set}: the stream");
-        assert_eq!(*tally.candidates, cap, "{set}");
-        let counts = tally.refused.map(|count| count.to_string());
-        assert_eq!(&counts[..], &results[..5], "{set}");
-        assert!(tally.refused[Refusal::Admission.index()] > 0, "{set}");
-        assert_eq!(tally.refused.iter().sum::<u32>(), cap, "{set}");
+        assert!(outcome.err() == Some(Error::RefusedClass), "{set}");
+        assert_eq!(source.used, 0, "{set}: a byte was drawn");
         norm_bound(&prime).unwrap().bit_length() - 1
     }
 
     #[test]
-    fn a_class_outside_the_guard_is_refused_by_admission_until_the_cap() {
+    fn a_class_outside_the_guard_is_refused_before_a_draw() {
         // B = ⌈L/2⌉ + 32 at each set (2.2.3, A2).
         assert_eq!(refused_class::<P248, 11, 22, 26>("p248"), 158);
         assert_eq!(refused_class::<P324, 14, 28, 33>("p324"), 195);
         assert_eq!(refused_class::<P376, 16, 32, 38>("p376"), 224);
         assert_eq!(refused_class::<P500, 21, 42, 49>("p500"), 285);
         assert_eq!(refused_class::<P664, 27, 54, 65>("p664"), 367);
+    }
+
+    /// The same ideal with a second diagonal that is not its own and
+    /// passes the guard's test. The candidate `(1, 0, 0, 0)` does not
+    /// read that entry; its `N'` is the class's least norm, a prime, and
+    /// admission refuses the ideal: the invariant, after one candidate.
+    fn moved_form<S, const W: usize, const D: usize, const G: usize>(set: &'static str)
+    where
+        S: ReductionSet<W, D>,
+    {
+        let (prime, norm, mut input, bounds, rest, results) =
+            outside::<S, W, D, G>("equivalent-moved", set);
+        assert_eq!(results, ["invariant:admission"], "{set}");
+        input.form[1] = SecretInt::from_public(&wide::<W>(rest[0]));
+        let mut source = Recorded {
+            bytes: octets(rest[1]),
+            used: 0,
+        };
+        // More bytes than the one candidate takes: the call ends there.
+        source.bytes.extend([0x40; 64]);
+        let outcome = small_prime_equivalent::<S, DegreeLimbs<16>, W, D, G>(
+            &prime,
+            &norm,
+            &input,
+            &bounds,
+            &mut source,
+        );
+        assert!(
+            outcome.err() == Some(Error::Invariant(invariant::EQUIVALENT_ADMISSION)),
+            "{set}"
+        );
+        assert_eq!(source.used, 4, "{set}: one candidate");
+    }
+
+    #[test]
+    fn a_candidate_admission_refuses_inside_the_guard_is_an_invariant() {
+        moved_form::<P248, 11, 22, 26>("p248");
+        moved_form::<P324, 14, 28, 33>("p324");
+        moved_form::<P376, 16, 32, 38>("p376");
+        moved_form::<P500, 21, 42, 49>("p500");
+        moved_form::<P664, 27, 54, 65>("p664");
+    }
+
+    /// The guard's test at its edge: the largest second diagonal taken
+    /// and the one above it at each set, and equality, which is taken,
+    /// at two squares in the prime's place.
+    #[test]
+    fn the_guard_takes_its_bound_and_refuses_one_above() {
+        let mut seen = [0, 0];
+        for set in ["toy", "p248", "p324", "p376", "p500", "p664"] {
+            let found = lines_of("guard", set);
+            assert_eq!(found.len(), if set == "toy" { 4 } else { 2 }, "{set}");
+            for (index, (operands, results)) in found.iter().enumerate() {
+                let prime = wide::<65>(operands[0]);
+                let second = wide::<65>(operands[1]);
+                let taken = class_is_guarded(&prime, &second).unwrap();
+                assert_eq!(
+                    results,
+                    &[if taken { "taken" } else { "refused" }],
+                    "{set} {index}"
+                );
+                seen[usize::from(taken)] += 1;
+                if set == "toy" && taken {
+                    // Equality: F22² is the bound itself.
+                    let bound = prime.shl(16).unwrap();
+                    assert!(second.mul(&second).unwrap() == bound, "{set} {index}");
+                }
+            }
+        }
+        assert_eq!(seen, [7, 7]);
     }
 
     /// The largest candidate the width table of 3.7 allows at a set: a

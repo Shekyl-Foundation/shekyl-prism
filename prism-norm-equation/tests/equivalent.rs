@@ -133,7 +133,7 @@ fn postconditions<S, const W: usize, const D: usize, const G: usize>(
 
 /// The lines `equivalent` of one set. Returns the refusals by kind,
 /// summed over the lines.
-fn run_set<S, const W: usize, const D: usize, const G: usize>(set: &'static str) -> [u32; 5]
+fn run_set<S, const W: usize, const D: usize, const G: usize>(set: &'static str) -> [u32; 4]
 where
     S: ReductionSet<W, D>,
 {
@@ -141,7 +141,7 @@ where
     let prime = field_prime::<S, W, D, G>();
     let found = lines("equivalent", set);
     assert_eq!(found.len(), 9, "{set}");
-    let mut refused = [0; 5];
+    let mut refused = [0; 4];
     for (index, (operands, results)) in found.iter().enumerate() {
         let at = format!("{set} line {index}");
         let norm = int::<W>(operands[0]);
@@ -154,14 +154,14 @@ where
             small_prime_equivalent::<S, Test, W, D, G>(&prime, &norm, &input, &bounds, &mut source)
                 .unwrap_or_else(|error| panic!("{at}: {error}"));
         assert_eq!(source.used, source.bytes.len(), "{at}: the stream");
-        assert_eq!(results.len(), 29, "{at}");
+        assert_eq!(results.len(), 28, "{at}");
         assert_eq!(
             output.candidates().to_string(),
             results[0],
             "{at}: candidates"
         );
         let mut all = 1;
-        for (kind, want) in Refusal::ALL.iter().zip(&results[1..6]) {
+        for (kind, want) in Refusal::ALL.iter().zip(&results[1..5]) {
             assert_eq!(
                 output.refused(*kind).to_string(),
                 *want,
@@ -176,16 +176,16 @@ where
             output.candidates(),
             "{at}: every candidate is counted once"
         );
-        for (value, want) in output.coefficients().iter().zip(&results[6..10]) {
+        for (value, want) in output.coefficients().iter().zip(&results[5..9]) {
             assert!(*value == int::<G>(want), "{at}: a coefficient");
         }
-        assert!(*output.norm() == int::<G>(results[10]), "{at}: the norm");
-        for (value, want) in output.element().iter().zip(&results[13..17]) {
+        assert!(*output.norm() == int::<G>(results[9]), "{at}: the norm");
+        for (value, want) in output.element().iter().zip(&results[12..16]) {
             assert!(*value == int::<G>(want), "{at}: the element");
         }
         let reduced = output.reduced();
         let admitted = reduced.u.iter().chain(&reduced.v).chain(&reduced.form);
-        for (value, want) in admitted.zip(&results[17..29]) {
+        for (value, want) in admitted.zip(&results[16..28]) {
             let value = public_fixture(value).unwrap_or_else(|| panic!("{at}: a marked output"));
             assert!(value == int::<W>(want), "{at}: the admitted pair or form");
         }
@@ -218,13 +218,11 @@ fn the_equivalent_ideal_agrees_with_the_oracle_at_every_set() {
         run_set::<P500, 21, 42, 49>("p500"),
         run_set::<P664, 27, 54, 65>("p664"),
     ];
-    for [even, above, composite, coprime, admission] in sets {
-        // What a call that returns can meet. The other three are reached
-        // elsewhere: a norm at or above 2^B and a pair that is not
-        // coprime at toy size, and admission's refusal on a class outside
-        // the guard, from which no call returns (the crate's own tests).
+    for [even, above, composite, coprime] in sets {
+        // What a call at a set meets. The other two are reached at toy
+        // size: a norm at or above 2^B and a pair that is not coprime.
         assert!(even > 100 && composite > 50);
-        assert_eq!([above, coprime, admission], [0, 0, 0]);
+        assert_eq!([above, coprime], [0, 0]);
     }
 }
 
