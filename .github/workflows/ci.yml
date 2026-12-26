@@ -143,7 +143,6 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          python3 scripts/ci/check_estate_manifest.py --selftest
           # HEAD is the checked-out PR merge or push tip. An unavailable base
           # or failed diff falls through to the live comparison.
           if git fetch --depth 1 --quiet origin "$BASE_SHA" \
@@ -221,19 +220,19 @@ jobs:
       # nightly. The fix for a failure is to copy the files again from
       # shekyl-core, never to edit a copy. The manifest is read at the
       # commit `git ls-remote` names, so the line that prints the commit and
-      # the file compared are the same. Each self-test plants its gate's
-      # violations first. The scope gate reads each rule's frontmatter with
+      # the file compared are the same. The estate gate's self-test is shekyl-core's and
+      # runs there; the other gates' self-tests plant their violations
+      # first. The scope gate reads each rule's frontmatter with
       # the PyYAML installed above.
       - name: The estate copies match shekyl-core dev
         run: |
           set -euo pipefail
-          python3 scripts/ci/check_estate_manifest.py --selftest
           core=$(git ls-remote https://github.com/Shekyl-Foundation/shekyl-core.git refs/heads/dev | cut -f1)
           test -n "$core"
           echo "shekyl-core dev at ${core}"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/core-estate-manifest" \
             "https://raw.githubusercontent.com/Shekyl-Foundation/shekyl-core/${core}/.cursor/rules/ESTATE_MANIFEST"
-          python3 scripts/ci/check_estate_manifest.py --against "$RUNNER_TEMP/core-estate-manifest"
+          python3 scripts/ci/check_estate_manifest.py --repo prism --against "$RUNNER_TEMP/core-estate-manifest"
       - name: Every rule loads, in its series, and attaches where it says
         run: |
           set -euo pipefail
