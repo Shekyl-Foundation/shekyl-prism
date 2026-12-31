@@ -21,6 +21,112 @@ from stage3c_oracle import (NAMES, REFUSALS, SETS, challenge_degree, conjugate, 
                             stage2, stream_bytes, terminal_pair)
 
 
+# Item 4 of the brief: the branches of 3.6 at toy primes, each by name.
+# A line is the first stream of its parameters, by index, that reaches its
+# branch; `toy_reaches` says what reaching each means, and the check holds
+# every line to it. Operands of two limbs take the primality width 64; of
+# four, 128. `m_negative_accept` needs `n` above about 2^36, so its prime
+# has 90 bits.
+TOY_WIDTH = {2: 64, 4: 128}
+# branch, prime, norm, t, e, limbs, passes, passes on one generator, index
+TOY = (
+    ("n1_accept", 7, 1, 60, 60, 2, 16, 2, 1),
+    ("m_negative_accept", 0x2000008a708a824f612c957, 0x1000004d47b5a7a302cf48b, 83, 124, 4, 64, 8, 67),
+    ("step2_drop", 7, 1, 4, 12, 2, 64, 8, 0),
+    ("m_nonpositive", 0x2000008a708a824f612c957, 0x1000004d47b5a7a302cf48b, 83, 124, 4, 64, 8, 0),
+    ("M_nonpositive", 7, 1, 30, 30, 2, 64, 8, 1),
+    ("M_wrong_residue_for_0", 11, 3, 58, 60, 2, 64, 8, 0),
+    ("M_wrong_residue_for_1", 23, 3, 58, 60, 2, 64, 8, 0),
+    ("M_wrong_residue_for_2", 47, 59, 58, 60, 2, 64, 8, 0),
+    ("F5_none", 7, 1, 58, 60, 2, 64, 8, 0),
+    ("exchange", 23, 3, 58, 60, 2, 64, 8, 1),
+    ("second_multiplier", 7, 1, 30, 30, 2, 64, 8, 2),
+    ("not_retained", 7, 1, 58, 60, 2, 64, 8, 1),
+    ("skipped", 11, 3, 58, 60, 2, 64, 8, 0),
+    ("generator_cap", 7, 1, 58, 60, 2, 64, 8, 0),
+    ("exhausted", 7, 1, 4, 12, 2, 64, 8, 0),
+    ("generator_nonunit", 11, 3, 4, 12, 2, 64, 8, 0),
+    ("even_first_degree", 7, 1, 58, 60, 2, 16, 2, 0),
+    ("untransformed", 23, 3, 58, 60, 2, 64, 8, 2),
+    ("one_accept", 7, 1, 60, 60, 2, 16, 2, 1),
+    ("one_drop", 7, 1, 60, 60, 2, 16, 2, 10),
+    ("i_accept", 47, 59, 58, 60, 2, 64, 8, 3),
+    ("i_drop", 59, 19, 58, 60, 2, 64, 8, 1),
+)
+
+
+def toy_pair(prime, norm, limbs):
+    """The terminal pair of a toy ideal: the order for norm 1, else one F7 draws."""
+    if norm == 1:
+        lifted = (0, 1)
+    else:
+        label = f"shekyl-prism stage 3d/toy root/{prime}/{norm}"
+        lifted = lift(sample_root(norm, prime, Bytes(shake_256(label.encode()).digest(4096)), limbs),
+                      norm, prime)
+    return terminal_pair(prime, norm, lifted)
+
+
+def toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index):
+    """One toy invocation: the pair, the source, the tally, the trace, and the witness or the refusal."""
+    u, v, form = toy_pair(prime, norm, limbs)
+    label = f"shekyl-prism stage 3d/toy/{branch}/{index}"
+    source = Bytes(shake_256(label.encode()).digest(1 << 16))
+    counts, trace = Counter(), []
+    try:
+        outcome = equation(prime, norm, (u, v), form, t, e, limbs, TOY_WIDTH[limbs], source, counts,
+                           pass_cap=passes, per_generator=per_generator, trace=trace)
+    except Refused as refusal:
+        outcome = refusal.args[0]
+    return (u, v, form), source, counts, trace, outcome
+
+
+def toy_reaches(branch, prime, norm, t, e, limbs, passes, per_generator, index):
+    """Whether the stream `index` of these parameters reaches `branch`."""
+    pair, _, counts, trace, outcome = toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index)
+    accepted = isinstance(outcome, Witness)
+    if branch == "n1_accept":
+        return accepted and shortest_equivalent(prime, norm, *pair)[0] == 1
+    if branch == "m_negative_accept":
+        return accepted and trace[-1][1] < 0
+    if branch == "second_multiplier":
+        return any(multiplier >= 2 for multiplier, _ in trace)
+    if branch == "exhausted":
+        return outcome == "exhausted:passes"
+    if branch in ("one_accept", "i_accept"):
+        return accepted and outcome.b == 1 and counts[branch] == 1
+    if branch == "untransformed":
+        return accepted and outcome.b == 0
+    return counts[branch] > 0
+
+
+def toy_lines():
+    for branch, prime, norm, t, e, limbs, passes, per_generator, index in TOY:
+        if not toy_reaches(branch, prime, norm, t, e, limbs, passes, per_generator, index):
+            raise SystemExit(f"toy line {branch} does not reach its branch")
+        (u, v, form), source, counts, _, outcome = toy_run(branch, prime, norm, t, e, limbs, passes,
+                                                           per_generator, index)
+        payload = ["toy", branch, str(limbs), hex(prime), hex(norm), *map(hex, (*u, *v, *form)),
+                   str(t), str(e), str(passes), str(per_generator), source.data[:source.used].hex() or "-", "="]
+        yield "\t".join(payload + witness_fields(outcome) + tally_fields(counts))
+
+
+def witness_fields(outcome):
+    """The fifteen integers of a witness in order, or the name of the refusal."""
+    if isinstance(outcome, Witness):
+        return [hex(k) for k in (*outcome.first, *outcome.second, *outcome.theta, outcome.d1, outcome.d2,
+                                 outcome.b)]
+    return [outcome]
+
+
+def tally_fields(counts):
+    return [f"{k}={v}" for k, v in sorted(counts.items()) if v]
+
+
+# The caps of 3.2 and 3.6: passes in a call, and passes on one generator.
+PASSES = 400_000
+PER_GENERATOR = 20_000
+
+
 def kept_target(prime, n, exponent, multiplier, coefficient_b, generator):
     """Step 2 (R19). None denotes a drop, including equality at the threshold.
 
@@ -151,8 +257,13 @@ def transform(prime, n, first, second, counts):
 
 
 def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, source, counts,
-             pass_cap=400_000, per_generator=20_000):
-    """One bounded invocation on a public fixture. The first multiplier shares the draw's pass."""
+             pass_cap=PASSES, per_generator=PER_GENERATOR, trace=None):
+    """One bounded invocation on a public fixture. The first multiplier shares the draw's pass.
+
+    `trace`, when given, receives one entry for each pass: its multiplier,
+    and the target `m` or `None` for a drop. The toy lines use it to show
+    which branch each reaches; it is not an output.
+    """
     if not 4 <= exponent <= set_exponent or width < set_exponent + 2:
         raise Refused("invariant:parameters")
     n, g, unit = shortest_equivalent(prime, norm, *pair, form)
@@ -176,6 +287,8 @@ def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, sour
                 counts["skipped"] += 1
                 continue
             m = kept_target(prime, n, exponent, multiplier, coeff_b, generator)
+            if trace is not None:
+                trace.append((multiplier, m))
             if m is None:
                 counts["step2_drop"] += 1
                 break
@@ -300,19 +413,70 @@ def fixture(name, norm, root, exponent, stream):
     return witness, counts
 
 
+# Item 5 of the brief: further streams at each set, by index, so that
+# each set has an output with b = 1 from each branch of step 7, and a
+# generator dropped by each. The lines with no index are the first 20.
+STEP7 = {
+    "p248": (("key", 0, 1), ("key", 0, 3), ("intersection", 0, 4)),
+    "p324": (("intersection", 0, 1), ("intersection", 2, 1), ("key", 0, 2), ("intersection", 0, 2)),
+    "p376": (("intersection", 2, 1), ("intersection", 0, 2), ("key", 0, 5)),
+    "p500": (("key", 0, 1), ("key", 2, 1), ("intersection", 2, 1), ("intersection", 2, 6)),
+    "p664": (("intersection", 0, 1), ("key", 2, 2), ("intersection", 2, 3)),
+}
+STEP7_BRANCHES = ("one_accept", "i_accept", "one_drop", "i_drop")
+
+
+def set_line(name, kind, norm, root, t, index):
+    label = f"shekyl-prism stage 3d/{name}/{kind}/{t}" + ("" if index is None else f"/{index}")
+    source = Bytes(shake_256(label.encode("ascii")).digest(1 << 20))
+    witness, counts = fixture(name, norm, root, t, source)
+    payload = [name, kind, hex(norm), *map(hex, root), str(t), source.data[:source.used].hex(), "="]
+    return witness, counts, "\t".join(payload + witness_fields(witness) + tally_fields(counts))
+
+
+def order_line(name):
+    """Item 6: the order itself, `n = 1`, at `t = e`, to the cap. Every byte is 1, so
+    every coefficient is 65793 − 2^17 and every `b` is not zero: each generator is
+    dropped by step 2 at its first multiplier."""
+    limbs, e, _, _ = SETS[name]
+    prime = prime_of(name)
+    u, v, form = terminal_pair(prime, 1, (0, 1))
+    source, counts = Bytes(bytes([1]) * (12 * PASSES)), Counter()
+    width = next(w for w in PRIME_WIDTHS if w >= e + 2)
+    try:
+        equation(prime, 1, (u, v), form, e, e, limbs, width, source, counts)
+    except Refused as refusal:
+        outcome = refusal.args[0]
+    else:
+        raise SystemExit(f"{name}: the order gave a witness")
+    assert outcome == "exhausted:passes" and dict(counts) == {
+        "generators": PASSES, "passes": PASSES, "step2_drop": PASSES}, name
+    payload = [name, "order", hex(1), hex(0), hex(1), str(e), f"01*{source.used}", "="]
+    return "\t".join(payload + [outcome] + tally_fields(counts))
+
+
 def vector_lines():
     """All inputs here are published synthetic fixtures. The stream field contains just the consumed bytes."""
     for name in NAMES:
         e = SETS[name][1]
-        for kind, norm, root in public_ideals(name):
+        ideals = {kind: (norm, root) for kind, norm, root in public_ideals(name)}
+        reached = Counter()
+        for kind, (norm, root) in ideals.items():
             for t in (e, e - 2):
-                label = f"shekyl-prism stage 3d/{name}/{kind}/{t}"
-                source = Bytes(shake_256(label.encode("ascii")).digest(1 << 20))
-                witness, counts = fixture(name, norm, root, t, source)
-                payload = [name, kind, hex(norm), *map(hex, root), str(t), source.data[:source.used].hex(), "="]
-                output = (*witness.first, *witness.second, *witness.theta, witness.d1, witness.d2, witness.b)
-                yield "\t".join(payload + [hex(k) for k in output] +
-                                [f"{k}={v}" for k, v in sorted(counts.items())])
+                witness, counts, line = set_line(name, kind, norm, root, t, None)
+                reached.update(branch for branch in STEP7_BRANCHES if counts[branch]
+                               and (branch.endswith("drop") or witness.b == 1))
+                yield line
+        for kind, less, index in STEP7[name]:
+            witness, counts, line = set_line(name, kind, *ideals[kind], e - less, index)
+            reached.update(branch for branch in STEP7_BRANCHES if counts[branch]
+                           and (branch.endswith("drop") or witness.b == 1))
+            yield line
+        missing = [branch for branch in STEP7_BRANCHES if not reached[branch]]
+        if missing:
+            raise SystemExit(f"{name}: step 7 not reached: {missing}")
+        yield order_line(name)
+    yield from toy_lines()
 
 
 def main():
@@ -323,14 +487,19 @@ def main():
     check_residues()
     check_controls()
     path = Path(__file__).resolve().parents[1] / "prism-norm-equation/tests/data/equation.tsv"
-    header = "# set, kind, T, lifted root (2), t, consumed stream hex, =, beta1 (4), beta2 (4), theta (4), d1, d2, b, nonzero counts\n"
+    header = ("# set, kind, T, lifted root (2), t, consumed stream hex, =, beta1 (4), beta2 (4), theta (4), d1, d2, b"
+              " or the refusal, nonzero counts\n"
+              "# toy, branch, limbs, prime, T, U (4), V (4), form (4), t, e, passes, passes on one generator,"
+              " consumed stream hex, =, the same\n")
     made = header + "\n".join(vector_lines()) + "\n"
     if args.check:
         if path.read_text() != made:
             raise SystemExit("equation.tsv differs from the oracle")
     else:
         path.write_text(made)
-    print(f"{len(made.splitlines()) - 1} public F10 fixtures, E1–E6 checked on each")
+    lines = [line for line in made.splitlines() if not line.startswith("#")]
+    toys = sum(line.startswith("toy\t") for line in lines)
+    print(f"{len(lines) - toys} F10 lines at the sets and {toys} at toy primes; E1–E6 checked on every witness")
 
 
 if __name__ == "__main__":
