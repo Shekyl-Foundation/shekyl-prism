@@ -31,6 +31,9 @@ part).
    examples hold the same from the other side.
 
 Within a file the list stops at `#[cfg(test)]`, as `prism-int`'s does.
+A module the crate root declares as `#[cfg(test)]` and then `mod name;`
+is a test module in a file of its own, and `name.rs` is not read: it is
+in no build of the library.
 
 `--write` rewrites the committed file. `--selftest` plants each breach.
 """
@@ -55,8 +58,17 @@ SUBJECT = ("pub fn uniform<", "pub fn sqrt_mod<", "pub fn is_probable_prime<", "
 CARRIED = re.compile(r"^\s+(\w+)\((?!Cap\)|IntError\)|&'static str\))", re.M)
 
 
+TEST_MODULE = re.compile(r"^#\[cfg\(test\)\]\nmod (\w+);", re.M)
+
+
+def library(texts):
+    """The sources without the file of each test module of the crate root."""
+    apart = {f"{name}.rs" for name in TEST_MODULE.findall(texts.get("lib.rs", ""))}
+    return {name: text for name, text in texts.items() if name not in apart}
+
+
 def surface(texts):
-    return written_surface(texts, CRATE, SCRIPT)
+    return written_surface(library(texts), CRATE, SCRIPT)
 
 
 def error_fault(texts):
@@ -110,6 +122,7 @@ def fault(texts, committed):
     """The first breach, or None."""
     if "lib.rs" not in texts:
         return f"{SOURCES}/lib.rs is absent"
+    texts = library(texts)
     listing = surface(texts)
     for wanted in SUBJECT:
         if wanted not in listing:
@@ -154,12 +167,17 @@ def selftest():
     cases.append(("a secret type with a Display written for it", changed, surface(changed), "an `impl` of `Display`"))
     changed = {**texts, "sample.rs": sample.replace(SECRET_MARK, "A secret.", 1)}
     cases.append(("a type with fields that does not say which it is", changed, surface(changed), "says neither"))
+    more = "pub fn helper() {}\n\nstruct Unsaid {\n    value: u8,\n}\n"
+    root = texts["lib.rs"]
+    changed = {**texts, "more.rs": more, "lib.rs": root + "\n#[cfg(test)]\nmod more;\n"}
+    cases.append(("a test module in a file of its own", changed, committed, None))
+    changed = {**texts, "more.rs": more, "lib.rs": root + "\nmod more;\n"}
+    cases.append(("the same file as a module of the library", changed, surface(changed), "says neither"))
     cases.append(("the crate root gone", {name: text for name, text in texts.items() if name != "lib.rs"},
                   committed, "absent"))
     failed = 0
     for label, sources, listing, expected in cases:
-        if expected and all(sources.get(name) == texts[name] for name in ("lattice.rs", "error.rs", "sample.rs")) \
-                and "lib.rs" in sources:
+        if expected and sources == texts:
             print(f"selftest: {label}: the plant did not apply", file=sys.stderr)
             failed = 1
         got = fault(sources, listing)
