@@ -434,24 +434,32 @@ def set_line(name, kind, norm, root, t, index):
     return witness, counts, "\t".join(payload + witness_fields(witness) + tally_fields(counts))
 
 
+# Item 6: the order's run at each set takes this cap of passes, through the
+# crate's internal entry as the toy lines do. The public cap's loop is the
+# toy lines' with other numbers, and 400,000 passes at a set take tens of
+# seconds a set in a test build, which every mutant would pay.
+ORDER_PASSES = 4096
+
+
 def order_line(name):
     """Item 6: the order itself, `n = 1`, at `t = e`, to the cap. Every byte is 1, so
     every coefficient is 65793 − 2^17 and every `b` is not zero: each generator is
-    dropped by step 2 at its first multiplier."""
+    dropped by step 2 at its first multiplier. In the toy lines' layout."""
     limbs, e, _, _ = SETS[name]
     prime = prime_of(name)
     u, v, form = terminal_pair(prime, 1, (0, 1))
-    source, counts = Bytes(bytes([1]) * (12 * PASSES)), Counter()
+    source, counts = Bytes(bytes([1]) * (12 * ORDER_PASSES)), Counter()
     width = next(w for w in PRIME_WIDTHS if w >= e + 2)
     try:
-        equation(prime, 1, (u, v), form, e, e, limbs, width, source, counts)
+        equation(prime, 1, (u, v), form, e, e, limbs, width, source, counts, pass_cap=ORDER_PASSES)
     except Refused as refusal:
         outcome = refusal.args[0]
     else:
         raise SystemExit(f"{name}: the order gave a witness")
     assert outcome == "exhausted:passes" and dict(counts) == {
-        "generators": PASSES, "passes": PASSES, "step2_drop": PASSES}, name
-    payload = [name, "order", hex(1), hex(0), hex(1), str(e), f"01*{source.used}", "="]
+        "generators": ORDER_PASSES, "passes": ORDER_PASSES, "step2_drop": ORDER_PASSES}, name
+    payload = ["order", name, str(limbs), hex(prime), hex(1), *map(hex, (*u, *v, *form)), str(e), str(e),
+               str(ORDER_PASSES), str(PER_GENERATOR), f"01*{source.used}", "="]
     return "\t".join(payload + [outcome] + tally_fields(counts))
 
 
@@ -489,8 +497,8 @@ def main():
     path = Path(__file__).resolve().parents[1] / "prism-norm-equation/tests/data/equation.tsv"
     header = ("# set, kind, T, lifted root (2), t, consumed stream hex, =, beta1 (4), beta2 (4), theta (4), d1, d2, b"
               " or the refusal, nonzero counts\n"
-              "# toy, branch, limbs, prime, T, U (4), V (4), form (4), t, e, passes, passes on one generator,"
-              " consumed stream hex, =, the same\n")
+              "# toy or order, branch or set, limbs, prime, T, U (4), V (4), form (4), t, e, passes,"
+              " passes on one generator, consumed stream hex or byte*count, =, the same\n")
     made = header + "\n".join(vector_lines()) + "\n"
     if args.check:
         if path.read_text() != made:
@@ -499,7 +507,9 @@ def main():
         path.write_text(made)
     lines = [line for line in made.splitlines() if not line.startswith("#")]
     toys = sum(line.startswith("toy\t") for line in lines)
-    print(f"{len(lines) - toys} F10 lines at the sets and {toys} at toy primes; E1–E6 checked on every witness")
+    orders = sum(line.startswith("order\t") for line in lines)
+    print(f"{len(lines) - toys - orders} F10 lines at the sets, {orders} of the order and {toys} at toy primes;"
+          " E1–E6 checked on every witness")
 
 
 if __name__ == "__main__":
