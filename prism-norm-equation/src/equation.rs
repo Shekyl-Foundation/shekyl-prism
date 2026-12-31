@@ -1118,8 +1118,10 @@ mod tests {
     /// generators with `b = 0`, which step 2 keeps. Steps 3 to 5 run with
     /// `n = 1`, every congruence empty, at the set's width: `(A, B)` is
     /// zero, `M = 2^(t+1) − 4·|a|²` is no sum of two squares, and the
-    /// generator is not kept. The order has no solution at a set (the
-    /// oracle's note), so `n = 1` ends in no witness there.
+    /// generator is not kept. The search returns no witness on the order
+    /// at a set (the oracle's note: a generator with `b ≠ 0` is dropped
+    /// by step 2, and one with `b = 0` gives two Gaussian integers), so
+    /// `n = 1` ends in no witness there.
     #[test]
     fn the_order_on_gaussian_generators_at_every_set() {
         type Test = DegreeLimbs<16>;
