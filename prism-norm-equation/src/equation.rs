@@ -151,17 +151,18 @@ impl Event {
 ///
 /// **A secret.** In signing the counts are a function of the key and of
 /// the response (3.9, H11). They are wiped when this is dropped.
-struct Tally {
-    passes: Zeroizing<u32>,
-    generators: Zeroizing<u32>,
-    events: Zeroizing<[u32; Event::ALL.len()]>,
+pub(crate) struct Tally {
+    pub(crate) passes: Zeroizing<u32>,
+    pub(crate) generators: Zeroizing<u32>,
+    /// In the order of [`Event::ALL`].
+    pub(crate) events: Zeroizing<[u32; Event::ALL.len()]>,
     /// What the reference's two conditions refused, in the order of
     /// [`Conditions`]: zero in every call of the public function.
-    conditions: Zeroizing<[u32; 2]>,
+    pub(crate) conditions: Zeroizing<[u32; 2]>,
 }
 
 impl Tally {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             passes: Zeroizing::new(0),
             generators: Zeroizing::new(0),
@@ -205,12 +206,12 @@ pub struct Solution<const G: usize> {
 ///
 /// **A secret.** As [`Solution`] is: no `Debug`, no `Display`, wiped
 /// when dropped.
-struct Witness<const G: usize> {
+pub(crate) struct Witness<const G: usize> {
     first: [Int<G>; 4],
     second: [Int<G>; 4],
     theta: [Int<G>; 4],
     degrees: [Int<G>; 2],
-    halved: Zeroizing<bool>,
+    pub(crate) halved: Zeroizing<bool>,
 }
 
 impl<const G: usize> Solution<G> {
@@ -440,7 +441,7 @@ pub(crate) fn solve<P: DegreeWidth, const G: usize>(
 /// [`solve`], counting into a tally the caller holds, so that a test
 /// reads the counts of a call that ends in an error as well.
 #[allow(clippy::too_many_arguments)]
-fn attempt<P: DegreeWidth, const G: usize>(
+pub(crate) fn attempt<P: DegreeWidth, const G: usize>(
     prime: &Int<G>,
     norm: &Int<G>,
     u: &[Int<G>; 4],
