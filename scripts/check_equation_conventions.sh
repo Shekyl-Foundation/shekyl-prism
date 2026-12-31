@@ -43,6 +43,8 @@ seed=0x5348454b594c3344
 {
     echo "# The pinned reference's quat_qlapoti on the ideals of the \`shortest\` lines of ideal.tsv,"
     echo "# at its own exponent e - 2; written by scripts/check_equation_conventions.sh, seed $seed."
+    echo "# The reference is linked with scripts/c/cornacchia-positive.patch: without it this run divides by zero."
+    echo "# reference, set, T, lifted root (2), t, =, b, mu1 (4), mu2 (4), theta (4), small (4): numerators over 2."
 } >"$work/reference.tsv"
 
 # The level and the parameter set it is: lvl1 is p248, lvl3 is p376 and

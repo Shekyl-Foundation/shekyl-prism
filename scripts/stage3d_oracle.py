@@ -265,7 +265,7 @@ def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, sour
     which branch each reaches; it is not an output.
     """
     if not 4 <= exponent <= set_exponent or width < set_exponent + 2:
-        raise Refused("invariant:parameters")
+        raise Refused("refused:count")
     n, g, unit = shortest_equivalent(prime, norm, *pair, form)
     base = (2 * n, 0, 0, 0), (*g, *unit)
     passes = 0
@@ -349,7 +349,7 @@ def check_controls():
         try:
             equation(prime, norm, (u, v), form, exponent, t, 2, 64, empty, Counter())
         except Refused as error:
-            assert error.args == ("invariant:parameters",) and empty.used == 0
+            assert error.args == ("refused:count",) and empty.used == 0
         else:
             raise AssertionError("invalid exponent accepted")
     # With β₁ = 1 and β₂ = j the first five identities hold and θ = j

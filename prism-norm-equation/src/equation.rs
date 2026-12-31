@@ -454,7 +454,7 @@ fn attempt<P: DegreeWidth, const G: usize>(
             norm_four(prime, &found.first, n)?,
             norm_four(prime, &found.second, n)?,
         ],
-        halved: Zeroizing::new(found.halved),
+        halved: found.halved,
     };
     check(prime, norm, u, v, exponent, &witness)?;
     Ok(witness)
@@ -465,7 +465,7 @@ fn attempt<P: DegreeWidth, const G: usize>(
 struct Found<const G: usize> {
     first: [Int<G>; 4],
     second: [Int<G>; 4],
-    halved: bool,
+    halved: Zeroizing<bool>,
 }
 
 /// **A secret.** What a pass gave: a candidate for step 7, or a refusal
@@ -685,7 +685,7 @@ fn step_seven<const G: usize>(
         return Ok(Some(Found {
             first,
             second,
-            halved: false,
+            halved: Zeroizing::new(false),
         }));
     }
     let two = Int::<G>::from_u64(2);
@@ -710,7 +710,7 @@ fn step_seven<const G: usize>(
     Ok(Some(Found {
         first: lower,
         second: upper,
-        halved: true,
+        halved: Zeroizing::new(true),
     }))
 }
 
@@ -909,7 +909,7 @@ mod tests {
 
     use super::{
         attempt, check, combination, conjugate, determinant, inner, is_member, multiply, scaled,
-        Caps, Event, Tally, Witness, LEAST_EXPONENT, PER_GENERATOR, RADIUS_BITS,
+        step_seven, Caps, Event, Tally, Witness, LEAST_EXPONENT, PER_GENERATOR, RADIUS_BITS,
     };
     use crate::error::{invariant, Error};
     use crate::source::{RandomSource, SourceRefused};
@@ -1339,6 +1339,89 @@ mod tests {
         largest_sum::<P376, 38>("p376", 259);
         largest_sum::<P500, 49>("p500", 91);
         largest_sum::<P664, 65>("p664", 2115);
+    }
+
+    /// The residue enumeration of step 7 (3.6, "Step 7, derived"; 3.8),
+    /// through `step_seven` itself. In the order, `n = 1`, take `γ₁ = 1`
+    /// and `γ₂ = θ` with integer coordinates: `d₁ = 1` is odd and step 7's
+    /// `θ` is `γ₂`. Over the 256 vectors of residues modulo 4, the
+    /// integral `θ` of norm 7 modulo 8 are 32 classes. Step 7 transforms
+    /// and accepts 8 of them, four as the class of 1 and four as the
+    /// class of `i`, and drops the generator on the other 24; none is
+    /// outside the two classes. The 8 are the 7 of those 32 that the
+    /// reference's table (`get_endtype`, **Read**, with its last two
+    /// coordinates in the natural order) transforms, and
+    /// `(2, 2, 0, 3)`, which its comment lists and its code refuses. Its
+    /// eighth entry, `(2, 2, 2, 3)`, has norm 3 modulo 8 and is none of
+    /// the 32. The outcome depends on the residues alone: three primes
+    /// that are 7 modulo 8 and three representatives of each class agree.
+    #[test]
+    fn step_seven_is_the_enumeration_of_its_classes() {
+        type Toy = Int<2>;
+        const REFERENCE: [[i64; 4]; 8] = [
+            [2, 0, 2, 1],
+            [2, 0, 2, 3],
+            [2, 2, 0, 1],
+            [2, 2, 2, 3],
+            [0, 2, 1, 2],
+            [0, 2, 3, 2],
+            [2, 2, 1, 0],
+            [2, 2, 3, 0],
+        ];
+        let one = Toy::one();
+        for (prime, shift) in [(7, 0), (7, 4), (23, 0), (23, -8), (31, 4), (31, -8)] {
+            let at = format!("p = {prime}, shift {shift}");
+            let mut integral = Vec::new();
+            let mut accepted = Vec::new();
+            let mut tally = Tally::new();
+            for index in 0..256_i64 {
+                let class = [index / 64, index / 16 % 4, index / 4 % 4, index % 4];
+                let theta = class.map(|residue| residue + shift);
+                let [a, b, c, d] = theta;
+                if (a * a + b * b + prime * (c * c + d * d)).rem_euclid(8) != 7 {
+                    continue;
+                }
+                integral.push(class);
+                let found = step_seven(
+                    &Toy::from_i64(prime),
+                    &one,
+                    [2, 0, 0, 0].map(Toy::from_i64),
+                    theta.map(|k| Toy::from_i64(2 * k)),
+                    &mut tally,
+                )
+                .unwrap_or_else(|error| panic!("{at}, {class:?}: {error:?}"));
+                if let Some(found) = found {
+                    assert!(*found.halved, "{at}, {class:?}");
+                    accepted.push(class);
+                }
+            }
+            assert_eq!(integral.len(), 32, "{at}");
+            let mut expected: Vec<[i64; 4]> = REFERENCE
+                .into_iter()
+                .filter(|class| integral.contains(class))
+                .collect();
+            assert_eq!(expected.len(), 7, "{at}");
+            assert!(!integral.contains(&[2, 2, 2, 3]), "{at}");
+            expected.push([2, 2, 0, 3]);
+            expected.sort_unstable();
+            accepted.sort_unstable();
+            assert_eq!(accepted, expected, "{at}");
+            let counts: Vec<(&str, u32)> = Event::ALL
+                .iter()
+                .map(|event| (event.name(), tally.events[event.index()]))
+                .filter(|(_, count)| *count > 0)
+                .collect();
+            assert_eq!(
+                counts,
+                [
+                    ("one_accept", 4),
+                    ("one_drop", 12),
+                    ("i_accept", 4),
+                    ("i_drop", 12)
+                ],
+                "{at}"
+            );
+        }
     }
 
     /// `tests/data/reference.tsv`, the pinned reference's own witnesses,
