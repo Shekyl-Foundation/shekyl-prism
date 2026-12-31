@@ -19,30 +19,9 @@ trap 'rm -rf "$work"' EXIT
 # Each number is the byte repeated 48 times. Scratch files live in a
 # private directory from mktemp, removed on every exit.
 
-# The pinned Cornacchia loop divides by zero when its cofactor is not
-# positive. The patch rejects that cofactor before the loop. It is
-# applied to a copy of the quaternion archive for this exporter only;
-# the submodule and the reference build stay as pinned.
-patched_quaternion() {
-    dest=$work/libprism_quaternion_generic.a
-    if [ -f "$dest" ]; then
-        printf '%s\n' "$dest"
-        return
-    fi
-    cp "$build/src/quaternion/ref/generic/libprism_quaternion_generic.a" "$dest"
-    cp "$src/src/quaternion/ref/generic/integers.c" "$work/integers.c"
-    patch -d "$work" -p7 --forward --input="$root/scripts/c/cornacchia-positive.patch" >&2
-    /usr/bin/cc -O3 -std=gnu11 -DNDEBUG -fPIC -fvisibility=hidden -flto=auto -fno-fat-lto-objects \
-        -DENABLE_SIGN -DGMP_LIMB_BITS=64 -DHAVE_UINT128 -DMINI_GMP \
-        -DPRISM_BUILD_TYPE_REF -DRADIX_64 -DTARGET_AMD64 -DTARGET_OS_UNIX \
-        -I"$src/include" -I"$src/src/common/generic/include" \
-        -I"$src/src/quaternion/ref/generic/include" \
-        -I"$src/src/quaternion/ref/generic/internal_quaternion_headers" \
-        -I"$src/src/mini-gmp" \
-        -c -o "$work/integers.c.o" "$work/integers.c"
-    ar r "$dest" "$work/integers.c.o" >&2
-    printf '%s\n' "$dest"
-}
+# The Cornacchia patch, on a copy of the quaternion archive: see the
+# file sourced here.
+. "$root/scripts/c/patched_quaternion.sh"
 
 compile() {
     variant=$1

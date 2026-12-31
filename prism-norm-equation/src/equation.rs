@@ -1267,4 +1267,135 @@ mod tests {
         largest::<P500, 21, 42, 49>("p500", [287, 575, 754, 1148, 1783, 2813]);
         largest::<P664, 27, 54, 65>("p664", [369, 739, 1000, 1517, 2357, 3715]);
     }
+
+    /// `tests/data/reference.tsv`, the pinned reference's own witnesses,
+    /// which `scripts/check_equation_conventions.sh` writes and the
+    /// `c-vectors` job holds the file to.
+    const REFERENCE: &str = include_str!("../tests/data/reference.tsv");
+
+    /// The reference's witnesses at one set through E1 to E6 (3.8, R8).
+    /// The reference gives `μ₁`, `μ₂`, `θ` and `small` for the ideal of a
+    /// `shortest` line of `ideal.tsv`, at its exponent `e − 2`; `small` is
+    /// in `I` with `nrd(small) = T·n`, and `μ_k` in its equivalent `J` with
+    /// `nrd(μ_k) = n·d_k`. Our arithmetic forms `β_k = μ_k·small/n` and
+    /// `d_k`, and `θ` is the reference's own, so E5 compares the
+    /// reference's `θ` with `β₂·conj(β₁)/T` in our convention. The input
+    /// pair is Stage 2's reduction, as in signing. Returns how many lines
+    /// were checked and how many of them have `b = 1`.
+    fn reference_set<S, const W: usize, const D: usize, const G: usize>(set: &str) -> [usize; 2]
+    where
+        S: prism_ideal::reduce::ReductionSet<W, D>,
+    {
+        use super::{divided, norm_four};
+        use crate::equivalent::{exact, leave, leave_each};
+        use prism_ideal::reduce::{Basis, Bounds, Class, Reduced, Schedule};
+        use prism_ideal::GenericHnf;
+        use prism_int::SecretInt;
+        let bounds = Bounds::<W, D>::new::<S>().expect("the set's bounds fit");
+        let narrow = prism_ideal::field_prime::<S, W, D>().expect("the set's prime");
+        let prime = crate::width::resize::<W, G>(&narrow).expect("fits");
+        let mut counts = [0; 2];
+        let lines = REFERENCE
+            .lines()
+            .filter(|line| line.starts_with("reference\t"))
+            .map(|line| line.split('\t').collect::<Vec<_>>())
+            .filter(|fields| fields[1] == set);
+        for (index, fields) in lines.enumerate() {
+            let at = format!("{set}, reference line {index}");
+            assert_eq!(fields.len(), 24, "{at}");
+            assert_eq!(fields[6], "=", "{at}");
+            let narrow_norm = SecretInt::<W>::from_public(&int(fields[2]));
+            let root = [3, 4].map(|at| SecretInt::<W>::from_public(&int(fields[at])));
+            let (u, v) = GenericHnf::from_norm_and_root(&narrow_norm, &root).generators();
+            let reduced: Reduced<W> =
+                Basis::from_intersection(&narrow_norm, u, v, Class::Generic, &bounds)
+                    .reduce(Schedule::StepTable);
+            let norm: Int<G> = leave(&narrow_norm).expect("fits");
+            let u = leave_each(&reduced.u).expect("fits");
+            let v = leave_each(&reduced.v).expect("fits");
+            let exponent: u32 = fields[5].parse().expect("t");
+            let halved = match fields[7] {
+                "0" => false,
+                "1" => true,
+                other => panic!("{at}: b is {other}"),
+            };
+            let [mu1, mu2, theta, small] = [8, 12, 16, 20].map(|at| four::<G>(&fields[at..]));
+            let n = exact(
+                &inner(&prime, &small, &small).unwrap(),
+                &norm.shl(2).unwrap(),
+                "nrd(small) is not a multiple of T",
+            )
+            .unwrap_or_else(|error| panic!("{at}: {error:?}"));
+            let beta = |mu: &[Int<G>; 4]| {
+                divided(
+                    &multiply(&prime, mu, &small).unwrap(),
+                    &n,
+                    "μ·small is not a multiple of n",
+                )
+                .unwrap_or_else(|error| panic!("{at}: {error:?}"))
+            };
+            let degree = |mu: &[Int<G>; 4]| {
+                norm_four(&prime, mu, &n).unwrap_or_else(|error| panic!("{at}: {error:?}"))
+            };
+            let witness = Witness {
+                first: beta(&mu1),
+                second: beta(&mu2),
+                theta,
+                degrees: [degree(&mu1), degree(&mu2)],
+                halved: Zeroizing::new(halved),
+            };
+            check(&prime, &norm, &u, &v, exponent, &witness)
+                .unwrap_or_else(|error| panic!("{at}: {error:?}"));
+            // The controls: the conventions are what the pass rests on. The
+            // other order of θ's product, β₁·conj(β₂)/T = conj(θ), is
+            // refused by E5; and β formed as small·μ/n, the other order of
+            // that product, is refused.
+            let other_theta = Witness {
+                first: witness.first.clone(),
+                second: witness.second.clone(),
+                theta: conjugate(&witness.theta),
+                degrees: witness.degrees.clone(),
+                halved: Zeroizing::new(halved),
+            };
+            assert_eq!(
+                check(&prime, &norm, &u, &v, exponent, &other_theta),
+                Err(Error::Invariant(invariant::EQUATION_E5)),
+                "{at}"
+            );
+            // small·μ is not a multiple of n, or what it gives fails E1–E6.
+            let after = |mu: &[Int<G>; 4]| divided(&multiply(&prime, &small, mu)?, &n, "");
+            let refused = match (after(&mu1), after(&mu2)) {
+                (Ok(first), Ok(second)) => {
+                    let other_beta = Witness {
+                        first,
+                        second,
+                        theta: witness.theta.clone(),
+                        degrees: witness.degrees.clone(),
+                        halved: Zeroizing::new(halved),
+                    };
+                    check(&prime, &norm, &u, &v, exponent, &other_beta).is_err()
+                }
+                _ => true,
+            };
+            assert!(refused, "{at}");
+            counts[0] += 1;
+            counts[1] += usize::from(halved);
+        }
+        counts
+    }
+
+    /// Every witness of the reference at the three sets it builds for
+    /// passes E1 to E6 at the exponent it was made at, `e − 2`: sixteen a
+    /// set, on the ideals of both sizes of `ideal.tsv`, some with `b = 1`.
+    #[test]
+    fn the_references_witnesses_pass_our_postconditions() {
+        use prism_field::{P248, P376, P500};
+        let counts = [
+            reference_set::<P248, 11, 22, 26>("p248"),
+            reference_set::<P376, 16, 32, 38>("p376"),
+            reference_set::<P500, 21, 42, 49>("p500"),
+        ];
+        assert_eq!(counts.map(|[checked, _]| checked), [16; 3]);
+        assert!(counts.iter().all(|[_, halved]| *halved >= 1), "{counts:?}");
+    }
 }
