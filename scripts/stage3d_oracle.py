@@ -643,6 +643,73 @@ def check_order():
         check_witness(prime, 1, (u, v), e, Witness(first, second, theta, d1, d2, 0))
 
 
+# The toy ideals `check_sum_modulo_eight` runs, whose least norms `n` are
+# 4, 3, 5 and 2, and the streams of each.
+SUM_TOY = ((47, 59), (23, 3), (59, 19), (23, 7))
+SUM_STREAMS = 500
+
+
+def check_sum_modulo_eight():
+    """What `M` modulo 8 decides in step 7 (3.6, "The sum modulo 8"), on every candidate of many calls.
+
+    `γ₁ − γ₂ = n·(u + v·i)` and `θ = d₁ − (u + v·i)·conj(γ₁)`. When
+    `M = u² + v²` is 0 modulo 4, `u` and `v` are even and `θ` is `d₁`
+    modulo `2·O0`: the pass ends at an even `d₁` or in the class of 1,
+    where `γ₁' = (γ₁ − γ₂)/2` has `d₁' = n·M/4`. So a pass with `M ≡ 0`
+    modulo 8 is never accepted. The other way, the class of 1 has
+    `M ≡ 0` modulo 4: an odd `M` ends at an even `d₁` or with `b = 0`, and
+    `M ≡ 2` modulo 4 at an even `d₁` or in the class of `i`. So a pass in
+    the class of 1 is accepted exactly when `n` is odd and `M ≡ 4`
+    modulo 8.
+
+    Step 7 is wrapped for the run, and every candidate of 500 streams on
+    four toy ideals, with `n` even and odd, and of a key's line at each
+    set goes through the wrapper. Returns the candidates with `M ≡ 0`
+    modulo 8 and those accepted in the class of 1.
+    """
+    global transform
+    seen, inner = Counter(), transform
+    ends = {0: ("even_first_degree", "one_accept", "one_drop"),
+            1: ("even_first_degree", "untransformed"),
+            2: ("even_first_degree", "i_accept", "i_drop")}
+
+    def checked(prime, n, first, second, counts):
+        u, v = exact(first[0] - second[0], 2 * n), exact(first[1] - second[1], 2 * n)
+        total = u * u + v * v
+        before = Counter(counts)
+        result = inner(prime, n, first, second, counts)
+        (event,) = (counts - before).keys()
+        assert total % 4 != 3 and event in ends[total % 4], (n % 4, total % 8, event)
+        if event.startswith("one"):
+            lower = divided(tuple(k - j for k, j in zip(first, second)), 2)
+            assert 4 * norm_four(prime, lower, n) == n * total, event
+            assert (event == "one_accept") == (n % 2 == 1 and total % 8 == 4), (n % 2, total % 8, event)
+        if total % 8 == 0:
+            assert result is None, event
+        seen["zero" if total % 8 == 0 else event] += 1
+        seen["n even", total % 4] += n % 2 == 0
+        seen["n", n % 4] += 1
+        return result
+
+    transform = checked
+    try:
+        for prime, norm in SUM_TOY:
+            for index in range(SUM_STREAMS):
+                toy_run("sum_modulo_eight", prime, norm, 58, 60, 2, 256, 8, index)
+        for name in NAMES:
+            norm, root = next((norm, root) for kind, norm, root in public_ideals(name) if kind == "key")
+            set_line(name, "key", norm, root, SETS[name][1], None)
+    finally:
+        transform = inner
+    # The check has its subject: enough candidates of each kind went
+    # through it, with `n` of each residue modulo 4, and with `n` even for
+    # each residue of `M`.
+    assert seen["zero"] >= 1000 and seen["one_accept"] >= 100, seen
+    assert all(seen["n", residue] >= 100 for residue in range(4)), seen
+    assert all(seen["n even", residue] >= 100 for residue in range(3)), seen
+    return seen["zero"], seen["one_accept"]
+
+
 def vector_lines():
     """All inputs here are published synthetic fixtures. The stream field contains just the consumed bytes."""
     for name in NAMES:
@@ -677,6 +744,7 @@ def main():
     check_residues()
     check_controls()
     check_order()
+    zero, one = check_sum_modulo_eight()
     path = Path(__file__).resolve().parents[1] / "prism-norm-equation/tests/data/equation.tsv"
     header = ("# set, kind, T, lifted root (2), t, consumed stream hex, =, beta1 (4), beta2 (4), theta (4), d1, d2, b"
               " or the refusal, nonzero counts\n"
@@ -695,6 +763,8 @@ def main():
     paired = sum(line.startswith("paired\t") for line in lines)
     print(f"{len(lines) - toys - orders - paired} F10 lines at the sets, {orders} of the order, {toys} at toy"
           f" primes and {paired} with the reference's conditions; E1–E6 checked on every witness")
+    print(f"{zero} candidates with M = 0 modulo 8, none accepted; {one} accepted in the class of 1, each with n odd and"
+          " M = 4 modulo 8")
 
 
 if __name__ == "__main__":
