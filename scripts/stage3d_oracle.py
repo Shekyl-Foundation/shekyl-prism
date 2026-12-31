@@ -52,6 +52,7 @@ TOY = (
     ("one_drop", 7, 1, 60, 60, 2, 16, 2, 10),
     ("i_accept", 47, 59, 58, 60, 2, 64, 8, 3),
     ("i_drop", 59, 19, 58, 60, 2, 64, 8, 1),
+    ("rounding_tie", 47, 59, 37, 60, 2, 64, 8, 20036),
 )
 
 
@@ -66,7 +67,7 @@ def toy_pair(prime, norm, limbs):
     return terminal_pair(prime, norm, lifted)
 
 
-def toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index):
+def toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index, reduce_target=True):
     """One toy invocation: the pair, the source, the tally, the trace, and the witness or the refusal."""
     u, v, form = toy_pair(prime, norm, limbs)
     label = f"shekyl-prism stage 3d/toy/{branch}/{index}"
@@ -74,7 +75,8 @@ def toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index):
     counts, trace = Counter(), []
     try:
         outcome = equation(prime, norm, (u, v), form, t, e, limbs, TOY_WIDTH[limbs], source, counts,
-                           pass_cap=passes, per_generator=per_generator, trace=trace)
+                           pass_cap=passes, per_generator=per_generator, trace=trace,
+                           reduce_target=reduce_target)
     except Refused as refusal:
         outcome = refusal.args[0]
     return (u, v, form), source, counts, trace, outcome
@@ -82,7 +84,7 @@ def toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index):
 
 def toy_reaches(branch, prime, norm, t, e, limbs, passes, per_generator, index):
     """Whether the stream `index` of these parameters reaches `branch`."""
-    pair, _, counts, trace, outcome = toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index)
+    pair, source, counts, trace, outcome = toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index)
     accepted = isinstance(outcome, Witness)
     if branch == "n1_accept":
         return accepted and shortest_equivalent(prime, norm, *pair)[0] == 1
@@ -92,6 +94,15 @@ def toy_reaches(branch, prime, norm, t, e, limbs, passes, per_generator, index):
         return any(multiplier >= 2 for multiplier, _ in trace)
     if branch == "exhausted":
         return outcome == "exhausted:passes"
+    if branch == "rounding_tie":
+        # Step 4 reduces τ modulo n before F6b rounds. An unreduced τ is in
+        # the same coset, since (n, 0) is in Λ, and gives the same (A, B)
+        # unless a coordinate of the target is a tie: a tie is rounded
+        # toward zero, and τ·inverse has the sign of m where τ is not
+        # negative. This line is one where the two differ.
+        _, other, other_counts, _, other_outcome = toy_run(branch, prime, norm, t, e, limbs, passes,
+                                                           per_generator, index, reduce_target=False)
+        return (outcome, counts, source.used) != (other_outcome, other_counts, other.used)
     if branch in ("one_accept", "i_accept"):
         return accepted and outcome.b == 1 and counts[branch] == 1
     if branch == "untransformed":
@@ -202,9 +213,15 @@ def norm_four(prime, vector, n):
     return exact(stage2.inner(prime, vector, vector), 4 * n)
 
 
-def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts):
-    """Steps 4 and 5. A refused multiplier can still leave its generator usable."""
-    residue = target * pow(alpha[0], -1, n) % n if n > 1 else 0
+def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts, reduce_target=True):
+    """Steps 4 and 5. A refused multiplier can still leave its generator usable.
+
+    `reduce_target=False` leaves τ unreduced modulo n. It is the control of the
+    toy line `rounding_tie` and nothing else passes it.
+    """
+    residue = target * pow(alpha[0], -1, n) if n > 1 else 0
+    if reduce_target:
+        residue %= n
     near_a, near_b = close_vector(n, x, lattice, residue, limbs)
     a, b = residue - near_a, -near_b
     total = 2 * exact(target - alpha[0] * a - alpha[1] * b, n) - a * a - b * b
@@ -257,7 +274,7 @@ def transform(prime, n, first, second, counts):
 
 
 def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, source, counts,
-             pass_cap=PASSES, per_generator=PER_GENERATOR, trace=None):
+             pass_cap=PASSES, per_generator=PER_GENERATOR, trace=None, reduce_target=True):
     """One bounded invocation on a public fixture. The first multiplier shares the draw's pass.
 
     `trace`, when given, receives one entry for each pass: its multiplier,
@@ -298,7 +315,7 @@ def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, sour
                 x = generator[1] * pow(generator[0], -1, n) % n if n > 1 else 0
                 lattice = reduce_lattice(n, x, limbs)
             alpha = tuple(multiplier * k for k in generator)
-            gammas = candidate(prime, n, alpha, lattice, x, m, limbs, width, counts)
+            gammas = candidate(prime, n, alpha, lattice, x, m, limbs, width, counts, reduce_target)
             if gammas is not None:
                 transformed = transform(prime, n, *gammas, counts)
                 if transformed is None:
@@ -463,6 +480,44 @@ def order_line(name):
     return "\t".join(payload + [outcome] + tally_fields(counts))
 
 
+# The wargame's question on n = 1 at real size. The order never has a
+# solution at a set: for a principal class d₁ and d₂ are odd norms of
+# elements of O0 below p, which are Gaussian integers, so each is 1
+# modulo 4 and their sum is 2 modulo 4, never 2^t for t ≥ 2. So no line
+# at a set ends in a witness with n = 1. Steps 3 to 5 with n = 1, where
+# every congruence is empty, are still run at each set's width by this
+# line: generators with b = 0, which step 2 keeps.
+GAUSSIAN_PASSES = 8
+
+
+def gaussian_line(name):
+    """The order at `t = e` on the generators `a = k + i`, `b = 0`, for `k` = 1 to 8.
+
+    Each is kept by step 2, has `(A, B) = (0, 0)` and `M = 2^(t+1) − 4·|a|²`,
+    which is no sum of two squares (above), and is not kept for a second
+    multiplier, its numerators `2k` and `2` having the factor 2. In the toy
+    lines' layout."""
+    limbs, e, _, _ = SETS[name]
+    prime = prime_of(name)
+    u, v, form = terminal_pair(prime, 1, (0, 1))
+    coefficients = [c for k in range(1, GAUSSIAN_PASSES + 1) for c in (k, 1, 0, 0)]
+    source = Bytes(b"".join((c + (1 << 17)).to_bytes(3, "little") for c in coefficients))
+    counts = Counter()
+    width = next(w for w in PRIME_WIDTHS if w >= e + 2)
+    try:
+        equation(prime, 1, (u, v), form, e, e, limbs, width, source, counts, pass_cap=GAUSSIAN_PASSES)
+    except Refused as refusal:
+        outcome = refusal.args[0]
+    else:
+        raise SystemExit(f"{name}: the order gave a witness")
+    assert outcome == "exhausted:passes" and source.used == len(source.data) and dict(counts) == {
+        "generators": GAUSSIAN_PASSES, "passes": GAUSSIAN_PASSES, "F5_none": GAUSSIAN_PASSES,
+        "not_retained": GAUSSIAN_PASSES}, (name, outcome, dict(counts))
+    payload = ["gaussian", name, str(limbs), hex(prime), hex(1), *map(hex, (*u, *v, *form)), str(e), str(e),
+               str(GAUSSIAN_PASSES), str(PER_GENERATOR), source.data.hex(), "="]
+    return "\t".join(payload + [outcome] + tally_fields(counts))
+
+
 def vector_lines():
     """All inputs here are published synthetic fixtures. The stream field contains just the consumed bytes."""
     for name in NAMES:
@@ -484,6 +539,7 @@ def vector_lines():
         if missing:
             raise SystemExit(f"{name}: step 7 not reached: {missing}")
         yield order_line(name)
+        yield gaussian_line(name)
     yield from toy_lines()
 
 
@@ -497,7 +553,7 @@ def main():
     path = Path(__file__).resolve().parents[1] / "prism-norm-equation/tests/data/equation.tsv"
     header = ("# set, kind, T, lifted root (2), t, consumed stream hex, =, beta1 (4), beta2 (4), theta (4), d1, d2, b"
               " or the refusal, nonzero counts\n"
-              "# toy or order, branch or set, limbs, prime, T, U (4), V (4), form (4), t, e, passes,"
+              "# toy, order or gaussian, branch or set, limbs, prime, T, U (4), V (4), form (4), t, e, passes,"
               " passes on one generator, consumed stream hex or byte*count, =, the same\n")
     made = header + "\n".join(vector_lines()) + "\n"
     if args.check:
@@ -507,7 +563,7 @@ def main():
         path.write_text(made)
     lines = [line for line in made.splitlines() if not line.startswith("#")]
     toys = sum(line.startswith("toy\t") for line in lines)
-    orders = sum(line.startswith("order\t") for line in lines)
+    orders = sum(line.startswith(("order\t", "gaussian\t")) for line in lines)
     print(f"{len(lines) - toys - orders} F10 lines at the sets, {orders} of the order and {toys} at toy primes;"
           " E1–E6 checked on every witness")
 
