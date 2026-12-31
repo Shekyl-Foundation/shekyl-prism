@@ -286,6 +286,47 @@ impl<S: ParameterSet, P: DegreeWidth> Fits<S, P> {
 /// Every output is held to E1 to E6 of 3.6, computed from the output and
 /// the input pair alone.
 ///
+/// The width is checked when the call is compiled. At `p248` the 1,024-bit
+/// width holds `e + 2 = 250` bits, and the call compiles:
+///
+/// ```no_run
+/// # use prism_field::{DegreeLimbs, P248};
+/// # use prism_ideal::reduce::Reduced;
+/// # use prism_int::{Int, SecretInt};
+/// # use prism_norm_equation::{equation::norm_equation, RandomSource, SourceRefused};
+/// # struct Refuses;
+/// # impl RandomSource for Refuses {
+/// #     fn fill(&mut self, _: &mut [u8]) -> Result<(), SourceRefused> {
+/// #         Err(SourceRefused)
+/// #     }
+/// # }
+/// fn call(prime: &Int<26>, norm: &SecretInt<11>, reduced: &Reduced<11>) {
+///     let width = norm_equation::<P248, DegreeLimbs<16>, 11, 22, 26>;
+///     let _ = width(prime, norm, reduced, 248, &mut Refuses);
+/// }
+/// let _: fn(&Int<26>, &SecretInt<11>, &Reduced<11>) = call;
+/// ```
+///
+/// The 128-bit width does not hold them, and the same call does not:
+///
+/// ```compile_fail,E0080
+/// # use prism_field::{DegreeLimbs, P248};
+/// # use prism_ideal::reduce::Reduced;
+/// # use prism_int::{Int, SecretInt};
+/// # use prism_norm_equation::{equation::norm_equation, RandomSource, SourceRefused};
+/// # struct Refuses;
+/// # impl RandomSource for Refuses {
+/// #     fn fill(&mut self, _: &mut [u8]) -> Result<(), SourceRefused> {
+/// #         Err(SourceRefused)
+/// #     }
+/// # }
+/// fn call(prime: &Int<26>, norm: &SecretInt<11>, reduced: &Reduced<11>) {
+///     let width = norm_equation::<P248, DegreeLimbs<2>, 11, 22, 26>;
+///     let _ = width(prime, norm, reduced, 248, &mut Refuses);
+/// }
+/// let _: fn(&Int<26>, &SecretInt<11>, &Reduced<11>) = call;
+/// ```
+///
 /// [`shortest_equivalent`]: crate::equivalent::shortest_equivalent
 ///
 /// # Errors
@@ -1266,6 +1307,38 @@ mod tests {
         largest::<P376, 16, 32, 38>("p376", [226, 453, 569, 870, 1350, 2133]);
         largest::<P500, 21, 42, 49>("p500", [287, 575, 754, 1148, 1783, 2813]);
         largest::<P664, 27, 54, 65>("p664", [369, 739, 1000, 1517, 2357, 3715]);
+    }
+
+    /// The largest `M` at one set through F5 at the primality width F10
+    /// is given: `M ≤ 2·2^t ≤ 2^(e+1)` (3.7), so the sum has at most
+    /// `e + 2` bits, which `Fits` binds the width to when the call is
+    /// compiled. `2^(e+1)` itself, which F5 takes by its valuation of 2,
+    /// and the largest prime of residue 1 modulo 4 below it,
+    /// `2^(e+1) − below`, which takes F3 at full length: each has its
+    /// pair, and neither overflows.
+    fn largest_sum<S: prism_field::ParameterSet, const G: usize>(set: &str, below: u64) {
+        type Test = DegreeLimbs<16>;
+        let top = Int::<G>::one().shl(S::E + 1).unwrap();
+        let prime = top.sub(&Int::from_u64(below)).unwrap();
+        for target in [top, prime] {
+            let (x, y) = crate::cornacchia::cornacchia_extended::<Test, G>(&target)
+                .unwrap_or_else(|error| panic!("{set}: {error:?}"))
+                .unwrap_or_else(|| panic!("{set}: no pair"));
+            assert!(
+                x.mul(&x).unwrap().add(&y.mul(&y).unwrap()).unwrap() == target,
+                "{set}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_largest_sum_has_its_pair_at_every_set() {
+        use prism_field::{P248, P324, P376, P500, P664};
+        largest_sum::<P248, 26>("p248", 75);
+        largest_sum::<P324, 33>("p324", 399);
+        largest_sum::<P376, 38>("p376", 259);
+        largest_sum::<P500, 49>("p500", 91);
+        largest_sum::<P664, 65>("p664", 2115);
     }
 
     /// `tests/data/reference.tsv`, the pinned reference's own witnesses,
