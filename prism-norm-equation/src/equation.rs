@@ -155,6 +155,9 @@ struct Tally {
     passes: Zeroizing<u32>,
     generators: Zeroizing<u32>,
     events: Zeroizing<[u32; Event::ALL.len()]>,
+    /// What the reference's two conditions refused, in the order of
+    /// [`Conditions`]: zero in every call of the public function.
+    conditions: Zeroizing<[u32; 2]>,
 }
 
 impl Tally {
@@ -163,6 +166,7 @@ impl Tally {
             passes: Zeroizing::new(0),
             generators: Zeroizing::new(0),
             events: Zeroizing::new([0; Event::ALL.len()]),
+            conditions: Zeroizing::new([0; 2]),
         }
     }
 
@@ -352,6 +356,7 @@ where
     let caps = Caps {
         passes: PASSES,
         per_generator: PER_GENERATOR,
+        conditions: PLAIN,
     };
     within(exponent, S::E, P::BITS)?;
     let norm = leave(norm)?;
@@ -366,7 +371,28 @@ where
 pub(crate) struct Caps {
     pub(crate) passes: u32,
     pub(crate) per_generator: u32,
+    pub(crate) conditions: Conditions,
 }
+
+/// **Public.** Two conditions of the reference that 3.6 does not take
+/// (3.6, "Where we differ"; O-3.3), each behind a switch for the paired
+/// run of 3.10. The public function has both off, and no item outside
+/// the crate can name this type: it is not part of the surface.
+pub(crate) struct Conditions {
+    /// The reference's second test of a generator, `gcd(nrd(α₀), n²) = n`:
+    /// a generator whose norm over `n` shares a factor with `n` is
+    /// refused at its first pass, after step 1's test.
+    pub(crate) generator_norm: bool,
+    /// The reference's refusal of `M ≡ 0` modulo 8: such a pass is
+    /// refused after step 5's test of the residue modulo 4, before F5.
+    pub(crate) sum_modulo_eight: bool,
+}
+
+/// Neither condition: 3.6 as it is written.
+pub(crate) const PLAIN: Conditions = Conditions {
+    generator_norm: false,
+    sum_modulo_eight: false,
+};
 
 /// `4 ≤ t ≤ e`, and the primality width holds `e + 2` bits.
 fn within(exponent: u32, set_exponent: u32, width: usize) -> Result<(), Error> {
@@ -538,6 +564,14 @@ fn search<P: DegreeWidth, const G: usize>(
                 ended = true;
                 break;
             }
+            if count == 1
+                && caps.conditions.generator_norm
+                && norm_over(prime, &generator, n)?.gcd(n)? != one
+            {
+                tally.conditions[0] += 1;
+                ended = true;
+                break;
+            }
             if multiplier.gcd(n)? != one {
                 tally.count(Event::Skipped);
                 continue;
@@ -550,16 +584,7 @@ fn search<P: DegreeWidth, const G: usize>(
                 ended = true;
                 break;
             }
-            let reduced_norm = exact(
-                &inner(prime, &generator, &generator)?,
-                &Int::from_u64(4),
-                invariant::EQUATION_GENERATOR_NORM,
-            )?;
-            let target = power.sub(&squared.shl(1)?.mul(&exact(
-                &reduced_norm,
-                n,
-                invariant::EQUATION_GENERATOR_NORM,
-            )?)?)?;
+            let target = power.sub(&squared.shl(1)?.mul(&norm_over(prime, &generator, n)?)?)?;
             if target <= Int::zero() {
                 tally.count(Event::TargetNotPositive);
             }
@@ -580,7 +605,15 @@ fn search<P: DegreeWidth, const G: usize>(
                 }
             };
             let alpha = scaled(&generator, &multiplier)?;
-            match pass::<P, G>(n, &alpha, &x, &basis, &target, tally)? {
+            match pass::<P, G>(
+                n,
+                &alpha,
+                &x,
+                &basis,
+                &target,
+                caps.conditions.sum_modulo_eight,
+                tally,
+            )? {
                 Pass::Candidate(first, second) => {
                     match step_seven(prime, n, first, second, tally)? {
                         Some(found) => return Ok(found),
@@ -612,14 +645,31 @@ fn search<P: DegreeWidth, const G: usize>(
     Err(Error::Exhausted(Cap::Passes))
 }
 
+/// `nrd(α₀)/n` for a generator `α₀` of `J`, from its numerators: both
+/// divisions are exact.
+fn norm_over<const G: usize>(
+    prime: &Int<G>,
+    generator: &[Int<G>; 4],
+    n: &Int<G>,
+) -> Result<Int<G>, Error> {
+    let reduced_norm = exact(
+        &inner(prime, generator, generator)?,
+        &Int::from_u64(4),
+        invariant::EQUATION_GENERATOR_NORM,
+    )?;
+    exact(&reduced_norm, n, invariant::EQUATION_GENERATOR_NORM)
+}
+
 /// Steps 4 and 5, and step 6's candidate: `γ₁` and `γ₂`, or a refusal
 /// of the pass. A refused pass can leave its generator usable.
+/// `sum_modulo_eight` is the switch of [`Conditions`].
 fn pass<P: DegreeWidth, const G: usize>(
     n: &Int<G>,
     alpha: &[Int<G>; 4],
     x: &Int<G>,
     basis: &Basis2<G>,
     target: &Int<G>,
+    sum_modulo_eight: bool,
     tally: &mut Tally,
 ) -> Result<Pass<G>, Error> {
     let one = Int::<G>::one();
@@ -654,6 +704,10 @@ fn pass<P: DegreeWidth, const G: usize>(
             1 => Event::WrongResidueForOne,
             _ => Event::WrongResidueForTwo,
         });
+        return Ok(Pass::Refused);
+    }
+    if sum_modulo_eight && sum.residue_pow2(3)? == 0 {
+        tally.conditions[1] += 1;
         return Ok(Pass::Refused);
     }
     let Some((mut first_square, mut second_square)) = cornacchia_extended::<P, G>(&sum)? else {
@@ -929,7 +983,8 @@ mod tests {
 
     use super::{
         attempt, check, combination, conjugate, determinant, inner, is_member, multiply, scaled,
-        step_seven, Caps, Event, Tally, Witness, LEAST_EXPONENT, PER_GENERATOR, RADIUS_BITS,
+        step_seven, Caps, Conditions, Event, Tally, Witness, LEAST_EXPONENT, PASSES, PER_GENERATOR,
+        PLAIN, RADIUS_BITS,
     };
     use crate::error::{invariant, Error};
     use crate::source::{RandomSource, SourceRefused};
@@ -995,7 +1050,12 @@ mod tests {
         let mut out: Vec<String> = Event::ALL
             .iter()
             .map(|event| (event.name(), tally.events[event.index()]))
-            .chain([("generators", *tally.generators), ("passes", *tally.passes)])
+            .chain([
+                ("generators", *tally.generators),
+                ("passes", *tally.passes),
+                ("generator_norm", tally.conditions[0]),
+                ("M_zero_mod_8", tally.conditions[1]),
+            ])
             .filter(|(_, count)| *count > 0)
             .map(|(name, count)| format!("{name}={count}"))
             .collect();
@@ -1026,9 +1086,21 @@ mod tests {
         let [u, v, form] = [5, 9, 13].map(|from| four::<G>(&fields[from..from + 4]));
         let number = |at: usize| fields[at].parse::<u32>().expect("a count");
         let (exponent, set_exponent) = (number(17), number(18));
+        // A line `paired` names its switches before the first slash.
+        let switches = match (fields[0], fields[1].split('/').next()) {
+            ("paired", Some("generator")) => [true, false],
+            ("paired", Some("sum")) => [false, true],
+            ("paired", Some("both")) => [true, true],
+            ("paired", other) => panic!("switches {other:?}"),
+            _ => [false, false],
+        };
         let caps = Caps {
             passes: number(19),
             per_generator: number(20),
+            conditions: Conditions {
+                generator_norm: switches[0],
+                sum_modulo_eight: switches[1],
+            },
         };
         let mut source = Recorded::new(fields[21]);
         let results = &fields[23..];
@@ -1079,6 +1151,54 @@ mod tests {
         // Each event of the tally has a line that names it.
         for event in Event::ALL {
             assert!(branches.contains(&event.name()), "{}", event.name());
+        }
+    }
+
+    /// The lines `paired`: the reference's two conditions switched on
+    /// (3.10's paired run, O-3.3), through the private entry, since the
+    /// public function has no switch. Three at toy primes, one for each
+    /// switch alone and one for both, each a call the oracle holds to a
+    /// result that is not the plain call's; and the key or the
+    /// intersection of each set at `t = e` with both on, at 3.2's caps.
+    /// A plain line never counts a refusal by either condition.
+    #[test]
+    fn the_paired_lines_agree_with_the_oracle() {
+        type Test = DegreeLimbs<16>;
+        let mut names = Vec::new();
+        for line in FILE.lines().filter(|line| line.starts_with("paired\t")) {
+            let fields: Vec<&str> = line.split('\t').collect();
+            assert_eq!(fields[22], "=");
+            if fields[2] != "2" {
+                assert_eq!(
+                    fields[19..21],
+                    [PASSES.to_string(), PER_GENERATOR.to_string()]
+                );
+            }
+            names.push(match fields[2] {
+                "2" => toy::<DegreeLimbs<1>, 2>(&fields),
+                "26" => toy::<Test, 26>(&fields),
+                "33" => toy::<Test, 33>(&fields),
+                "38" => toy::<Test, 38>(&fields),
+                "49" => toy::<Test, 49>(&fields),
+                "65" => toy::<Test, 65>(&fields),
+                other => panic!("limbs {other}"),
+            });
+        }
+        assert_eq!(
+            names,
+            [
+                "generator/generator_norm",
+                "sum/M_zero_mod_8",
+                "both/both_accept",
+                "both/p248/intersection",
+                "both/p324/key",
+                "both/p376/key",
+                "both/p500/key",
+                "both/p664/key",
+            ]
+        );
+        for line in FILE.lines().filter(|line| !line.starts_with("paired\t")) {
+            assert!(!line.contains("generator_norm=") && !line.contains("M_zero_mod_8="));
         }
     }
 
@@ -1200,6 +1320,7 @@ mod tests {
             &zero,
             &basis,
             &one,
+            false,
             &mut Tally::new(),
         );
         assert!(passed.err() == refused(invariant::EQUATION_INVERSE));
@@ -1212,6 +1333,7 @@ mod tests {
             &one,
             &basis,
             &int(2),
+            false,
             &mut Tally::new(),
         );
         assert!(passed.err() == refused(invariant::EQUATION_SUM));
@@ -1221,6 +1343,7 @@ mod tests {
         let caps = Caps {
             passes: 1,
             per_generator: 1,
+            conditions: PLAIN,
         };
         for epsilon in [one.clone(), zero.clone()] {
             let mut source = Recorded::new("000002000002010002000002");
@@ -1375,6 +1498,7 @@ mod tests {
         let caps = Caps {
             passes: 1,
             per_generator: 1,
+            conditions: PLAIN,
         };
         let run = |exponent: u32, set_exponent: u32| {
             let mut source = Recorded::new("-");
