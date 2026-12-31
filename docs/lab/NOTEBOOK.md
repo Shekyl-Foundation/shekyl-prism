@@ -2277,3 +2277,7 @@ The paragraphs above this follow-up are the record of the pull request before th
 **Open.** Rick's ruling on the width of signed `m` for dropped passes. This lower bound exhibits the conflict. The five-set upper bound remains to be established.
 
 **Who.** Rick supplied the rulings and brief. Codex checked the pin, compared the two specification sections and recorded the finding. Independent review is pending.
+
+**Follow-up ruled by Rick, 2026-12-30 (R19).** Step 2 drops first. A pass that reaches the target calculation can count toward the nonpositive tally, and a drop counts only toward its own tally. Each consumes one pass. This resolves the width question above.
+
+**Derived and checked.** The bound on the second Gaussian component follows from the strict kept-pass inequality. Section 3.7 bounds the first component using the coefficient and multiplier caps. Against the parameter files at `c0f60ff`, `python3 -B scripts/ideal_widths.py` with the R19 check prints `F10 kept-target magnitude bits: 249 325 377 501 665`. These bounds cover the full closed interval of exponents from 4 to each set's `e`. Codex recorded Rick's ruling, derived the bound and ran the check.

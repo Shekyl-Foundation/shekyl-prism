@@ -195,6 +195,19 @@ def stage3_ideal_rows(name, general_limbs):
     return rows
 
 
+def stage3_target_rows(name, radius, multiplier_limit):
+    """Section 3.7, R19. Bound both endpoints for every 4 ≤ t ≤ e."""
+    exponent, prime, _ = signer_parameters(name)
+    largest_norm = isqrt(prime // 2)
+    # Each component of 2na + bg has magnitude at most 4Rn. After
+    # the drop test the second Gaussian component contributes less than
+    # 2^t, so only the first can contribute to the negative endpoint.
+    negative_bound = 16 * (radius * multiplier_limit) ** 2 * largest_norm
+    assert exponent >= 4 and negative_bound < 1 << exponent, name
+    magnitude_bits = max(negative_bound, 1 << exponent).bit_length()
+    return {"F10: `2^t`, `m`, `d₁`, `d₂`": magnitude_bits}
+
+
 def check_rows(section, anchor, results, names):
     """Each named row of the table under `anchor`, once, and every cell of it."""
     start = section.index(anchor)
@@ -232,6 +245,12 @@ def main():
     check_rows(spec, "### 3.7 Widths", stage3, names)
     for name, rows in zip(names, stage3, strict=True):
         print(f"{name}: stage 3 number theory, {len(rows)} rows of 3.7")
+    shared = (ROOT / "prism-vectors/data/signer/shared.txt").read_text()
+    generator_bits, = re.findall(r"^generator_bits (\d+)$", shared, re.MULTILINE)
+    pass_cap, = re.findall(r"^steps_per_generator (\d+)$", shared, re.MULTILINE)
+    targets = [stage3_target_rows(name, 1 << int(generator_bits), int(pass_cap)) for name in names]
+    check_rows(spec, "### 3.7 Widths", targets, names)
+    print("F10 kept-target magnitude bits:", *(next(iter(row.values())) for row in targets))
     ideal = [stage3_ideal_rows(name, capacity) for name, capacity in zip(names, general, strict=True)]
     check_rows(spec, "### 3.7 Widths", ideal, names)
     # The largest root F7's test passes through each crossing is the table's.

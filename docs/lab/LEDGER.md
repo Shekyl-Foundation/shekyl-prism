@@ -83,6 +83,7 @@ Rick, 2026-11-21, with the signer plan of that date. The text of each is in `doc
 | R16 | **Ruled by Rick, 2026-12-25** (given without a number; assigned when recorded). F8 tests admission's guard on the class before it draws: `F22² ≤ 65,536·p` on the input's form, the constant taken from the place admission takes it. A class that fails returns an error variant of its own, neither `Exhausted` nor `Invariant`, with no byte drawn. After the test passes, a refusal by admission of an offered candidate is an `Invariant` with its own name and the call ends; the count of refusals by admission goes. Key generation (Stage 5) answers the error by drawing a new ideal of norm `D`, under a cap its section sets. It answers the question of O45. |
 | R17 | **Ruled by Rick, 2026-12-26.** Stage 5 key generation and signing take their prime and bounds from the parameter set. F8 keeps its signature. F10 takes the prime in the same way as F8. |
 | R18 | **Ruled by Rick, 2026-12-30.** The independent isogeny review owns the per-key signing discard rate (O4) and the paired comparison with the reference conditions (O-3.3). Both are open conditions of any release. Part 3d reports aggregate measurements across calls. |
+| R19 | **Ruled by Rick, 2026-12-30.** F10 tests the step-2 drop before forming the signed target. Only kept passes form `m` and contribute to the count of `m ≤ 0`. A dropped pass counts once toward its existing pass budgets. See signer specification 3.6 and 3.7. |
 
 ## Open obligations
 
