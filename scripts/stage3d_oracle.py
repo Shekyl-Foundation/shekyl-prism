@@ -213,11 +213,13 @@ def norm_four(prime, vector, n):
     return exact(stage2.inner(prime, vector, vector), 4 * n)
 
 
-def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts, reduce_target=True):
+def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts, reduce_target=True,
+              sum_modulo_eight=False):
     """Steps 4 and 5. A refused multiplier can still leave its generator usable.
 
     `reduce_target=False` leaves τ unreduced modulo n. It is the control of the
-    toy line `rounding_tie` and nothing else passes it.
+    toy line `rounding_tie` and nothing else passes it. `sum_modulo_eight` is
+    the reference's second condition of `CONDITIONS`.
     """
     residue = target * pow(alpha[0], -1, n) if n > 1 else 0
     if reduce_target:
@@ -231,6 +233,9 @@ def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts, reduce_
     required = a % 2 + b % 2
     if total % 4 != required:
         counts[f"M_wrong_residue_for_{required}"] += 1
+        return None
+    if sum_modulo_eight and total % 8 == 0:
+        counts["M_zero_mod_8"] += 1
         return None
     squares = cornacchia_extended(total, limbs, width)
     if squares is None:
@@ -274,12 +279,14 @@ def transform(prime, n, first, second, counts):
 
 
 def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, source, counts,
-             pass_cap=PASSES, per_generator=PER_GENERATOR, trace=None, reduce_target=True):
+             pass_cap=PASSES, per_generator=PER_GENERATOR, trace=None, reduce_target=True,
+             conditions=(False, False)):
     """One bounded invocation on a public fixture. The first multiplier shares the draw's pass.
 
     `trace`, when given, receives one entry for each pass: its multiplier,
     and the target `m` or `None` for a drop. The toy lines use it to show
-    which branch each reaches; it is not an output.
+    which branch each reaches; it is not an output. `conditions` switches on
+    the reference's two conditions of `CONDITIONS`; 3.6 takes neither.
     """
     if not 4 <= exponent <= set_exponent or width < set_exponent + 2:
         raise Refused("refused:count")
@@ -300,6 +307,9 @@ def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, sour
             if multiplier == 1 and gcd(generator[0], n) != 1:
                 counts["generator_nonunit"] += 1
                 break
+            if multiplier == 1 and conditions[0] and gcd(norm_four(prime, generator, n), n) != 1:
+                counts["generator_norm"] += 1
+                break
             if gcd(multiplier, n) != 1:
                 counts["skipped"] += 1
                 continue
@@ -315,7 +325,8 @@ def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, sour
                 x = generator[1] * pow(generator[0], -1, n) % n if n > 1 else 0
                 lattice = reduce_lattice(n, x, limbs)
             alpha = tuple(multiplier * k for k in generator)
-            gammas = candidate(prime, n, alpha, lattice, x, m, limbs, width, counts, reduce_target)
+            gammas = candidate(prime, n, alpha, lattice, x, m, limbs, width, counts, reduce_target,
+                               conditions[1])
             if gammas is not None:
                 transformed = transform(prime, n, *gammas, counts)
                 if transformed is None:
@@ -528,6 +539,86 @@ def gaussian_line(name):
     return "\t".join(payload + [outcome] + tally_fields(counts))
 
 
+# The paired run of 3.10 (O-3.3, R20): the reference's two conditions that
+# 3.6 does not take, each behind a switch that is off in every line above.
+#
+# The first is its second test of a generator, `gcd(nrd(α₀), n²) = n`
+# (**Read**, `quat_lideal_generator_small_coprime`): `nrd(α₀)/n` has no
+# factor in common with n. The reference draws again without counting; here
+# the generator is refused at its first pass, after step 1's test, and the
+# pass is spent, as for step 1's refusal. The second is its refusal of
+# `M ≡ 0` modulo 8 before Cornacchia (**Read**,
+# `quat_qlapoti_check_mod_condition`). The reference tests it before the
+# residue modulo 4; here it comes after, so that its count is the passes
+# the switch takes from F5 and no others. The outcome of a pass is the same
+# either way.
+#
+# A line `paired` is in the toy lines' layout, and its name says which
+# switches are on: `generator`, `sum` or `both`. At toy primes each is the
+# first stream that reaches its count. At each set `both` runs the key and
+# the intersection of the first lines at t = e on their streams, so a line
+# and its pair start from the same bytes, and the file has the one of the
+# two that spends fewer passes: the crate's tests run these lines in a test
+# build, and every mutant of the mutation job pays for them.
+CONDITIONS = {"generator": (True, False), "sum": (False, True), "both": (True, True)}
+# name, switches, count reached, prime, norm, t, e, limbs, passes, passes on one generator, index
+PAIRED_TOY = (
+    ("generator_norm", "generator", "generator_norm", 47, 59, 58, 60, 2, 64, 8, 0),
+    ("M_zero_mod_8", "sum", "M_zero_mod_8", 23, 3, 58, 60, 2, 64, 8, 0),
+    ("both_accept", "both", None, 59, 19, 58, 60, 2, 64, 8, 10),
+)
+
+
+def paired_toy_run(name, switches, prime, norm, t, e, limbs, passes, per_generator, index, conditions):
+    u, v, form = toy_pair(prime, norm, limbs)
+    label = f"shekyl-prism stage 3d/paired/{name}/{index}"
+    source = Bytes(shake_256(label.encode()).digest(1 << 16))
+    counts = Counter()
+    try:
+        outcome = equation(prime, norm, (u, v), form, t, e, limbs, TOY_WIDTH[limbs], source, counts,
+                           pass_cap=passes, per_generator=per_generator, conditions=conditions)
+    except Refused as refusal:
+        outcome = refusal.args[0]
+    return (u, v, form), source, counts, outcome
+
+
+def paired_lines():
+    for name, switches, reached, prime, norm, t, e, limbs, passes, per_generator, index in PAIRED_TOY:
+        arguments = (name, switches, prime, norm, t, e, limbs, passes, per_generator, index)
+        (u, v, form), source, counts, outcome = paired_toy_run(*arguments, CONDITIONS[switches])
+        _, plain, plain_counts, plain_outcome = paired_toy_run(*arguments, (False, False))
+        if reached is None:
+            # Both switches refuse something, the call still ends in a
+            # witness, and it is not the witness of the call without them.
+            ok = (isinstance(outcome, Witness) and counts["generator_norm"] and counts["M_zero_mod_8"]
+                  and outcome != plain_outcome)
+        else:
+            other = "M_zero_mod_8" if reached == "generator_norm" else "generator_norm"
+            ok = counts[reached] > 0 and counts[other] == 0
+        if not ok or (outcome, counts, source.used) == (plain_outcome, plain_counts, plain.used):
+            raise SystemExit(f"paired line {name} does not reach its branch")
+        payload = ["paired", f"{switches}/{name}", str(limbs), hex(prime), hex(norm), *map(hex, (*u, *v, *form)),
+                   str(t), str(e), str(passes), str(per_generator), source.data[:source.used].hex() or "-", "="]
+        yield "\t".join(payload + witness_fields(outcome) + tally_fields(counts))
+    for name in NAMES:
+        limbs, e, _, _ = SETS[name]
+        prime = prime_of(name)
+        width = next(w for w in PRIME_WIDTHS if w >= e + 2)
+        made = []
+        for kind, norm, root in public_ideals(name):
+            u, v, form = terminal_pair(prime, norm, root)
+            label = f"shekyl-prism stage 3d/{name}/{kind}/{e}"
+            source = Bytes(shake_256(label.encode("ascii")).digest(1 << 20))
+            counts = Counter()
+            witness = equation(prime, norm, (u, v), form, e, e, limbs, width, source, counts,
+                               conditions=CONDITIONS["both"])
+            payload = ["paired", f"both/{name}/{kind}", str(limbs), hex(prime), hex(norm),
+                       *map(hex, (*u, *v, *form)), str(e), str(e), str(PASSES), str(PER_GENERATOR),
+                       source.data[:source.used].hex(), "="]
+            made.append((counts["passes"], "\t".join(payload + witness_fields(witness) + tally_fields(counts))))
+        yield min(made)[1]
+
+
 def check_order():
     """The note above `GAUSSIAN_PASSES`, computed at each set."""
     for name in NAMES:
@@ -575,6 +666,7 @@ def vector_lines():
         yield order_line(name)
         yield gaussian_line(name)
     yield from toy_lines()
+    yield from paired_lines()
 
 
 def main():
@@ -588,8 +680,9 @@ def main():
     path = Path(__file__).resolve().parents[1] / "prism-norm-equation/tests/data/equation.tsv"
     header = ("# set, kind, T, lifted root (2), t, consumed stream hex, =, beta1 (4), beta2 (4), theta (4), d1, d2, b"
               " or the refusal, nonzero counts\n"
-              "# toy, order or gaussian, branch or set, limbs, prime, T, U (4), V (4), form (4), t, e, passes,"
-              " passes on one generator, consumed stream hex or byte*count, =, the same\n")
+              "# toy, order, gaussian or paired, branch or set, limbs, prime, T, U (4), V (4), form (4), t, e, passes,"
+              " passes on one generator, consumed stream hex or byte*count, =, the same\n"
+              "# paired: with the reference's conditions named before the first slash switched on\n")
     made = header + "\n".join(vector_lines()) + "\n"
     if args.check:
         if path.read_text() != made:
@@ -599,8 +692,9 @@ def main():
     lines = [line for line in made.splitlines() if not line.startswith("#")]
     toys = sum(line.startswith("toy\t") for line in lines)
     orders = sum(line.startswith(("order\t", "gaussian\t")) for line in lines)
-    print(f"{len(lines) - toys - orders} F10 lines at the sets, {orders} of the order and {toys} at toy primes;"
-          " E1–E6 checked on every witness")
+    paired = sum(line.startswith("paired\t") for line in lines)
+    print(f"{len(lines) - toys - orders - paired} F10 lines at the sets, {orders} of the order, {toys} at toy"
+          f" primes and {paired} with the reference's conditions; E1–E6 checked on every witness")
 
 
 if __name__ == "__main__":
