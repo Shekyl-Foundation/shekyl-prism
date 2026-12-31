@@ -15,7 +15,7 @@ from math import gcd, isqrt
 from pathlib import Path
 
 from stage3_oracle import (Bytes, PRIME_WIDTHS, Refused, close_vector, cornacchia_extended,
-                           reduce_lattice, symmetric)
+                           cornacchia_prime, is_prime, reduce_lattice, symmetric)
 from stage3c_oracle import (NAMES, REFUSALS, SETS, challenge_degree, conjugate, exact, gaussian_combination,
                             gaussian_norm, lift, multiply, prime_of, sample_root, shortest_equivalent,
                             stage2, stream_bytes, terminal_pair)
@@ -480,13 +480,22 @@ def order_line(name):
     return "\t".join(payload + [outcome] + tally_fields(counts))
 
 
-# The wargame's question on n = 1 at real size. The order never has a
-# solution at a set: for a principal class d₁ and d₂ are odd norms of
-# elements of O0 below p, which are Gaussian integers, so each is 1
-# modulo 4 and their sum is 2 modulo 4, never 2^t for t ≥ 2. So no line
-# at a set ends in a witness with n = 1. Steps 3 to 5 with n = 1, where
-# every congruence is empty, are still run at each set's width by this
-# line: generators with b = 0, which step 2 keeps.
+# The wargame's question on n = 1 at real size. F10 returns no witness on
+# the order at a set, at any t. With n = 1 both γ_k have the z₂ of α,
+# which is λ·b·ε. If b ≠ 0, step 2 drops the generator, since
+# p > 2^(e+1). If b = 0, both are Gaussian integers, whose odd norms are
+# 1 modulo 4, so d₁ + d₂ is 2 modulo 4 and never 2^t. So no line at a set
+# ends in a witness with n = 1. Steps 3 to 5 with n = 1, where every
+# congruence is empty, are still run at each set's width by the
+# `gaussian` lines: generators with b = 0, which step 2 keeps.
+#
+# That is a statement about F10's search, not about the class, and
+# `check_order` computes the difference. An element of O0 that is not a
+# Gaussian integer has norm at least (p + 1)/4. At four sets that is
+# above 2^e, so the order has no witness of E1–E6 at all. At p324, where
+# f = 3, it is below 2^e, and at t = e the order has a witness in which
+# γ₁ is a Gaussian integer and γ₂ is not: the two do not share a z₂, so
+# it is outside the family the search runs over.
 GAUSSIAN_PASSES = 8
 
 
@@ -494,7 +503,8 @@ def gaussian_line(name):
     """The order at `t = e` on the generators `a = k + i`, `b = 0`, for `k` = 1 to 8.
 
     Each is kept by step 2, has `(A, B) = (0, 0)` and `M = 2^(t+1) − 4·|a|²`,
-    which is no sum of two squares (above), and is not kept for a second
+    which is no sum of two squares (its odd part is 3 modulo 4), and is
+    not kept for a second
     multiplier, its numerators `2k` and `2` having the factor 2. In the toy
     lines' layout."""
     limbs, e, _, _ = SETS[name]
@@ -516,6 +526,30 @@ def gaussian_line(name):
     payload = ["gaussian", name, str(limbs), hex(prime), hex(1), *map(hex, (*u, *v, *form)), str(e), str(e),
                str(GAUSSIAN_PASSES), str(PER_GENERATOR), source.data.hex(), "="]
     return "\t".join(payload + [outcome] + tally_fields(counts))
+
+
+def check_order():
+    """The note above `GAUSSIAN_PASSES`, computed at each set."""
+    for name in NAMES:
+        limbs, e, _, _ = SETS[name]
+        prime = prime_of(name)
+        assert prime > 1 << (e + 1), name
+        least = (prime + 1) // 4
+        if name != "p324":
+            assert least > 1 << e, name
+            continue
+        assert least < 1 << e, name
+        # γ₁ = 18 + i and γ₂ = (a + b·i + j)/2, a even and b odd:
+        # d₁ = 325, and 4·d₂ = a² + b² + p with d₁ + d₂ = 2^e.
+        d1 = 18 * 18 + 1
+        rest = (1 << (e + 2)) - prime - 4 * d1
+        assert is_prime(rest), name
+        a, b = sorted(cornacchia_prime(rest, limbs), key=lambda k: k % 2)
+        first, second = (36, 2, 0, 0), (a, b, 1, 0)
+        d2 = (a * a + b * b + prime) // 4
+        u, v, _ = terminal_pair(prime, 1, (0, 1))
+        theta = tuple(multiply(prime, second, conjugate(first)))
+        check_witness(prime, 1, (u, v), e, Witness(first, second, theta, d1, d2, 0))
 
 
 def vector_lines():
@@ -550,6 +584,7 @@ def main():
     check_kept_target()
     check_residues()
     check_controls()
+    check_order()
     path = Path(__file__).resolve().parents[1] / "prism-norm-equation/tests/data/equation.tsv"
     header = ("# set, kind, T, lifted root (2), t, consumed stream hex, =, beta1 (4), beta2 (4), theta (4), d1, d2, b"
               " or the refusal, nonzero counts\n"
