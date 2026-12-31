@@ -2260,3 +2260,20 @@ The paragraphs above this follow-up are the record of the pull request before th
 - *Re-reviewed at `53edf37`* (2026-12-26): the test of the input is as asked.
 - *Ruled by Rick, 2026-12-26, on the prime.* F8 takes its prime apart from the set, and nothing ties the two; a caller's wrong prime ends in the invariant of step 5. F8's signature stays as it is. For Stage 5's specification: no entry point of key generation or of signing takes a prime or bounds from the caller; both are read from the set. F10 in part 3d takes its prime as F8 does. The ruling is recorded in the specification and the ledger with part 3d, since this pull request takes no change after its review but this entry.
 
+### 2026-12-30 — Stage 3d rulings and a width question before implementation
+
+**Question.** Which measurements belong in 3d, and do the specified widths cover every pass its counters include?
+
+**Expected.** The row for `m` in 3.7 should accommodate every signed value counted at step 2, including a pass that drops its generator.
+
+**Ruled by Rick.** R17 records the December 26 prime ruling above. R18 assigns O4 and O-3.3 to the independent isogeny review before any release. The 3d measurements are pooled within each set, input kind and exponent. The planned F10 module is `equation`. The reference file `normeq.c` implements the sampler.
+
+**Read, 2026-12-30.** The upstream issue was open with zero comments. The blob for `src/quaternion/ref/generic/qlapoti.c` was `2441b0293680573b57b7e1ca26caeb7ca53dbaee` on upstream `main` and at pin `87fad7d`. [Upstream issue 1](https://github.com/mariascrs/PRISM_v2/issues/1)
+
+**Derived from 3.6 at `dec7b86`.** At `p248`, take `t = e`, `n = 1`, the first multiplier and Gaussian coefficient `b = 2`. The final Gaussian component of the generator in numerator coordinates is `2ε`, with `|ε| = 1`. Hence its reduced norm is at least `p`, so `m ≤ 2^248 − 2p`. Step 2 drops this generator. Its pass still counts under the brief.
+
+**Ran.** With `p = 5·2^248 − 1` from the parameter table, `python3 -c 'print((2*(5*2**248-1)-2**248).bit_length())'` prints `252`. Section 3.7 gives the row containing `m` 249 bits at this set.
+
+**Open.** Rick's ruling on the width of signed `m` for dropped passes. This lower bound exhibits the conflict. The five-set upper bound remains to be established.
+
+**Who.** Rick supplied the rulings and brief. Codex checked the pin, compared the two specification sections and recorded the finding. Independent review is pending.
