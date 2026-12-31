@@ -146,13 +146,17 @@ pub(crate) mod invariant {
         "norm_equation: the third identity, the degrees do not sum to the power of two";
     pub(crate) const EQUATION_E4: &str =
         "norm_equation: the fourth identity, the first degree is even";
-    pub(crate) const EQUATION_E5: &str =
-        "norm_equation: the fifth identity, theta is not in the order or is not the product over the norm";
+    pub(crate) const EQUATION_E5_ORDER: &str =
+        "norm_equation: the fifth identity, theta is not in the order";
+    pub(crate) const EQUATION_E5_NORM: &str =
+        "norm_equation: the fifth identity, theta's norm is not the product of the degrees";
+    pub(crate) const EQUATION_E5_PRODUCT: &str =
+        "norm_equation: the fifth identity, theta is not the product over the norm";
     pub(crate) const EQUATION_E6: &str =
         "norm_equation: the sixth identity, theta has no half-integer coordinate";
     /// Every name above.
     #[cfg(test)]
-    pub(crate) const ALL: [&str; 50] = [
+    pub(crate) const ALL: [&str; 52] = [
         SQRT_SHARED_OPERAND,
         SQRT_WRONG_ROOT,
         SQRT_SHARED_CANDIDATE,
@@ -201,7 +205,9 @@ pub(crate) mod invariant {
         EQUATION_E2,
         EQUATION_E3,
         EQUATION_E4,
-        EQUATION_E5,
+        EQUATION_E5_ORDER,
+        EQUATION_E5_NORM,
+        EQUATION_E5_PRODUCT,
         EQUATION_E6,
     ];
 }

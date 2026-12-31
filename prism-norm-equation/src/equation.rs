@@ -439,17 +439,10 @@ fn attempt<P: DegreeWidth, const G: usize>(
         source,
         tally,
     )?;
-    let multiplied = |gamma: &[Int<G>; 4]| -> Result<[Int<G>; 4], Error> {
-        divided(&multiply(prime, gamma, u)?, n, invariant::EQUATION_BETA)
-    };
     let witness = Witness {
-        first: multiplied(&found.first)?,
-        second: multiplied(&found.second)?,
-        theta: divided(
-            &multiply(prime, &found.second, &conjugate(&found.first))?,
-            n,
-            invariant::EQUATION_THETA,
-        )?,
+        first: carried(prime, &found.first, u, n)?,
+        second: carried(prime, &found.second, u, n)?,
+        theta: quotient(prime, &found.first, &found.second, n)?,
         degrees: [
             norm_four(prime, &found.first, n)?,
             norm_four(prime, &found.second, n)?,
@@ -458,6 +451,30 @@ fn attempt<P: DegreeWidth, const G: usize>(
     };
     check(prime, norm, u, v, exponent, &witness)?;
     Ok(witness)
+}
+
+/// `β = γ·U/n`: an element of `J` carried to the input ideal (3.5.3).
+fn carried<const G: usize>(
+    prime: &Int<G>,
+    gamma: &[Int<G>; 4],
+    u: &[Int<G>; 4],
+    n: &Int<G>,
+) -> Result<[Int<G>; 4], Error> {
+    divided(&multiply(prime, gamma, u)?, n, invariant::EQUATION_BETA)
+}
+
+/// `θ = γ₂·conj(γ₁)/n`.
+fn quotient<const G: usize>(
+    prime: &Int<G>,
+    first: &[Int<G>; 4],
+    second: &[Int<G>; 4],
+    n: &Int<G>,
+) -> Result<[Int<G>; 4], Error> {
+    divided(
+        &multiply(prime, second, &conjugate(first))?,
+        n,
+        invariant::EQUATION_THETA,
+    )
 }
 
 /// **A secret.** `γ₁`, `γ₂` and `b`, in `J`; dropped once `β₁`, `β₂`
@@ -546,24 +563,24 @@ fn search<P: DegreeWidth, const G: usize>(
             if target <= Int::zero() {
                 tally.count(Event::TargetNotPositive);
             }
-            if lattice.is_none() {
-                let x = if *n == one {
-                    Int::zero()
-                } else {
-                    let inverse = generator[0]
-                        .rem_euclid(n)?
-                        .inv_mod(n)?
-                        .ok_or(Error::Invariant(invariant::EQUATION_INVERSE))?;
-                    generator[1].mul(&inverse)?.rem_euclid(n)?
-                };
-                let basis = reduce_lattice(n, &x)?;
-                lattice = Some((x, basis));
-            }
-            let Some((x, basis)) = &lattice else {
-                return Err(Error::Invariant(invariant::EQUATION_INVERSE));
+            // Step 3: once for a generator, at its first kept pass.
+            let (x, basis) = match lattice.take() {
+                Some(kept) => kept,
+                None => {
+                    let x = if *n == one {
+                        Int::zero()
+                    } else {
+                        let inverse = generator[0]
+                            .inv_mod(n)?
+                            .ok_or(Error::Invariant(invariant::EQUATION_INVERSE))?;
+                        generator[1].mul(&inverse)?.rem_euclid(n)?
+                    };
+                    let basis = reduce_lattice(n, &x)?;
+                    (x, basis)
+                }
             };
             let alpha = scaled(&generator, &multiplier)?;
-            match pass::<P, G>(n, &alpha, x, basis, &target, tally)? {
+            match pass::<P, G>(n, &alpha, &x, &basis, &target, tally)? {
                 Pass::Candidate(first, second) => {
                     match step_seven(prime, n, first, second, tally)? {
                         Some(found) => return Ok(found),
@@ -586,6 +603,7 @@ fn search<P: DegreeWidth, const G: usize>(
                 ended = true;
                 break;
             }
+            lattice = Some((x, basis));
         }
         if !ended {
             tally.count(Event::GeneratorCap);
@@ -609,10 +627,11 @@ fn pass<P: DegreeWidth, const G: usize>(
         Int::zero()
     } else {
         let inverse = alpha[0]
-            .rem_euclid(n)?
             .inv_mod(n)?
             .ok_or(Error::Invariant(invariant::EQUATION_INVERSE))?;
-        target.rem_euclid(n)?.mul(&inverse)?.rem_euclid(n)?
+        // τ is reduced before it is rounded: a tie is rounded toward
+        // zero, so a target of the other sign can round another way.
+        target.mul(&inverse)?.rem_euclid(n)?
     };
     let near = close_vector(n, x, basis, &residue)?;
     let big_a = residue.sub(&near[0])?;
@@ -641,7 +660,7 @@ fn pass<P: DegreeWidth, const G: usize>(
         tally.count(Event::NoTwoSquares);
         return Ok(Pass::Refused);
     };
-    if first_square.sub(&big_a)?.is_odd() {
+    if first_square.is_odd() != big_a.is_odd() {
         core::mem::swap(&mut first_square, &mut second_square);
         tally.count(Event::Exchange);
     }
@@ -675,11 +694,7 @@ fn step_seven<const G: usize>(
         tally.count(Event::EvenFirstDegree);
         return Ok(None);
     }
-    let theta = divided(
-        &multiply(prime, &second, &conjugate(&first))?,
-        n,
-        invariant::EQUATION_THETA,
-    )?;
+    let theta = quotient(prime, &first, &second, n)?;
     if theta.iter().any(Int::is_odd) {
         tally.count(Event::Untransformed);
         return Ok(Some(Found {
@@ -691,14 +706,14 @@ fn step_seven<const G: usize>(
     let two = Int::<G>::from_u64(2);
     let quarter = divided(&theta, &two, invariant::EQUATION_HALF)?;
     let [a, b, c, d] = &quarter;
-    let one = Int::<G>::one();
-    let even = |value: Int<G>| !value.is_odd();
-    let (accept, drop, second) = if even(a.sub(&one)?.sub(d)?) && even(b.sub(c)?) {
-        (Event::OneAccept, Event::OneDrop, second)
-    } else if even(a.sub(d)?) && even(b.sub(&one)?.sub(c)?) {
-        (Event::IAccept, Event::IDrop, turned(&second))
-    } else {
-        return Err(Error::Invariant(invariant::EQUATION_THETA_CLASS));
+    // θ ≡ 1 modulo 2·O0 when θ − 1 has numerators of an element of O0
+    // doubled: a − 1 ≡ d and b ≡ c modulo 2. θ ≡ i likewise with a ≡ d and
+    // b − 1 ≡ c.
+    let unlike = |x: &Int<G>, y: &Int<G>| x.is_odd() != y.is_odd();
+    let (accept, drop, second) = match (unlike(a, d), unlike(b, c)) {
+        (true, false) => (Event::OneAccept, Event::OneDrop, second),
+        (false, true) => (Event::IAccept, Event::IDrop, turned(&second)),
+        _ => return Err(Error::Invariant(invariant::EQUATION_THETA_CLASS)),
     };
     let lower = divided(&subtract(&first, &second)?, &two, invariant::EQUATION_HALF)?;
     let upper = divided(&sum(&first, &second)?, &two, invariant::EQUATION_HALF)?;
@@ -885,12 +900,17 @@ fn check<const G: usize>(
         return Err(Error::Invariant(invariant::EQUATION_E4));
     }
     let [a, b, c, d] = theta;
-    let in_order = !a.sub(d)?.is_odd() && !b.sub(c)?.is_odd();
-    if !in_order
-        || inner(prime, theta, theta)? != d1.mul(d2)?.shl(2)?
-        || multiply(prime, second, &conjugate(first))? != scaled(theta, norm)?
-    {
-        return Err(Error::Invariant(invariant::EQUATION_E5));
+    // E5's three clauses, each with its name. The last implies the other
+    // two once E1 and E2 hold and `T` is odd; they are tested first, so
+    // that each is a statement about the output a control can fail alone.
+    if !(a.is_odd() == d.is_odd() && b.is_odd() == c.is_odd()) {
+        return Err(Error::Invariant(invariant::EQUATION_E5_ORDER));
+    }
+    if inner(prime, theta, theta)? != d1.mul(d2)?.shl(2)? {
+        return Err(Error::Invariant(invariant::EQUATION_E5_NORM));
+    }
+    if multiply(prime, second, &conjugate(first))? != scaled(theta, norm)? {
+        return Err(Error::Invariant(invariant::EQUATION_E5_PRODUCT));
     }
     if !theta.iter().any(Int::is_odd) {
         return Err(Error::Invariant(invariant::EQUATION_E6));
@@ -1055,7 +1075,7 @@ mod tests {
                 other => panic!("limbs {other}"),
             });
         }
-        assert_eq!(branches.len(), 22);
+        assert_eq!(branches.len(), 23);
         // Each event of the tally has a line that names it.
         for event in Event::ALL {
             assert!(branches.contains(&event.name()), "{}", event.name());
@@ -1094,6 +1114,188 @@ mod tests {
         assert_eq!(sets, ["p248", "p324", "p376", "p500", "p664"]);
     }
 
+    /// The lines `gaussian`: the order at each set at `t = e` on eight
+    /// generators with `b = 0`, which step 2 keeps. Steps 3 to 5 run with
+    /// `n = 1`, every congruence empty, at the set's width: `(A, B)` is
+    /// zero, `M = 2^(t+1) − 4·|a|²` is no sum of two squares, and the
+    /// generator is not kept. The order has no solution at a set (the
+    /// oracle's note), so `n = 1` ends in no witness there.
+    #[test]
+    fn the_order_on_gaussian_generators_at_every_set() {
+        type Test = DegreeLimbs<16>;
+        let mut sets = Vec::new();
+        for line in FILE.lines().filter(|line| line.starts_with("gaussian\t")) {
+            let fields: Vec<&str> = line.split('\t').collect();
+            assert_eq!(fields[22], "=");
+            assert_eq!(
+                fields[23..],
+                [
+                    "exhausted:passes",
+                    "F5_none=8",
+                    "generators=8",
+                    "not_retained=8",
+                    "passes=8"
+                ]
+            );
+            sets.push(match fields[2] {
+                "26" => toy::<Test, 26>(&fields),
+                "33" => toy::<Test, 33>(&fields),
+                "38" => toy::<Test, 38>(&fields),
+                "49" => toy::<Test, 49>(&fields),
+                "65" => toy::<Test, 65>(&fields),
+                other => panic!("limbs {other}"),
+            });
+        }
+        assert_eq!(sets, ["p248", "p324", "p376", "p500", "p664"]);
+    }
+
+    /// The identities inside the search, each by its name, on forged
+    /// arguments of the private functions: no input F9's tests accept
+    /// reaches one. Three uses are reached by no test and cannot be: the
+    /// inverse of `x₀` in step 3, which exists once step 1 has found
+    /// `gcd(x₀, n) = 1`; the halvings of step 6, exact once `M` has the
+    /// residue step 5 requires and `u ≡ A`; and the first halving of step
+    /// 7, of a `θ` whose numerators were all found even.
+    #[test]
+    fn each_inner_identity_has_its_refusal() {
+        use super::{carried, norm_four, pass, search};
+        use crate::lattice::reduce_lattice;
+        type Toy = Int<2>;
+        type Width = DegreeLimbs<1>;
+        let small = |values: [i64; 4]| values.map(Toy::from_i64);
+        let int = Toy::from_i64;
+        let (zero, one, seven) = (Toy::zero(), Toy::one(), int(7));
+        let refused = |name: &'static str| Some(Error::Invariant(name));
+        // Numerators of no element of the order: their product is odd.
+        let half = small([1, 0, 0, 0]);
+        assert!(multiply(&seven, &half, &half).err() == refused(invariant::EQUATION_PRODUCT));
+        // nrd(1) = 1 is no multiple of n = 3.
+        let unit = small([2, 0, 0, 0]);
+        assert!(norm_four(&seven, &unit, &int(3)).err() == refused(invariant::EQUATION_DEGREE));
+        // 1·1 is no multiple of n = 3.
+        assert!(carried(&seven, &unit, &unit, &int(3)).err() == refused(invariant::EQUATION_BETA));
+        // γ₁ = 1 + 2i has norm 5 = n, so d₁ = 1; γ₂ = 1, and γ₂·conj(γ₁)
+        // is no multiple of 5.
+        let seventh = |n: i64, first: [i64; 4], second: [i64; 4]| {
+            step_seven(
+                &seven,
+                &int(n),
+                small(first),
+                small(second),
+                &mut Tally::new(),
+            )
+            .err()
+        };
+        assert!(seventh(5, [2, 4, 0, 0], [2, 0, 0, 0]) == refused(invariant::EQUATION_THETA));
+        // Numerators outside the order with an odd d₁ and an integral θ
+        // in the class of 1 or i: the difference has no half.
+        assert!(seventh(1, [-3, -2, -3, 0], [-3, -2, 1, 0]) == refused(invariant::EQUATION_HALF));
+        // Step 4 on an α whose first numerator shares 3 with n.
+        let basis = reduce_lattice(&int(3), &zero).unwrap();
+        let passed = pass::<Width, 2>(
+            &int(3),
+            &small([3, 1, 0, 0]),
+            &zero,
+            &basis,
+            &one,
+            &mut Tally::new(),
+        );
+        assert!(passed.err() == refused(invariant::EQUATION_INVERSE));
+        // Step 5 on the lattice of x = 1, where α = (1, 3) has x = 3: the
+        // coset is not the target's.
+        let basis = reduce_lattice(&int(5), &one).unwrap();
+        let passed = pass::<Width, 2>(
+            &int(5),
+            &small([1, 3, 0, 0]),
+            &one,
+            &basis,
+            &int(2),
+            &mut Tally::new(),
+        );
+        assert!(passed.err() == refused(invariant::EQUATION_SUM));
+        // Step 2 on a pair that is no pair of an ideal of norm 3: the
+        // generator a = 0, b = 1 is (g, ε) itself, of norm 2 for
+        // (g, ε) = (1, 1) and of norm 1/4 for (1, 0).
+        let caps = Caps {
+            passes: 1,
+            per_generator: 1,
+        };
+        for epsilon in [one.clone(), zero.clone()] {
+            let mut source = Recorded::new("000002000002010002000002");
+            let searched = search::<Width, 2>(
+                &seven,
+                &int(3),
+                &[one.clone(), zero.clone()],
+                &[epsilon, zero.clone()],
+                10,
+                &caps,
+                &mut source,
+                &mut Tally::new(),
+            );
+            assert!(searched.err() == refused(invariant::EQUATION_GENERATOR_NORM));
+            assert_eq!(source.used, 12);
+        }
+    }
+
+    /// E1's membership test against the lattice itself. The pair of an
+    /// ideal has `det(U, V) = 2T` times a unit, so one component of the
+    /// determinant is zero on every input F10 is given, and half of the
+    /// test's arithmetic is idle there. Here the lattice is
+    /// `c·Z[i] ⊕ e·Z[i]` for Gaussian `c` and `e`, whose members are the
+    /// `(w₁, w₂)` with `c` dividing `w₁` and `e` dividing `w₂`, found by
+    /// trying every quotient in a box; the pair is its diagonal basis
+    /// and two others of the same lattice, so the determinant is real,
+    /// imaginary and neither. Every `w` of a box is asked, 2,401 a pair.
+    /// A pair of determinant zero has no member.
+    #[test]
+    fn membership_is_the_lattices() {
+        type Toy = Int<2>;
+        type Gauss = [i64; 2];
+        let times = |x: Gauss, y: Gauss| [x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0]];
+        // k·(x₁, x₂) + (y₁, y₂) for a Gaussian k.
+        let moved = |k: Gauss, x: [i64; 4], y: [i64; 4]| {
+            let (first, second) = (times(k, [x[0], x[1]]), times(k, [x[2], x[3]]));
+            [
+                first[0] + y[0],
+                first[1] + y[1],
+                second[0] + y[2],
+                second[1] + y[3],
+            ]
+        };
+        let divides =
+            |c: Gauss, x: Gauss| (-6..=6).any(|q0| (-6..=6).any(|q1| times(c, [q0, q1]) == x));
+        let wide = |x: [i64; 4]| x.map(Toy::from_i64);
+        let lattices: [(Gauss, Gauss); 6] = [
+            ([2, 0], [1, 0]),
+            ([0, 2], [1, 0]),
+            ([1, 2], [1, 0]),
+            ([2, 1], [1, 1]),
+            ([1, 1], [1, -2]),
+            ([3, 0], [0, 1]),
+        ];
+        let mut members = 0;
+        for (c, e) in lattices {
+            let (u0, v0) = ([c[0], c[1], 0, 0], [0, 0, e[0], e[1]]);
+            for (shear_v, shear_u) in [([0, 0], [0, 0]), ([1, 0], [0, 0]), ([1, -1], [0, 1])] {
+                let v = moved(shear_v, u0, v0);
+                let u = moved(shear_u, v, u0);
+                for index in 0..2401_i64 {
+                    let w = [index / 343, index / 49 % 7, index / 7 % 7, index % 7].map(|k| k - 3);
+                    let truth = divides(c, [w[0], w[1]]) && divides(e, [w[2], w[3]]);
+                    assert_eq!(
+                        is_member(&wide(u), &wide(v), &wide(w)),
+                        Ok(truth),
+                        "{c:?} {e:?} {u:?} {v:?} {w:?}"
+                    );
+                    members += usize::from(truth);
+                }
+            }
+        }
+        assert!(members > 2401, "{members}");
+        let flat = wide([1, 2, 3, 4]);
+        assert_eq!(is_member(&flat, &flat, &flat), Ok(false));
+    }
+
     /// The control of `scripts/stage3d_oracle.py`, `check_controls`: at
     /// `p = 31`, the order, `t = 5`. With `β₁ = 1` and `β₂ = j` the first
     /// five identities hold and `θ = j` is integral; each variant fails
@@ -1125,7 +1327,21 @@ mod tests {
                 witness([8, 0, 0, 0], [8, 0, 0, 0], [32, 0, 0, 0], [16, 16], false),
                 invariant::EQUATION_E4,
             ),
-            (witness(one, j, one, [1, 31], false), invariant::EQUATION_E5),
+            // θ = 1/2, outside the order by one parity alone.
+            (
+                witness(one, j, [1, 0, 0, 0], [1, 31], false),
+                invariant::EQUATION_E5_ORDER,
+            ),
+            // θ = 1, in the order, of norm 1 and not 31.
+            (
+                witness(one, j, one, [1, 31], false),
+                invariant::EQUATION_E5_NORM,
+            ),
+            // θ = −j, in the order and of norm 31, and not j.
+            (
+                witness(one, j, [0, 0, -2, 0], [1, 31], false),
+                invariant::EQUATION_E5_PRODUCT,
+            ),
             (witness(one, j, j, [1, 31], false), invariant::EQUATION_E6),
         ];
         for (case, name) in cases {
@@ -1373,29 +1589,45 @@ mod tests {
             let at = format!("p = {prime}, shift {shift}");
             let mut integral = Vec::new();
             let mut accepted = Vec::new();
+            let mut outside = 0;
             let mut tally = Tally::new();
             for index in 0..256_i64 {
                 let class = [index / 64, index / 16 % 4, index / 4 % 4, index % 4];
                 let theta = class.map(|residue| residue + shift);
                 let [a, b, c, d] = theta;
+                let seventh = |tally: &mut Tally| {
+                    step_seven(
+                        &Toy::from_i64(prime),
+                        &one,
+                        [2, 0, 0, 0].map(Toy::from_i64),
+                        theta.map(|k| Toy::from_i64(2 * k)),
+                        tally,
+                    )
+                };
+                // Neither 1 nor i modulo 2·O0: the invariant, by its name.
+                // Such a θ has an even norm, which an odd d₁ excludes.
+                if (a - d).rem_euclid(2) == (b - c).rem_euclid(2) {
+                    outside += 1;
+                    assert!(
+                        seventh(&mut Tally::new()).err()
+                            == Some(Error::Invariant(invariant::EQUATION_THETA_CLASS)),
+                        "{at}, {class:?}"
+                    );
+                    continue;
+                }
                 if (a * a + b * b + prime * (c * c + d * d)).rem_euclid(8) != 7 {
                     continue;
                 }
                 integral.push(class);
-                let found = step_seven(
-                    &Toy::from_i64(prime),
-                    &one,
-                    [2, 0, 0, 0].map(Toy::from_i64),
-                    theta.map(|k| Toy::from_i64(2 * k)),
-                    &mut tally,
-                )
-                .unwrap_or_else(|error| panic!("{at}, {class:?}: {error:?}"));
+                let found = seventh(&mut tally)
+                    .unwrap_or_else(|error| panic!("{at}, {class:?}: {error:?}"));
                 if let Some(found) = found {
                     assert!(*found.halved, "{at}, {class:?}");
                     accepted.push(class);
                 }
             }
             assert_eq!(integral.len(), 32, "{at}");
+            assert_eq!(outside, 128, "{at}");
             let mut expected: Vec<[i64; 4]> = REFERENCE
                 .into_iter()
                 .filter(|class| integral.contains(class))
@@ -1515,7 +1747,7 @@ mod tests {
             };
             assert_eq!(
                 check(&prime, &norm, &u, &v, exponent, &other_theta),
-                Err(Error::Invariant(invariant::EQUATION_E5)),
+                Err(Error::Invariant(invariant::EQUATION_E5_PRODUCT)),
                 "{at}"
             );
             // small·μ is not a multiple of n, or what it gives fails E1–E6.
