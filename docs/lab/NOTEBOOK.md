@@ -2283,3 +2283,11 @@ The paragraphs above this follow-up are the record of the pull request before th
 **Derived and checked.** The bound on the second Gaussian component follows from the strict kept-pass inequality. Section 3.7 bounds the first component using the coefficient and multiplier caps. Against the parameter files at `c0f60ff`, `python3 -B scripts/ideal_widths.py` with the R19 check prints `F10 kept-target magnitude bits: 249 325 377 501 665`. These bounds cover the full closed interval of exponents from 4 to each set's `e`. Codex recorded Rick's ruling, derived the bound and ran the check.
 
 **The first 3d oracle (Ran).** From the specification at `1ad257a`, Codex wrote `scripts/stage3d_oracle.py` before the Rust. It calls the existing number and ideal oracles. Run `python3 -B scripts/stage3d_oracle.py --check` to regenerate 20 published fixtures in memory and compare the complete streams, results and counters with `equation.tsv`. Each set uses the first public F8 result of 3c and its intersection with a public challenge ideal. Both are exercised at `e` and `e − 2`. Every returned witness passes E1–E6 using its input pair and output alone. Six toy negative controls reach E1–E6 by name. The step-7 enumeration gives 32 integral classes, 8 native and 7 accepted by the pinned table. Their sole difference is `(2, 2, 0, 3)`. Step 2 is tested for drops before evaluating the norm and for positive, zero and negative kept targets. Comparison with Rust and the reference witnesses is pending.
+
+### 2026-12-31 — Corrections to the 3d measurements
+
+**Read.** Rick clarified that the count of nonpositive targets includes only passes kept at step 2 (R19). A step-2 drop counts toward the drop and the pass budget. It never enters the nonpositive-target count.
+
+**Read.** The December 25 entry already reports F9 on 512 keys with eight challenge ideals per key, 4,096 intersections at each of the five sets. All five rows report zero refusals at construction and at F9. Section 3.10 links to that table as the evidence for PR 2. [F9 measurement at `9e0d699`](https://github.com/Shekyl-Foundation/shekyl-prism/blob/9e0d699/docs/lab/NOTEBOOK.md#L2107-L2115)
+
+**Who.** Rick supplied the corrections. Codex checked the table with `git show 9e0d699:docs/lab/NOTEBOOK.md`.

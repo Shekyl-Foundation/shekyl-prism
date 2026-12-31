@@ -1852,7 +1852,7 @@ No function of this stage indexes a table by a secret (the prime list of F5 is w
 | 3b | F1: draws per call. F2: the count of each branch. F4, F5: refusals by kind | The oracle's operand sets |
 | 3c | F7: attempts per call, and exhaustion at the cap `root` | 100,000 calls a set for each of `D` and a `q` |
 | 3c | F8: candidates per call and the refusals by kind (even, above `2^B`, composite, not coprime); the classes refused before a draw; the bit length of the accepted norm; exhaustion at `box` | At least 256 keys a set, the count of 2.1.2's reference runs, and the number used is stated |
-| 3c | F9: the parity of `n` and its bit length | The intersections of those keys with at least 8 challenge ideals each |
+| 3c | F9 on signing intersections, parity and bit length of `n`. **Measured 2026-12-25.** Part 3d cites this completed measurement. [Five-set table at `9e0d699`](https://github.com/Shekyl-Foundation/shekyl-prism/blob/9e0d699/docs/lab/NOTEBOOK.md#L2107-L2115) | 512 keys × 8 challenges, 4,096 intersections per set |
 | 3d | F10, aggregated across calls for each set, input kind and exponent: passes per call, generators per call, refusals by step, the fraction with `b = 1`, generators dropped at step 2 and kept passes with `m ≤ 0` (disjoint counts, R19), exhaustion at `passes`; each at `t = e` and `t = e − 2` | The same keys and challenges: at least 256 calls a set from key generation and 2,048 from signing |
 | Outside review (R18) | Per-key signing discard rate (O4) | Open before any release |
 | Outside review (R18) | Paired comparison with the reference conditions (O-3.3) | Open before any release |
