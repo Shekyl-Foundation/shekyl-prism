@@ -866,7 +866,10 @@ mod tests {
     //!
     //! Every value here is a public fixture.
 
-    use super::{attempt, check, Caps, Event, Tally, Witness, LEAST_EXPONENT};
+    use super::{
+        attempt, check, combination, conjugate, determinant, inner, is_member, multiply, scaled,
+        Caps, Event, Tally, Witness, LEAST_EXPONENT, PER_GENERATOR, RADIUS_BITS,
+    };
     use crate::error::{invariant, Error};
     use crate::source::{RandomSource, SourceRefused};
     use prism_field::{DegreeLimbs, DegreeWidth};
@@ -1140,5 +1143,128 @@ mod tests {
         // At each end the call goes on, to the source, which refuses.
         assert_eq!(run(LEAST_EXPONENT, 60), (Some(Error::Source), 0, 0));
         assert_eq!(run(62, 62), (Some(Error::Source), 0, 0));
+    }
+
+    /// The F10 rows of 3.7 at each set, each reached through the module's
+    /// own arithmetic by operands at the bounds the table's derivation
+    /// names, at the general width `G`, and held within its row and to a
+    /// stated number of bits below it. E1's dividend, the largest value of
+    /// the stage, reaches its row exactly at every set; `4·T·d_k` is within
+    /// one bit. A numerator of `λ·α₀` and `nrd(γ_k)` are within two, since
+    /// the rows round `λ ≤ 20,000` up to `2¹⁵` and a coefficient's modulus
+    /// up to `√2·2¹⁷`. A term of `γ_k·s` is within four: a product of
+    /// numerators is at most `4n·√(T·d)`, and the row rounds a half up
+    /// and adds two bits for sums. `4·nrd(λ·α₀)` is within five: its row
+    /// squares the first row's rounding, and the code forms step 2's
+    /// product and `2·λ²·nrd(α₀)/n` in its place, both within the row.
+    /// E1's dividend taken one bit past the width is the integer layer's
+    /// `Overflow`. `scripts/ideal_widths.py` reads the rows below against
+    /// the table.
+    fn largest<S, const W: usize, const D: usize, const G: usize>(set: &str, rows: [u32; 6])
+    where
+        S: prism_ideal::IdealSet<W, D>,
+    {
+        use prism_field::ParameterSet;
+        let narrow = prism_ideal::field_prime::<S, W, D>().expect("the set's prime");
+        let prime = crate::width::resize::<W, G>(&narrow).expect("fits");
+        let exponent = <S as ParameterSet>::E;
+        let one = Int::<G>::one();
+        let n = prime.shr(1).sqrt_floor().unwrap();
+        let length = prime.bit_length();
+        let norm_bits = length.div_ceil(2) + 32 + 2 * exponent - 5;
+        let most_t = one.shl(norm_bits).unwrap().sub(&one).unwrap();
+        let most_d = one.shl(exponent).unwrap();
+        let radius = one.shl(RADIUS_BITS).unwrap();
+        let multiplier = Int::<G>::from_u64(u64::from(PER_GENERATOR));
+        let reached = |at: usize, value: &Int<G>, slack: u32| {
+            let bits = value.bit_length();
+            assert!(
+                bits <= rows[at] && bits + slack >= rows[at],
+                "{set}, row {at}: {bits}"
+            );
+        };
+        // A numerator of λ·α₀: x₀ = 2n·a₀ + b₀·g₀ − b₁·g₁ at its largest,
+        // g = (−n, −n), times the largest multiplier.
+        let generator = combination(
+            &n.shl(1).unwrap(),
+            &[n.neg(), n.neg()],
+            &[one.clone(), Int::zero()],
+            &[radius.clone(), radius.clone()],
+            &[radius.neg(), radius.clone()],
+        )
+        .unwrap();
+        let alpha = scaled(&generator, &multiplier).unwrap();
+        reached(0, &alpha[0], 2);
+        // 4·nrd(λ·α₀), and the product of step 2's drop test.
+        let squared = multiplier.mul(&multiplier).unwrap();
+        let b_norm = radius.mul(&radius).unwrap().shl(1).unwrap();
+        reached(1, &inner(&prime, &alpha, &alpha).unwrap(), 5);
+        assert!(
+            prime
+                .mul(&squared)
+                .unwrap()
+                .mul(&b_norm)
+                .unwrap()
+                .bit_length()
+                <= rows[1]
+        );
+        // γ in J with N4(γ) = 4n·d: nrd(γ) = n·d, and a term of γ·conj(γ).
+        let root = |value: Int<G>| value.sqrt_floor().unwrap().shl(1).unwrap();
+        let gamma = [
+            root(n.mul(&most_d).unwrap()),
+            Int::zero(),
+            Int::zero(),
+            Int::zero(),
+        ];
+        let gamma_norm = inner(&prime, &gamma, &gamma).unwrap().shr(2);
+        reached(2, &gamma_norm, 2);
+        assert!(
+            multiply(&prime, &gamma, &conjugate(&gamma)).unwrap()[0] <= gamma_norm.shl(1).unwrap()
+        );
+        // γ·s with N4(U) = 4n·T: the product before its halving.
+        let u = [
+            root(n.mul(&most_t).unwrap()),
+            Int::zero(),
+            Int::zero(),
+            Int::zero(),
+        ];
+        reached(3, &gamma[0].mul(&u[0]).unwrap(), 4);
+        assert!(multiply(&prime, &gamma, &u).is_ok());
+        // β with N4(β) = 4T·d, and a term of β·conj(β).
+        let beta = [
+            root(most_t.mul(&most_d).unwrap()),
+            Int::zero(),
+            Int::zero(),
+            Int::zero(),
+        ];
+        reached(4, &inner(&prime, &beta, &beta).unwrap(), 1);
+        assert!(multiply(&prime, &beta, &conjugate(&beta)).is_ok());
+        // E1: the pair U = (x, 0, 0, 0), V = (0, 0, y, 0) with N4(V) about
+        // 2pT and det(U, V) = x·y about 2T; the dividend det(β, V)·conj(d).
+        let y = most_t.shl(1).unwrap().sqrt_floor().unwrap();
+        let x = most_t.shl(1).unwrap().div_rem_floor(&y).unwrap().0;
+        let pair_u = [x, Int::zero(), Int::zero(), Int::zero()];
+        let pair_v = [Int::zero(), Int::zero(), y, Int::zero()];
+        let d = determinant(&pair_u, &pair_v).unwrap();
+        let numerator = determinant(&beta, &pair_v).unwrap();
+        reached(5, &numerator[0].mul(&d[0]).unwrap(), 0);
+        assert!(is_member(&pair_u, &pair_v, &beta).is_ok());
+        // One bit past the width: the dividend does not fit.
+        let past = u32::try_from(64 * G).unwrap() + 1 - rows[5];
+        let wide = scaled(&beta, &one.shl(past).unwrap()).unwrap();
+        assert!(
+            is_member(&pair_u, &pair_v, &wide) == Err(Error::Int(IntError::Overflow)),
+            "{set}"
+        );
+    }
+
+    #[test]
+    fn the_largest_values_fit_at_every_set() {
+        use prism_field::{P248, P324, P376, P500, P664};
+        largest::<P248, 11, 22, 26>("p248", [160, 321, 375, 579, 900, 1425]);
+        largest::<P324, 14, 28, 33>("p324", [198, 397, 489, 750, 1165, 1841]);
+        largest::<P376, 16, 32, 38>("p376", [226, 453, 569, 870, 1350, 2133]);
+        largest::<P500, 21, 42, 49>("p500", [287, 575, 754, 1148, 1783, 2813]);
+        largest::<P664, 27, 54, 65>("p664", [369, 739, 1000, 1517, 2357, 3715]);
     }
 }

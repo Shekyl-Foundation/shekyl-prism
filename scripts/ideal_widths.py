@@ -3,7 +3,7 @@
 #
 # All rights reserved.
 # BSD-3-Clause
-"""Recompute SIGNER_SPEC §§2.2.4, 2.3, 2.4.1 and part 3b's rows of 3.7 from the integer parameters.
+"""Recompute SIGNER_SPEC §§2.2.4, 2.3, 2.4.1 and the rows of 3.7 from the integer parameters.
 
 D1 checks the arithmetic consequences of W1–W4. D16 separates ordinary
 full products on accepted inputs from intentionally modular inverse products.
@@ -208,6 +208,49 @@ def stage3_target_rows(name, radius, multiplier_limit):
     return {"F10: `2^t`, `m`, `d₁`, `d₂`": magnitude_bits}
 
 
+def stage3_equation_rows(name, general_limbs, radius, multiplier_limit):
+    """The rows of 3.7 that F10 rests on beyond `m` and `M` (3.7, "Where each comes from", F10).
+
+    Each row is the table's expression from the parameters, held to a
+    value built at the bounds the derivation names: coefficients of
+    magnitude `R = 2¹⁷`, `|g| ≤ n` componentwise, `λ ≤ 20,000`, step 2's
+    bound on the `z₂` of a kept pass, `d_k ≤ 2^e`, and the input pair of
+    an ideal of norm `T` with `N4(V) ≤ 2pT` and `|det(U, V)| = 2T`.
+    """
+    exponent, prime, _ = signer_parameters(name)
+    general = WORD_BITS * general_limbs
+    length = prime.bit_length()
+    n = isqrt(prime // 2)
+    n_bits = n.bit_length()
+    norm_bits = (length + 1) // 2 + 32 + 2 * exponent - 5
+    most_t, most_d = (1 << norm_bits) - 1, 1 << exponent
+    # x₀ = 2n·a₀ + b₀·g₀ − b₁·g₁ at its largest; the z₂ of a kept pass
+    # has p·λ²·|b|² < p·λ²·2R², and the drop test forms that product.
+    numerator = multiplier_limit * (2 * n * radius + 2 * radius * n)
+    drop_product = prime * multiplier_limit**2 * 2 * radius**2
+    four_norm = 2 * numerator**2 + drop_product
+    # γ in J: N4(γ) = 4n·d. γ·s: two numerators of N4 at most 4n·d and 4n·T.
+    gamma_norm = n * most_d
+    gamma_s = 4 * isqrt(4 * n * most_d) * isqrt(4 * n * most_t)
+    four_t_d = 4 * most_t * most_d
+    # E1: |det(β, V)| ≤ √(N4(β)·N4(V)/p) = 2√2·T·√d, times |det(U, V)| = 2T.
+    dividend = 2 * most_t * isqrt(8 * most_t**2 * most_d)
+    rows = {
+        "F10: a numerator of `λ·α₀`": n_bits + 35,
+        "F10: `4·nrd(λ·α₀)`": max(2 * n_bits + 70, length + 65) + 1,
+        "F10: `nrd(γ_k) = n·d_k`": exponent + n_bits + 2,
+        "F10: a term of `γ_k·s`": n_bits + (norm_bits + exponent + 2) // 2 + 5,
+        "F10, E2 and E5": norm_bits + exponent + 3,
+        "F10, E1": 2 * norm_bits + (exponent + 1) // 2 + 3,
+        "Margin of the largest value": general - (2 * norm_bits + (exponent + 1) // 2 + 3),
+    }
+    built = (numerator, max(four_norm, drop_product), gamma_norm, gamma_s, four_t_d, dividend)
+    for (label, bits), value in zip(rows.items(), built):
+        assert value.bit_length() <= bits, (name, label, value.bit_length(), bits)
+    assert rows["Margin of the largest value"] > 0
+    return rows
+
+
 def check_rows(section, anchor, results, names):
     """Each named row of the table under `anchor`, once, and every cell of it."""
     start = section.index(anchor)
@@ -253,6 +296,17 @@ def main():
     print("F10 kept-target magnitude bits:", *(next(iter(row.values())) for row in targets))
     ideal = [stage3_ideal_rows(name, capacity) for name, capacity in zip(names, general, strict=True)]
     check_rows(spec, "### 3.7 Widths", ideal, names)
+    equation = [stage3_equation_rows(name, capacity, 1 << int(generator_bits), int(pass_cap))
+                for name, capacity in zip(names, general, strict=True)]
+    check_rows(spec, "### 3.7 Widths", equation, names)
+    # The test of F10's largest values at each set takes the table's rows,
+    # and puts the largest value one bit past the general width.
+    module = (ROOT / "prism-norm-equation/src/equation.rs").read_text()
+    taken = re.findall(r'largest::<P\d+, \d+, \d+, (\d+)>\("(p\d+)", \[([\d, ]+)\]\);', module)
+    expected = [(str(capacity), name, ", ".join(str(rows[label]) for label in list(rows)[:6]))
+                for name, capacity, rows in zip(names, general, equation, strict=True)]
+    assert taken == expected, (taken, expected)
+    print("F10 rows of 3.7, and the test of the largest values:", len(equation[0]), "rows a set")
     # The largest root F7's test passes through each crossing is the table's.
     sample = (ROOT / "prism-norm-equation/src/sample.rs").read_text()
     crossed = re.findall(r"at::<(\d+), (\d+)>\((\d+)\);", sample)
