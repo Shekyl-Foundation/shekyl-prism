@@ -37,6 +37,7 @@
 
 mod candidate;
 mod cornacchia;
+pub mod equation;
 pub mod equivalent;
 mod error;
 mod lattice;

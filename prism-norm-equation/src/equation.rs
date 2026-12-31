@@ -1,0 +1,1144 @@
+// Copyright (c) 2025-2026, The Shekyl Foundation
+//
+// All rights reserved.
+// BSD-3-Clause
+
+//! F10, the norm equation of `docs/SIGNER_SPEC.md` 3.6.
+//!
+//! From the terminal pair of a left ideal `I` of norm `T`, two elements
+//! `β₁`, `β₂` of `I` with `nrd(β_k) = T·d_k`, `d₁ + d₂ = 2^(t − b)`, `d₁`
+//! odd, and `θ = β₂·conj(β₁)/T` in `O0` and not in `Z + Z·i + Z·j + Z·k`
+//! (E1 to E6). The search runs in `J`, the shortest equivalent ideal F9
+//! finds, whose pair is `(2n, 0, 0, 0)` and `(g, ε)`; at the end
+//! `β_k = γ_k·s/n` with `s = U/2`, `U` the first vector of the input pair.
+//!
+//! Elements are held as numerators: `(a, b, c, d)` is
+//! `(a + b·i + c·j + d·k)/2`, with `i² = −1`, `j² = −p` and `k = ij`.
+//! `N4(x) = a² + b² + p·(c² + d²)` is four times the reduced norm.
+//!
+//! **Not constant time:** every count, branch and exit of this file
+//! depends on the input ideal and the stream (3.9, H11 and H12).
+
+use core::marker::PhantomData;
+
+use prism_field::{DegreeWidth, ParameterSet};
+use prism_ideal::reduce::Reduced;
+use prism_ideal::IdealSet;
+use prism_int::{Int, IntError, SecretInt};
+use zeroize::Zeroizing;
+
+use crate::cornacchia::cornacchia_extended;
+use crate::equivalent::{exact, from_pair, inner, leave, leave_each, turned};
+use crate::error::{invariant, Cap, Error};
+use crate::lattice::{close_vector, reduce_lattice, Basis2};
+use crate::source::RandomSource;
+use crate::uniform::uniform_symmetric;
+
+/// The cap `passes` of 3.2: passes in one call.
+pub const PASSES: u32 = 400_000;
+
+/// Passes on one generator before another is drawn (3.6, step 8).
+pub const PER_GENERATOR: u32 = 20_000;
+
+/// The least exponent `t` F10 takes (3.6, the contract).
+pub const LEAST_EXPONENT: u32 = 4;
+
+/// The bits of the radius of a generator's coefficients: each is drawn
+/// from `[−2¹⁷, 2¹⁷]` (3.6, step 1).
+const RADIUS_BITS: u32 = 17;
+
+/// What happened in a call, beyond its passes and generators: one count
+/// for each, with the oracle's name (`scripts/stage3d_oracle.py`).
+///
+/// `TargetNotPositive` and `StepTwoDrop` are disjoint (R19): a dropped
+/// generator forms no target.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Event {
+    /// Step 1: `gcd(x₀, n) ≠ 1`, and the generator is refused.
+    GeneratorNotUnit,
+    /// Step 8: a multiplier sharing a factor with `n`, skipped.
+    Skipped,
+    /// Step 2: the generator is dropped by the bound on its `z₂`.
+    StepTwoDrop,
+    /// Step 2: a kept pass whose target `m` is at most zero.
+    TargetNotPositive,
+    /// Step 5: `M ≤ 0`.
+    SumNotPositive,
+    /// Step 5: `M` is not 0 modulo 4, both parities even.
+    WrongResidueForZero,
+    /// Step 5: `M` is not 1 modulo 4, one parity odd.
+    WrongResidueForOne,
+    /// Step 5: `M` is not 2 modulo 4, both parities odd.
+    WrongResidueForTwo,
+    /// Step 5: F5 finds no pair.
+    NoTwoSquares,
+    /// Step 5: `u` and `v` exchanged so that `u ≡ A` modulo 2.
+    Exchange,
+    /// Step 8: a generator not kept after a refused pass.
+    NotRetained,
+    /// Step 8: a generator ran through all its multipliers.
+    GeneratorCap,
+    /// Step 7: `d₁` even, and the generator is dropped.
+    EvenFirstDegree,
+    /// Step 7: `θ` has a half-integer coordinate; accepted with `b = 0`.
+    Untransformed,
+    /// Step 7, `θ ≡ 1` modulo `2·O0`: accepted with `b = 1`.
+    OneAccept,
+    /// Step 7, `θ ≡ 1` modulo `2·O0`: `d₁'` even, and the generator is
+    /// dropped.
+    OneDrop,
+    /// Step 7, `θ ≡ i` modulo `2·O0`: accepted with `b = 1`.
+    IAccept,
+    /// Step 7, `θ ≡ i` modulo `2·O0`: `d₁'` even, and the generator is
+    /// dropped.
+    IDrop,
+}
+
+impl Event {
+    /// Every event, in the order of their counts.
+    pub const ALL: [Self; 18] = [
+        Self::GeneratorNotUnit,
+        Self::Skipped,
+        Self::StepTwoDrop,
+        Self::TargetNotPositive,
+        Self::SumNotPositive,
+        Self::WrongResidueForZero,
+        Self::WrongResidueForOne,
+        Self::WrongResidueForTwo,
+        Self::NoTwoSquares,
+        Self::Exchange,
+        Self::NotRetained,
+        Self::GeneratorCap,
+        Self::EvenFirstDegree,
+        Self::Untransformed,
+        Self::OneAccept,
+        Self::OneDrop,
+        Self::IAccept,
+        Self::IDrop,
+    ];
+
+    /// The event's name in the oracle's tally.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::GeneratorNotUnit => "generator_nonunit",
+            Self::Skipped => "skipped",
+            Self::StepTwoDrop => "step2_drop",
+            Self::TargetNotPositive => "m_nonpositive",
+            Self::SumNotPositive => "M_nonpositive",
+            Self::WrongResidueForZero => "M_wrong_residue_for_0",
+            Self::WrongResidueForOne => "M_wrong_residue_for_1",
+            Self::WrongResidueForTwo => "M_wrong_residue_for_2",
+            Self::NoTwoSquares => "F5_none",
+            Self::Exchange => "exchange",
+            Self::NotRetained => "not_retained",
+            Self::GeneratorCap => "generator_cap",
+            Self::EvenFirstDegree => "even_first_degree",
+            Self::Untransformed => "untransformed",
+            Self::OneAccept => "one_accept",
+            Self::OneDrop => "one_drop",
+            Self::IAccept => "i_accept",
+            Self::IDrop => "i_drop",
+        }
+    }
+
+    const fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// The passes, generators and events of one call.
+///
+/// **A secret.** In signing the counts are a function of the key and of
+/// the response (3.9, H11). They are wiped when this is dropped.
+struct Tally {
+    passes: Zeroizing<u32>,
+    generators: Zeroizing<u32>,
+    events: Zeroizing<[u32; Event::ALL.len()]>,
+}
+
+impl Tally {
+    fn new() -> Self {
+        Self {
+            passes: Zeroizing::new(0),
+            generators: Zeroizing::new(0),
+            events: Zeroizing::new([0; Event::ALL.len()]),
+        }
+    }
+
+    fn count(&mut self, event: Event) {
+        self.events[event.index()] += 1;
+    }
+}
+
+/// A solution of the norm equation, and the tally of the call that
+/// found it.
+///
+/// **A secret.** In signing it is a function of the key and of the
+/// response. The type has no `Debug` and no `Display`, compares with
+/// nothing, and its integers and counts are wiped when it is dropped.
+///
+/// ```
+/// fn named<T>() {}
+/// named::<prism_norm_equation::equation::Solution<4>>();
+/// ```
+///
+/// ```compile_fail
+/// fn prints<T: core::fmt::Debug>() {}
+/// prints::<prism_norm_equation::equation::Solution<4>>();
+/// ```
+///
+/// ```compile_fail
+/// fn compares<T: PartialEq>() {}
+/// compares::<prism_norm_equation::equation::Solution<4>>();
+/// ```
+pub struct Solution<const G: usize> {
+    witness: Witness<G>,
+    tally: Tally,
+}
+
+/// `β₁`, `β₂`, `θ`, `d₁`, `d₂` and `b`.
+///
+/// **A secret.** As [`Solution`] is: no `Debug`, no `Display`, wiped
+/// when dropped.
+struct Witness<const G: usize> {
+    first: [Int<G>; 4],
+    second: [Int<G>; 4],
+    theta: [Int<G>; 4],
+    degrees: [Int<G>; 2],
+    halved: Zeroizing<bool>,
+}
+
+impl<const G: usize> Solution<G> {
+    /// `β₁`, as numerators.
+    #[must_use]
+    pub fn first(&self) -> &[Int<G>; 4] {
+        &self.witness.first
+    }
+
+    /// `β₂`, as numerators.
+    #[must_use]
+    pub fn second(&self) -> &[Int<G>; 4] {
+        &self.witness.second
+    }
+
+    /// `θ = β₂·conj(β₁)/T`, as numerators.
+    #[must_use]
+    pub fn theta(&self) -> &[Int<G>; 4] {
+        &self.witness.theta
+    }
+
+    /// `d₁` and `d₂`.
+    #[must_use]
+    pub fn degrees(&self) -> &[Int<G>; 2] {
+        &self.witness.degrees
+    }
+
+    /// The bit `b`: `d₁ + d₂ = 2^(t − b)`.
+    #[must_use]
+    pub fn halved(&self) -> bool {
+        *self.witness.halved
+    }
+
+    /// The passes the call spent.
+    #[must_use]
+    pub fn passes(&self) -> u32 {
+        *self.tally.passes
+    }
+
+    /// The generators the call drew.
+    #[must_use]
+    pub fn generators(&self) -> u32 {
+        *self.tally.generators
+    }
+
+    /// How many times `event` happened in the call.
+    #[must_use]
+    pub fn count(&self, event: Event) -> u32 {
+        self.tally.events[event.index()]
+    }
+}
+
+/// **Public.** The primality width `P` holds every `M` of the set `S`: `M` has at
+/// most `e + 2` bits (3.7), and F5 tests no integer longer than `M`.
+/// Evaluated where [`norm_equation`] is compiled for a set and a width,
+/// so a width too narrow does not build.
+struct Fits<S, P>(PhantomData<(S, P)>);
+
+impl<S: ParameterSet, P: DegreeWidth> Fits<S, P> {
+    const SUM: () = assert!(
+        P::BITS >= S::E as usize + 2,
+        "the primality width is narrower than the norm equation's sum of two squares"
+    );
+}
+
+/// F10: a solution of the norm equation for the ideal of norm `norm`
+/// whose terminal pair and form are `reduced`, at the exponent `exponent`,
+/// for the field prime `prime`, drawing from `source`.
+///
+/// `prime`, `norm` and `reduced` are what F9 ([`shortest_equivalent`])
+/// takes, and F9's tests of them are this function's: the thirteen
+/// integers leave the secret type through the same counted exit (X2 of
+/// 3.9). The prime is taken as F8 takes it (R17). `P` is the width of
+/// the primality test, which must hold `e + 2` bits for the set `S`; a
+/// narrower one does not compile.
+///
+/// Every output is held to E1 to E6 of 3.6, computed from the output and
+/// the input pair alone.
+///
+/// [`shortest_equivalent`]: crate::equivalent::shortest_equivalent
+///
+/// # Errors
+///
+/// [`IntError::Count`] if `exponent` is outside `[4, e]`, before anything
+/// is read or drawn. What F9 returns for its input. [`Error::Exhausted`]
+/// with [`Cap::Passes`] after [`PASSES`] passes; what F1, F5 and F6 return
+/// otherwise, `Exhausted` among it; [`Error::Source`] if the source
+/// refuses. [`Error::Invariant`] if an identity of 3.6 fails, E1 to E6
+/// each by its name.
+pub fn norm_equation<S, P, const W: usize, const D: usize, const G: usize>(
+    prime: &Int<G>,
+    norm: &SecretInt<W>,
+    reduced: &Reduced<W>,
+    exponent: u32,
+    source: &mut impl RandomSource,
+) -> Result<Solution<G>, Error>
+where
+    S: IdealSet<W, D>,
+    P: DegreeWidth,
+{
+    let () = Fits::<S, P>::SUM;
+    let caps = Caps {
+        passes: PASSES,
+        per_generator: PER_GENERATOR,
+    };
+    within(exponent, S::E, P::BITS)?;
+    let norm = leave(norm)?;
+    let u = leave_each(&reduced.u)?;
+    let v = leave_each(&reduced.v)?;
+    let form = leave_each(&reduced.form)?;
+    solve::<P, G>(prime, &norm, &u, &v, &form, exponent, S::E, &caps, source)
+}
+
+/// **Public.** The caps of a call. The public function takes 3.2's; the tests take
+/// smaller ones, to reach them at toy sizes.
+pub(crate) struct Caps {
+    pub(crate) passes: u32,
+    pub(crate) per_generator: u32,
+}
+
+/// `4 ≤ t ≤ e`, and the primality width holds `e + 2` bits.
+fn within(exponent: u32, set_exponent: u32, width: usize) -> Result<(), Error> {
+    let wide = usize::try_from(set_exponent)
+        .ok()
+        .and_then(|bits| bits.checked_add(2))
+        .is_some_and(|bits| bits <= width);
+    if exponent < LEAST_EXPONENT || exponent > set_exponent || !wide {
+        return Err(Error::Int(IntError::Count));
+    }
+    Ok(())
+}
+
+/// F10 on public integers: the input pair given whole, and `e` and the
+/// caps given. F9's tests of the input come first, then the search, then
+/// E1 to E6 on what it returns.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn solve<P: DegreeWidth, const G: usize>(
+    prime: &Int<G>,
+    norm: &Int<G>,
+    u: &[Int<G>; 4],
+    v: &[Int<G>; 4],
+    form: &[Int<G>; 4],
+    exponent: u32,
+    set_exponent: u32,
+    caps: &Caps,
+    source: &mut impl RandomSource,
+) -> Result<Solution<G>, Error> {
+    let mut tally = Tally::new();
+    let witness = attempt::<P, G>(
+        prime,
+        norm,
+        u,
+        v,
+        form,
+        exponent,
+        set_exponent,
+        caps,
+        source,
+        &mut tally,
+    )?;
+    Ok(Solution { witness, tally })
+}
+
+/// [`solve`], counting into a tally the caller holds, so that a test
+/// reads the counts of a call that ends in an error as well.
+#[allow(clippy::too_many_arguments)]
+fn attempt<P: DegreeWidth, const G: usize>(
+    prime: &Int<G>,
+    norm: &Int<G>,
+    u: &[Int<G>; 4],
+    v: &[Int<G>; 4],
+    form: &[Int<G>; 4],
+    exponent: u32,
+    set_exponent: u32,
+    caps: &Caps,
+    source: &mut impl RandomSource,
+    tally: &mut Tally,
+) -> Result<Witness<G>, Error> {
+    within(exponent, set_exponent, P::BITS)?;
+    let shortest = from_pair(prime, norm, u, v, form)?;
+    let n = shortest.norm();
+    let found = search::<P, G>(
+        prime,
+        n,
+        shortest.generator(),
+        shortest.unit(),
+        exponent,
+        caps,
+        source,
+        tally,
+    )?;
+    let multiplied = |gamma: &[Int<G>; 4]| -> Result<[Int<G>; 4], Error> {
+        divided(&multiply(prime, gamma, u)?, n, invariant::EQUATION_BETA)
+    };
+    let witness = Witness {
+        first: multiplied(&found.first)?,
+        second: multiplied(&found.second)?,
+        theta: divided(
+            &multiply(prime, &found.second, &conjugate(&found.first))?,
+            n,
+            invariant::EQUATION_THETA,
+        )?,
+        degrees: [
+            norm_four(prime, &found.first, n)?,
+            norm_four(prime, &found.second, n)?,
+        ],
+        halved: Zeroizing::new(found.halved),
+    };
+    check(prime, norm, u, v, exponent, &witness)?;
+    Ok(witness)
+}
+
+/// **A secret.** `γ₁`, `γ₂` and `b`, in `J`; dropped once `β₁`, `β₂`
+/// and `θ` are formed, and wiped then.
+struct Found<const G: usize> {
+    first: [Int<G>; 4],
+    second: [Int<G>; 4],
+    halved: bool,
+}
+
+/// **A secret.** What a pass gave: a candidate for step 7, or a refusal
+/// that leaves the generator to the retention test.
+enum Pass<const G: usize> {
+    Candidate([Int<G>; 4], [Int<G>; 4]),
+    Refused,
+}
+
+/// Steps 1 to 8 of 3.6, to the first accepted candidate or a cap.
+#[allow(clippy::too_many_arguments)]
+fn search<P: DegreeWidth, const G: usize>(
+    prime: &Int<G>,
+    n: &Int<G>,
+    g: &[Int<G>; 2],
+    unit: &[Int<G>; 2],
+    exponent: u32,
+    caps: &Caps,
+    source: &mut impl RandomSource,
+    tally: &mut Tally,
+) -> Result<Found<G>, Error> {
+    let radius = Int::<G>::one().shl(RADIUS_BITS)?;
+    let one = Int::<G>::one();
+    let twice_n = n.shl(1)?;
+    let power = one.shl(exponent)?;
+    // The bound of step 2 without λ²·|b|²: p·λ²·|b|² ≥ 2·n·2^t.
+    let threshold = twice_n.mul(&power)?;
+    let root = prime.sqrt_floor()?;
+    while *tally.passes < caps.passes {
+        *tally.generators += 1;
+        let a = [
+            uniform_symmetric(&radius, source)?,
+            uniform_symmetric(&radius, source)?,
+        ];
+        let b = [
+            uniform_symmetric(&radius, source)?,
+            uniform_symmetric(&radius, source)?,
+        ];
+        let generator = combination(&twice_n, g, unit, &a, &b)?;
+        let b_norm = b[0].mul(&b[0])?.add(&b[1].mul(&b[1])?)?;
+        let mut lattice: Option<(Int<G>, Basis2<G>)> = None;
+        let mut multiplier = Int::<G>::zero();
+        let mut ended = false;
+        for count in 1..=caps.per_generator {
+            if *tally.passes == caps.passes {
+                ended = true;
+                break;
+            }
+            *tally.passes += 1;
+            multiplier = multiplier.add(&one)?;
+            if count == 1 && generator[0].gcd(n)? != one {
+                tally.count(Event::GeneratorNotUnit);
+                ended = true;
+                break;
+            }
+            if multiplier.gcd(n)? != one {
+                tally.count(Event::Skipped);
+                continue;
+            }
+            let squared = multiplier.mul(&multiplier)?;
+            // Step 2 (R19): the drop first, and the target only on a kept
+            // pass.
+            if prime.mul(&squared)?.mul(&b_norm)? >= threshold {
+                tally.count(Event::StepTwoDrop);
+                ended = true;
+                break;
+            }
+            let reduced_norm = exact(
+                &inner(prime, &generator, &generator)?,
+                &Int::from_u64(4),
+                invariant::EQUATION_GENERATOR_NORM,
+            )?;
+            let target = power.sub(&squared.shl(1)?.mul(&exact(
+                &reduced_norm,
+                n,
+                invariant::EQUATION_GENERATOR_NORM,
+            )?)?)?;
+            if target <= Int::zero() {
+                tally.count(Event::TargetNotPositive);
+            }
+            if lattice.is_none() {
+                let x = if *n == one {
+                    Int::zero()
+                } else {
+                    let inverse = generator[0]
+                        .rem_euclid(n)?
+                        .inv_mod(n)?
+                        .ok_or(Error::Invariant(invariant::EQUATION_INVERSE))?;
+                    generator[1].mul(&inverse)?.rem_euclid(n)?
+                };
+                let basis = reduce_lattice(n, &x)?;
+                lattice = Some((x, basis));
+            }
+            let Some((x, basis)) = &lattice else {
+                return Err(Error::Invariant(invariant::EQUATION_INVERSE));
+            };
+            let alpha = scaled(&generator, &multiplier)?;
+            match pass::<P, G>(n, &alpha, x, basis, &target, tally)? {
+                Pass::Candidate(first, second) => {
+                    match step_seven(prime, n, first, second, tally)? {
+                        Some(found) => return Ok(found),
+                        None => {
+                            ended = true;
+                            break;
+                        }
+                    }
+                }
+                Pass::Refused => {}
+            }
+            // Step 8: kept for the next multiplier only if gcd(x₀, x₁) = 1
+            // and the longer reduced vector is shorter than ⌊√p⌋.
+            let longer = &basis[1];
+            let length = longer[0]
+                .mul(&longer[0])?
+                .add(&longer[1].mul(&longer[1])?)?;
+            if generator[0].gcd(&generator[1])? != one || length >= root {
+                tally.count(Event::NotRetained);
+                ended = true;
+                break;
+            }
+        }
+        if !ended {
+            tally.count(Event::GeneratorCap);
+        }
+    }
+    Err(Error::Exhausted(Cap::Passes))
+}
+
+/// Steps 4 and 5, and step 6's candidate: `γ₁` and `γ₂`, or a refusal
+/// of the pass. A refused pass can leave its generator usable.
+fn pass<P: DegreeWidth, const G: usize>(
+    n: &Int<G>,
+    alpha: &[Int<G>; 4],
+    x: &Int<G>,
+    basis: &Basis2<G>,
+    target: &Int<G>,
+    tally: &mut Tally,
+) -> Result<Pass<G>, Error> {
+    let one = Int::<G>::one();
+    let residue = if *n == one {
+        Int::zero()
+    } else {
+        let inverse = alpha[0]
+            .rem_euclid(n)?
+            .inv_mod(n)?
+            .ok_or(Error::Invariant(invariant::EQUATION_INVERSE))?;
+        target.rem_euclid(n)?.mul(&inverse)?.rem_euclid(n)?
+    };
+    let near = close_vector(n, x, basis, &residue)?;
+    let big_a = residue.sub(&near[0])?;
+    let big_b = near[1].neg();
+    let shifted = target
+        .sub(&alpha[0].mul(&big_a)?)?
+        .sub(&alpha[1].mul(&big_b)?)?;
+    let sum = exact(&shifted, n, invariant::EQUATION_SUM)?
+        .shl(1)?
+        .sub(&big_a.mul(&big_a)?)?
+        .sub(&big_b.mul(&big_b)?)?;
+    if sum <= Int::zero() {
+        tally.count(Event::SumNotPositive);
+        return Ok(Pass::Refused);
+    }
+    let required = u64::from(big_a.is_odd()) + u64::from(big_b.is_odd());
+    if sum.residue_pow2(2)? != required {
+        tally.count(match required {
+            0 => Event::WrongResidueForZero,
+            1 => Event::WrongResidueForOne,
+            _ => Event::WrongResidueForTwo,
+        });
+        return Ok(Pass::Refused);
+    }
+    let Some((mut first_square, mut second_square)) = cornacchia_extended::<P, G>(&sum)? else {
+        tally.count(Event::NoTwoSquares);
+        return Ok(Pass::Refused);
+    };
+    if first_square.sub(&big_a)?.is_odd() {
+        core::mem::swap(&mut first_square, &mut second_square);
+        tally.count(Event::Exchange);
+    }
+    // Numerators are twice the coordinates: γ_k = α + n·(a_k + b_k·i)
+    // adds 2n·a_k and 2n·b_k, with a₁ = (A + u)/2 and so on.
+    let twice_n = n.shl(1)?;
+    let half = |value: Int<G>| exact(&value, &Int::from_u64(2), invariant::EQUATION_HALF);
+    let shifted = |sign_a: &Int<G>, sign_b: &Int<G>| -> Result<[Int<G>; 4], Error> {
+        Ok([
+            alpha[0].add(&twice_n.mul(&half(big_a.add(sign_a)?)?)?)?,
+            alpha[1].add(&twice_n.mul(&half(big_b.add(sign_b)?)?)?)?,
+            alpha[2].clone(),
+            alpha[3].clone(),
+        ])
+    };
+    let first = shifted(&first_square, &second_square)?;
+    let second = shifted(&first_square.neg(), &second_square.neg())?;
+    Ok(Pass::Candidate(first, second))
+}
+
+/// Step 7: accept `(γ₁, γ₂)` with `b = 0`, transform it and accept with
+/// `b = 1`, or drop the generator (`None`).
+fn step_seven<const G: usize>(
+    prime: &Int<G>,
+    n: &Int<G>,
+    first: [Int<G>; 4],
+    second: [Int<G>; 4],
+    tally: &mut Tally,
+) -> Result<Option<Found<G>>, Error> {
+    if !norm_four(prime, &first, n)?.is_odd() {
+        tally.count(Event::EvenFirstDegree);
+        return Ok(None);
+    }
+    let theta = divided(
+        &multiply(prime, &second, &conjugate(&first))?,
+        n,
+        invariant::EQUATION_THETA,
+    )?;
+    if theta.iter().any(Int::is_odd) {
+        tally.count(Event::Untransformed);
+        return Ok(Some(Found {
+            first,
+            second,
+            halved: false,
+        }));
+    }
+    let two = Int::<G>::from_u64(2);
+    let quarter = divided(&theta, &two, invariant::EQUATION_HALF)?;
+    let [a, b, c, d] = &quarter;
+    let one = Int::<G>::one();
+    let even = |value: Int<G>| !value.is_odd();
+    let (accept, drop, second) = if even(a.sub(&one)?.sub(d)?) && even(b.sub(c)?) {
+        (Event::OneAccept, Event::OneDrop, second)
+    } else if even(a.sub(d)?) && even(b.sub(&one)?.sub(c)?) {
+        (Event::IAccept, Event::IDrop, turned(&second))
+    } else {
+        return Err(Error::Invariant(invariant::EQUATION_THETA_CLASS));
+    };
+    let lower = divided(&subtract(&first, &second)?, &two, invariant::EQUATION_HALF)?;
+    let upper = divided(&sum(&first, &second)?, &two, invariant::EQUATION_HALF)?;
+    if !norm_four(prime, &lower, n)?.is_odd() {
+        tally.count(drop);
+        return Ok(None);
+    }
+    tally.count(accept);
+    Ok(Some(Found {
+        first: lower,
+        second: upper,
+        halved: true,
+    }))
+}
+
+/// `a·(2n, 0, 0, 0) + b·(g, ε)` for Gaussian `a`, `b`: the generator's
+/// numerators, as `a₀·X + a₁·JX + b₀·Y + b₁·JY`.
+fn combination<const G: usize>(
+    twice_n: &Int<G>,
+    g: &[Int<G>; 2],
+    unit: &[Int<G>; 2],
+    a: &[Int<G>; 2],
+    b: &[Int<G>; 2],
+) -> Result<[Int<G>; 4], Error> {
+    let y = [g[0].clone(), g[1].clone(), unit[0].clone(), unit[1].clone()];
+    let turned_y = turned(&y);
+    let mut out = [
+        twice_n.mul(&a[0])?,
+        twice_n.mul(&a[1])?,
+        Int::zero(),
+        Int::zero(),
+    ];
+    for at in 0..4 {
+        out[at] = out[at]
+            .add(&b[0].mul(&y[at])?)?
+            .add(&b[1].mul(&turned_y[at])?)?;
+    }
+    Ok(out)
+}
+
+/// The numerators of the product of two elements given by numerators.
+/// The product of the numerators is twice the numerators of the product,
+/// so each component is halved, and a component that is odd means the
+/// operands were not both in `O0`.
+fn multiply<const G: usize>(
+    prime: &Int<G>,
+    left: &[Int<G>; 4],
+    right: &[Int<G>; 4],
+) -> Result<[Int<G>; 4], Error> {
+    let [a, b, c, d] = left;
+    let [e, f, g, h] = right;
+    let product = [
+        a.mul(e)?
+            .sub(&b.mul(f)?)?
+            .sub(&prime.mul(&c.mul(g)?.add(&d.mul(h)?)?)?)?,
+        a.mul(f)?
+            .add(&b.mul(e)?)?
+            .add(&prime.mul(&c.mul(h)?.sub(&d.mul(g)?)?)?)?,
+        a.mul(g)?
+            .add(&c.mul(e)?)?
+            .sub(&b.mul(h)?)?
+            .add(&d.mul(f)?)?,
+        a.mul(h)?
+            .add(&d.mul(e)?)?
+            .add(&b.mul(g)?)?
+            .sub(&c.mul(f)?)?,
+    ];
+    divided(&product, &Int::from_u64(2), invariant::EQUATION_PRODUCT)
+}
+
+/// Each component times `k`.
+fn scaled<const G: usize>(x: &[Int<G>; 4], k: &Int<G>) -> Result<[Int<G>; 4], Error> {
+    Ok([x[0].mul(k)?, x[1].mul(k)?, x[2].mul(k)?, x[3].mul(k)?])
+}
+
+fn conjugate<const G: usize>(x: &[Int<G>; 4]) -> [Int<G>; 4] {
+    let [a, b, c, d] = x;
+    [a.clone(), b.neg(), c.neg(), d.neg()]
+}
+
+fn sum<const G: usize>(x: &[Int<G>; 4], y: &[Int<G>; 4]) -> Result<[Int<G>; 4], Error> {
+    Ok([
+        x[0].add(&y[0])?,
+        x[1].add(&y[1])?,
+        x[2].add(&y[2])?,
+        x[3].add(&y[3])?,
+    ])
+}
+
+fn subtract<const G: usize>(x: &[Int<G>; 4], y: &[Int<G>; 4]) -> Result<[Int<G>; 4], Error> {
+    Ok([
+        x[0].sub(&y[0])?,
+        x[1].sub(&y[1])?,
+        x[2].sub(&y[2])?,
+        x[3].sub(&y[3])?,
+    ])
+}
+
+/// Each component divided exactly, or the named invariant.
+fn divided<const G: usize>(
+    x: &[Int<G>; 4],
+    divisor: &Int<G>,
+    name: &'static str,
+) -> Result<[Int<G>; 4], Error> {
+    Ok([
+        exact(&x[0], divisor, name)?,
+        exact(&x[1], divisor, name)?,
+        exact(&x[2], divisor, name)?,
+        exact(&x[3], divisor, name)?,
+    ])
+}
+
+/// `N4(x)/(4n)`: the reduced norm of an element of `J` over `n`.
+fn norm_four<const G: usize>(prime: &Int<G>, x: &[Int<G>; 4], n: &Int<G>) -> Result<Int<G>, Error> {
+    exact(&inner(prime, x, x)?, &n.shl(2)?, invariant::EQUATION_DEGREE)
+}
+
+/// `det(X, Y) = x₁·y₂ − y₁·x₂` with `X = x₁ + x₂·j`, as its components.
+fn determinant<const G: usize>(x: &[Int<G>; 4], y: &[Int<G>; 4]) -> Result<[Int<G>; 2], Error> {
+    let [a, b, c, d] = x;
+    let [e, f, g, h] = y;
+    Ok([
+        a.mul(g)?
+            .sub(&b.mul(h)?)?
+            .sub(&e.mul(c)?)?
+            .add(&f.mul(d)?)?,
+        a.mul(h)?
+            .add(&b.mul(g)?)?
+            .sub(&e.mul(d)?)?
+            .sub(&f.mul(c)?)?,
+    ])
+}
+
+/// `w` is in the lattice of the pair `(u, v)`, by Cramer's rule over
+/// `Z[i]` (2.2.3): `det(w, v)·conj(d)` and `det(u, w)·conj(d)` are
+/// multiples of `|d|²`, `d = det(u, v)`.
+fn is_member<const G: usize>(
+    u: &[Int<G>; 4],
+    v: &[Int<G>; 4],
+    w: &[Int<G>; 4],
+) -> Result<bool, Error> {
+    let d = determinant(u, v)?;
+    let size = d[0].mul(&d[0])?.add(&d[1].mul(&d[1])?)?;
+    if size.is_zero() {
+        return Ok(false);
+    }
+    for numerator in [determinant(w, v)?, determinant(u, w)?] {
+        // numerator·conj(d)
+        let real = numerator[0].mul(&d[0])?.add(&numerator[1].mul(&d[1])?)?;
+        let imaginary = numerator[1].mul(&d[0])?.sub(&numerator[0].mul(&d[1])?)?;
+        if !real.rem_euclid(&size)?.is_zero() || !imaginary.rem_euclid(&size)?.is_zero() {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// E1 to E6 of 3.6 on an output, from the output, `t`, `T`, the prime and
+/// the input pair alone: no value of the search is read.
+fn check<const G: usize>(
+    prime: &Int<G>,
+    norm: &Int<G>,
+    u: &[Int<G>; 4],
+    v: &[Int<G>; 4],
+    exponent: u32,
+    solution: &Witness<G>,
+) -> Result<(), Error> {
+    let [first, second, theta] = [&solution.first, &solution.second, &solution.theta];
+    let [d1, d2] = &solution.degrees;
+    if !is_member(u, v, first)? || !is_member(u, v, second)? {
+        return Err(Error::Invariant(invariant::EQUATION_E1));
+    }
+    let four_t = norm.shl(2)?;
+    for (beta, degree) in [(first, d1), (second, d2)] {
+        if *degree < Int::one() || inner(prime, beta, beta)? != four_t.mul(degree)? {
+            return Err(Error::Invariant(invariant::EQUATION_E2));
+        }
+    }
+    let total = Int::<G>::one().shl(exponent - u32::from(*solution.halved))?;
+    if d1.add(d2)? != total {
+        return Err(Error::Invariant(invariant::EQUATION_E3));
+    }
+    if !d1.is_odd() {
+        return Err(Error::Invariant(invariant::EQUATION_E4));
+    }
+    let [a, b, c, d] = theta;
+    let in_order = !a.sub(d)?.is_odd() && !b.sub(c)?.is_odd();
+    if !in_order
+        || inner(prime, theta, theta)? != d1.mul(d2)?.shl(2)?
+        || multiply(prime, second, &conjugate(first))? != scaled(theta, norm)?
+    {
+        return Err(Error::Invariant(invariant::EQUATION_E5));
+    }
+    if !theta.iter().any(Int::is_odd) {
+        return Err(Error::Invariant(invariant::EQUATION_E6));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    //! The lines `toy` of `tests/data/equation.tsv` against the oracle,
+    //! tally included, whether the call ends in a witness or an error;
+    //! E1 to E6 each refused by its name; and the exponent's range at
+    //! both ends. `tests/equation.rs` has the lines at the five sets.
+    //!
+    //! Every value here is a public fixture.
+
+    use super::{attempt, check, Caps, Event, Tally, Witness, LEAST_EXPONENT};
+    use crate::error::{invariant, Error};
+    use crate::source::{RandomSource, SourceRefused};
+    use prism_field::{DegreeLimbs, DegreeWidth};
+    use prism_int::{Int, IntError};
+    use zeroize::Zeroizing;
+
+    const FILE: &str = include_str!("../tests/data/equation.tsv");
+
+    fn int<const N: usize>(text: &str) -> Int<N> {
+        let (negative, digits) = match text.strip_prefix('-') {
+            Some(rest) => (true, rest),
+            None => (false, text),
+        };
+        let digits = digits.strip_prefix("0x").expect("hexadecimal");
+        let mut limbs = Vec::new();
+        let mut end = digits.len();
+        while end > 0 {
+            let start = end.saturating_sub(16);
+            limbs.push(u64::from_str_radix(&digits[start..end], 16).expect("hexadecimal"));
+            end = start;
+        }
+        Int::from_le_limbs(&limbs, negative).expect("fits")
+    }
+
+    fn four<const N: usize>(fields: &[&str]) -> [Int<N>; 4] {
+        core::array::from_fn(|at| int(fields[at]))
+    }
+
+    /// A recorded stream: hexadecimal, `byte*count`, or `-` for none.
+    struct Recorded {
+        bytes: Vec<u8>,
+        used: usize,
+    }
+
+    impl Recorded {
+        fn new(text: &str) -> Self {
+            let mut bytes = Vec::new();
+            if let Some((byte, count)) = text.split_once('*') {
+                let byte = u8::from_str_radix(byte, 16).expect("a byte");
+                bytes.resize(count.parse().expect("a count"), byte);
+            } else if text != "-" {
+                for at in (0..text.len()).step_by(2) {
+                    bytes.push(u8::from_str_radix(&text[at..at + 2], 16).expect("a byte"));
+                }
+            }
+            Self { bytes, used: 0 }
+        }
+    }
+
+    impl RandomSource for Recorded {
+        fn fill(&mut self, buffer: &mut [u8]) -> Result<(), SourceRefused> {
+            let end = self.used.checked_add(buffer.len()).ok_or(SourceRefused)?;
+            buffer.copy_from_slice(self.bytes.get(self.used..end).ok_or(SourceRefused)?);
+            self.used = end;
+            Ok(())
+        }
+    }
+
+    /// The tally as the oracle writes it: `name=count`, sorted, zeros
+    /// left out.
+    fn tallied(tally: &Tally) -> Vec<String> {
+        let mut out: Vec<String> = Event::ALL
+            .iter()
+            .map(|event| (event.name(), tally.events[event.index()]))
+            .chain([("generators", *tally.generators), ("passes", *tally.passes)])
+            .filter(|(_, count)| *count > 0)
+            .map(|(name, count)| format!("{name}={count}"))
+            .collect();
+        out.sort();
+        out
+    }
+
+    fn shown<const G: usize>(witness: &Witness<G>) -> Vec<String> {
+        let mut out: Vec<String> = witness
+            .first
+            .iter()
+            .chain(&witness.second)
+            .chain(&witness.theta)
+            .chain(&witness.degrees)
+            .map(Int::public_hex)
+            .collect();
+        out.push(format!("0x{}", u8::from(*witness.halved)));
+        out
+    }
+
+    /// One line `toy` or `order` at `G` limbs and the primality width
+    /// `P`. Returns the branch or the set it names.
+    fn toy<P: DegreeWidth, const G: usize>(fields: &[&str]) -> &'static str {
+        let branch: &'static str = Box::leak(fields[1].to_owned().into_boxed_str());
+        let at = format!("{} line {branch}", fields[0]);
+        let prime = int::<G>(fields[3]);
+        let norm = int::<G>(fields[4]);
+        let [u, v, form] = [5, 9, 13].map(|from| four::<G>(&fields[from..from + 4]));
+        let number = |at: usize| fields[at].parse::<u32>().expect("a count");
+        let (exponent, set_exponent) = (number(17), number(18));
+        let caps = Caps {
+            passes: number(19),
+            per_generator: number(20),
+        };
+        let mut source = Recorded::new(fields[21]);
+        let results = &fields[23..];
+        let mut tally = Tally::new();
+        let found = attempt::<P, G>(
+            &prime,
+            &norm,
+            &u,
+            &v,
+            &form,
+            exponent,
+            set_exponent,
+            &caps,
+            &mut source,
+            &mut tally,
+        );
+        let counts = tallied(&tally);
+        match found {
+            Ok(witness) => {
+                assert_eq!(shown(&witness), results[..15], "{at}");
+                assert_eq!(counts, results[15..], "{at}");
+            }
+            Err(Error::Exhausted(cap)) => {
+                assert_eq!(format!("exhausted:{}", cap.name()), results[0], "{at}");
+                assert_eq!(counts, results[1..], "{at}");
+            }
+            Err(error) => panic!("{at}: {error:?}"),
+        }
+        assert_eq!(source.used, source.bytes.len(), "{at}: the bytes used");
+        branch
+    }
+
+    /// Every line `toy`: the oracle's witness or refusal, its tally and
+    /// the bytes it used, each branch of 3.6 by its line.
+    #[test]
+    fn the_toy_lines_agree_with_the_oracle() {
+        let mut branches = Vec::new();
+        for line in FILE.lines().filter(|line| line.starts_with("toy\t")) {
+            let fields: Vec<&str> = line.split('\t').collect();
+            assert_eq!(fields[22], "=");
+            branches.push(match fields[2] {
+                "2" => toy::<DegreeLimbs<1>, 2>(&fields),
+                "4" => toy::<DegreeLimbs<2>, 4>(&fields),
+                other => panic!("limbs {other}"),
+            });
+        }
+        assert_eq!(branches.len(), 22);
+        // Each event of the tally has a line that names it.
+        for event in Event::ALL {
+            assert!(branches.contains(&event.name()), "{}", event.name());
+        }
+    }
+
+    /// The lines `order`: at each set the order itself, `n = 1`, at
+    /// `t = e`, to a cap of 4,096 passes. Every generator is dropped by
+    /// step 2 at its first multiplier (3.6, "Step 2's drop at the five
+    /// sets"), so the call ends at the cap with that many generators.
+    #[test]
+    fn the_order_runs_to_the_cap_at_every_set() {
+        type Test = DegreeLimbs<16>;
+        let mut sets = Vec::new();
+        for line in FILE.lines().filter(|line| line.starts_with("order\t")) {
+            let fields: Vec<&str> = line.split('\t').collect();
+            assert_eq!(fields[22], "=");
+            assert_eq!(
+                fields[23..],
+                [
+                    "exhausted:passes",
+                    "generators=4096",
+                    "passes=4096",
+                    "step2_drop=4096"
+                ]
+            );
+            sets.push(match fields[2] {
+                "26" => toy::<Test, 26>(&fields),
+                "33" => toy::<Test, 33>(&fields),
+                "38" => toy::<Test, 38>(&fields),
+                "49" => toy::<Test, 49>(&fields),
+                "65" => toy::<Test, 65>(&fields),
+                other => panic!("limbs {other}"),
+            });
+        }
+        assert_eq!(sets, ["p248", "p324", "p376", "p500", "p664"]);
+    }
+
+    /// The control of `scripts/stage3d_oracle.py`, `check_controls`: at
+    /// `p = 31`, the order, `t = 5`. With `β₁ = 1` and `β₂ = j` the first
+    /// five identities hold and `θ = j` is integral; each variant fails
+    /// its named identity first.
+    #[test]
+    fn each_identity_has_its_refusal() {
+        type Toy = Int<2>;
+        let small = |values: [i64; 4]| values.map(Toy::from_i64);
+        let prime = Toy::from_i64(31);
+        let norm = Toy::one();
+        let (u, v) = (small([2, 0, 0, 0]), small([0, -1, 1, 0]));
+        let witness =
+            |first: [i64; 4], second: [i64; 4], theta: [i64; 4], d: [i64; 2], b: bool| Witness {
+                first: small(first),
+                second: small(second),
+                theta: small(theta),
+                degrees: d.map(Toy::from_i64),
+                halved: Zeroizing::new(b),
+            };
+        let (one, j) = ([2, 0, 0, 0], [0, 0, 2, 0]);
+        let cases = [
+            (
+                witness([1, 0, 0, 0], j, j, [1, 31], false),
+                invariant::EQUATION_E1,
+            ),
+            (witness(one, j, j, [3, 31], false), invariant::EQUATION_E2),
+            (witness(one, j, j, [1, 31], true), invariant::EQUATION_E3),
+            (
+                witness([8, 0, 0, 0], [8, 0, 0, 0], [32, 0, 0, 0], [16, 16], false),
+                invariant::EQUATION_E4,
+            ),
+            (witness(one, j, one, [1, 31], false), invariant::EQUATION_E5),
+            (witness(one, j, j, [1, 31], false), invariant::EQUATION_E6),
+        ];
+        for (case, name) in cases {
+            assert!(
+                check(&prime, &norm, &u, &v, 5, &case) == Err(Error::Invariant(name)),
+                "{name}"
+            );
+        }
+        // A degree below one, with its norm: E2.
+        let zero = witness(one, [0, 0, 0, 0], [0, 0, 0, 0], [1, 0], false);
+        assert!(
+            check(&prime, &norm, &u, &v, 5, &zero) == Err(Error::Invariant(invariant::EQUATION_E2))
+        );
+    }
+
+    /// `t` outside `[4, e]`, and a primality width below `e + 2` bits, are
+    /// the integer layer's `Count` before anything is read or drawn; `t`
+    /// at either end is taken.
+    #[test]
+    fn the_exponent_is_refused_outside_its_range_before_a_draw() {
+        type Toy = Int<2>;
+        let small = |values: [i64; 4]| values.map(Toy::from_i64);
+        let prime = Toy::from_i64(7);
+        let (u, v, form) = (
+            small([2, 0, 0, 0]),
+            small([0, -1, 1, 0]),
+            small([1, 2, 0, -1]),
+        );
+        let caps = Caps {
+            passes: 1,
+            per_generator: 1,
+        };
+        let run = |exponent: u32, set_exponent: u32| {
+            let mut source = Recorded::new("-");
+            let mut tally = Tally::new();
+            let found = attempt::<DegreeLimbs<1>, 2>(
+                &prime,
+                &Toy::one(),
+                &u,
+                &v,
+                &form,
+                exponent,
+                set_exponent,
+                &caps,
+                &mut source,
+                &mut tally,
+            );
+            (found.err(), source.used, *tally.passes)
+        };
+        let count = Some(Error::Int(IntError::Count));
+        assert_eq!(run(LEAST_EXPONENT - 1, 60), (count, 0, 0));
+        assert_eq!(run(61, 60), (count, 0, 0));
+        assert_eq!(run(0, 60), (count, 0, 0));
+        // e + 2 = 65 bits does not fit the 64 of the width.
+        assert_eq!(run(LEAST_EXPONENT, 63), (count, 0, 0));
+        // At each end the call goes on, to the source, which refuses.
+        assert_eq!(run(LEAST_EXPONENT, 60), (Some(Error::Source), 0, 0));
+        assert_eq!(run(62, 62), (Some(Error::Source), 0, 0));
+    }
+}

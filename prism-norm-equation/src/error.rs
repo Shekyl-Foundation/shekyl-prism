@@ -30,6 +30,8 @@ pub enum Cap {
     Box,
     /// F8: steps of Euclid's algorithm in `Z[i]` on the coefficients.
     Gauss,
+    /// F10: passes, each one multiplier of a generator, tried or skipped.
+    Passes,
 }
 
 impl Cap {
@@ -44,6 +46,7 @@ impl Cap {
             Self::Root => "root",
             Self::Box => "box",
             Self::Gauss => "gauss",
+            Self::Passes => "passes",
         }
     }
 }
@@ -119,9 +122,37 @@ pub(crate) mod invariant {
     pub(crate) const EQUIVALENT_ADMISSION: &str =
         "small_prime_equivalent: admission refused a candidate of a class inside the guard";
     pub(crate) const COMPLETION: &str = "complete: the completion's determinant is not one";
+    pub(crate) const EQUATION_GENERATOR_NORM: &str =
+        "norm_equation: a generator's norm is not a multiple of the ideal's";
+    pub(crate) const EQUATION_INVERSE: &str =
+        "norm_equation: the first numerator has no inverse modulo the norm";
+    pub(crate) const EQUATION_SUM: &str =
+        "norm_equation: the shifted target is not a multiple of the norm";
+    pub(crate) const EQUATION_HALF: &str = "norm_equation: a halving is not exact";
+    pub(crate) const EQUATION_PRODUCT: &str =
+        "norm_equation: a product of numerators is not twice an element's";
+    pub(crate) const EQUATION_DEGREE: &str =
+        "norm_equation: an element's norm is not a multiple of four times the ideal's";
+    pub(crate) const EQUATION_THETA: &str = "norm_equation: the product over the norm is not exact";
+    pub(crate) const EQUATION_THETA_CLASS: &str =
+        "norm_equation: an integral theta is neither one nor i modulo twice the order";
+    pub(crate) const EQUATION_BETA: &str =
+        "norm_equation: an element times the input's first vector over the norm is not exact";
+    pub(crate) const EQUATION_E1: &str =
+        "norm_equation: the first identity, an output is not in the input ideal";
+    pub(crate) const EQUATION_E2: &str =
+        "norm_equation: the second identity, an output's norm is not the ideal's times its degree";
+    pub(crate) const EQUATION_E3: &str =
+        "norm_equation: the third identity, the degrees do not sum to the power of two";
+    pub(crate) const EQUATION_E4: &str =
+        "norm_equation: the fourth identity, the first degree is even";
+    pub(crate) const EQUATION_E5: &str =
+        "norm_equation: the fifth identity, theta is not in the order or is not the product over the norm";
+    pub(crate) const EQUATION_E6: &str =
+        "norm_equation: the sixth identity, theta has no half-integer coordinate";
     /// Every name above.
     #[cfg(test)]
-    pub(crate) const ALL: [&str; 35] = [
+    pub(crate) const ALL: [&str; 50] = [
         SQRT_SHARED_OPERAND,
         SQRT_WRONG_ROOT,
         SQRT_SHARED_CANDIDATE,
@@ -157,6 +188,21 @@ pub(crate) mod invariant {
         EQUIVALENT_INPUT_TERMINAL,
         EQUIVALENT_ADMISSION,
         COMPLETION,
+        EQUATION_GENERATOR_NORM,
+        EQUATION_INVERSE,
+        EQUATION_SUM,
+        EQUATION_HALF,
+        EQUATION_PRODUCT,
+        EQUATION_DEGREE,
+        EQUATION_THETA,
+        EQUATION_THETA_CLASS,
+        EQUATION_BETA,
+        EQUATION_E1,
+        EQUATION_E2,
+        EQUATION_E3,
+        EQUATION_E4,
+        EQUATION_E5,
+        EQUATION_E6,
     ];
 }
 
@@ -230,6 +276,7 @@ mod tests {
             Cap::Root,
             Cap::Box,
             Cap::Gauss,
+            Cap::Passes,
         ];
         let integer = [
             IntError::Overflow,
@@ -274,6 +321,7 @@ mod tests {
             Cap::Root,
             Cap::Box,
             Cap::Gauss,
+            Cap::Passes,
         ]
         .map(Cap::name);
         assert_eq!(
@@ -285,7 +333,8 @@ mod tests {
                 "valuation",
                 "root",
                 "box",
-                "gauss"
+                "gauss",
+                "passes"
             ]
         );
     }
@@ -304,6 +353,7 @@ mod tests {
             include_str!("sample.rs"),
             include_str!("equivalent.rs"),
             include_str!("candidate.rs"),
+            include_str!("equation.rs"),
             include_str!("width.rs"),
         ];
         for source in sources {

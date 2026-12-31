@@ -126,14 +126,14 @@ pub fn shortest_equivalent<const W: usize, const G: usize>(
 
 /// X2: one integer of Stage 2's out of the secret type, at the general
 /// width. A marked value is an error.
-fn leave<const W: usize, const G: usize>(value: &SecretInt<W>) -> Result<Int<G>, Error> {
+pub(crate) fn leave<const W: usize, const G: usize>(value: &SecretInt<W>) -> Result<Int<G>, Error> {
     let public = value
         .declassify()
         .map_err(|_| Error::Invariant(invariant::SHORTEST_MARKED))?;
     width::resize(&public)
 }
 
-fn leave_each<const W: usize, const G: usize>(
+pub(crate) fn leave_each<const W: usize, const G: usize>(
     values: &[SecretInt<W>; 4],
 ) -> Result<[Int<G>; 4], Error> {
     let [a, b, c, d] = values;
@@ -304,7 +304,7 @@ const NAMES: FormNames = FormNames {
 };
 
 /// F9 on public integers.
-fn from_pair<const G: usize>(
+pub(crate) fn from_pair<const G: usize>(
     prime: &Int<G>,
     norm: &Int<G>,
     u: &[Int<G>; 4],
