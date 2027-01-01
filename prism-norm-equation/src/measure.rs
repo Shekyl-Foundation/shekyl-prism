@@ -71,7 +71,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use prism_field::DegreeLimbs;
 use prism_ideal::reduce::{Basis, Bounds, Class, Reduced, ReductionSet, Schedule};
-use prism_ideal::GenericHnf;
+use prism_ideal::{GenericHnf, GuardedIdeal};
 use prism_int::{Int, SecretInt};
 use sha3::digest::{ExtendableOutput, Update, XofReader};
 use sha3::Shake256;
@@ -194,6 +194,33 @@ struct Input<const W: usize> {
     reduced: Reduced<W>,
 }
 
+/// A key's intersection with the challenge ideal of a root drawn from
+/// `source`, reduced as signing reduces it: an input of F10. `None` when
+/// Stage 2 refuses the intersection, which is a discarded draw.
+fn intersection<S, const W: usize, const D: usize, const G: usize>(
+    key: &GuardedIdeal<S, W, D>,
+    key_index: usize,
+    (scalar, degree): &(Vec<u8>, Int<G>),
+    prime: &Int<G>,
+    bounds: &Bounds<W, D>,
+    source: &mut Stream,
+) -> Option<Input<W>>
+where
+    S: ReductionSet<W, D>,
+{
+    let root = sample_root(degree, prime, source).expect("a root");
+    let residues = root.gaussian::<W>().expect("the residues fit");
+    let meet = key.intersection(scalar, &residues)?;
+    let total = meet.norm.clone();
+    let reduced = Basis::from_intersection(&total, meet.u, meet.v, Class::Guarded, bounds)
+        .reduce(Schedule::StepTable);
+    Some(Input {
+        key: key_index,
+        norm: total,
+        reduced,
+    })
+}
+
 /// How a call ended.
 ///
 /// **Public.** A fact of a call on a public fixture.
@@ -226,20 +253,22 @@ struct Record {
     witness: Option<[u8; 32]>,
 }
 
-/// One call of F10 on `input` at `exponent`, with `conditions`, from the
-/// stream `label` names.
+/// One call of F10 on `input` at `exponent`, with `conditions` and the
+/// cap `passes`, from the stream `label` names. Every measured call has
+/// the library's cap, [`PASSES`]; [`kinds`] reaches the cap with a smaller.
 fn call<S, const W: usize, const D: usize, const G: usize>(
     prime: &Int<G>,
     input: &Input<W>,
     exponent: u32,
     conditions: Conditions,
+    passes: u32,
     label: &str,
 ) -> Record
 where
     S: ReductionSet<W, D>,
 {
     let caps = Caps {
-        passes: PASSES,
+        passes,
         per_generator: PER_GENERATOR,
         conditions,
     };
@@ -355,15 +384,24 @@ fn ends(name: &str, at: &str, records: &[Record]) {
     }
 }
 
+/// The calls that ended each way: with a witness, at the cap `passes`,
+/// at one of F9's tests of the input, and any other way. The pooled
+/// lines and the discard lines are both written from this count, and
+/// [`kinds`] reaches each of the four.
+fn by_end(records: &[Record]) -> [u64; 4] {
+    [End::Witness, End::Passes, End::Shortest, End::Other]
+        .map(|end| records.iter().filter(|record| record.end == end).count() as u64)
+}
+
 /// The pooled figures of one kind of input, one exponent and one arm.
 fn pooled(set: &str, kind: &str, exponent: u32, arm: &str, records: &[Record]) {
     let at = format!("{set}\t{kind}\t{exponent}\t{arm}");
-    let count = |end: End| records.iter().filter(|record| record.end == end).count();
+    let [witnesses, passes, shortest, other] = by_end(records);
     println!("f10-calls\t{at}\t{}", records.len());
-    println!("f10-witnesses\t{at}\t{}", count(End::Witness));
-    println!("f10-exhausted-passes\t{at}\t{}", count(End::Passes));
-    println!("f10-refused-by-f9\t{at}\t{}", count(End::Shortest));
-    println!("f10-other-ends\t{at}\t{}", count(End::Other));
+    println!("f10-witnesses\t{at}\t{witnesses}");
+    println!("f10-exhausted-passes\t{at}\t{passes}");
+    println!("f10-refused-by-f9\t{at}\t{shortest}");
+    println!("f10-other-ends\t{at}\t{other}");
     ends("f10-end", &at, records);
     let halved = records.iter().filter(|record| record.halved).count();
     println!("f10-halved\t{at}\t{halved}");
@@ -543,21 +581,11 @@ where
             reduced: key_reduced,
         });
         let meet = |source: &mut Stream, index: usize, into: &mut Vec<Input<W>>| {
-            let (scalar, degree) = &challenges[index % CHALLENGE_DEGREES];
-            let root = sample_root(degree, &prime, source).expect("a root");
-            let residues = root.gaussian::<W>().expect("the residues fit");
-            let Some(meet) = key.intersection(scalar, &residues) else {
-                return false;
-            };
-            let total = meet.norm.clone();
-            let reduced = Basis::from_intersection(&total, meet.u, meet.v, Class::Guarded, &bounds)
-                .reduce(Schedule::StepTable);
-            into.push(Input {
-                key: key_index,
-                norm: total,
-                reduced,
-            });
-            true
+            let challenge = &challenges[index % CHALLENGE_DEGREES];
+            let met = intersection(&key, key_index, challenge, &prime, &bounds, source);
+            let kept = met.is_some();
+            into.extend(met);
+            kept
         };
         for index in 0..CHALLENGE_IDEALS {
             let before = signing.len();
@@ -619,7 +647,7 @@ where
                         sum_even_norm: switches[2],
                     };
                     let label = format!("{set} F10 {kind} {} {index} {exponent}", input.key);
-                    call::<S, W, D, G>(&prime, input, exponent, conditions, &label)
+                    call::<S, W, D, G>(&prime, input, exponent, conditions, PASSES, &label)
                 });
                 pooled(set, kind, exponent, arm, &records);
                 let at = format!("{set}\t{kind}\t{exponent}\t{arm}");
@@ -663,11 +691,9 @@ where
         let records = each(inputs.len(), |index| {
             let label = format!("{set} F10 deep {key_index} {index}");
             let plain = PLAIN;
-            call::<S, W, D, G>(&prime, &inputs[index], S::E, plain, &label)
+            call::<S, W, D, G>(&prime, &inputs[index], S::E, plain, PASSES, &label)
         });
-        let count = |end: End| records.iter().filter(|record| record.end == end).count() as u64;
-        let (shortest, passes, other) =
-            (count(End::Shortest), count(End::Passes), count(End::Other));
+        let [_, passes, shortest, other] = by_end(&records);
         let discarded = refused + shortest + passes + other;
         let total: u64 = records.iter().map(|record| u64::from(record.passes)).sum();
         let most = records
@@ -690,6 +716,58 @@ where
     ends("discard-end", set, &every);
 }
 
+/// A set's first key and that key's first intersection, as [`run`] makes
+/// them, with what made them.
+///
+/// **Public.** Fixtures from public streams.
+struct First<S: ReductionSet<W, D>, const W: usize, const D: usize, const G: usize> {
+    prime: Int<G>,
+    bounds: Bounds<W, D>,
+    challenge: (Vec<u8>, Int<G>),
+    ideal: GuardedIdeal<S, W, D>,
+    key: Input<W>,
+    signing: Input<W>,
+}
+
+fn first<S, const W: usize, const D: usize, const G: usize>(text: &str) -> First<S, W, D, G>
+where
+    S: ReductionSet<W, D>,
+{
+    let set = S::NAME;
+    let prime_narrow = prism_ideal::field_prime::<S, W, D>().expect("the set has a prime");
+    let prime: Int<G> = resized(&prime_narrow);
+    let norm = constant::<G>(text, "secret_norm ");
+    let narrow = constant::<W>(text, "secret_norm ");
+    let bounds = Bounds::<W, D>::new::<S>().expect("the set's bounds fit");
+    let secret_norm = SecretInt::from_public(&narrow);
+    let challenge = challenge::<G>(set, 0, S::S_LEN);
+    let mut source = Stream::of_3c(&format!("{set} F8 keys"));
+    let root = sample_root(&norm, &prime, &mut source).expect("a root");
+    let lifted = root.generic::<W>().expect("the lift fits");
+    let (u, v) = GenericHnf::from_norm_and_root(&secret_norm, &lifted).generators();
+    let reduced = Basis::from_intersection(&secret_norm, u, v, Class::Generic, &bounds)
+        .reduce(Schedule::StepTable);
+    let found =
+        small_prime_equivalent::<S, Test, W, D, G>(&prime, &narrow, &reduced, &bounds, &mut source)
+            .expect("the first key of part 3c");
+    let key_norm = SecretInt::from_public(&resized::<G, W>(found.norm()));
+    let (ideal, key_reduced) = found.into_ideal();
+    let signing = intersection(&ideal, 0, &challenge, &prime, &bounds, &mut source)
+        .expect("the first intersection of part 3c");
+    First {
+        prime,
+        bounds,
+        challenge,
+        ideal,
+        key: Input {
+            key: 0,
+            norm: key_norm,
+            reduced: key_reduced,
+        },
+        signing,
+    }
+}
+
 /// The harness's path against the public function's. On the set's first
 /// key and that key's first intersection, at both exponents, the same
 /// input and the same stream go through [`norm_equation`] and through
@@ -701,61 +779,17 @@ where
     S: ReductionSet<W, D>,
 {
     let set = S::NAME;
-    let prime_narrow = prism_ideal::field_prime::<S, W, D>().expect("the set has a prime");
-    let prime: Int<G> = resized(&prime_narrow);
-    let norm = constant::<G>(text, "secret_norm ");
-    let narrow = constant::<W>(text, "secret_norm ");
-    let bounds = Bounds::<W, D>::new::<S>().expect("the set's bounds fit");
-    let secret_norm = SecretInt::from_public(&narrow);
-    let (scalar, degree) = challenge::<G>(set, 0, S::S_LEN);
-    let mut source = Stream::of_3c(&format!("{set} F8 keys"));
-    // As `run` makes its first key and that key's first intersection.
-    let root = sample_root(&norm, &prime, &mut source).expect("a root");
-    let lifted = root.generic::<W>().expect("the lift fits");
-    let (u, v) = GenericHnf::from_norm_and_root(&secret_norm, &lifted).generators();
-    let reduced = Basis::from_intersection(&secret_norm, u, v, Class::Generic, &bounds)
-        .reduce(Schedule::StepTable);
-    let found =
-        small_prime_equivalent::<S, Test, W, D, G>(&prime, &narrow, &reduced, &bounds, &mut source)
-            .expect("the first key of part 3c");
-    let key_norm = SecretInt::from_public(&resized::<G, W>(found.norm()));
-    let (key, key_reduced) = found.into_ideal();
-    let root = sample_root(&degree, &prime, &mut source).expect("a root");
-    let residues = root.gaussian::<W>().expect("the residues fit");
-    let meet = key
-        .intersection(&scalar, &residues)
-        .expect("the first intersection of part 3c");
-    let total = meet.norm.clone();
-    let met = Basis::from_intersection(&total, meet.u, meet.v, Class::Guarded, &bounds)
-        .reduce(Schedule::StepTable);
-    let inputs = [
-        (
-            "key",
-            Input {
-                key: 0,
-                norm: key_norm,
-                reduced: key_reduced,
-            },
-        ),
-        (
-            "signing",
-            Input {
-                key: 0,
-                norm: total,
-                reduced: met,
-            },
-        ),
-    ];
+    let first = first::<S, W, D, G>(text);
+    let prime = &first.prime;
     let mut calls = 0;
-    for (kind, input) in &inputs {
+    for (kind, input) in [("key", &first.key), ("signing", &first.signing)] {
         for exponent in [S::E, S::E - 2] {
             // The label `run` gives this call.
             let label = format!("{set} F10 {kind} 0 0 {exponent}");
-            let plain = PLAIN;
-            let record = call::<S, W, D, G>(&prime, input, exponent, plain, &label);
+            let record = call::<S, W, D, G>(prime, input, exponent, PLAIN, PASSES, &label);
             let mut stream = Stream::of_3d(&label);
             let solution = norm_equation::<S, Test, W, D, G>(
-                &prime,
+                prime,
                 &input.norm,
                 &input.reduced,
                 exponent,
@@ -778,8 +812,97 @@ where
     println!("public-path-agrees\t{set}\t{calls}");
 }
 
+/// Each kind of discarded draw, reached once through the code that
+/// counts it. [`run`] counts a signing draw as discarded when Stage 2
+/// refuses the intersection, when F9 refuses its input, when F10 ends at
+/// the cap `passes`, and when a call ends any other way. A measurement
+/// that counts none of a kind shows nothing unless that kind would have
+/// been counted, so each is made to happen here on the set's first key:
+///
+/// - the intersection refused: a challenge scalar of no bytes, through
+///   [`intersection`], which is what `run` calls;
+/// - F9's refusal: the key's norm with the intersection's reduced basis;
+/// - the cap `passes`: the first intersection's call with the cap at one
+///   pass, where the call `run` makes takes more than one;
+/// - any other end: an exponent below F10's range.
+///
+/// The four calls are then counted by [`by_end`], one of each.
+fn kinds<S, const W: usize, const D: usize, const G: usize>(text: &str)
+where
+    S: ReductionSet<W, D>,
+{
+    let set = S::NAME;
+    let First {
+        prime,
+        bounds,
+        challenge,
+        ideal,
+        key,
+        signing,
+    } = first::<S, W, D, G>(text);
+    let label = format!("{set} F10 signing 0 0 {}", S::E);
+    let at = |input: &Input<W>, exponent: u32, passes: u32| {
+        call::<S, W, D, G>(&prime, input, exponent, PLAIN, passes, &label)
+    };
+
+    let mut own = Stream::of_3d(&format!("{set} a refused intersection"));
+    let no_scalar = (Vec::new(), challenge.1.clone());
+    let refused = intersection(&ideal, 0, &no_scalar, &prime, &bounds, &mut own).is_none();
+    assert!(refused, "{set}: a scalar of no bytes is not refused");
+    // The same stream and the set's own scalar: an intersection.
+    let mut own = Stream::of_3d(&format!("{set} a refused intersection"));
+    assert!(
+        intersection(&ideal, 0, &challenge, &prime, &bounds, &mut own).is_some(),
+        "{set}: the stream of the refused intersection gives none with the set's scalar"
+    );
+
+    let witness = at(&signing, S::E, PASSES);
+    assert!(
+        witness.end == End::Witness && witness.passes > 1,
+        "{set}: {}",
+        witness.label
+    );
+    let capped = at(&signing, S::E, 1);
+    assert!(
+        capped.end == End::Passes && capped.passes == 1,
+        "{set}: {}",
+        capped.label
+    );
+    let outside = at(&signing, 3, PASSES);
+    assert!(
+        outside.end == End::Other && outside.passes == 0,
+        "{set}: {}",
+        outside.label
+    );
+    let mixed = Input {
+        key: 0,
+        norm: key.norm,
+        reduced: signing.reduced,
+    };
+    let shortest = at(&mixed, S::E, PASSES);
+    assert!(
+        shortest.end == End::Shortest && shortest.passes == 0,
+        "{set}: {}",
+        shortest.label
+    );
+
+    let labels = [&capped, &shortest, &outside].map(|record| record.label.clone());
+    assert_eq!(
+        by_end(&[witness, capped, shortest, outside]),
+        [1, 1, 1, 1],
+        "{set}"
+    );
+    println!(
+        "kinds-counted\t{set}\trefused\t{}\t{}\t{}\t{}",
+        u8::from(refused),
+        labels[0],
+        labels[1],
+        labels[2]
+    );
+}
+
 mod tests {
-    use super::{public_path, run};
+    use super::{kinds, public_path, run};
     use prism_field::{P248, P324, P376, P500, P664};
 
     #[test]
@@ -790,6 +913,16 @@ mod tests {
         public_path::<P376, 16, 32, 38>(include_str!("../../prism-vectors/data/signer/p376.txt"));
         public_path::<P500, 21, 42, 49>(include_str!("../../prism-vectors/data/signer/p500.txt"));
         public_path::<P664, 27, 54, 65>(include_str!("../../prism-vectors/data/signer/p664.txt"));
+    }
+
+    #[test]
+    #[ignore = "a check of the measurement's counts: run by name, in release"]
+    fn each_kind_of_discard_is_counted_at_every_set() {
+        kinds::<P248, 11, 22, 26>(include_str!("../../prism-vectors/data/signer/p248.txt"));
+        kinds::<P324, 14, 28, 33>(include_str!("../../prism-vectors/data/signer/p324.txt"));
+        kinds::<P376, 16, 32, 38>(include_str!("../../prism-vectors/data/signer/p376.txt"));
+        kinds::<P500, 21, 42, 49>(include_str!("../../prism-vectors/data/signer/p500.txt"));
+        kinds::<P664, 27, 54, 65>(include_str!("../../prism-vectors/data/signer/p664.txt"));
     }
 
     #[test]
