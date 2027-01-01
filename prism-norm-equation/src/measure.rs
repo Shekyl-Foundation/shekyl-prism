@@ -70,7 +70,8 @@
 //! release by name. `public_path_at_every_set`: on a set's first key and
 //! its first intersection the plain arm counts what the public function
 //! counts. `each_kind_of_discard_is_counted_at_every_set`: each kind of
-//! discarded draw is made to happen once and is counted, so a run that
+//! discarded draw is made to happen and is counted under its own name,
+//! the kinds in unequal numbers, so a run that
 //! counts none of a kind had none.
 
 use std::collections::BTreeMap;
@@ -834,7 +835,10 @@ where
 ///   pass, where the call `run` makes takes more than one;
 /// - any other end: an exponent below F10's range.
 ///
-/// The four calls are then counted by [`by_end`], one of each.
+/// The calls are then counted by [`by_end`] in unequal numbers: one
+/// witness, two at the cap, three refused by F9 and four other ends. A
+/// count that put one kind under another's name would give one of each
+/// for one of each, and does not give these four figures.
 fn kinds<S, const W: usize, const D: usize, const G: usize>(text: &str)
 where
     S: ReductionSet<W, D>,
@@ -882,6 +886,9 @@ where
         "{set}: {}",
         outside.label
     );
+    // The further calls of each kind, for the unequal count below.
+    let mut further = vec![at(&signing, S::E, 1)];
+    further.extend((0..3).map(|_| at(&signing, 3, PASSES)));
     let mixed = Input {
         key: 0,
         norm: key.norm,
@@ -895,11 +902,9 @@ where
     );
 
     let labels = [&capped, &shortest, &outside].map(|record| record.label.clone());
-    assert_eq!(
-        by_end(&[witness, capped, shortest, outside]),
-        [1, 1, 1, 1],
-        "{set}"
-    );
+    further.extend((0..2).map(|_| at(&mixed, S::E, PASSES)));
+    further.extend([witness, capped, shortest, outside]);
+    assert_eq!(by_end(&further), [1, 2, 3, 4], "{set}");
     println!(
         "kinds-counted\t{set}\trefused\t{}\t{}\t{}\t{}",
         u8::from(refused),
