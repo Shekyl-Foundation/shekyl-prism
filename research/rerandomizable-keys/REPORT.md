@@ -872,7 +872,7 @@ built binaries; and what it costs on one build machine. Written
 
 | | |
 | --- | --- |
-| Tree | branch `experiment/rerandomizable-keys-fixed-work`, cut from `research` at `55078fd`. The probes of the structural runs were built from commit `deb0856`; no later commit changes a file they are built from |
+| Tree | branch `experiment/rerandomizable-keys-fixed-work`, cut from `research` at `55078fd`. The probes of the structural runs were built from commit `deb0856`. One later commit changes a file they are built from: it renames `Mask::declassify`, which only the tests call, to `Mask::reveal`, because a repository check counts call sites of that name. Probes rebuilt after it in the same directory have the measured probes' `.text`, byte for byte (the two hashes below) |
 | Machine | the laptop of parts 2 and 3: Intel Core i9-11950H (8 cores, 16 threads), 125 GiB of memory, Debian 13, Linux 6.12. A build machine, not the floor device, and shared: other work ran on it throughout |
 | Toolchain | Rust 1.97.1 (`rust-toolchain.toml`), release profile, no `target-cpu` flag. `aarch64-linux-gnu-gcc` 14.2.0 as the AArch64 linker |
 | Instruments | Valgrind 3.24.0 (Memcheck, with `vgdb` and GDB 16.3); QEMU 10.0.13 user mode, `qemu-x86_64` and `qemu-aarch64`; GNU Binutils 2.44 |

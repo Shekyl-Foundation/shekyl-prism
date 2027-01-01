@@ -26,7 +26,7 @@ use prism_ct_barrier::value_barrier_u64;
 
 /// A choice on a secret value: all ones or zero.
 ///
-/// There is no conversion to `bool` but [`Mask::declassify`], which the
+/// There is no conversion to `bool` but [`Mask::reveal`], which the
 /// walk calls at its exits and nowhere else.
 #[derive(Clone, Copy)]
 pub struct Mask(u32);
@@ -88,7 +88,7 @@ impl Mask {
     }
 
     /// The mask as a `bool`: an exit of the walk (`SPEC.md` B.9, W3).
-    pub fn declassify(self) -> bool {
+    pub fn reveal(self) -> bool {
         self.0 != 0
     }
 

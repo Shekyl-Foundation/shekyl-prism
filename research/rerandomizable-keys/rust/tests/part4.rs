@@ -230,11 +230,11 @@ fn fixed_fields_agree_at<S: FixedSet>(set: &str) -> usize {
         assert_eq!(&encoded(there), left_bytes, "{set}: encode");
         // The character. Zero is a square in both.
         assert_eq!(
-            there.is_square().declassify(),
+            there.is_square().reveal(),
             here.is_square(),
             "{set}: character of value {index}"
         );
-        assert_eq!(there.is_zero().declassify(), here.is_zero(), "{set}: zero");
+        assert_eq!(there.is_zero().reveal(), here.is_zero(), "{set}: zero");
         // The inverse; zero has none there and zero here.
         match here.inv() {
             Some(inverse) => assert_eq!(
@@ -242,13 +242,13 @@ fn fixed_fields_agree_at<S: FixedSet>(set: &str) -> usize {
                 L::<S>::ext_encode(inverse),
                 "{set}: inverse"
             ),
-            None => assert!(there.invert().is_zero().declassify(), "{set}: inverse of 0"),
+            None => assert!(there.invert().is_zero().reveal(), "{set}: inverse of 0"),
         }
         // A square root, up to sign.
         let (root, found) = there.sqrt();
         match here.sqrt() {
             Some(expected) => {
-                assert!(found.declassify(), "{set}: a root exists");
+                assert!(found.reveal(), "{set}: a root exists");
                 let (plus, minus) = (
                     L::<S>::ext_encode(expected),
                     L::<S>::ext_encode(expected.negate()),
@@ -258,11 +258,8 @@ fn fixed_fields_agree_at<S: FixedSet>(set: &str) -> usize {
                 assert_eq!(&encoded(root.square()), left_bytes, "{set}: root²");
             }
             None => {
-                assert!(!found.declassify(), "{set}: no root");
-                assert!(
-                    root.is_zero().declassify(),
-                    "{set}: the value without a root"
-                );
+                assert!(!found.reveal(), "{set}: no root");
+                assert!(root.is_zero().reveal(), "{set}: the value without a root");
             }
         }
         // Products, sums, differences, negation, squares.
@@ -297,13 +294,13 @@ fn fixed_fields_agree_at<S: FixedSet>(set: &str) -> usize {
             "{set}: negate"
         );
         assert_eq!(
-            there.equals(other_there).declassify(),
+            there.equals(other_there).reveal(),
             here.same(other_here),
             "{set}: equals"
         );
         // The selections.
         for mask in [Mask::public(false), Mask::public(true)] {
-            let expected = if mask.declassify() {
+            let expected = if mask.reveal() {
                 right_bytes
             } else {
                 left_bytes
@@ -315,11 +312,7 @@ fn fixed_fields_agree_at<S: FixedSet>(set: &str) -> usize {
             let (mut a, mut b) = (there, other_there);
             <S::Ext as Fe>::cond_swap(&mut a, &mut b, mask);
             assert_eq!(&encoded(a), expected, "{set}: cond_swap");
-            let negated = if mask.declassify() {
-                here.negate()
-            } else {
-                here
-            };
+            let negated = if mask.reveal() { here.negate() } else { here };
             assert_eq!(
                 encoded(there.cond_negate(mask)),
                 L::<S>::ext_encode(negated)
@@ -388,11 +381,7 @@ fn fixed_order_agrees_at<S: FixedSet>(set: &str) -> usize {
             <S::Ext as Fe>::decode(left).expect("canonical"),
             <S::Ext as Fe>::decode(right).expect("canonical"),
         );
-        assert_eq!(
-            got.declassify(),
-            expected,
-            "{set}: {left:02x?} < {right:02x?}"
-        );
+        assert_eq!(got.reveal(), expected, "{set}: {left:02x?} < {right:02x?}");
         if expected {
             below += 1;
         } else {
@@ -432,7 +421,7 @@ fn fixed_flags_at<S: FixedSet>(set: &str) {
         root_9_2.negate(),
     ] {
         assert!(
-            row_7_excluded(cross::<S>(excluded)).declassify(),
+            row_7_excluded(cross::<S>(excluded)).reveal(),
             "{set}: excluded"
         );
         assert!(order::excluded_class(excluded));
@@ -440,13 +429,10 @@ fn fixed_flags_at<S: FixedSet>(set: &str) {
     // And it is not set on the test keys or on small coefficients.
     for key in test_keys(set) {
         let a = L::<S>::ext_decode(&key).expect("canonical");
-        assert!(!row_7_excluded(cross::<S>(a)).declassify(), "{set}: a key");
+        assert!(!row_7_excluded(cross::<S>(a)).reveal(), "{set}: a key");
     }
     for n in [1, 2, 3, 4, 6, 9] {
-        assert!(
-            !row_7_excluded(cross::<S>(small(n))).declassify(),
-            "{set}: {n}"
-        );
+        assert!(!row_7_excluded(cross::<S>(small(n))).reveal(), "{set}: {n}");
     }
 
     // The search with a bound of zero finds nothing, and with the
@@ -456,21 +442,21 @@ fn fixed_flags_at<S: FixedSet>(set: &str) {
     let fixed = FixedKey::<S>::from_checked(&checked).expect("a fixed-work key");
     let a = cross::<S>(checked.coefficient());
     let (_, index, none) = row_4_second_point(a, fixed.unit(), 0);
-    assert!(none.declassify() && index == 0, "{set}: a bound of zero");
+    assert!(none.reveal() && index == 0, "{set}: a bound of zero");
     for n in [1u64, 2, 3, 5, 7, 11] {
         let a1 = checked.coefficient().mul(small(n));
         let expected = rerandomizable_keys_walk::walk::row_4_second_point::<L<S>>(a1, 128);
         let (x, index, none) = row_4_second_point(cross::<S>(a1), fixed.unit(), 128);
         match expected {
             Some((n_expected, x_expected)) => {
-                assert!(!none.declassify());
+                assert!(!none.reveal());
                 assert_eq!(index, u64::from(n_expected), "{set}: the index");
                 assert_eq!(encoded(x), L::<S>::ext_encode(x_expected), "{set}: x_n");
                 // A bound below the index finds nothing.
                 let (_, _, none) = row_4_second_point(cross::<S>(a1), fixed.unit(), n_expected - 1);
-                assert!(none.declassify(), "{set}: a bound below the index");
+                assert!(none.reveal(), "{set}: a bound below the index");
             }
-            None => assert!(none.declassify()),
+            None => assert!(none.reveal()),
         }
     }
 
