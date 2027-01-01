@@ -65,6 +65,13 @@
 //! Every value printed is a count over public fixtures: the streams are
 //! SHAKE256 of fixed labels, and no key is made here. The counts do not
 //! depend on the machine or on how many threads run.
+//!
+//! **Two checks of the harness**, ignored tests too, which CI runs in
+//! release by name. `public_path_at_every_set`: on a set's first key and
+//! its first intersection the plain arm counts what the public function
+//! counts. `each_kind_of_discard_is_counted_at_every_set`: each kind of
+//! discarded draw is made to happen once and is counted, so a run that
+//! counts none of a kind had none.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
