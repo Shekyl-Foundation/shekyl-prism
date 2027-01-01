@@ -2688,3 +2688,32 @@ The times are each shard's job, from its start to its end. Against the kept reco
 Conclusion: at the sources of pull request 101's head, neither hosted job has an unexplained survivor, and no shard is added.
 
 Who: Rick briefed. The coding agent (Claude Code, `claude-fable-5-2`) dispatched the jobs, read their summaries and wrote this entry. Not reviewed.
+
+## 2027-01-01 — Rulings R21 to R24, on part 3d's figures
+
+Question: what do part 3d's four open items become, now that pull request 101 is reviewed at `979994f` and Rick has ruled on each?
+
+**The rulings (Rick, 2027-01-01), as given, numbered here.**
+
+- *R21.* Neither refusal on the sum becomes a step of 3.6. O-3.3 stays open for the outside review; revisit in hardening.
+- *R22.* R2's "provisional" on `passes`, the generator's 20,000 and the 17 bits is replaced at all five sets by: kept; measured workable (2027-01-01); exhaustion probability not established (O-3.10, ledger O29).
+- *R23.* 256 draws for each of 32 keys stands. No rerun.
+- *R24.* The pass-cap test before step 1 stays. Its comment says it is unreachable from `search` and why.
+
+With them: the hosted mutation jobs at `3ff2fdf` stand for pull request 101, whose head differs from that commit by the notebook only; and these rulings are recorded in a pull request of their own, after that one merges.
+
+**Done.** Documents and one comment.
+
+- `docs/SIGNER_SPEC.md`: R21 to R24 in "Rulings", and a pointer on R2. Section 1's rows for items 24 and 26, the paragraph under them, and the line on `shared.txt`. 3.2's row for `passes` and its paragraph on R2's four bounds. 3.6's paragraph on the sum modulo 8 and the two rows of "Where we differ" that said "not taken". 3.10's paragraphs on the caps and on the discard. 3.11's rows O-3.3 and O-3.4.
+- `docs/lab/LEDGER.md`: rows R21 to R24; R2's pointer; dated notes on O26 and O29; the status of O4 and O-3.3.
+- `prism-norm-equation/src/equation.rs`, `one_generator`: four comment lines above the first `begin_pass`. `search` calls `one_generator` only while `tally.passes` is below the cap, and the draws of the coefficients before that line spend no pass, so the refusal is not reached from `search`, which is the function's one caller (**Read**: `grep one_generator` over the crate gives its definition, that call and a mention in a doc comment).
+
+**The change to the source is comments only (Ran).** `git diff -U0` on `equation.rs` shows four added lines, each a `//` comment, and none removed. `python3 -B scripts/ci/arith_mutants.py --list` gives the same 1,010 lines at this commit and at `979994f`, byte for byte. `cargo mutants` forms its mutants from the syntax tree, in which a comment is not a node. So the hosted jobs at `3ff2fdf` are not dispatched again: their mutants are this tree's.
+
+**A disagreement the ruling leaves, put to Rick and not settled here.** R2's label is on four bounds, and R22 names two of them (17 and 20,000) with `passes`. The other two keep R2's label as the documents now say: 64, which part 3c kept on its own measurements, and the 32 primality rounds, which have no native counterpart. The generated file `prism-vectors/data/signer/shared.txt` marks the four together with one line, `provisional_at p324 p664`, under a comment that says "The four bounds are PROVISIONAL". For 17 and 20,000 that is no longer the label. Making the file agree is a change to the generator (`scripts/signer_constants.py`), to the file, to its digest in `prism-vectors/data.sha256`, and to the documentation and a test of the reader (`prism-vectors/src/signer.rs`): not documents, so not made under this ruling. Section 1 and ledger O26 say what the file carries and what it does not. Two questions went to Rick: whether the file's line changes, and in which pull request; and whether 64 takes R22's words.
+
+**Gates (Ran).** On the development machine, on this entry's tree: every `run` step of the `lint` job of `ci.yml`, taken from the file, but the fetch of dependencies, and the `hygiene` job's gates with the trailer check over `origin/dev..HEAD`: all pass. Not run here: the `test` jobs, `c-vectors`, `deny`; hosted CI at the pushed head is their record.
+
+Conclusion: part 3d's open items are ruled. What stays open after it: O-3.3 and O4 for the independent isogeny review (R18); the probability that a call exhausts (O-3.10, ledger O29), for the hardening stage; and the line of the generated file.
+
+Who: Rick ruled. The reviewer reviewed pull request 101 at `979994f`. The coding agent (Claude Code, `claude-fable-5-2`) recorded the rulings, wrote the comment and this entry. Not reviewed.
