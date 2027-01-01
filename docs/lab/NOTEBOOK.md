@@ -2260,3 +2260,17 @@ The paragraphs above this follow-up are the record of the pull request before th
 - *Re-reviewed at `53edf37`* (2026-12-26): the test of the input is as asked.
 - *Ruled by Rick, 2026-12-26, on the prime.* F8 takes its prime apart from the set, and nothing ties the two; a caller's wrong prime ends in the invariant of step 5. F8's signature stays as it is. For Stage 5's specification: no entry point of key generation or of signing takes a prime or bounds from the caller; both are read from the set. F10 in part 3d takes its prime as F8 does. The ruling is recorded in the specification and the ledger with part 3d, since this pull request takes no change after its review but this entry.
 
+
+## 2026-12-31 — The estate copy of rule 35 (secure memory), from shekyl-core #2169
+
+Question: does prism's copy of estate rule 35 match shekyl-core's after #2169 gave its OS-level bullet Rick's sentence on locked storage (2026-12-29)?
+
+Expected: the copy taken byte for byte from shekyl-core `docs/rules-locked-storage` at `7f7f2a1c59` matches shekyl-core `dev`'s manifest once #2169 merges, and not before, since the estate check reads `dev`.
+
+Done: `a114e3b` copies `.cursor/rules/35-secure-memory.mdc` from that commit (manifest hash `f66f9dc8ff19fd6be8b0e4d295392c969abc5e1713f81b597e2a8eed8fa0988e`). `9e428b3` merges `dev`, which brought rule 83 from #99. Commands: `check_estate_manifest.py --repo prism --against <shekyl-core dev's ESTATE_MANIFEST>`, `check_rule_scope.py --repo prism`, `check_vacated_rule_numbers.py --repo prism`.
+
+Result (Ran): before #2169 merged, the checks passed locally against #2169's manifest. After it merged (as `0f51d20827`), the first run of `lint` failed only on rule 83, which shekyl-core #2151 had changed and prism's `dev` did not yet hold. After the merge of `dev`, all three pass locally against shekyl-core `dev`, and CI run 53062768768 at `9e428b3` passes.
+
+Conclusion: prism's estate copies match shekyl-core `dev`. No prism code or evidence changed, so no row of `LEDGER.md` changes.
+
+Who: Rick ruled the text and the pairing (shekyl-core `SECRET_STORAGE.md` §12). The coding agent (Claude Code, `claude-opus-5-5`) copied the file, ran the checks and wrote this entry. Not reviewed.
