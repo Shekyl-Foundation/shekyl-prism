@@ -1,0 +1,407 @@
+ 00:17:43 up 12 days, 13:06,  1 user,  load average: 5.59, 15.25, 17.43
+Fri Jan  1 05:17:43 AM UTC 2027
+aarch64 control-branch {'bit 0 and bit 1 differ': True, '0 and 2 equal': True, 'counts': [5, 68, 5]}
+aarch64 prim-mul p248 values walks 20 classes 1 blocks [18] with the exit 1
+aarch64 prim-square p248 values walks 20 classes 1 blocks [15] with the exit 1
+aarch64 prim-invert p248 values walks 20 classes 1 blocks [615] with the exit 1
+aarch64 prim-sqrt p248 values walks 20 classes 2 blocks [2241, 2242] with the exit 2
+  with fp2's located blocks ignored: 1 classes, 3 blocks in the list
+  SPLIT prim-sqrt p248 0 v0 | prim-sqrt p248 0 v3 (6 walks, 0 ignored) at 564 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT prim-sqrt p248 0 v0 | prim-sqrt p248 0 v3 (6 walks, 0 ignored) at 564 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 prim-is_square p248 values walks 20 classes 1 blocks [530] with the exit 1
+aarch64 prim-is_zero p248 values walks 20 classes 1 blocks [8] with the exit 1
+aarch64 prim-equals p248 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-select p248 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-cond_swap p248 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-cond_negate p248 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-encode p248 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-less p248 values walks 20 classes 1 blocks [18] with the exit 1
+aarch64 prim-add_sub_negate p248 values walks 20 classes 1 blocks [6] with the exit 1
+aarch64 prim-mul p324 values walks 20 classes 1 blocks [26] with the exit 1
+aarch64 prim-square p324 values walks 20 classes 1 blocks [19] with the exit 1
+aarch64 prim-invert p324 values walks 20 classes 1 blocks [932] with the exit 1
+aarch64 prim-sqrt p324 values walks 20 classes 2 blocks [4328, 4329] with the exit 2
+  with fp2's located blocks ignored: 1 classes, 6 blocks in the list
+  SPLIT prim-sqrt p324 0 v0 | prim-sqrt p324 0 v3 (9 walks, 0 ignored) at 1338 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT prim-sqrt p324 0 v0 | prim-sqrt p324 0 v3 (9 walks, 3 ignored) at 1338 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 prim-is_square p324 values walks 20 classes 1 blocks [761] with the exit 1
+aarch64 prim-is_zero p324 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-equals p324 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-select p324 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-cond_swap p324 values walks 20 classes 1 blocks [11] with the exit 1
+aarch64 prim-cond_negate p324 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-encode p324 values walks 20 classes 1 blocks [6] with the exit 1
+aarch64 prim-less p324 values walks 20 classes 1 blocks [21] with the exit 1
+aarch64 prim-add_sub_negate p324 values walks 20 classes 1 blocks [10] with the exit 1
+aarch64 prim-mul p376 values walks 20 classes 1 blocks [28] with the exit 1
+aarch64 prim-square p376 values walks 20 classes 1 blocks [21] with the exit 1
+aarch64 prim-invert p376 values walks 20 classes 1 blocks [1102] with the exit 1
+aarch64 prim-sqrt p376 values walks 20 classes 2 blocks [5778, 5779] with the exit 2
+  with fp2's located blocks ignored: 1 classes, 9 blocks in the list
+  SPLIT prim-sqrt p376 0 v0 | prim-sqrt p376 0 v5 (9 walks, 0 ignored) at 1914 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT prim-sqrt p376 0 v0 | prim-sqrt p376 0 v5 (9 walks, 6 ignored) at 1914 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 prim-is_square p376 values walks 20 classes 1 blocks [896] with the exit 1
+aarch64 prim-is_zero p376 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-equals p376 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-select p376 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-cond_swap p376 values walks 20 classes 1 blocks [11] with the exit 1
+aarch64 prim-cond_negate p376 values walks 20 classes 1 blocks [7] with the exit 1
+aarch64 prim-encode p376 values walks 20 classes 1 blocks [6] with the exit 1
+aarch64 prim-less p376 values walks 20 classes 1 blocks [21] with the exit 1
+aarch64 prim-add_sub_negate p376 values walks 20 classes 1 blocks [10] with the exit 1
+aarch64 prim-mul p500 values walks 20 classes 1 blocks [47] with the exit 1
+aarch64 prim-square p500 values walks 20 classes 1 blocks [36] with the exit 1
+aarch64 prim-invert p500 values walks 20 classes 1 blocks [1539] with the exit 1
+aarch64 prim-sqrt p500 values walks 20 classes 2 blocks [12853, 12854] with the exit 2
+  with fp2's located blocks ignored: 1 classes, 12 blocks in the list
+  SPLIT prim-sqrt p500 0 v0 | prim-sqrt p500 0 v5 (6 walks, 0 ignored) at 5087 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT prim-sqrt p500 0 v0 | prim-sqrt p500 0 v5 (6 walks, 9 ignored) at 5087 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 prim-is_square p500 values walks 20 classes 1 blocks [1225] with the exit 1
+aarch64 prim-is_zero p500 values walks 20 classes 1 blocks [13] with the exit 1
+aarch64 prim-equals p500 values walks 20 classes 1 blocks [14] with the exit 1
+aarch64 prim-select p500 values walks 20 classes 1 blocks [13] with the exit 1
+aarch64 prim-cond_swap p500 values walks 20 classes 1 blocks [19] with the exit 1
+aarch64 prim-cond_negate p500 values walks 20 classes 1 blocks [13] with the exit 1
+aarch64 prim-encode p500 values walks 20 classes 1 blocks [12] with the exit 1
+aarch64 prim-less p500 values walks 20 classes 1 blocks [42] with the exit 1
+aarch64 prim-add_sub_negate p500 values walks 20 classes 1 blocks [20] with the exit 1
+aarch64 prim-mul p664 values walks 20 classes 1 blocks [78] with the exit 1
+aarch64 prim-square p664 values walks 20 classes 1 blocks [59] with the exit 1
+aarch64 prim-invert p664 values walks 20 classes 1 blocks [2424] with the exit 1
+aarch64 prim-sqrt p664 values walks 20 classes 2 blocks [32414, 32415] with the exit 2
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT prim-sqrt p664 0 v3 | prim-sqrt p664 0 v0 (8 walks, 0 ignored) at 14163 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+  SPLIT prim-sqrt p664 0 v3 | prim-sqrt p664 0 v0 (8 walks, 12 ignored) at 14163 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+aarch64 prim-is_square p664 values walks 20 classes 1 blocks [1832] with the exit 1
+aarch64 prim-is_zero p664 values walks 20 classes 1 blocks [29] with the exit 1
+aarch64 prim-equals p664 values walks 20 classes 1 blocks [29] with the exit 1
+aarch64 prim-select p664 values walks 20 classes 1 blocks [29] with the exit 1
+aarch64 prim-cond_swap p664 values walks 20 classes 1 blocks [38] with the exit 1
+aarch64 prim-cond_negate p664 values walks 20 classes 1 blocks [30] with the exit 1
+aarch64 prim-encode p664 values walks 20 classes 1 blocks [30] with the exit 1
+aarch64 prim-less p664 values walks 20 classes 1 blocks [281] with the exit 1
+aarch64 prim-add_sub_negate p664 values walks 20 classes 1 blocks [36] with the exit 1
+aarch64 fixed-off p248 tweak walks 160 classes 16 blocks [439016, 439017, 439017] with the exit 16
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-off p248 0 t4 | fixed-off p248 0 t6 (16 walks, 0 ignored) at 258336 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-off p248 0 t4 | fixed-off p248 0 t17 (13 walks, 0 ignored) at 430919 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-off p248 drawn walks 192 classes 16 blocks [438256, 438257, 438257] with the exit 16
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-off p248 0 e22 | fixed-off p248 0 e28 (15 walks, 0 ignored) at 257576 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-off p248 0 e22 | fixed-off p248 0 e0 (14 walks, 0 ignored) at 430159 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-off p324 tweak walks 160 classes 16 blocks [903850, 903851, 903851] with the exit 16
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-off p324 0 t6 | fixed-off p324 0 t0 (13 walks, 0 ignored) at 512190 
+    A: ::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-off p324 0 t6 | fixed-off p324 0 t11 (13 walks, 0 ignored) at 894564 
+    A: ::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-off p324 drawn walks 192 classes 16 blocks [903060, 903061, 903061] with the exit 16
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-off p324 0 e1 | fixed-off p324 0 e40 (16 walks, 0 ignored) at 511400 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-off p324 0 e1 | fixed-off p324 0 e44 (16 walks, 0 ignored) at 511400 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-off p376 tweak walks 161 classes 16 blocks [1112437, 1112438, 1112438] with the exit 16
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-off p376 0 t2 | fixed-off p376 0 t10 (15 walks, 0 ignored) at 627267 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-off p376 0 t2 | fixed-off p376 0 t5 (14 walks, 0 ignored) at 627267 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-off p376 drawn walks 192 classes 16 blocks [1111600, 1111601, 1111601] with the exit 16
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-off p376 0 e0 | fixed-off p376 0 e2 (20 walks, 0 ignored) at 1099653 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-off p376 0 e0 | fixed-off p376 0 e10 (19 walks, 0 ignored) at 1099653 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-off p500 tweak walks 160 classes 16 blocks [2593032, 2593033, 2593033] with the exit 16
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-off p500 0 t14 | fixed-off p500 0 t1 (12 walks, 0 ignored) at 2554611 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-off p500 0 t14 | fixed-off p500 0 t8 (12 walks, 0 ignored) at 1408479 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-off p500 drawn walks 192 classes 16 blocks [2592112, 2592113, 2592113] with the exit 16
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-off p500 0 e0 | fixed-off p500 0 e13 (16 walks, 0 ignored) at 2568217 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-off p500 0 e0 | fixed-off p500 0 e1 (14 walks, 0 ignored) at 2568217 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-off p664 tweak walks 160 classes 16 blocks [5129635, 5129636, 5129636] with the exit 16
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-off p664 0 t1 | fixed-off p664 0 t12 (14 walks, 0 ignored) at 5072994 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-off p664 0 t1 | fixed-off p664 0 t0 (12 walks, 0 ignored) at 5037767 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-off p664 drawn walks 192 classes 16 blocks [5128656, 5128657, 5128657] with the exit 16
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-off p664 0 e16 | fixed-off p664 0 e27 (15 walks, 0 ignored) at 5072013 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-off p664 0 e16 | fixed-off p664 0 e29 (15 walks, 0 ignored) at 5036787 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-variable p248 tweak walks 160 classes 16 blocks [439016, 439017, 439017] with the exit 124
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-variable p248 0 t4 | fixed-variable p248 0 t6 (16 walks, 0 ignored) at 258336 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-variable p248 0 t4 | fixed-variable p248 0 t17 (13 walks, 0 ignored) at 430919 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-variable p248 drawn walks 192 classes 16 blocks [438256, 438257, 438257] with the exit 154
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-variable p248 0 e22 | fixed-variable p248 0 e28 (15 walks, 0 ignored) at 257576 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-variable p248 0 e22 | fixed-variable p248 0 e0 (14 walks, 0 ignored) at 430159 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-variable p324 tweak walks 160 classes 16 blocks [903850, 903851, 903851] with the exit 132
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-variable p324 0 t6 | fixed-variable p324 0 t0 (13 walks, 0 ignored) at 512190 
+    A: ::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-variable p324 0 t6 | fixed-variable p324 0 t11 (13 walks, 0 ignored) at 894564 
+    A: ::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-variable p324 drawn walks 192 classes 16 blocks [903060, 903061, 903061] with the exit 150
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-variable p324 0 e1 | fixed-variable p324 0 e40 (16 walks, 0 ignored) at 511400 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-variable p324 0 e1 | fixed-variable p324 0 e44 (16 walks, 0 ignored) at 511400 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-variable p376 tweak walks 161 classes 16 blocks [1112437, 1112438, 1112438] with the exit 138
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-variable p376 0 t2 | fixed-variable p376 0 t10 (15 walks, 0 ignored) at 627267 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-variable p376 0 t2 | fixed-variable p376 0 t5 (14 walks, 0 ignored) at 627267 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-variable p376 drawn walks 192 classes 16 blocks [1111600, 1111601, 1111601] with the exit 154
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-variable p376 0 e0 | fixed-variable p376 0 e2 (20 walks, 0 ignored) at 1099653 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-variable p376 0 e0 | fixed-variable p376 0 e10 (19 walks, 0 ignored) at 1099653 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-variable p500 tweak walks 160 classes 16 blocks [2593032, 2593033, 2593033] with the exit 133
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-variable p500 0 t14 | fixed-variable p500 0 t1 (12 walks, 0 ignored) at 2554611 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-variable p500 0 t14 | fixed-variable p500 0 t8 (12 walks, 0 ignored) at 1408479 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-variable p500 drawn walks 192 classes 16 blocks [2592112, 2592113, 2592113] with the exit 158
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-variable p500 0 e0 | fixed-variable p500 0 e13 (16 walks, 0 ignored) at 2568217 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-variable p500 0 e0 | fixed-variable p500 0 e1 (14 walks, 0 ignored) at 2568217 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-variable p664 tweak walks 160 classes 16 blocks [5129635, 5129636, 5129636] with the exit 130
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-variable p664 0 t1 | fixed-variable p664 0 t12 (14 walks, 0 ignored) at 5072994 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-variable p664 0 t1 | fixed-variable p664 0 t0 (12 walks, 0 ignored) at 5037767 
+    A: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+aarch64 fixed-variable p664 drawn walks 192 classes 16 blocks [5128656, 5128657, 5128657] with the exit 155
+  with fp2's located blocks ignored: 1 classes, 15 blocks in the list
+  SPLIT fixed-variable p664 0 e16 | fixed-variable p664 0 e27 (15 walks, 0 ignored) at 5072013 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+  SPLIT fixed-variable p664 0 e16 | fixed-variable p664 0 e29 (15 walks, 0 ignored) at 5036787 
+    A: ::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    B: ::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541 
+    after: ::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+aarch64 variable p248 tweak walks 160 classes 160 blocks [668300, 668304, 668309] with the exit 160
+  SPLIT variable p248 0 t0 | variable p248 0 t1 (1 walks, 0 ignored) at 2075 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:220 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p248 0 t0 | variable p248 0 t2 (1 walks, 0 ignored) at 1906 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:436 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+aarch64 variable p248 drawn walks 192 classes 192 blocks [665887, 665888, 665891] with the exit 192
+  SPLIT variable p248 0 e0 | variable p248 0 e1 (1 walks, 0 ignored) at 274918 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220
+  SPLIT variable p248 0 e0 | variable p248 0 e2 (1 walks, 0 ignored) at 274918 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220
+aarch64 variable p324 tweak walks 160 classes 160 blocks [1292060, 1292061, 1292067] with the exit 160
+  SPLIT variable p324 0 t0 | variable p324 0 t1 (1 walks, 0 ignored) at 2888 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:220 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p324 0 t0 | variable p324 0 t2 (1 walks, 0 ignored) at 2407 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:437 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+aarch64 variable p324 drawn walks 192 classes 192 blocks [1287613, 1287615, 1287617] with the exit 192
+  SPLIT variable p324 0 e0 | variable p324 0 e1 (1 walks, 0 ignored) at 541607 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220
+  SPLIT variable p324 0 e0 | variable p324 0 e2 (1 walks, 0 ignored) at 541607 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220
+aarch64 variable p376 tweak walks 161 classes 161 blocks [1541805, 1541814, 1541831] with the exit 161
+  SPLIT variable p376 0 t0 | variable p376 0 t1 (1 walks, 0 ignored) at 2747 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:437 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p376 0 t0 | variable p376 0 t2 (1 walks, 0 ignored) at 2747 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:437 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+aarch64 variable p376 drawn walks 192 classes 192 blocks [1538001, 1538002, 1538004] with the exit 192
+  SPLIT variable p376 0 e0 | variable p376 0 e1 (1 walks, 0 ignored) at 649657 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220
+  SPLIT variable p376 0 e0 | variable p376 0 e2 (1 walks, 0 ignored) at 649657 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220
+aarch64 variable p500 tweak walks 160 classes 160 blocks [3738870, 3738896, 3738900] with the exit 160
+  SPLIT variable p500 0 t0 | variable p500 0 t1 (1 walks, 0 ignored) at 3564 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:437 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p500 0 t0 | variable p500 0 t2 (1 walks, 0 ignored) at 4012 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:220 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+aarch64 variable p500 drawn walks 192 classes 192 blocks [3734371, 3734372, 3734372] with the exit 192
+  SPLIT variable p500 0 e0 | variable p500 0 e1 (1 walks, 0 ignored) at 1574802 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220
+  SPLIT variable p500 0 e0 | variable p500 0 e2 (1 walks, 0 ignored) at 1574802 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220
+aarch64 variable p664 tweak walks 160 classes 160 blocks [6715043, 6715047, 6715048] with the exit 160
+  SPLIT variable p664 0 t0 | variable p664 0 t1 (1 walks, 0 ignored) at 4622 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p664 0 t0 | variable p664 0 t2 (1 walks, 0 ignored) at 4622 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+aarch64 variable p664 drawn walks 192 classes 192 blocks [6709675, 6709675, 6709680] with the exit 192
+  SPLIT variable p664 0 e0 | variable p664 0 e1 (1 walks, 0 ignored) at 2798502 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220
+  SPLIT variable p664 0 e0 | variable p664 0 e2 (1 walks, 0 ignored) at 2798502 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220
+groups of a fixed mode or an operation with more than one class, nothing ignored: ['prim-sqrt p248 values', 'prim-sqrt p324 values', 'prim-sqrt p376 values', 'prim-sqrt p500 values', 'prim-sqrt p664 values', 'fixed-off p248 tweak', 'fixed-off p248 drawn', 'fixed-off p324 tweak', 'fixed-off p324 drawn', 'fixed-off p376 tweak', 'fixed-off p376 drawn', 'fixed-off p500 tweak', 'fixed-off p500 drawn', 'fixed-off p664 tweak', 'fixed-off p664 drawn', 'fixed-variable p248 tweak', 'fixed-variable p248 drawn', 'fixed-variable p324 tweak', 'fixed-variable p324 drawn', 'fixed-variable p376 tweak', 'fixed-variable p376 drawn', 'fixed-variable p500 tweak', 'fixed-variable p500 drawn', 'fixed-variable p664 tweak', 'fixed-variable p664 drawn']
+the same with fp2's located blocks ignored: none
+ignored blocks: 15
+the control and the variable mode in this call: flagged

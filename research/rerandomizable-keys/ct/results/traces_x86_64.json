@@ -1,0 +1,2351 @@
+{
+ "arch": "x86_64",
+ "controls": {
+  "control-branch": {
+   "bit 0 and bit 1 differ": true,
+   "0 and 2 equal": true,
+   "counts": [
+    5,
+    68,
+    5
+   ]
+  }
+ },
+ "groups": {
+  "prim-mul p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     19
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "2ef67dccbc62b878"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     16
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "e6edc354643452c8"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 2,
+    "classes_with_the_exit": 2,
+    "blocks": [
+     590,
+     590
+    ],
+    "class_sizes": [
+     18,
+     2
+    ],
+    "hashes": [
+     "5ce79f36dd8bb376",
+     "de5f5cb04e9ea579"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "prim-invert p248 0 v2",
+     "b": "prim-invert p248 0 v0",
+     "walks_in_b": 2,
+     "ignoring": 0,
+     "index": 576,
+     "pc_a": "2e8772",
+     "pc_b": "2e8781",
+     "site_a": "::set_div src/fp_gen.rs:?",
+     "site_b": "::set_div src/fp_gen.rs:?",
+     "branch_block": "::set_div src/fp_gen.rs:1070"
+    },
+    {
+     "a": "prim-invert p248 0 v2",
+     "b": "prim-invert p248 0 v0",
+     "walks_in_b": 2,
+     "ignoring": 0,
+     "index": 576,
+     "pc_a": "2e8772",
+     "pc_b": "2e8781",
+     "site_a": "::set_div src/fp_gen.rs:?",
+     "site_b": "::set_div src/fp_gen.rs:?",
+     "branch_block": "::set_div src/fp_gen.rs:1070"
+    }
+   ],
+   "rounds": 1,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     589
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "374336239c245e3f"
+    ]
+   },
+   "classes": 1
+  },
+  "prim-sqrt p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 2,
+    "classes_with_the_exit": 2,
+    "blocks": [
+     7083,
+     7083
+    ],
+    "class_sizes": [
+     16,
+     4
+    ],
+    "hashes": [
+     "94b50c93c2fb417b",
+     "dbb13754fb03b9d8"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "prim-sqrt p248 0 v2",
+     "b": "prim-sqrt p248 0 v0",
+     "walks_in_b": 4,
+     "ignoring": 0,
+     "index": 7068,
+     "pc_a": "2e8772",
+     "pc_b": "2e8781",
+     "site_a": "::set_div src/fp_gen.rs:?",
+     "site_b": "::set_div src/fp_gen.rs:?",
+     "branch_block": "::set_div src/fp_gen.rs:1070"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7082
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "6cf12f3a50ec0e9a"
+    ]
+   },
+   "classes": 1
+  },
+  "prim-is_square p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     555
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "6bc2e66f1a3f0945"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "2341ac6f4fd3c1d4"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "0593118c93172f6e"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "2494eba3a7d23806"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     16
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "5441e6a6153bf2c7"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "7bde38a5d426f9ca"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "b7e28378d8b35c2d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     23
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "bc0568ad4d69ef1d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     12
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "ff722cbe8e2a2bea"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     24
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "415a1a982d696d82"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     20
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "9cc47a4caa269301"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     844
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "5bf1234d9f0f2049"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     12774
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "74f34bbff0ab9af2"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_square p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     686
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "688fcfc4bca193aa"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "8d9c555704d60523"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "0f29ee870b5e4e50"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "73f41d33c80a6706"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     15
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "cefc7d51011c17b7"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a2702c345e9672f6"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "9ac740f2df3c7ad6"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     24
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "cc7c1f80b61f114c"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     12
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "b3c686f444ff163e"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     28
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "f45eb643c84c8f6c"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     24
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "483fdb54c642d367"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     942
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "bb9a95f98d9556cb"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14821
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "82c4be580a327f4a"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_square p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     836
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "1a68701357cda886"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "3586011b280e7233"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "dec6115fb8da0c3f"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     15
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "bca804ba46b19abd"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "c265795e1a10415d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "0cfed3dcd933d926"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "1405bb52a6e875b5"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     24
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "df3ea74b6b81417a"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     12
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "26770f5d4fc11900"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     48
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "fdaefb78954f0562"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     37
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "1fd9d8cca837dd31"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1439
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "c72455290c8d46bc"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     25862
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "69f594227c99503e"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_square p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1159
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "5090152b384fe6ad"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     15
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "70a8ab44c044fa5d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     15
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "574ebeae15266262"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     15
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "d81151dc78631256"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     15
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "41379c9573c921d8"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     17
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "55450fa637691198"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     15
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "631cd2c166b79483"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     27
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "d8c6524b8dd0facc"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     15
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a985abe2cd85b57c"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     88
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "af1fef9cd63c061c"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     87
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "8c89a53cf9843df4"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1939
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "c7f0f1a01cb144e5"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     55830
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "95ce083ece4bd52c"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_square p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1595
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "8ce7823b40c9bc98"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     53
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "c106d2da4ab2b841"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     52
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "7f759648d1bcc9b3"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     45
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "8c96b149bc5b2d7f"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     45
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "9c8788d68f704200"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     45
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "aa2d544afc14a486"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     52
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "76527c9c1192757c"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     471
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "2081276dc5f04ff5"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     45
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "e085673553b97e93"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p248 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     223717
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "1ea00881061b5711"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p248 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     222747
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "9674869f0beac1db"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p324 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     576521
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "e642c01afbf35b4a"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p324 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     575517
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "de958109e94b9952"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p376 tweak": {
+   "walks": 161,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1007424
+    ],
+    "class_sizes": [
+     161
+    ],
+    "hashes": [
+     "de80dfc89bf7240b"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p376 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1006322
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "c560003f7f755f36"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p500 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     2564194
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "1b91b55738171c5b"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p500 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     2562953
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "61e3ac7ffb8bc6be"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p664 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     4862293
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "7602c0644edb7890"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p664 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     4860995
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "71b4117336c85112"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-variable p248 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 13,
+    "blocks": [
+     223717
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "2af05fde481c3d21"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-variable p248 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 15,
+    "blocks": [
+     222747
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "31de956656e4ae1b"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-variable p324 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 13,
+    "blocks": [
+     576521
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "d8832709620987d6"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-variable p324 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 14,
+    "blocks": [
+     575517
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "d93b9f39e71bfafe"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-variable p376 tweak": {
+   "walks": 161,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 13,
+    "blocks": [
+     1007424
+    ],
+    "class_sizes": [
+     161
+    ],
+    "hashes": [
+     "0ee281105fa2da8f"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-variable p376 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 14,
+    "blocks": [
+     1006322
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "5298c7980a73198a"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-variable p500 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 14,
+    "blocks": [
+     2564194
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "83baf728fc506f83"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-variable p500 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     2562953
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "bb902c2748f1c296"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-variable p664 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     4862293
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "8cf3c7e72a762024"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-variable p664 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 13,
+    "blocks": [
+     4860995
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "4ff84ce64b570836"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "variable p248 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 160,
+    "classes_with_the_exit": 160,
+    "blocks": [
+     386778,
+     386788,
+     386794,
+     386811,
+     386812,
+     386817,
+     386818,
+     386818
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "0023057b755fcf71",
+     "0101bb5fbffeb6d1",
+     "02dee0fc6ac35fa2",
+     "03aa077e0b5c1e37",
+     "0568eeba8268da6f",
+     "05d0b2360c955b77",
+     "0762b1ba0ca6ec3e",
+     "07b080bb79f1afac"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p248 0 t0",
+     "b": "variable p248 0 t1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 2107,
+     "pc_a": "29bad0",
+     "pc_b": "29ba2f",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p248 0 t0",
+     "b": "variable p248 0 t2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 2027,
+     "pc_a": "29bad0",
+     "pc_b": "29ba2f",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:624 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 160
+  },
+  "variable p248 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 191,
+    "classes_with_the_exit": 191,
+    "blocks": [
+     384084,
+     384088,
+     384089,
+     384090,
+     384337,
+     384337,
+     384575,
+     384577
+    ],
+    "class_sizes": [
+     2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "0083af9f99ed8fb1",
+     "00d5fb146f88e427",
+     "00f88a36a075b1aa",
+     "015453555fbeb54a",
+     "02d8541b9965f24d",
+     "0372be0d92fb3030",
+     "03e4ae5eb1f80392",
+     "048012e12a5a0ef1"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p248 1 e0",
+     "b": "variable p248 0 e0",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 151083,
+     "pc_a": "292913",
+     "pc_b": "29293a",
+     "site_a": "rerandomizable_keys_walk::walk::row_5_difference:: src/order.rs:42 < row_5_difference src/walk.rs:536",
+     "site_b": "rerandomizable_keys_walk::walk::row_5_difference:: src/walk.rs:536",
+     "branch_block": "rerandomizable_keys_walk::walk::row_5_difference:: src/order.rs:39 < row_5_difference src/walk.rs:536"
+    },
+    {
+     "a": "variable p248 1 e0",
+     "b": "variable p248 0 e1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 151083,
+     "pc_a": "292913",
+     "pc_b": "29293a",
+     "site_a": "rerandomizable_keys_walk::walk::row_5_difference:: src/order.rs:42 < row_5_difference src/walk.rs:536",
+     "site_b": "rerandomizable_keys_walk::walk::row_5_difference:: src/walk.rs:536",
+     "branch_block": "rerandomizable_keys_walk::walk::row_5_difference:: src/order.rs:39 < row_5_difference src/walk.rs:536"
+    }
+   ],
+   "rounds": 0,
+   "classes": 191
+  },
+  "variable p324 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 160,
+    "classes_with_the_exit": 160,
+    "blocks": [
+     1414862,
+     1414866,
+     1414872,
+     1414874,
+     1414875,
+     1414877,
+     1414886,
+     1414886
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "017a434359627f91",
+     "038e62a6b8e63052",
+     "08836f8c153a7ba2",
+     "08f55237041cf611",
+     "0a2d233e46419001",
+     "0ac8f10a5a2b8cae",
+     "0fb9ab1d5c429845",
+     "11f3e7c207256e19"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p324 0 t0",
+     "b": "variable p324 0 t1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 3145,
+     "pc_a": "29e65b",
+     "pc_b": "29e690",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p324 0 t0",
+     "b": "variable p324 0 t2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 2648,
+     "pc_a": "29e690",
+     "pc_b": "29e65b",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 160
+  },
+  "variable p324 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 180,
+    "classes_with_the_exit": 180,
+    "blocks": [
+     1410217,
+     1410218,
+     1410219,
+     1410540,
+     1410541,
+     1410542,
+     1410542,
+     1410543
+    ],
+    "class_sizes": [
+     3,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "hashes": [
+     "008f6d35b34b51b2",
+     "0122f5e5e0e65f79",
+     "01dfb8eeae42d3c6",
+     "0256c284a038e1b2",
+     "029c2d40c0c18d99",
+     "0379030d1941a1ea",
+     "05875f247da9e0a6",
+     "0a98bc252d222f61"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p324 0 e46",
+     "b": "variable p324 0 e1",
+     "walks_in_b": 2,
+     "ignoring": 0,
+     "index": 80314,
+     "pc_a": "29e65b",
+     "pc_b": "29e690",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p324 0 e46",
+     "b": "variable p324 0 e3",
+     "walks_in_b": 2,
+     "ignoring": 0,
+     "index": 80314,
+     "pc_a": "29e65b",
+     "pc_b": "29e690",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 180
+  },
+  "variable p376 tweak": {
+   "walks": 161,
+   "nothing_ignored": {
+    "classes": 161,
+    "classes_with_the_exit": 161,
+    "blocks": [
+     1499963,
+     1499972,
+     1499989,
+     1499993,
+     1499996,
+     1500004,
+     1500007,
+     1500011
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "00d419e3a8171d7c",
+     "029bf1aed6fdf98f",
+     "02c73c6362138224",
+     "04cd498728cf5802",
+     "0589580100122b97",
+     "06507c7b03d63f6a",
+     "0994738c81265194",
+     "09cebdd1e970747d"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p376 0 t0",
+     "b": "variable p376 0 t1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 3045,
+     "pc_a": "2a0990",
+     "pc_b": "2a095b",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p376 0 t0",
+     "b": "variable p376 0 t2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 3045,
+     "pc_a": "2a0990",
+     "pc_b": "2a095b",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 161
+  },
+  "variable p376 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 186,
+    "classes_with_the_exit": 186,
+    "blocks": [
+     1495977,
+     1495977,
+     1495983,
+     1495984,
+     1496351,
+     1496351,
+     1496351,
+     1496352
+    ],
+    "class_sizes": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     1,
+     1
+    ],
+    "hashes": [
+     "001e7fc21ca16eb6",
+     "01196c6eeda5f787",
+     "016688438cfe22bd",
+     "022bf386773c7c70",
+     "0397f3bbb6870e5d",
+     "03a80d2be515ec7d",
+     "05079a71e1d794b5",
+     "0551a2e32a886e50"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p376 0 e6",
+     "b": "variable p376 0 e32",
+     "walks_in_b": 2,
+     "ignoring": 0,
+     "index": 440,
+     "pc_a": "2a095b",
+     "pc_b": "2a0990",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p376 0 e6",
+     "b": "variable p376 0 e39",
+     "walks_in_b": 2,
+     "ignoring": 0,
+     "index": 613073,
+     "pc_a": "2a1752",
+     "pc_b": "2a171b",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:509 < walk src/walk.rs:682",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/cmp.rs:1916 < spec_next iter/range.rs:1305 < next iter/range.rs:1397 < row_4_second_point src/walk.rs:506",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:508 < walk src/walk.rs:682"
+    }
+   ],
+   "rounds": 0,
+   "classes": 186
+  },
+  "variable p500 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 160,
+    "classes_with_the_exit": 160,
+    "blocks": [
+     3662594,
+     3662602,
+     3663572,
+     3663587,
+     3663596,
+     3663601,
+     3663604,
+     3663606
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "01058b846789a590",
+     "0235bd5814be1792",
+     "027f37be59ea13f2",
+     "05ac09ccc805629f",
+     "0b293e478bcce234",
+     "0e7031eeb2c29ae6",
+     "0ee6488fd60d6596",
+     "11d3f38d6f1e41d0"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p500 0 t0",
+     "b": "variable p500 0 t1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 3928,
+     "pc_a": "2a2ccc",
+     "pc_b": "2a2d00",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p500 0 t0",
+     "b": "variable p500 0 t2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 4349,
+     "pc_a": "2a2ccc",
+     "pc_b": "2a2d00",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 160
+  },
+  "variable p500 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 192,
+    "classes_with_the_exit": 192,
+    "blocks": [
+     3658017,
+     3658017,
+     3658018,
+     3658019,
+     3658019,
+     3658515,
+     3658515,
+     3658516
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "006956cf66d869ff",
+     "020b0982b2508bae",
+     "02a9679aa3e101a3",
+     "0402edf7e0fcab70",
+     "052a7234b1f6b211",
+     "05611b633bb5b969",
+     "064b1735761e28d1",
+     "0f55ba5bb19bc0d2"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p500 0 e0",
+     "b": "variable p500 0 e1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 1547309,
+     "pc_a": "2cb3da",
+     "pc_b": "2cb370",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: iter/macros.rs:?"
+    },
+    {
+     "a": "variable p500 0 e0",
+     "b": "variable p500 0 e2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 1547309,
+     "pc_a": "2cb3da",
+     "pc_b": "2cb370",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: iter/macros.rs:?"
+    }
+   ],
+   "rounds": 0,
+   "classes": 192
+  },
+  "variable p664 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 160,
+    "classes_with_the_exit": 160,
+    "blocks": [
+     8281559,
+     8281562,
+     8281574,
+     8281574,
+     8281588,
+     8281588,
+     8281590,
+     8281591
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "021be48aeb72c74e",
+     "082f53eede4df2dc",
+     "0873c282bef448d9",
+     "090761ad33beba46",
+     "092de0099261f013",
+     "0ddfbf7b17645d2c",
+     "0e6bdc8e8573f623",
+     "0f83525b5575c1e4"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p664 0 t0",
+     "b": "variable p664 0 t1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 5021,
+     "pc_a": "2a517b",
+     "pc_b": "2a51b0",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p664 0 t0",
+     "b": "variable p664 0 t2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 5021,
+     "pc_a": "2a517b",
+     "pc_b": "2a51b0",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 160
+  },
+  "variable p664 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 192,
+    "classes_with_the_exit": 192,
+    "blocks": [
+     8275905,
+     8275913,
+     8275913,
+     8275914,
+     8275914,
+     8275915,
+     8275916,
+     8275922
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "00868f759c00cd2b",
+     "008f64e3970ef5af",
+     "0151530f822ef933",
+     "020e0ec20ab0b1bf",
+     "05e1601157194534",
+     "05eecff7be94ce46",
+     "06c8753d011fb93d",
+     "091cd00a50cd004a"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p664 0 e0",
+     "b": "variable p664 0 e1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 3483704,
+     "pc_a": "2cb50a",
+     "pc_b": "2cb4a0",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: iter/macros.rs:?"
+    },
+    {
+     "a": "variable p664 0 e0",
+     "b": "variable p664 0 e2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 3483704,
+     "pc_a": "2cb50a",
+     "pc_b": "2cb4a0",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: iter/macros.rs:?"
+    }
+   ],
+   "rounds": 0,
+   "classes": 192
+  }
+ }
+}

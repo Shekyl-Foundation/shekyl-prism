@@ -177,6 +177,29 @@ of part 4. No byte and no refusal changes.
   stated for the case that several are set.
 - **W5. Part 4's tests (G).**
 
+**2027-01-01, from part 4's results.** No byte and no refusal changes.
+
+- **W6. What was measured (B.9, B.10). Ran.** B.9 gains a table of
+  what part 4 measured at each row, and B.10 the measured figures on
+  one x86-64 build machine. B.10's "nothing in this part is measured"
+  is now true of the floor device only.
+- **W7. The character test (B.9, B.10).** B.9 costed row 4 as 128
+  exponentiations in `F_p`, "about 64,000 squarings" at `p500`, and
+  said rows 4 and 8 are not small against a hop. The field library's
+  Legendre symbol is a binary-GCD loop of fixed length, not an
+  exponentiation. Row 4 by fixed work is 3% to 13% of the walk.
+- **W8. Row 8 by fixed work (B.9).** "It costs more than the rest of
+  the walk" was an estimate and is wrong on the machine measured:
+  costed, not built, it is 0.61 to 0.79 of the rest of the walk.
+- **W9. The binaries examined are not fixed work by W1 (B.9). Ran.**
+  Two branches on secret values were found in them, both inside the
+  field library `fp2` 0.6.0 and both made by the compiler from masked
+  source. The recommendation for rows 1 to 7 now names them.
+- **W10. Four choices the fixed-work method forces (B.9).** Which of
+  several counterexample conditions is named; what a walk with a mask
+  set computes; row 6's ties; and the inversion of zero. None changes
+  a byte or a refusal on any known input.
+
 ## Labels
 
 Every statement of fact carries one of four labels, as
@@ -194,7 +217,8 @@ Every statement of fact carries one of four labels, as
 Two statements of part 1 were checked then with throwaway programs and
 marked "Derived, spot-checked". Part 2 committed the tests (section G),
 and they are now **Ran**, with the test named where the statement is
-(P6). For parts 2 and 3, **Ran** means the runs recorded in `REPORT.md`.
+(P6). For parts 2, 3 and 4, **Ran** means the runs recorded in
+`REPORT.md`.
 
 ## A. Scope and status
 
@@ -203,7 +227,7 @@ This is a research specification. It defines two public operations,
 independent implementations agree on every output byte and every
 refusal. It states what the matching secret operation asks of the Rust
 signer, the security statement the construction aims at, a positive
-control, and the tests for parts 2 and 3.
+control, and the tests for parts 2, 3 and 4.
 
 It is not normative for the library. The later library design round may
 change the public shape: names, types, the split between calls, the
@@ -792,6 +816,19 @@ two rules apart, and B.1's "the first row whose condition holds" is
 unchanged for every input on which the specification's derivations
 hold.
 
+Four more choices that a fixed-work walk must make and the text above
+does not (W10). Each is what part 4's walk does; none changes a byte or
+a refusal on an input where the derivations hold.
+
+- With several of the six conditions set and no refusal, the
+  counterexample named is the one of least number in the table.
+- A walk with a mask set finishes on the values that result. Nothing
+  is substituted for them, and its bytes are not returned.
+- Row 6's masked minimum keeps the first of two equal candidates.
+  Equal candidates are condition 6's ground.
+- The inverse of zero is zero, with the condition's mask set beside
+  it. The variable-time walk has no value there.
+
 The checks on public sizes (the tweak's length, the stream's length,
 the drawn values' widths) stay ordinary branches.
 
@@ -801,9 +838,12 @@ candidates and a refusal.
 
 A character test is one exponentiation in `F_p`, or one fixed-schedule
 Jacobi symbol; a square root in `F_p²` is two exponentiations. Rows 1,
-2, 3, 5, 6 and 7 are small against a hop. Rows 4 and 8 are not: at
-`p500`, 128 character tests by exponentiation are about 64,000
-squarings in `F_p`, and row 8 about eight times that.
+2, 3, 5, 6 and 7 are small against a hop. By exponentiation rows 4 and
+8 would not be: at `p500`, 128 character tests are about 64,000
+squarings in `F_p`, and row 8 about eight times that. The field
+library's test is the second kind, a binary-GCD loop of fixed length,
+and with it row 4 is 3% to 13% of the walk (W7; the table of what was
+measured, below).
 
 **What this specification requires.** The bytes and refusals do not
 depend on the method, so both are conforming. The recommendation for a
@@ -833,8 +873,11 @@ eight.
 
 The options:
 
-1. **Fixed work.** Both branches to the bound, selected by mask. It
-   costs more than the rest of the walk.
+1. **Fixed work.** Both branches to the bound, selected by mask.
+   Costed and not built, it is 0.61 to 0.79 of the rest of the walk on
+   the machine of part 4, and 2.5 to 2.8 times the variable-time
+   search (W8). The costing leaves out the masked selection and the
+   order and span tests on masked values, so it is a floor.
 2. **Variable time.** The cost is the expected few tests; the leak is
    the one above, on both devices.
 3. **Leave the search off the walk.** `rerandomize_public` returns
@@ -854,10 +897,66 @@ tweak-dependent time, and the standing rule (G4, G7) is that such a
 path is fixed or its leak is stated and accepted. It is stated here; it
 is not accepted here.
 
+**What part 4 measured (W6).** `REPORT.md`, part 4, has the commands
+and the tables. Times are medians on one x86-64 build machine, which is
+not the floor device, at `p248` / `p500` / `p664`. "Nothing reported"
+is of two built binaries, x86-64 and AArch64, on 1,761 walks: Memcheck
+with the tweak and the key marked undefined (x86-64), and the equality
+of control-flow traces (both).
+
+| # | Fixed-work method, as built | Its time | In the binaries |
+| ---: | --- | --- | --- |
+| 0 | `check_public` once; the walk starts from the checked key and its two models | 0.66 / 3.61 / 7.63 ms, once an address, and a fifth of a walk from bytes | not examined: the key is public to `check_public` |
+| 1, 2 | 11 masked selects | under 1 µs | nothing reported |
+| 3 | one inversion, a masked comparison, two masked negations | 2.4 / 7.1 / 10.7 µs | the inversion: finding 1 |
+| 4 | 128 candidates, each one product, one square and one character test | 235 / 567 / 821 µs: 13% / 5% / 3% of the walk, and 16 to 37 times the variable-time row | nothing reported |
+| 5 | one square root, one inversion, a masked minimum of two | 13 / 60 / 134 µs | finding 1; the square root: finding 2 |
+| 6 | three square roots, three inversions, a masked minimum of six | 41 / 173 / 389 µs | findings 1 and 2 |
+| 7 | nine masks (W4), and one verdict from them after the last step | under 2 µs | nothing reported before the exit |
+| 8 | variable time behind its exit, or off. Fixed work: costed, not built | variable 0.50 / 2.82 / 6.02 ms; fixed work 1.38 / 7.18 / 15.36 ms, costed | variable: reported under its exit only |
+
+The whole fixed-work walk from a checked key, with row 8 off, is 1.80 /
+11.41 / 25.30 ms, 0.78 to 0.84 of the variable-time walk with its row
+8; with row 8 variable it is 0.99 to 1.07 times. Its counts of field
+operations are the same on every walk tried (`fixed_counts_constant`).
+
+**The binaries examined are not fixed work by W1 (W9).** Two branches
+on secret values are in them. Both are inside `fp2` 0.6.0, the field
+library under `prism-field`; at both the source is a mask and the
+branch is the compiler's; and part 4 changed neither.
+
+1. **x86-64, `p248` only.** The base field's division forces its
+   result to zero when the divisor is zero, and that step was compiled
+   to a jump. Every inversion and every square root in `F_p²` reaches
+   it: rows 3, 5 and 6 and the end of hop 2. It is taken when the
+   divisor is zero: at an inversion, a zero operand; at a square
+   root, a zero operand or, for about half of them, an operand with
+   no root. In this walk each of those is one of W4's conditions 2,
+   3, 5 and 6. So what it reveals here is an event this specification
+   derives cannot occur, and no walk of the runs took it.
+2. **AArch64, all five sets.** The square root in `F_p²` halves a
+   value of the base field, and the halving's masked addition of the
+   modulus was compiled to a jump on the value's lowest bit. The walk
+   takes four square roots (rows 5 and 6), so a walk reveals four bits
+   of functions of `E₁` and `E′` to whoever sees its branches. These
+   are other bits than the ones rows 5 and 6 reveal in variable time.
+
+With the blocks of those two sites left out, the traces of the
+fixed-work walk are one class at each set on both architectures.
+
+So "rows 1 to 7 by the fixed-work method" in the recommendation below
+is met by the walk's own code and not yet by a binary: it needs the
+two sites repaired in `fp2` or in the library's field, and a check of
+each build, since a branch of this kind is the compiler's choice and
+moves with the toolchain, the target and the set. Whether either site
+is reached with a secret operand elsewhere in the library is the main
+lane's question; part 4 did not look.
+
 ### B.10 Cost
 
-Nothing in this part is measured. Two estimates are kept, and part 5
-replaces both on the floor device.
+Nothing here is measured on the floor device. Two estimates are kept,
+and part 5 replaces both there. Part 4's figures on one x86-64 build
+machine follow them (W6).
 
 **The Round 0 estimate, reproduced.** From the note's section 6.1,
 calibrated there from measured `F_p²` timings and an operation count. It
@@ -888,6 +987,35 @@ exponentiation in `F_p` (about `log₂ p` squarings), `I` one inversion.
 
 The basis test's `6e` doublings are `VERIFIER_SPEC.md`'s figure
 ("The two entries"): about 3.9% of a verification's products at `p248`.
+
+**Measured, x86-64 (W6).** Part 4, `REPORT.md`: one build machine
+(Intel Core i9-11950H), one thread, medians of 201 calls over four
+keys, the first of three runs. The machine was not idle. It is not the
+floor device.
+
+| Set | `check_public` | Walk from a checked key, variable time | Fixed work, row 8 off | Fixed work, row 8 variable | The two hops alone, fixed work | Row 4, variable / fixed | Row 8, variable / fixed (costed) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `p248` | 0.66 ms | 2.18 ms | 1.80 ms | 2.31 ms | 1.47 ms | 13 / 235 µs | 0.50 / 1.38 ms |
+| `p324` | 1.38 ms | 5.09 ms | 4.03 ms | 5.16 ms | 3.51 ms | 9 / 314 µs | 1.07 / 2.83 ms |
+| `p376` | 1.83 ms | 6.81 ms | 5.38 ms | 6.79 ms | 4.63 ms | 26 / 405 µs | 1.39 / 3.69 ms |
+| `p500` | 3.61 ms | 14.12 ms | 11.41 ms | 14.29 ms | 10.32 ms | 25 / 567 µs | 2.82 / 7.18 ms |
+| `p664` | 7.63 ms | 31.18 ms | 25.30 ms | 31.36 ms | 23.81 ms | 42 / 821 µs | 6.02 / 15.36 ms |
+
+- "The two hops alone" is the two ladders and the two chains. Against
+  the Round 0 estimate's x86-64 column (1.45, 3.63, 4.58, 10.97,
+  24.76 ms) it is between 6% below and 2% above. The estimate's own
+  caveat, that it is about two times too low, is not borne out on
+  this machine. `check_public` is 1.9 to 2.5 times its estimate: it
+  has the least-model test, the second model and the basis search,
+  which the estimate leaves out.
+- In the operations table, `X` for a character test is an
+  exponentiation. The library's test is not one (W7): one candidate of
+  row 4, with its product and its square, is 1.8 to 6.4 µs.
+- The fixed-work walk makes the same `F_p²` operations on every walk:
+  at `p500`, 55,948 products, 15,242 squares, 6 inversions, 4 square
+  roots, 128 character tests and 4,147 selects. The variable-time
+  walk with its row 8 makes 67,950 products and 21,163 squares at the
+  median.
 
 ## C. Mixing
 
@@ -1544,6 +1672,14 @@ builds: the exit and then the search, or `A′` without row 11.
 | `fixed_order_agrees` | The masked comparison against the variable-time order on random pairs, equal pairs, and pairs that differ in one component only. |
 | `fixed_flags` | At the step: the class test's mask on `A = 0`, `A² = 3` and `2·A² = 9`; the search with a bound of zero; the verdict is the earliest of several masks set at once. |
 | `fixed_counts_constant` | With a counting wrapper in a test build: the counts of `mul`, `square`, `invert`, `sqrt`, the character and `select`, for each row of B.9, are the same for every walk of `fixed_work_agrees` and `fixed_work_edges` at a set, in each form of row 8 except where the variable form's search runs. |
+
+**Ran** (`REPORT.md`, part 4): 4,024 walks a set in
+`fixed_work_agrees` and 192 in `fixed_work_edges`, each in both forms
+of row 8; the counts are equal on all 4,216 walks a set. No walk of
+them refuses, and `fixed_flags` tests the verdict by setting the
+masks. `fixed_counts_constant` is behind the feature `fixed-counts`,
+in `rust/tests/part4_counts.rs`, so that no other build holds a
+counter.
 
 Agreement does not show fixed work, and fixed work does not show
 agreement. The structural evidence is the other half: Memcheck with the
