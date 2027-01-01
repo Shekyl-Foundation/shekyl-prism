@@ -12,8 +12,9 @@
 //!
 //! Part 3c's measurements are an example on the public surface. These
 //! are inside the crate for two reasons. The paired run of O-3.3
-//! switches on two conditions of the reference, and that switch,
-//! [`Conditions`], is not on the public surface. And the counts of a
+//! switches on two conditions of the reference and a third that 3.6
+//! derives, and that switch, [`Conditions`], is not on the public
+//! surface. And the counts of a
 //! call that ends at a cap are in a tally the public function does not
 //! return. So every call here goes through the search's private entry,
 //! [`attempt`], after the same exit from the secret type the public
@@ -40,14 +41,18 @@
 //!   each exponent (`e` and `e − 2`) and each arm: calls, witnesses,
 //!   calls that ended at the cap `passes`, every other end by its name,
 //!   passes and generators in total and at most, their spread by powers
-//!   of two, every event, the two conditions' refusals, and the outputs
-//!   with `b = 1`. The arms are `plain`, which is 3.6, and `both`, with
-//!   the reference's two conditions on; the keys, and the signing inputs
-//!   at `t = e`, are also run with each condition alone, `generator` and
-//!   `sum`. Each call that returns no
+//!   of two, every event, the three conditions' refusals, and the
+//!   outputs with `b = 1`. The arms are `plain`, which is 3.6, and
+//!   `both`, with the reference's two conditions on; the keys, and the
+//!   signing inputs at `t = e`, are also run with each of those alone,
+//!   `generator` and `sum`, and with `derived`, the refusal before F5
+//!   that 3.6 derives (`M ≡ 0` modulo 8, or `M ≡ 0` modulo 4 with `n`
+//!   even). Each call that returns no
 //!   witness is a line with its key, and each arm but `plain` has the
 //!   calls that took fewer passes than the plain arm's call on the same
-//!   input and stream, the same, and more;
+//!   input and stream, the same, and more. Each arm is also split by
+//!   whether the input's least norm `n` is even: the third condition
+//!   acts on those inputs alone;
 //! - the discard rate of a signing draw, for each of the first
 //!   [`DEEP_KEYS`] keys on [`DEEP_CHALLENGES`] further challenge ideals,
 //!   at `t = e` with the conditions off, by kind: the intersection
@@ -69,7 +74,7 @@ use sha3::digest::{ExtendableOutput, Update, XofReader};
 use sha3::Shake256;
 
 use crate::equation::{
-    attempt, norm_equation, Caps, Conditions, Event, Tally, PASSES, PER_GENERATOR,
+    attempt, norm_equation, Caps, Conditions, Event, Tally, PASSES, PER_GENERATOR, PLAIN,
 };
 use crate::equivalent::{leave, leave_each, shortest_equivalent, small_prime_equivalent};
 use crate::error::{Cap, Error};
@@ -212,7 +217,7 @@ struct Record {
     passes: u32,
     generators: u32,
     events: [u32; Event::ALL.len()],
-    conditions: [u32; 2],
+    conditions: [u32; 3],
 }
 
 /// One call of F10 on `input` at `exponent`, with `conditions`, from the
@@ -305,18 +310,20 @@ fn each<T: Send>(count: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T> {
     done.into_iter().map(|(_, value)| value).collect()
 }
 
-/// The arms of the paired run: 3.6 as written, and the reference's
-/// conditions, each alone and both.
-const ARMS: [(&str, [bool; 2]); 4] = [
-    ("plain", [false, false]),
-    ("both", [true, true]),
-    ("generator", [true, false]),
-    ("sum", [false, true]),
+/// The arms of the paired run: 3.6 as written; the reference's
+/// conditions, both and each alone; and the refusal 3.6 derives, which
+/// is the reference's on the sum with the third condition.
+const ARMS: [(&str, [bool; 3]); 5] = [
+    ("plain", [false, false, false]),
+    ("both", [true, true, false]),
+    ("generator", [true, false, false]),
+    ("sum", [false, true, false]),
+    ("derived", [false, true, true]),
 ];
 
 /// The arms of the signing inputs at `t = e − 2`: 3.6 and the reference's
-/// two conditions together. Each condition alone is run on the keys at
-/// both exponents and on the signing inputs at `t = e`, the exponent the
+/// two conditions together. The other arms are run on the keys at both
+/// exponents and on the signing inputs at `t = e`, the exponent the
 /// native signer uses.
 const PAIR: usize = 2;
 
@@ -370,12 +377,76 @@ fn pooled(set: &str, kind: &str, exponent: u32, arm: &str, records: &[Record]) {
             .sum();
         println!("f10-event\t{at}\t{}\t{total}", event.name());
     }
-    for (index, name) in ["generator_norm", "M_zero_mod_8"].iter().enumerate() {
+    for (index, name) in ["generator_norm", "M_zero_mod_8", "M_four_mod_8_n_even"]
+        .iter()
+        .enumerate()
+    {
         let total: u64 = records
             .iter()
             .map(|record| u64::from(record.conditions[index]))
             .sum();
         println!("f10-condition\t{at}\t{name}\t{total}");
+    }
+}
+
+/// One arm's calls split by the parity of the input's least norm `n`,
+/// which F9 gives: calls, witnesses, passes, generators, the passes that
+/// reached F5, and the calls with fewer passes than the plain arm's call
+/// on the same input and stream, the same, and more. The third condition
+/// refuses nothing when `n` is odd, so the arm `derived` is the arm `sum`
+/// there, and on the inputs with `n` even it is the refusal of every
+/// `M ≡ 0` modulo 4.
+fn by_parity(at: &str, even: &[Option<bool>], records: &[Record], plain: &[Record]) {
+    const REACHED_F5: [&str; 7] = [
+        "F5_none",
+        "even_first_degree",
+        "untransformed",
+        "one_accept",
+        "one_drop",
+        "i_accept",
+        "i_drop",
+    ];
+    for (name, wanted) in [
+        ("even", Some(true)),
+        ("odd", Some(false)),
+        ("refused-by-f9", None),
+    ] {
+        let chosen: Vec<(&Record, &Record)> = records
+            .iter()
+            .zip(plain)
+            .zip(even)
+            .filter(|(_, parity)| **parity == wanted)
+            .map(|(pair, _)| pair)
+            .collect();
+        let witnesses = chosen
+            .iter()
+            .filter(|(record, _)| record.end == End::Witness)
+            .count();
+        let total = |read: fn(&Record) -> u64| -> u64 {
+            chosen.iter().map(|(record, _)| read(record)).sum()
+        };
+        let passes = total(|record| u64::from(record.passes));
+        let generators = total(|record| u64::from(record.generators));
+        let searched = total(|record| {
+            Event::ALL
+                .iter()
+                .enumerate()
+                .filter(|(_, event)| REACHED_F5.contains(&event.name()))
+                .map(|(index, _)| u64::from(record.events[index]))
+                .sum()
+        });
+        let (mut fewer, mut equal, mut more) = (0u64, 0u64, 0u64);
+        for (with, without) in &chosen {
+            match with.passes.cmp(&without.passes) {
+                std::cmp::Ordering::Less => fewer += 1,
+                std::cmp::Ordering::Equal => equal += 1,
+                std::cmp::Ordering::Greater => more += 1,
+            }
+        }
+        println!(
+            "f10-by-parity\t{at}\t{name}\t{}\t{witnesses}\t{passes}\t{generators}\t{searched}\t{fewer}\t{equal}\t{more}",
+            chosen.len()
+        );
     }
 }
 
@@ -487,6 +558,13 @@ where
 
     // The pooled row of 3.10 and the paired run of O-3.3.
     for (kind, inputs) in [("key", &keys), ("signing", &signing)] {
+        // Whether each input's least norm is even, by F9.
+        let even: Vec<Option<bool>> = each(inputs.len(), |index| {
+            let input = &inputs[index];
+            shortest_equivalent::<W, G>(&prime, &input.norm, &input.reduced)
+                .ok()
+                .map(|least| !least.norm().is_odd())
+        });
         for exponent in [S::E, S::E - 2] {
             let arms = if kind == "key" || exponent == S::E {
                 ARMS.len()
@@ -500,6 +578,7 @@ where
                     let conditions = Conditions {
                         generator_norm: switches[0],
                         sum_modulo_eight: switches[1],
+                        sum_even_norm: switches[2],
                     };
                     let label = format!("{set} F10 {kind} {} {index} {exponent}", input.key);
                     call::<S, W, D, G>(&prime, input, exponent, conditions, &label)
@@ -516,8 +595,10 @@ where
                 // the same stream, so the passes are equal until a
                 // condition refuses.
                 if plain.is_empty() {
+                    by_parity(&at, &even, &records, &records);
                     plain = records;
                 } else {
+                    by_parity(&at, &even, &records, &plain);
                     let (mut fewer, mut equal, mut more) = (0u64, 0u64, 0u64);
                     for (with, without) in records.iter().zip(&plain) {
                         match with.passes.cmp(&without.passes) {
@@ -538,10 +619,7 @@ where
     for (key_index, refused, inputs) in &deep {
         let records = each(inputs.len(), |index| {
             let label = format!("{set} F10 deep {key_index} {index}");
-            let plain = Conditions {
-                generator_norm: false,
-                sum_modulo_eight: false,
-            };
+            let plain = PLAIN;
             call::<S, W, D, G>(&prime, &inputs[index], S::E, plain, &label)
         });
         let count = |end: End| records.iter().filter(|record| record.end == end).count() as u64;
@@ -630,10 +708,7 @@ where
         for exponent in [S::E, S::E - 2] {
             // The label `run` gives this call.
             let label = format!("{set} F10 {kind} 0 0 {exponent}");
-            let plain = Conditions {
-                generator_norm: false,
-                sum_modulo_eight: false,
-            };
+            let plain = PLAIN;
             let record = call::<S, W, D, G>(&prime, input, exponent, plain, &label);
             let mut stream = Stream::of_3d(&label);
             let solution = norm_equation::<S, Test, W, D, G>(

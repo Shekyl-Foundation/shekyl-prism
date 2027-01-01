@@ -156,9 +156,9 @@ pub(crate) struct Tally {
     pub(crate) generators: Zeroizing<u32>,
     /// In the order of [`Event::ALL`].
     pub(crate) events: Zeroizing<[u32; Event::ALL.len()]>,
-    /// What the reference's two conditions refused, in the order of
+    /// What the three conditions refused, in the order of
     /// [`Conditions`]: zero in every call of the public function.
-    pub(crate) conditions: Zeroizing<[u32; 2]>,
+    pub(crate) conditions: Zeroizing<[u32; 3]>,
 }
 
 impl Tally {
@@ -167,7 +167,7 @@ impl Tally {
             passes: Zeroizing::new(0),
             generators: Zeroizing::new(0),
             events: Zeroizing::new([0; Event::ALL.len()]),
-            conditions: Zeroizing::new([0; 2]),
+            conditions: Zeroizing::new([0; 3]),
         }
     }
 
@@ -376,9 +376,10 @@ pub(crate) struct Caps {
 }
 
 /// **Public.** Two conditions of the reference that 3.6 does not take
-/// (3.6, "Where we differ"; O-3.3), each behind a switch for the paired
-/// run of 3.10. The public function has both off, and no item outside
-/// the crate can name this type: it is not part of the surface.
+/// (3.6, "Where we differ"; O-3.3), and a third that 3.6 derives and does
+/// not take ("The sum modulo 8"), each behind a switch for the paired
+/// run of 3.10. The public function has all three off, and no item
+/// outside the crate can name this type: it is not part of the surface.
 pub(crate) struct Conditions {
     /// The reference's second test of a generator, `gcd(nrd(α₀), n²) = n`:
     /// a generator whose norm over `n` shares a factor with `n` is
@@ -387,12 +388,18 @@ pub(crate) struct Conditions {
     /// The reference's refusal of `M ≡ 0` modulo 8: such a pass is
     /// refused after step 5's test of the residue modulo 4, before F5.
     pub(crate) sum_modulo_eight: bool,
+    /// Not the reference's. A pass with `M ≡ 0` modulo 4 is never
+    /// accepted when `n` is even; this refuses, before F5, the part of
+    /// those that the second condition leaves: `M ≡ 4` modulo 8 with `n`
+    /// even. With the second it is the whole refusal 3.6 derives.
+    pub(crate) sum_even_norm: bool,
 }
 
-/// Neither condition: 3.6 as it is written.
+/// No condition: 3.6 as it is written.
 pub(crate) const PLAIN: Conditions = Conditions {
     generator_norm: false,
     sum_modulo_eight: false,
+    sum_even_norm: false,
 };
 
 /// `4 ≤ t ≤ e`, and the primality width holds `e + 2` bits.
@@ -606,15 +613,7 @@ fn search<P: DegreeWidth, const G: usize>(
                 }
             };
             let alpha = scaled(&generator, &multiplier)?;
-            match pass::<P, G>(
-                n,
-                &alpha,
-                &x,
-                &basis,
-                &target,
-                caps.conditions.sum_modulo_eight,
-                tally,
-            )? {
+            match pass::<P, G>(n, &alpha, &x, &basis, &target, &caps.conditions, tally)? {
                 Pass::Candidate(first, second) => {
                     match step_seven(prime, n, first, second, tally)? {
                         Some(found) => return Ok(found),
@@ -663,14 +662,14 @@ fn norm_over<const G: usize>(
 
 /// Steps 4 and 5, and step 6's candidate: `γ₁` and `γ₂`, or a refusal
 /// of the pass. A refused pass can leave its generator usable.
-/// `sum_modulo_eight` is the switch of [`Conditions`].
+/// `conditions` gives the two switches of [`Conditions`] on the sum.
 fn pass<P: DegreeWidth, const G: usize>(
     n: &Int<G>,
     alpha: &[Int<G>; 4],
     x: &Int<G>,
     basis: &Basis2<G>,
     target: &Int<G>,
-    sum_modulo_eight: bool,
+    conditions: &Conditions,
     tally: &mut Tally,
 ) -> Result<Pass<G>, Error> {
     let one = Int::<G>::one();
@@ -707,8 +706,12 @@ fn pass<P: DegreeWidth, const G: usize>(
         });
         return Ok(Pass::Refused);
     }
-    if sum_modulo_eight && sum.residue_pow2(3)? == 0 {
+    if conditions.sum_modulo_eight && sum.residue_pow2(3)? == 0 {
         tally.conditions[1] += 1;
+        return Ok(Pass::Refused);
+    }
+    if conditions.sum_even_norm && !n.is_odd() && sum.residue_pow2(3)? == 4 {
+        tally.conditions[2] += 1;
         return Ok(Pass::Refused);
     }
     let Some((mut first_square, mut second_square)) = cornacchia_extended::<P, G>(&sum)? else {
@@ -1056,6 +1059,7 @@ mod tests {
                 ("passes", *tally.passes),
                 ("generator_norm", tally.conditions[0]),
                 ("M_zero_mod_8", tally.conditions[1]),
+                ("M_four_mod_8_n_even", tally.conditions[2]),
             ])
             .filter(|(_, count)| *count > 0)
             .map(|(name, count)| format!("{name}={count}"))
@@ -1089,11 +1093,13 @@ mod tests {
         let (exponent, set_exponent) = (number(17), number(18));
         // A line `paired` names its switches before the first slash.
         let switches = match (fields[0], fields[1].split('/').next()) {
-            ("paired", Some("generator")) => [true, false],
-            ("paired", Some("sum")) => [false, true],
-            ("paired", Some("both")) => [true, true],
+            ("paired", Some("generator")) => [true, false, false],
+            ("paired", Some("sum")) => [false, true, false],
+            ("paired", Some("both")) => [true, true, false],
+            ("paired", Some("even")) => [false, false, true],
+            ("paired", Some("derived")) => [false, true, true],
             ("paired", other) => panic!("switches {other:?}"),
-            _ => [false, false],
+            _ => [false; 3],
         };
         let caps = Caps {
             passes: number(19),
@@ -1101,6 +1107,7 @@ mod tests {
             conditions: Conditions {
                 generator_norm: switches[0],
                 sum_modulo_eight: switches[1],
+                sum_even_norm: switches[2],
             },
         };
         let mut source = Recorded::new(fields[21]);
@@ -1163,13 +1170,15 @@ mod tests {
         assert!(branches.contains(&"m_zero_M_zero"));
     }
 
-    /// The lines `paired`: the reference's two conditions switched on
+    /// The lines `paired`: the conditions of [`Conditions`] switched on
     /// (3.10's paired run, O-3.3), through the private entry, since the
-    /// public function has no switch. Three at toy primes, one for each
-    /// switch alone and one for both, each a call the oracle holds to a
-    /// result that is not the plain call's; and the key or the
-    /// intersection of each set at `t = e` with both on, at 3.2's caps.
-    /// A plain line never counts a refusal by either condition.
+    /// public function has no switch. Five at toy primes: each of the
+    /// reference's two alone and both, the third alone, and the third
+    /// with the second (`derived`), each a call the oracle holds to a
+    /// result that is not the plain call's. And at each set at `t = e`,
+    /// at 3.2's caps: the key or the intersection with the reference's
+    /// two on, and `derived` on the one of them whose `n` is even. A
+    /// plain line never counts a refusal by a condition.
     #[test]
     fn the_paired_lines_agree_with_the_oracle() {
         type Test = DegreeLimbs<16>;
@@ -1199,15 +1208,26 @@ mod tests {
                 "generator/generator_norm",
                 "sum/M_zero_mod_8",
                 "both/both_accept",
+                "even/M_four_mod_8_n_even",
+                "derived/derived_accept",
                 "both/p248/intersection",
+                "derived/p248/key",
                 "both/p324/key",
+                "derived/p324/key",
                 "both/p376/key",
+                "derived/p376/intersection",
                 "both/p500/key",
+                "derived/p500/intersection",
                 "both/p664/key",
+                "derived/p664/intersection",
             ]
         );
         for line in FILE.lines().filter(|line| !line.starts_with("paired\t")) {
-            assert!(!line.contains("generator_norm=") && !line.contains("M_zero_mod_8="));
+            assert!(
+                !line.contains("generator_norm=")
+                    && !line.contains("M_zero_mod_8=")
+                    && !line.contains("M_four_mod_8_n_even=")
+            );
         }
     }
 
@@ -1329,7 +1349,7 @@ mod tests {
             &zero,
             &basis,
             &one,
-            false,
+            &PLAIN,
             &mut Tally::new(),
         );
         assert!(passed.err() == refused(invariant::EQUATION_INVERSE));
@@ -1342,7 +1362,7 @@ mod tests {
             &one,
             &basis,
             &int(2),
-            false,
+            &PLAIN,
             &mut Tally::new(),
         );
         assert!(passed.err() == refused(invariant::EQUATION_SUM));
