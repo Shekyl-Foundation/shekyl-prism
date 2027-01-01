@@ -1304,3 +1304,35 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **Who.** The research agent (Claude Code, `claude-fable-5-2`). One author wrote the backward walk and its test; the derivation that the bytes must return is the reviewer's.
 
 **Corrected, 2026-12-25, after the reviewer's second look (pull request 94 at `315d0d3`).** The expectations entry above says an end signature off the committed bytes would mean "some step, forward or backward, kept a candidate that is not the push-forward", and the result was written up as if the converse held: that the bytes returning shows every step kept the right candidate. It does not (Derived, by the reviewer, correcting the review's own F5). The one wrong candidate the pairing cannot refuse differs from the right one by the generator of the dual step's kernel on the response side; the step back sends that point to zero and takes the same kernel, so it forms the same response curve and the same four candidates from the wrong state as from the right one. The round trip cannot tell those two apart, the choice between them is the verifier's `Codomain` comparison alone, and the round trip is no check of the verifier. What it shows stands: one of four along the dual chain, the two walks inverse on these inputs at every curve, the forward half repeated. `SPEC.md` C14; F.3 verdict 5 and F.5 restated; one slip in verdict 5 fixed (`Q₂` generates the kernel of hop 1's dual, not hop 2's kernel). No run was made for this correction.
+
+## 2026-12-31 — Rerandomizable keys, part 4: the fixed-work walk, expectations written before the first structural run and the first measurement
+
+**Question.** Rick's brief for part 4: a second Rust walk from a checked key by the fixed-work methods of `SPEC.md` B.9, returning the part 2 walk's bytes and refusals; evidence from the built binaries that no branch and no address in it depends on the tweak or the key; and what it costs on x86-64.
+
+**State when this was written.** The specification is amended (W1 to W5, commit `0760288`). No line of the fixed-work walk, of its field module or of the probe exists. Nothing has been run under Valgrind or QEMU and nothing has been timed. Read so far: `SPEC.md` B, `rust/src/walk.rs`, `xonly.rs`, `order.rs`, `stream.rs`; `research/structural-ct/REPORT.md`; and `fp2` 0.6.0 at source (`fp_gen.rs`, `fp2_gen.rs`, `utils64.rs`). Part 2's figures on this machine, variable time, a walk from a checked key: 1.93, 5.11, 6.27, 14.2 and 31.7 ms at the five sets.
+
+**Read at source, `fp2` 0.6.0 (Read).** `select(a, b, ctl)` returns `b` at all ones. `is_square` is `!((legendre >> 1) as u32)`, so zero is a square, as the specification has it. `legendre` and `invert` are binary-GCD loops of a count fixed by the field's size, with `utils64::lzcnt` inside; `invert` of zero is a value, not a panic. The base field's `sqrt` is one exponentiation by a public exponent, then a mask from `encode()[0] & 1` and a conditional negation. None of those masks passes a barrier.
+
+**Expected, cost.**
+
+- **The walk from a checked key, fixed work with row 8 off, against part 2's variable-time walk: 0.85 to 1.0 times.** The fixed-work walk does the same curve arithmetic, adds 128 character tests and drops the basis test on the derived key, which I take to be a quarter of the variable-time walk.
+- **Fixed work with row 8 variable: 1.1 to 1.25 times.** The same plus the search and test of row 8.
+- **Row 4 alone: 40 to 80 times its variable-time form** (128 tests against a mean of 2), and 0.3 to 0.5 ms at `p248`, 1 to 1.6 ms at `p500`, 2 to 3 ms at `p664`. One candidate's test: 3, 10 and 18 µs at those sets, most of it the Legendre symbol.
+- **Which rows dominate, in the fixed-work walk with row 8 off:** the two chains of `e` steps first, then the two ladders, then row 4, then row 6, row 5, row 3. Rows 1, 2 and 7 are below 1% together. With row 8 variable, row 8 is third, after the chains and the ladders.
+- **Row 8 fixed, costed:** `2·N` character tests are 1.5 ms at `p248`, 10 ms at `p500` and 28 ms at `p664`, with the doublings on top: between 0.8 and 1.2 times the whole fixed-work walk with row 8 off. B.9 says "more than the rest of the walk".
+- **The size of row 4's leak at `p500`:** the variable-time walk's median grows by one candidate's test for each `n`, about 10 µs on 14 ms, under 0.1% a step and below the run-to-run spread of the medians.
+
+**Expected, structure.**
+
+- **`fixed-off`: no Memcheck finding and one control-flow class a set, on both architectures,** over keys and tweaks alike. Chance I give a finding somewhere in the ten set-and-architecture cells: one in three.
+- **Where, if anywhere.** On x86-64, and inside `fp2`, not in this crate's masks (they pass the barrier): the conditional negation at the end of the base field's `sqrt`, whose mask comes from `encode` with no barrier, or a select loop in `invert` or `legendre` after inlining. `structural-ct` met the pattern at one set on x86-64 only, so I expect at most one or two of the five sets.
+- **`fixed-variable`:** Memcheck errors under row 8's exit only, all inside the verifier's `prepare`; trace classes split by the derived key's index and branch, a handful a set.
+- **`variable`:** flagged at every row of B.9 from 1 to 8 except row 7's class tests when no refusal occurs, which Memcheck still sees as branches on tainted values. The rows Memcheck flags should be all of 1 to 8.
+- **The controls** are flagged at every set.
+- **The single `fp2` operations** with tainted operands (`mul`, `square`, `invert`, `sqrt`, `is_square`, `equals`, `select`, `encode`): no finding, with the same one-in-three reservation for `sqrt`.
+- **`fixed_counts_constant`:** equal counts on every walk. It cannot fail unless the code has a loop bound that depends on a value, which would be a fault of mine.
+
+**What would be a finding.** A Memcheck error in a fixed mode outside the two exits. Two control-flow classes in `fixed-off` at a set. A disagreement between the fixed-work walk and part 2's on any byte or refusal. Two readings of the specification that give different bytes.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`), on Rick's brief of 2026-12-31. One author.
+
