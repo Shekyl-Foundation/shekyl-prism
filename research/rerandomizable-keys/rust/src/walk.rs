@@ -254,7 +254,7 @@ fn row_0_key_basis<L: ParameterSet>(key_bytes: &[u8]) -> Result<BasisHint, Stop>
 }
 
 /// B.9 row 8, and B.1 row 11: the same search and test on the derived key.
-fn row_8_derived_basis<L: ParameterSet>(derived_bytes: &[u8]) -> Result<(), Stop> {
+pub(crate) fn row_8_derived_basis<L: ParameterSet>(derived_bytes: &[u8]) -> Result<(), Stop> {
     match PreparedKey::<L>::prepare(derived_bytes) {
         Ok(_) => Ok(()),
         Err(VerifyError::Basis) => Err(Refusal::DerivedBasis.into()),
@@ -574,6 +574,19 @@ impl<L: ParameterSet> CheckedKey<L> {
     /// The key's coefficient.
     pub fn coefficient(&self) -> L::Ext {
         self.given.a
+    }
+
+    /// The two models of B.9 row 2, encoded, for part 4's fixed-work key
+    /// ([`crate::fixed::FixedKey`]): the given one, then the one with the
+    /// top of `P` at `(0,0)`. Each is `A`, then `X` and `Z` of `P`, of
+    /// the walk's `Q` and of `R`, as this key holds them.
+    pub fn models_encoded(&self) -> [[Vec<u8>; 7]; 2] {
+        [&self.given, &self.turned].map(|model| {
+            [
+                model.a, model.p.x, model.p.z, model.q.x, model.q.z, model.r.x, model.r.z,
+            ]
+            .map(L::ext_encode)
+        })
     }
 
     /// `rerandomize_public` for a caller that holds a checked key: rows 7
