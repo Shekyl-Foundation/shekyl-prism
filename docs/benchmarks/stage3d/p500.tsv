@@ -1,0 +1,1043 @@
+keys	p500	512
+f8-candidates-total	p500	143801
+f9-even	p500	signing	2063
+keys-not-made	p500	0
+signing-intersections	p500	4096
+signing-intersection-refused	p500	0
+cap-passes	p500	400000
+cap-per-generator	p500	20000
+f10-calls	p500	key	500	plain	512
+f10-witnesses	p500	key	500	plain	512
+f10-exhausted-passes	p500	key	500	plain	0
+f10-refused-by-f9	p500	key	500	plain	0
+f10-other-ends	p500	key	500	plain	0
+f10-end	p500	key	500	plain	witness	512
+f10-halved	p500	key	500	plain	127
+f10-passes-total	p500	key	500	plain	730545
+f10-passes-most	p500	key	500	plain	14133
+f10-passes-log2	p500	key	500	plain	0	1
+f10-passes-log2	p500	key	500	plain	2	6
+f10-passes-log2	p500	key	500	plain	3	1
+f10-passes-log2	p500	key	500	plain	4	4
+f10-passes-log2	p500	key	500	plain	5	16
+f10-passes-log2	p500	key	500	plain	6	21
+f10-passes-log2	p500	key	500	plain	7	46
+f10-passes-log2	p500	key	500	plain	8	81
+f10-passes-log2	p500	key	500	plain	9	110
+f10-passes-log2	p500	key	500	plain	10	104
+f10-passes-log2	p500	key	500	plain	11	91
+f10-passes-log2	p500	key	500	plain	12	26
+f10-passes-log2	p500	key	500	plain	13	5
+f10-generators-total	p500	key	500	plain	10060
+f10-generators-most	p500	key	500	plain	112
+f10-generators-log2	p500	key	500	plain	0	28
+f10-generators-log2	p500	key	500	plain	1	58
+f10-generators-log2	p500	key	500	plain	2	80
+f10-generators-log2	p500	key	500	plain	3	121
+f10-generators-log2	p500	key	500	plain	4	126
+f10-generators-log2	p500	key	500	plain	5	75
+f10-generators-log2	p500	key	500	plain	6	24
+f10-event	p500	key	500	plain	generator_nonunit	4343
+f10-event	p500	key	500	plain	skipped	344255
+f10-event	p500	key	500	plain	step2_drop	0
+f10-event	p500	key	500	plain	m_nonpositive	0
+f10-event	p500	key	500	plain	M_nonpositive	37585
+f10-event	p500	key	500	plain	M_wrong_residue_for_0	39252
+f10-event	p500	key	500	plain	M_wrong_residue_for_1	79019
+f10-event	p500	key	500	plain	M_wrong_residue_for_2	41482
+f10-event	p500	key	500	plain	F5_none	182078
+f10-event	p500	key	500	plain	exchange	519
+f10-event	p500	key	500	plain	not_retained	3186
+f10-event	p500	key	500	plain	generator_cap	0
+f10-event	p500	key	500	plain	even_first_degree	1554
+f10-event	p500	key	500	plain	untransformed	385
+f10-event	p500	key	500	plain	one_accept	65
+f10-event	p500	key	500	plain	one_drop	285
+f10-event	p500	key	500	plain	i_accept	62
+f10-event	p500	key	500	plain	i_drop	180
+f10-condition	p500	key	500	plain	generator_norm	0
+f10-condition	p500	key	500	plain	M_zero_mod_8	0
+f10-condition	p500	key	500	plain	M_four_mod_8_n_even	0
+f10-by-parity	p500	key	500	plain	even	245	245	459118	5320	78674	0	245	0	245	0	0	0	0
+f10-by-parity	p500	key	500	plain	odd	267	267	271427	4740	105935	0	267	0	267	0	0	0	0
+f10-by-parity	p500	key	500	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p500	key	500	both	512
+f10-witnesses	p500	key	500	both	512
+f10-exhausted-passes	p500	key	500	both	0
+f10-refused-by-f9	p500	key	500	both	0
+f10-other-ends	p500	key	500	both	0
+f10-end	p500	key	500	both	witness	512
+f10-halved	p500	key	500	both	128
+f10-passes-total	p500	key	500	both	703422
+f10-passes-most	p500	key	500	both	13365
+f10-passes-log2	p500	key	500	both	0	1
+f10-passes-log2	p500	key	500	both	2	7
+f10-passes-log2	p500	key	500	both	3	2
+f10-passes-log2	p500	key	500	both	4	7
+f10-passes-log2	p500	key	500	both	5	18
+f10-passes-log2	p500	key	500	both	6	24
+f10-passes-log2	p500	key	500	both	7	41
+f10-passes-log2	p500	key	500	both	8	70
+f10-passes-log2	p500	key	500	both	9	118
+f10-passes-log2	p500	key	500	both	10	123
+f10-passes-log2	p500	key	500	both	11	66
+f10-passes-log2	p500	key	500	both	12	31
+f10-passes-log2	p500	key	500	both	13	4
+f10-generators-total	p500	key	500	both	16748
+f10-generators-most	p500	key	500	both	424
+f10-generators-log2	p500	key	500	both	0	23
+f10-generators-log2	p500	key	500	both	1	41
+f10-generators-log2	p500	key	500	both	2	72
+f10-generators-log2	p500	key	500	both	3	96
+f10-generators-log2	p500	key	500	both	4	114
+f10-generators-log2	p500	key	500	both	5	89
+f10-generators-log2	p500	key	500	both	6	60
+f10-generators-log2	p500	key	500	both	7	14
+f10-generators-log2	p500	key	500	both	8	3
+f10-event	p500	key	500	both	generator_nonunit	8776
+f10-event	p500	key	500	both	skipped	332823
+f10-event	p500	key	500	both	step2_drop	0
+f10-event	p500	key	500	both	m_nonpositive	0
+f10-event	p500	key	500	both	M_nonpositive	34445
+f10-event	p500	key	500	both	M_wrong_residue_for_0	38900
+f10-event	p500	key	500	both	M_wrong_residue_for_1	71145
+f10-event	p500	key	500	both	M_wrong_residue_for_2	40687
+f10-event	p500	key	500	both	F5_none	127908
+f10-event	p500	key	500	both	exchange	500
+f10-event	p500	key	500	both	not_retained	2551
+f10-event	p500	key	500	both	generator_cap	0
+f10-event	p500	key	500	both	even_first_degree	1116
+f10-event	p500	key	500	both	untransformed	384
+f10-event	p500	key	500	both	one_accept	59
+f10-event	p500	key	500	both	one_drop	180
+f10-event	p500	key	500	both	i_accept	69
+f10-event	p500	key	500	both	i_drop	182
+f10-condition	p500	key	500	both	generator_norm	3431
+f10-condition	p500	key	500	both	M_zero_mod_8	43317
+f10-condition	p500	key	500	both	M_four_mod_8_n_even	0
+f10-by-parity	p500	key	500	both	even	245	245	462794	11692	58344	120	35	90	97	148	0	0	0
+f10-by-parity	p500	key	500	both	odd	267	267	240628	5056	71554	97	87	83	182	85	0	0	0
+f10-by-parity	p500	key	500	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	key	500	both	217	122	173
+f10-witness-against-plain	p500	key	500	both	279	233	0	0	0
+f10-calls	p500	key	500	generator	512
+f10-witnesses	p500	key	500	generator	512
+f10-exhausted-passes	p500	key	500	generator	0
+f10-refused-by-f9	p500	key	500	generator	0
+f10-other-ends	p500	key	500	generator	0
+f10-end	p500	key	500	generator	witness	512
+f10-halved	p500	key	500	generator	125
+f10-passes-total	p500	key	500	generator	668023
+f10-passes-most	p500	key	500	generator	9765
+f10-passes-log2	p500	key	500	generator	0	1
+f10-passes-log2	p500	key	500	generator	2	7
+f10-passes-log2	p500	key	500	generator	3	2
+f10-passes-log2	p500	key	500	generator	4	7
+f10-passes-log2	p500	key	500	generator	5	17
+f10-passes-log2	p500	key	500	generator	6	24
+f10-passes-log2	p500	key	500	generator	7	44
+f10-passes-log2	p500	key	500	generator	8	72
+f10-passes-log2	p500	key	500	generator	9	118
+f10-passes-log2	p500	key	500	generator	10	114
+f10-passes-log2	p500	key	500	generator	11	73
+f10-passes-log2	p500	key	500	generator	12	30
+f10-passes-log2	p500	key	500	generator	13	3
+f10-generators-total	p500	key	500	generator	19847
+f10-generators-most	p500	key	500	generator	424
+f10-generators-log2	p500	key	500	generator	0	18
+f10-generators-log2	p500	key	500	generator	1	37
+f10-generators-log2	p500	key	500	generator	2	55
+f10-generators-log2	p500	key	500	generator	3	90
+f10-generators-log2	p500	key	500	generator	4	118
+f10-generators-log2	p500	key	500	generator	5	95
+f10-generators-log2	p500	key	500	generator	6	75
+f10-generators-log2	p500	key	500	generator	7	19
+f10-generators-log2	p500	key	500	generator	8	5
+f10-event	p500	key	500	generator	generator_nonunit	10298
+f10-event	p500	key	500	generator	skipped	308296
+f10-event	p500	key	500	generator	step2_drop	0
+f10-event	p500	key	500	generator	m_nonpositive	0
+f10-event	p500	key	500	generator	M_nonpositive	32100
+f10-event	p500	key	500	generator	M_wrong_residue_for_0	35912
+f10-event	p500	key	500	generator	M_wrong_residue_for_1	71712
+f10-event	p500	key	500	generator	M_wrong_residue_for_2	37576
+f10-event	p500	key	500	generator	F5_none	165633
+f10-event	p500	key	500	generator	exchange	496
+f10-event	p500	key	500	generator	not_retained	3053
+f10-event	p500	key	500	generator	generator_cap	0
+f10-event	p500	key	500	generator	even_first_degree	1491
+f10-event	p500	key	500	generator	untransformed	387
+f10-event	p500	key	500	generator	one_accept	61
+f10-event	p500	key	500	generator	one_drop	276
+f10-event	p500	key	500	generator	i_accept	64
+f10-event	p500	key	500	generator	i_drop	162
+f10-condition	p500	key	500	generator	generator_norm	4055
+f10-condition	p500	key	500	generator	M_zero_mod_8	0
+f10-condition	p500	key	500	generator	M_four_mod_8_n_even	0
+f10-by-parity	p500	key	500	generator	even	245	245	425291	13691	71901	129	39	77	104	141	0	0	0
+f10-by-parity	p500	key	500	generator	odd	267	267	242732	6156	96173	91	150	26	218	49	0	0	0
+f10-by-parity	p500	key	500	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	key	500	generator	220	189	103
+f10-witness-against-plain	p500	key	500	generator	322	190	0	0	0
+f10-calls	p500	key	500	sum	512
+f10-witnesses	p500	key	500	sum	512
+f10-exhausted-passes	p500	key	500	sum	0
+f10-refused-by-f9	p500	key	500	sum	0
+f10-other-ends	p500	key	500	sum	0
+f10-end	p500	key	500	sum	witness	512
+f10-halved	p500	key	500	sum	136
+f10-passes-total	p500	key	500	sum	769020
+f10-passes-most	p500	key	500	sum	11897
+f10-passes-log2	p500	key	500	sum	0	1
+f10-passes-log2	p500	key	500	sum	2	6
+f10-passes-log2	p500	key	500	sum	3	1
+f10-passes-log2	p500	key	500	sum	4	4
+f10-passes-log2	p500	key	500	sum	5	17
+f10-passes-log2	p500	key	500	sum	6	20
+f10-passes-log2	p500	key	500	sum	7	41
+f10-passes-log2	p500	key	500	sum	8	77
+f10-passes-log2	p500	key	500	sum	9	125
+f10-passes-log2	p500	key	500	sum	10	99
+f10-passes-log2	p500	key	500	sum	11	79
+f10-passes-log2	p500	key	500	sum	12	33
+f10-passes-log2	p500	key	500	sum	13	9
+f10-generators-total	p500	key	500	sum	8417
+f10-generators-most	p500	key	500	sum	112
+f10-generators-log2	p500	key	500	sum	0	34
+f10-generators-log2	p500	key	500	sum	1	64
+f10-generators-log2	p500	key	500	sum	2	99
+f10-generators-log2	p500	key	500	sum	3	127
+f10-generators-log2	p500	key	500	sum	4	119
+f10-generators-log2	p500	key	500	sum	5	52
+f10-generators-log2	p500	key	500	sum	6	17
+f10-event	p500	key	500	sum	generator_nonunit	3709
+f10-event	p500	key	500	sum	skipped	368337
+f10-event	p500	key	500	sum	step2_drop	0
+f10-event	p500	key	500	sum	m_nonpositive	0
+f10-event	p500	key	500	sum	M_nonpositive	38874
+f10-event	p500	key	500	sum	M_wrong_residue_for_0	43125
+f10-event	p500	key	500	sum	M_wrong_residue_for_1	78358
+f10-event	p500	key	500	sum	M_wrong_residue_for_2	45110
+f10-event	p500	key	500	sum	F5_none	141548
+f10-event	p500	key	500	sum	exchange	521
+f10-event	p500	key	500	sum	not_retained	2630
+f10-event	p500	key	500	sum	generator_cap	0
+f10-event	p500	key	500	sum	even_first_degree	1175
+f10-event	p500	key	500	sum	untransformed	376
+f10-event	p500	key	500	sum	one_accept	63
+f10-event	p500	key	500	sum	one_drop	200
+f10-event	p500	key	500	sum	i_accept	73
+f10-event	p500	key	500	sum	i_drop	191
+f10-condition	p500	key	500	sum	generator_norm	0
+f10-condition	p500	key	500	sum	M_zero_mod_8	47881
+f10-condition	p500	key	500	sum	M_four_mod_8_n_even	0
+f10-by-parity	p500	key	500	sum	even	245	245	499863	4619	64809	21	142	82	207	38	0	0	0
+f10-by-parity	p500	key	500	sum	odd	267	267	269157	3798	78817	40	132	95	215	52	0	0	0
+f10-by-parity	p500	key	500	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	key	500	sum	61	274	177
+f10-witness-against-plain	p500	key	500	sum	422	90	0	0	0
+f10-calls	p500	key	500	derived	512
+f10-witnesses	p500	key	500	derived	512
+f10-exhausted-passes	p500	key	500	derived	0
+f10-refused-by-f9	p500	key	500	derived	0
+f10-other-ends	p500	key	500	derived	0
+f10-end	p500	key	500	derived	witness	512
+f10-halved	p500	key	500	derived	144
+f10-passes-total	p500	key	500	derived	764204
+f10-passes-most	p500	key	500	derived	15035
+f10-passes-log2	p500	key	500	derived	0	1
+f10-passes-log2	p500	key	500	derived	2	6
+f10-passes-log2	p500	key	500	derived	3	1
+f10-passes-log2	p500	key	500	derived	4	4
+f10-passes-log2	p500	key	500	derived	5	17
+f10-passes-log2	p500	key	500	derived	6	19
+f10-passes-log2	p500	key	500	derived	7	39
+f10-passes-log2	p500	key	500	derived	8	78
+f10-passes-log2	p500	key	500	derived	9	125
+f10-passes-log2	p500	key	500	derived	10	107
+f10-passes-log2	p500	key	500	derived	11	72
+f10-passes-log2	p500	key	500	derived	12	36
+f10-passes-log2	p500	key	500	derived	13	7
+f10-generators-total	p500	key	500	derived	7271
+f10-generators-most	p500	key	500	derived	112
+f10-generators-log2	p500	key	500	derived	0	36
+f10-generators-log2	p500	key	500	derived	1	72
+f10-generators-log2	p500	key	500	derived	2	110
+f10-generators-log2	p500	key	500	derived	3	133
+f10-generators-log2	p500	key	500	derived	4	108
+f10-generators-log2	p500	key	500	derived	5	42
+f10-generators-log2	p500	key	500	derived	6	11
+f10-event	p500	key	500	derived	generator_nonunit	3023
+f10-event	p500	key	500	derived	skipped	367322
+f10-event	p500	key	500	derived	step2_drop	0
+f10-event	p500	key	500	derived	m_nonpositive	0
+f10-event	p500	key	500	derived	M_nonpositive	37108
+f10-event	p500	key	500	derived	M_wrong_residue_for_0	42865
+f10-event	p500	key	500	derived	M_wrong_residue_for_1	76238
+f10-event	p500	key	500	derived	M_wrong_residue_for_2	46765
+f10-event	p500	key	500	derived	F5_none	119945
+f10-event	p500	key	500	derived	exchange	507
+f10-event	p500	key	500	derived	not_retained	2389
+f10-event	p500	key	500	derived	generator_cap	0
+f10-event	p500	key	500	derived	even_first_degree	1145
+f10-event	p500	key	500	derived	untransformed	368
+f10-event	p500	key	500	derived	one_accept	63
+f10-event	p500	key	500	derived	one_drop	0
+f10-event	p500	key	500	derived	i_accept	81
+f10-event	p500	key	500	derived	i_drop	202
+f10-condition	p500	key	500	derived	generator_norm	0
+f10-condition	p500	key	500	derived	M_zero_mod_8	47675
+f10-condition	p500	key	500	derived	M_four_mod_8_n_even	21404
+f10-by-parity	p500	key	500	derived	even	245	245	495047	3473	42987	53	92	100	160	85	0	0	0
+f10-by-parity	p500	key	500	derived	odd	267	267	269157	3798	78817	40	132	95	215	52	0	0	0
+f10-by-parity	p500	key	500	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	key	500	derived	93	224	195
+f10-witness-against-plain	p500	key	500	derived	375	137	0	0	0
+f10-calls	p500	key	498	plain	512
+f10-witnesses	p500	key	498	plain	512
+f10-exhausted-passes	p500	key	498	plain	0
+f10-refused-by-f9	p500	key	498	plain	0
+f10-other-ends	p500	key	498	plain	0
+f10-end	p500	key	498	plain	witness	512
+f10-halved	p500	key	498	plain	104
+f10-passes-total	p500	key	498	plain	1509702
+f10-passes-most	p500	key	498	plain	30152
+f10-passes-log2	p500	key	498	plain	0	1
+f10-passes-log2	p500	key	498	plain	4	4
+f10-passes-log2	p500	key	498	plain	5	11
+f10-passes-log2	p500	key	498	plain	6	8
+f10-passes-log2	p500	key	498	plain	7	25
+f10-passes-log2	p500	key	498	plain	8	53
+f10-passes-log2	p500	key	498	plain	9	78
+f10-passes-log2	p500	key	498	plain	10	109
+f10-passes-log2	p500	key	498	plain	11	104
+f10-passes-log2	p500	key	498	plain	12	80
+f10-passes-log2	p500	key	498	plain	13	33
+f10-passes-log2	p500	key	498	plain	14	6
+f10-generators-total	p500	key	498	plain	9376
+f10-generators-most	p500	key	498	plain	136
+f10-generators-log2	p500	key	498	plain	0	30
+f10-generators-log2	p500	key	498	plain	1	45
+f10-generators-log2	p500	key	498	plain	2	90
+f10-generators-log2	p500	key	498	plain	3	142
+f10-generators-log2	p500	key	498	plain	4	117
+f10-generators-log2	p500	key	498	plain	5	71
+f10-generators-log2	p500	key	498	plain	6	16
+f10-generators-log2	p500	key	498	plain	7	1
+f10-event	p500	key	498	plain	generator_nonunit	4051
+f10-event	p500	key	498	plain	skipped	703786
+f10-event	p500	key	498	plain	step2_drop	0
+f10-event	p500	key	498	plain	m_nonpositive	0
+f10-event	p500	key	498	plain	M_nonpositive	494008
+f10-event	p500	key	498	plain	M_wrong_residue_for_0	31520
+f10-event	p500	key	498	plain	M_wrong_residue_for_1	75396
+f10-event	p500	key	498	plain	M_wrong_residue_for_2	34408
+f10-event	p500	key	498	plain	F5_none	164077
+f10-event	p500	key	498	plain	exchange	559
+f10-event	p500	key	498	plain	not_retained	2869
+f10-event	p500	key	498	plain	generator_cap	0
+f10-event	p500	key	498	plain	even_first_degree	1533
+f10-event	p500	key	498	plain	untransformed	408
+f10-event	p500	key	498	plain	one_accept	57
+f10-event	p500	key	498	plain	one_drop	236
+f10-event	p500	key	498	plain	i_accept	47
+f10-event	p500	key	498	plain	i_drop	175
+f10-condition	p500	key	498	plain	generator_norm	0
+f10-condition	p500	key	498	plain	M_zero_mod_8	0
+f10-condition	p500	key	498	plain	M_four_mod_8_n_even	0
+f10-by-parity	p500	key	498	plain	even	245	245	888982	4780	62944	0	245	0	245	0	0	0	0
+f10-by-parity	p500	key	498	plain	odd	267	267	620720	4596	103589	0	267	0	267	0	0	0	0
+f10-by-parity	p500	key	498	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p500	key	498	both	512
+f10-witnesses	p500	key	498	both	512
+f10-exhausted-passes	p500	key	498	both	0
+f10-refused-by-f9	p500	key	498	both	0
+f10-other-ends	p500	key	498	both	0
+f10-end	p500	key	498	both	witness	512
+f10-halved	p500	key	498	both	115
+f10-passes-total	p500	key	498	both	1746111
+f10-passes-most	p500	key	498	both	35442
+f10-passes-log2	p500	key	498	both	0	1
+f10-passes-log2	p500	key	498	both	4	5
+f10-passes-log2	p500	key	498	both	5	10
+f10-passes-log2	p500	key	498	both	6	7
+f10-passes-log2	p500	key	498	both	7	22
+f10-passes-log2	p500	key	498	both	8	44
+f10-passes-log2	p500	key	498	both	9	78
+f10-passes-log2	p500	key	498	both	10	111
+f10-passes-log2	p500	key	498	both	11	110
+f10-passes-log2	p500	key	498	both	12	74
+f10-passes-log2	p500	key	498	both	13	33
+f10-passes-log2	p500	key	498	both	14	16
+f10-passes-log2	p500	key	498	both	15	1
+f10-generators-total	p500	key	498	both	17996
+f10-generators-most	p500	key	498	both	405
+f10-generators-log2	p500	key	498	both	0	30
+f10-generators-log2	p500	key	498	both	1	41
+f10-generators-log2	p500	key	498	both	2	63
+f10-generators-log2	p500	key	498	both	3	115
+f10-generators-log2	p500	key	498	both	4	109
+f10-generators-log2	p500	key	498	both	5	68
+f10-generators-log2	p500	key	498	both	6	59
+f10-generators-log2	p500	key	498	both	7	20
+f10-generators-log2	p500	key	498	both	8	7
+f10-event	p500	key	498	both	generator_nonunit	9655
+f10-event	p500	key	498	both	skipped	841496
+f10-event	p500	key	498	both	step2_drop	0
+f10-event	p500	key	498	both	m_nonpositive	0
+f10-event	p500	key	498	both	M_nonpositive	552841
+f10-event	p500	key	498	both	M_wrong_residue_for_0	38931
+f10-event	p500	key	498	both	M_wrong_residue_for_1	76947
+f10-event	p500	key	498	both	M_wrong_residue_for_2	40143
+f10-event	p500	key	498	both	F5_none	134625
+f10-event	p500	key	498	both	exchange	551
+f10-event	p500	key	498	both	not_retained	2533
+f10-event	p500	key	498	both	generator_cap	0
+f10-event	p500	key	498	both	even_first_degree	1223
+f10-event	p500	key	498	both	untransformed	397
+f10-event	p500	key	498	both	one_accept	58
+f10-event	p500	key	498	both	one_drop	208
+f10-event	p500	key	498	both	i_accept	57
+f10-event	p500	key	498	both	i_drop	181
+f10-condition	p500	key	498	both	generator_norm	3684
+f10-condition	p500	key	498	both	M_zero_mod_8	45665
+f10-condition	p500	key	498	both	M_four_mod_8_n_even	0
+f10-by-parity	p500	key	498	both	even	245	245	1117404	12886	57804	111	40	94	99	146	0	0	0
+f10-by-parity	p500	key	498	both	odd	267	267	628707	5110	78945	79	92	96	179	88	0	0	0
+f10-by-parity	p500	key	498	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	key	498	both	190	132	190
+f10-witness-against-plain	p500	key	498	both	278	234	0	0	0
+f10-calls	p500	key	498	generator	512
+f10-witnesses	p500	key	498	generator	512
+f10-exhausted-passes	p500	key	498	generator	0
+f10-refused-by-f9	p500	key	498	generator	0
+f10-other-ends	p500	key	498	generator	0
+f10-end	p500	key	498	generator	witness	512
+f10-halved	p500	key	498	generator	106
+f10-passes-total	p500	key	498	generator	1752179
+f10-passes-most	p500	key	498	generator	46729
+f10-passes-log2	p500	key	498	generator	0	1
+f10-passes-log2	p500	key	498	generator	4	5
+f10-passes-log2	p500	key	498	generator	5	11
+f10-passes-log2	p500	key	498	generator	6	7
+f10-passes-log2	p500	key	498	generator	7	26
+f10-passes-log2	p500	key	498	generator	8	51
+f10-passes-log2	p500	key	498	generator	9	73
+f10-passes-log2	p500	key	498	generator	10	100
+f10-passes-log2	p500	key	498	generator	11	103
+f10-passes-log2	p500	key	498	generator	12	84
+f10-passes-log2	p500	key	498	generator	13	38
+f10-passes-log2	p500	key	498	generator	14	12
+f10-passes-log2	p500	key	498	generator	15	1
+f10-generators-total	p500	key	498	generator	22265
+f10-generators-most	p500	key	498	generator	460
+f10-generators-log2	p500	key	498	generator	0	24
+f10-generators-log2	p500	key	498	generator	1	35
+f10-generators-log2	p500	key	498	generator	2	56
+f10-generators-log2	p500	key	498	generator	3	105
+f10-generators-log2	p500	key	498	generator	4	105
+f10-generators-log2	p500	key	498	generator	5	79
+f10-generators-log2	p500	key	498	generator	6	69
+f10-generators-log2	p500	key	498	generator	7	27
+f10-generators-log2	p500	key	498	generator	8	12
+f10-event	p500	key	498	generator	generator_nonunit	12005
+f10-event	p500	key	498	generator	skipped	851425
+f10-event	p500	key	498	generator	step2_drop	0
+f10-event	p500	key	498	generator	m_nonpositive	0
+f10-event	p500	key	498	generator	M_nonpositive	551242
+f10-event	p500	key	498	generator	M_wrong_residue_for_0	38402
+f10-event	p500	key	498	generator	M_wrong_residue_for_1	76626
+f10-event	p500	key	498	generator	M_wrong_residue_for_2	38982
+f10-event	p500	key	498	generator	F5_none	176287
+f10-event	p500	key	498	generator	exchange	557
+f10-event	p500	key	498	generator	not_retained	3050
+f10-event	p500	key	498	generator	generator_cap	0
+f10-event	p500	key	498	generator	even_first_degree	1598
+f10-event	p500	key	498	generator	untransformed	406
+f10-event	p500	key	498	generator	one_accept	53
+f10-event	p500	key	498	generator	one_drop	278
+f10-event	p500	key	498	generator	i_accept	53
+f10-event	p500	key	498	generator	i_drop	172
+f10-condition	p500	key	498	generator	generator_norm	4650
+f10-condition	p500	key	498	generator	M_zero_mod_8	0
+f10-condition	p500	key	498	generator	M_four_mod_8_n_even	0
+f10-by-parity	p500	key	498	generator	even	245	245	1136642	16046	76209	114	41	90	104	141	0	0	0
+f10-by-parity	p500	key	498	generator	odd	267	267	615537	6219	102638	79	153	35	217	50	0	0	0
+f10-by-parity	p500	key	498	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	key	498	generator	193	194	125
+f10-witness-against-plain	p500	key	498	generator	321	191	0	0	0
+f10-calls	p500	key	498	sum	512
+f10-witnesses	p500	key	498	sum	512
+f10-exhausted-passes	p500	key	498	sum	0
+f10-refused-by-f9	p500	key	498	sum	0
+f10-other-ends	p500	key	498	sum	0
+f10-end	p500	key	498	sum	witness	512
+f10-halved	p500	key	498	sum	114
+f10-passes-total	p500	key	498	sum	1587885
+f10-passes-most	p500	key	498	sum	28172
+f10-passes-log2	p500	key	498	sum	0	1
+f10-passes-log2	p500	key	498	sum	4	4
+f10-passes-log2	p500	key	498	sum	5	10
+f10-passes-log2	p500	key	498	sum	6	8
+f10-passes-log2	p500	key	498	sum	7	24
+f10-passes-log2	p500	key	498	sum	8	42
+f10-passes-log2	p500	key	498	sum	9	86
+f10-passes-log2	p500	key	498	sum	10	106
+f10-passes-log2	p500	key	498	sum	11	107
+f10-passes-log2	p500	key	498	sum	12	77
+f10-passes-log2	p500	key	498	sum	13	42
+f10-passes-log2	p500	key	498	sum	14	5
+f10-generators-total	p500	key	498	sum	7916
+f10-generators-most	p500	key	498	sum	136
+f10-generators-log2	p500	key	498	sum	0	38
+f10-generators-log2	p500	key	498	sum	1	51
+f10-generators-log2	p500	key	498	sum	2	99
+f10-generators-log2	p500	key	498	sum	3	145
+f10-generators-log2	p500	key	498	sum	4	119
+f10-generators-log2	p500	key	498	sum	5	49
+f10-generators-log2	p500	key	498	sum	6	10
+f10-generators-log2	p500	key	498	sum	7	1
+f10-event	p500	key	498	sum	generator_nonunit	3471
+f10-event	p500	key	498	sum	skipped	747703
+f10-event	p500	key	498	sum	step2_drop	0
+f10-event	p500	key	498	sum	m_nonpositive	0
+f10-event	p500	key	498	sum	M_nonpositive	512431
+f10-event	p500	key	498	sum	M_wrong_residue_for_0	34899
+f10-event	p500	key	498	sum	M_wrong_residue_for_1	77298
+f10-event	p500	key	498	sum	M_wrong_residue_for_2	37397
+f10-event	p500	key	498	sum	F5_none	129092
+f10-event	p500	key	498	sum	exchange	543
+f10-event	p500	key	498	sum	not_retained	2394
+f10-event	p500	key	498	sum	generator_cap	1
+f10-event	p500	key	498	sum	even_first_degree	1161
+f10-event	p500	key	498	sum	untransformed	398
+f10-event	p500	key	498	sum	one_accept	62
+f10-event	p500	key	498	sum	one_drop	189
+f10-event	p500	key	498	sum	i_accept	52
+f10-event	p500	key	498	sum	i_drop	188
+f10-condition	p500	key	498	sum	generator_norm	0
+f10-condition	p500	key	498	sum	M_zero_mod_8	43544
+f10-condition	p500	key	498	sum	M_four_mod_8_n_even	0
+f10-by-parity	p500	key	498	sum	even	245	245	964741	4208	52229	31	133	81	207	38	0	0	0
+f10-by-parity	p500	key	498	sum	odd	267	267	623144	3708	78913	36	130	101	216	51	0	0	0
+f10-by-parity	p500	key	498	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	key	498	sum	67	263	182
+f10-witness-against-plain	p500	key	498	sum	423	89	0	0	0
+f10-calls	p500	key	498	derived	512
+f10-witnesses	p500	key	498	derived	512
+f10-exhausted-passes	p500	key	498	derived	0
+f10-refused-by-f9	p500	key	498	derived	0
+f10-other-ends	p500	key	498	derived	0
+f10-end	p500	key	498	derived	witness	512
+f10-halved	p500	key	498	derived	129
+f10-passes-total	p500	key	498	derived	1748902
+f10-passes-most	p500	key	498	derived	44796
+f10-passes-log2	p500	key	498	derived	0	1
+f10-passes-log2	p500	key	498	derived	4	4
+f10-passes-log2	p500	key	498	derived	5	10
+f10-passes-log2	p500	key	498	derived	6	6
+f10-passes-log2	p500	key	498	derived	7	23
+f10-passes-log2	p500	key	498	derived	8	40
+f10-passes-log2	p500	key	498	derived	9	90
+f10-passes-log2	p500	key	498	derived	10	103
+f10-passes-log2	p500	key	498	derived	11	115
+f10-passes-log2	p500	key	498	derived	12	66
+f10-passes-log2	p500	key	498	derived	13	40
+f10-passes-log2	p500	key	498	derived	14	12
+f10-passes-log2	p500	key	498	derived	15	2
+f10-generators-total	p500	key	498	derived	6905
+f10-generators-most	p500	key	498	derived	136
+f10-generators-log2	p500	key	498	derived	0	45
+f10-generators-log2	p500	key	498	derived	1	58
+f10-generators-log2	p500	key	498	derived	2	104
+f10-generators-log2	p500	key	498	derived	3	154
+f10-generators-log2	p500	key	498	derived	4	108
+f10-generators-log2	p500	key	498	derived	5	34
+f10-generators-log2	p500	key	498	derived	6	8
+f10-generators-log2	p500	key	498	derived	7	1
+f10-event	p500	key	498	derived	generator_nonunit	2868
+f10-event	p500	key	498	derived	skipped	851520
+f10-event	p500	key	498	derived	step2_drop	0
+f10-event	p500	key	498	derived	m_nonpositive	0
+f10-event	p500	key	498	derived	M_nonpositive	557923
+f10-event	p500	key	498	derived	M_wrong_residue_for_0	37977
+f10-event	p500	key	498	derived	M_wrong_residue_for_1	76077
+f10-event	p500	key	498	derived	M_wrong_residue_for_2	41699
+f10-event	p500	key	498	derived	F5_none	115117
+f10-event	p500	key	498	derived	exchange	526
+f10-event	p500	key	498	derived	not_retained	2222
+f10-event	p500	key	498	derived	generator_cap	1
+f10-event	p500	key	498	derived	even_first_degree	1109
+f10-event	p500	key	498	derived	untransformed	383
+f10-event	p500	key	498	derived	one_accept	62
+f10-event	p500	key	498	derived	one_drop	0
+f10-event	p500	key	498	derived	i_accept	67
+f10-event	p500	key	498	derived	i_drop	193
+f10-condition	p500	key	498	derived	generator_norm	0
+f10-condition	p500	key	498	derived	M_zero_mod_8	45108
+f10-condition	p500	key	498	derived	M_four_mod_8_n_even	18799
+f10-by-parity	p500	key	498	derived	even	245	245	1125758	3197	38018	54	89	102	152	93	0	0	0
+f10-by-parity	p500	key	498	derived	odd	267	267	623144	3708	78913	36	130	101	216	51	0	0	0
+f10-by-parity	p500	key	498	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	key	498	derived	90	219	203
+f10-witness-against-plain	p500	key	498	derived	368	144	0	0	0
+f10-calls	p500	signing	500	plain	4096
+f10-witnesses	p500	signing	500	plain	4096
+f10-exhausted-passes	p500	signing	500	plain	0
+f10-refused-by-f9	p500	signing	500	plain	0
+f10-other-ends	p500	signing	500	plain	0
+f10-end	p500	signing	500	plain	witness	4096
+f10-halved	p500	signing	500	plain	1005
+f10-passes-total	p500	signing	500	plain	5888938
+f10-passes-most	p500	signing	500	plain	13996
+f10-passes-log2	p500	signing	500	plain	0	2
+f10-passes-log2	p500	signing	500	plain	1	9
+f10-passes-log2	p500	signing	500	plain	2	11
+f10-passes-log2	p500	signing	500	plain	3	30
+f10-passes-log2	p500	signing	500	plain	4	61
+f10-passes-log2	p500	signing	500	plain	5	103
+f10-passes-log2	p500	signing	500	plain	6	192
+f10-passes-log2	p500	signing	500	plain	7	351
+f10-passes-log2	p500	signing	500	plain	8	624
+f10-passes-log2	p500	signing	500	plain	9	822
+f10-passes-log2	p500	signing	500	plain	10	961
+f10-passes-log2	p500	signing	500	plain	11	630
+f10-passes-log2	p500	signing	500	plain	12	269
+f10-passes-log2	p500	signing	500	plain	13	31
+f10-generators-total	p500	signing	500	plain	80223
+f10-generators-most	p500	signing	500	plain	159
+f10-generators-log2	p500	signing	500	plain	0	251
+f10-generators-log2	p500	signing	500	plain	1	389
+f10-generators-log2	p500	signing	500	plain	2	677
+f10-generators-log2	p500	signing	500	plain	3	948
+f10-generators-log2	p500	signing	500	plain	4	1033
+f10-generators-log2	p500	signing	500	plain	5	636
+f10-generators-log2	p500	signing	500	plain	6	154
+f10-generators-log2	p500	signing	500	plain	7	8
+f10-event	p500	signing	500	plain	generator_nonunit	35339
+f10-event	p500	signing	500	plain	skipped	2822928
+f10-event	p500	signing	500	plain	step2_drop	0
+f10-event	p500	signing	500	plain	m_nonpositive	0
+f10-event	p500	signing	500	plain	M_nonpositive	297415
+f10-event	p500	signing	500	plain	M_wrong_residue_for_0	328817
+f10-event	p500	signing	500	plain	M_wrong_residue_for_1	616049
+f10-event	p500	signing	500	plain	M_wrong_residue_for_2	332639
+f10-event	p500	signing	500	plain	F5_none	1435496
+f10-event	p500	signing	500	plain	exchange	4192
+f10-event	p500	signing	500	plain	not_retained	24629
+f10-event	p500	signing	500	plain	generator_cap	0
+f10-event	p500	signing	500	plain	even_first_degree	12506
+f10-event	p500	signing	500	plain	untransformed	3091
+f10-event	p500	signing	500	plain	one_accept	444
+f10-event	p500	signing	500	plain	one_drop	2329
+f10-event	p500	signing	500	plain	i_accept	561
+f10-event	p500	signing	500	plain	i_drop	1324
+f10-condition	p500	signing	500	plain	generator_norm	0
+f10-condition	p500	signing	500	plain	M_zero_mod_8	0
+f10-condition	p500	signing	500	plain	M_four_mod_8_n_even	0
+f10-by-parity	p500	signing	500	plain	even	2063	2063	3821303	43981	657129	0	2063	0	2063	0	0	0	0
+f10-by-parity	p500	signing	500	plain	odd	2033	2033	2067635	36242	798622	0	2033	0	2033	0	0	0	0
+f10-by-parity	p500	signing	500	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p500	signing	500	both	4096
+f10-witnesses	p500	signing	500	both	4096
+f10-exhausted-passes	p500	signing	500	both	0
+f10-refused-by-f9	p500	signing	500	both	0
+f10-other-ends	p500	signing	500	both	0
+f10-end	p500	signing	500	both	witness	4096
+f10-halved	p500	signing	500	both	1088
+f10-passes-total	p500	signing	500	both	5990377
+f10-passes-most	p500	signing	500	both	25391
+f10-passes-log2	p500	signing	500	both	0	2
+f10-passes-log2	p500	signing	500	both	1	6
+f10-passes-log2	p500	signing	500	both	2	9
+f10-passes-log2	p500	signing	500	both	3	25
+f10-passes-log2	p500	signing	500	both	4	64
+f10-passes-log2	p500	signing	500	both	5	101
+f10-passes-log2	p500	signing	500	both	6	167
+f10-passes-log2	p500	signing	500	both	7	353
+f10-passes-log2	p500	signing	500	both	8	600
+f10-passes-log2	p500	signing	500	both	9	928
+f10-passes-log2	p500	signing	500	both	10	915
+f10-passes-log2	p500	signing	500	both	11	637
+f10-passes-log2	p500	signing	500	both	12	240
+f10-passes-log2	p500	signing	500	both	13	46
+f10-passes-log2	p500	signing	500	both	14	3
+f10-generators-total	p500	signing	500	both	138087
+f10-generators-most	p500	signing	500	both	686
+f10-generators-log2	p500	signing	500	both	0	194
+f10-generators-log2	p500	signing	500	both	1	299
+f10-generators-log2	p500	signing	500	both	2	553
+f10-generators-log2	p500	signing	500	both	3	786
+f10-generators-log2	p500	signing	500	both	4	916
+f10-generators-log2	p500	signing	500	both	5	755
+f10-generators-log2	p500	signing	500	both	6	411
+f10-generators-log2	p500	signing	500	both	7	157
+f10-generators-log2	p500	signing	500	both	8	22
+f10-generators-log2	p500	signing	500	both	9	3
+f10-event	p500	signing	500	both	generator_nonunit	73062
+f10-event	p500	signing	500	both	skipped	2859926
+f10-event	p500	signing	500	both	step2_drop	0
+f10-event	p500	signing	500	both	m_nonpositive	0
+f10-event	p500	signing	500	both	M_nonpositive	294852
+f10-event	p500	signing	500	both	M_wrong_residue_for_0	325392
+f10-event	p500	signing	500	both	M_wrong_residue_for_1	608635
+f10-event	p500	signing	500	both	M_wrong_residue_for_2	342309
+f10-event	p500	signing	500	both	F5_none	1077643
+f10-event	p500	signing	500	both	exchange	4064
+f10-event	p500	signing	500	both	not_retained	20078
+f10-event	p500	signing	500	both	generator_cap	0
+f10-event	p500	signing	500	both	even_first_degree	8981
+f10-event	p500	signing	500	both	untransformed	3008
+f10-event	p500	signing	500	both	one_accept	478
+f10-event	p500	signing	500	both	one_drop	1620
+f10-event	p500	signing	500	both	i_accept	610
+f10-event	p500	signing	500	both	i_drop	1353
+f10-condition	p500	signing	500	both	generator_norm	28897
+f10-condition	p500	signing	500	both	M_zero_mod_8	363611
+f10-condition	p500	signing	500	both	M_four_mod_8_n_even	0
+f10-by-parity	p500	signing	500	both	even	2063	2063	3895134	97720	488782	1014	267	782	775	1288	0	0	0
+f10-by-parity	p500	signing	500	both	odd	2033	2033	2095243	40367	604911	664	635	734	1334	699	0	0	0
+f10-by-parity	p500	signing	500	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	signing	500	both	1678	902	1516
+f10-witness-against-plain	p500	signing	500	both	2109	1987	0	0	0
+f10-calls	p500	signing	500	generator	4096
+f10-witnesses	p500	signing	500	generator	4096
+f10-exhausted-passes	p500	signing	500	generator	0
+f10-refused-by-f9	p500	signing	500	generator	0
+f10-other-ends	p500	signing	500	generator	0
+f10-end	p500	signing	500	generator	witness	4096
+f10-halved	p500	signing	500	generator	1045
+f10-passes-total	p500	signing	500	generator	5828003
+f10-passes-most	p500	signing	500	generator	20094
+f10-passes-log2	p500	signing	500	generator	0	2
+f10-passes-log2	p500	signing	500	generator	1	6
+f10-passes-log2	p500	signing	500	generator	2	9
+f10-passes-log2	p500	signing	500	generator	3	25
+f10-passes-log2	p500	signing	500	generator	4	63
+f10-passes-log2	p500	signing	500	generator	5	101
+f10-passes-log2	p500	signing	500	generator	6	171
+f10-passes-log2	p500	signing	500	generator	7	354
+f10-passes-log2	p500	signing	500	generator	8	625
+f10-passes-log2	p500	signing	500	generator	9	895
+f10-passes-log2	p500	signing	500	generator	10	948
+f10-passes-log2	p500	signing	500	generator	11	637
+f10-passes-log2	p500	signing	500	generator	12	222
+f10-passes-log2	p500	signing	500	generator	13	35
+f10-passes-log2	p500	signing	500	generator	14	3
+f10-generators-total	p500	signing	500	generator	168632
+f10-generators-most	p500	signing	500	generator	974
+f10-generators-log2	p500	signing	500	generator	0	160
+f10-generators-log2	p500	signing	500	generator	1	246
+f10-generators-log2	p500	signing	500	generator	2	464
+f10-generators-log2	p500	signing	500	generator	3	688
+f10-generators-log2	p500	signing	500	generator	4	903
+f10-generators-log2	p500	signing	500	generator	5	861
+f10-generators-log2	p500	signing	500	generator	6	507
+f10-generators-log2	p500	signing	500	generator	7	224
+f10-generators-log2	p500	signing	500	generator	8	39
+f10-generators-log2	p500	signing	500	generator	9	4
+f10-event	p500	signing	500	generator	generator_nonunit	88598
+f10-event	p500	signing	500	generator	skipped	2738605
+f10-event	p500	signing	500	generator	step2_drop	0
+f10-event	p500	signing	500	generator	m_nonpositive	0
+f10-event	p500	signing	500	generator	M_nonpositive	290803
+f10-event	p500	signing	500	generator	M_wrong_residue_for_0	310450
+f10-event	p500	signing	500	generator	M_wrong_residue_for_1	611509
+f10-event	p500	signing	500	generator	M_wrong_residue_for_2	325539
+f10-event	p500	signing	500	generator	F5_none	1407158
+f10-event	p500	signing	500	generator	exchange	4140
+f10-event	p500	signing	500	generator	not_retained	24693
+f10-event	p500	signing	500	generator	generator_cap	0
+f10-event	p500	signing	500	generator	even_first_degree	12273
+f10-event	p500	signing	500	generator	untransformed	3051
+f10-event	p500	signing	500	generator	one_accept	466
+f10-event	p500	signing	500	generator	one_drop	2275
+f10-event	p500	signing	500	generator	i_accept	579
+f10-event	p500	signing	500	generator	i_drop	1320
+f10-condition	p500	signing	500	generator	generator_norm	35377
+f10-condition	p500	signing	500	generator	M_zero_mod_8	0
+f10-condition	p500	signing	500	generator	M_four_mod_8_n_even	0
+f10-by-parity	p500	signing	500	generator	even	2063	2063	3722470	117864	620076	1052	305	706	856	1207	0	0	0
+f10-by-parity	p500	signing	500	generator	odd	2033	2033	2105533	50768	807046	657	1095	281	1613	420	0	0	0
+f10-by-parity	p500	signing	500	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	signing	500	generator	1709	1400	987
+f10-witness-against-plain	p500	signing	500	generator	2469	1627	0	0	0
+f10-calls	p500	signing	500	sum	4096
+f10-witnesses	p500	signing	500	sum	4096
+f10-exhausted-passes	p500	signing	500	sum	0
+f10-refused-by-f9	p500	signing	500	sum	0
+f10-other-ends	p500	signing	500	sum	0
+f10-end	p500	signing	500	sum	witness	4096
+f10-halved	p500	signing	500	sum	1034
+f10-passes-total	p500	signing	500	sum	6014716
+f10-passes-most	p500	signing	500	sum	15468
+f10-passes-log2	p500	signing	500	sum	0	2
+f10-passes-log2	p500	signing	500	sum	1	9
+f10-passes-log2	p500	signing	500	sum	2	11
+f10-passes-log2	p500	signing	500	sum	3	30
+f10-passes-log2	p500	signing	500	sum	4	62
+f10-passes-log2	p500	signing	500	sum	5	106
+f10-passes-log2	p500	signing	500	sum	6	190
+f10-passes-log2	p500	signing	500	sum	7	349
+f10-passes-log2	p500	signing	500	sum	8	595
+f10-passes-log2	p500	signing	500	sum	9	857
+f10-passes-log2	p500	signing	500	sum	10	944
+f10-passes-log2	p500	signing	500	sum	11	636
+f10-passes-log2	p500	signing	500	sum	12	267
+f10-passes-log2	p500	signing	500	sum	13	38
+f10-generators-total	p500	signing	500	sum	64721
+f10-generators-most	p500	signing	500	sum	158
+f10-generators-log2	p500	signing	500	sum	0	307
+f10-generators-log2	p500	signing	500	sum	1	470
+f10-generators-log2	p500	signing	500	sum	2	774
+f10-generators-log2	p500	signing	500	sum	3	1034
+f10-generators-log2	p500	signing	500	sum	4	960
+f10-generators-log2	p500	signing	500	sum	5	469
+f10-generators-log2	p500	signing	500	sum	6	78
+f10-generators-log2	p500	signing	500	sum	7	4
+f10-event	p500	signing	500	sum	generator_nonunit	28549
+f10-event	p500	signing	500	sum	skipped	2899578
+f10-event	p500	signing	500	sum	step2_drop	0
+f10-event	p500	signing	500	sum	m_nonpositive	0
+f10-event	p500	signing	500	sum	M_nonpositive	304502
+f10-event	p500	signing	500	sum	M_wrong_residue_for_0	337294
+f10-event	p500	signing	500	sum	M_wrong_residue_for_1	616158
+f10-event	p500	signing	500	sum	M_wrong_residue_for_2	346986
+f10-event	p500	signing	500	sum	F5_none	1095975
+f10-event	p500	signing	500	sum	exchange	4140
+f10-event	p500	signing	500	sum	not_retained	19904
+f10-event	p500	signing	500	sum	generator_cap	0
+f10-event	p500	signing	500	sum	even_first_degree	9192
+f10-event	p500	signing	500	sum	untransformed	3062
+f10-event	p500	signing	500	sum	one_accept	451
+f10-event	p500	signing	500	sum	one_drop	1596
+f10-event	p500	signing	500	sum	i_accept	583
+f10-event	p500	signing	500	sum	i_drop	1384
+f10-condition	p500	signing	500	sum	generator_norm	0
+f10-condition	p500	signing	500	sum	M_zero_mod_8	369406
+f10-condition	p500	signing	500	sum	M_four_mod_8_n_even	0
+f10-by-parity	p500	signing	500	sum	even	2063	2063	3931689	35489	508074	272	1080	711	1677	386	0	0	0
+f10-by-parity	p500	signing	500	sum	odd	2033	2033	2083027	29232	604169	291	959	783	1631	402	0	0	0
+f10-by-parity	p500	signing	500	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	signing	500	sum	563	2039	1494
+f10-witness-against-plain	p500	signing	500	sum	3308	788	0	0	0
+f10-calls	p500	signing	500	derived	4096
+f10-witnesses	p500	signing	500	derived	4096
+f10-exhausted-passes	p500	signing	500	derived	0
+f10-refused-by-f9	p500	signing	500	derived	0
+f10-other-ends	p500	signing	500	derived	0
+f10-end	p500	signing	500	derived	witness	4096
+f10-halved	p500	signing	500	derived	1121
+f10-passes-total	p500	signing	500	derived	6224226
+f10-passes-most	p500	signing	500	derived	21324
+f10-passes-log2	p500	signing	500	derived	0	2
+f10-passes-log2	p500	signing	500	derived	1	9
+f10-passes-log2	p500	signing	500	derived	2	11
+f10-passes-log2	p500	signing	500	derived	3	30
+f10-passes-log2	p500	signing	500	derived	4	63
+f10-passes-log2	p500	signing	500	derived	5	104
+f10-passes-log2	p500	signing	500	derived	6	194
+f10-passes-log2	p500	signing	500	derived	7	350
+f10-passes-log2	p500	signing	500	derived	8	581
+f10-passes-log2	p500	signing	500	derived	9	878
+f10-passes-log2	p500	signing	500	derived	10	924
+f10-passes-log2	p500	signing	500	derived	11	614
+f10-passes-log2	p500	signing	500	derived	12	282
+f10-passes-log2	p500	signing	500	derived	13	52
+f10-passes-log2	p500	signing	500	derived	14	2
+f10-generators-total	p500	signing	500	derived	55759
+f10-generators-most	p500	signing	500	derived	144
+f10-generators-log2	p500	signing	500	derived	0	343
+f10-generators-log2	p500	signing	500	derived	1	555
+f10-generators-log2	p500	signing	500	derived	2	856
+f10-generators-log2	p500	signing	500	derived	3	1071
+f10-generators-log2	p500	signing	500	derived	4	879
+f10-generators-log2	p500	signing	500	derived	5	343
+f10-generators-log2	p500	signing	500	derived	6	47
+f10-generators-log2	p500	signing	500	derived	7	2
+f10-event	p500	signing	500	derived	generator_nonunit	23142
+f10-event	p500	signing	500	derived	skipped	3039138
+f10-event	p500	signing	500	derived	step2_drop	0
+f10-event	p500	signing	500	derived	m_nonpositive	0
+f10-event	p500	signing	500	derived	M_nonpositive	314955
+f10-event	p500	signing	500	derived	M_wrong_residue_for_0	353638
+f10-event	p500	signing	500	derived	M_wrong_residue_for_1	608229
+f10-event	p500	signing	500	derived	M_wrong_residue_for_2	371162
+f10-event	p500	signing	500	derived	F5_none	944547
+f10-event	p500	signing	500	derived	exchange	4036
+f10-event	p500	signing	500	derived	not_retained	18284
+f10-event	p500	signing	500	derived	generator_cap	0
+f10-event	p500	signing	500	derived	even_first_degree	8790
+f10-event	p500	signing	500	derived	untransformed	2975
+f10-event	p500	signing	500	derived	one_accept	451
+f10-event	p500	signing	500	derived	one_drop	0
+f10-event	p500	signing	500	derived	i_accept	670
+f10-event	p500	signing	500	derived	i_drop	1447
+f10-condition	p500	signing	500	derived	generator_norm	0
+f10-condition	p500	signing	500	derived	M_zero_mod_8	377597
+f10-condition	p500	signing	500	derived	M_four_mod_8_n_even	177485
+f10-by-parity	p500	signing	500	derived	even	2063	2063	4141199	26527	354711	472	726	865	1250	813	0	0	0
+f10-by-parity	p500	signing	500	derived	odd	2033	2033	2083027	29232	604169	291	959	783	1631	402	0	0	0
+f10-by-parity	p500	signing	500	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	signing	500	derived	763	1685	1648
+f10-witness-against-plain	p500	signing	500	derived	2881	1215	0	0	0
+f10-calls	p500	signing	498	plain	4096
+f10-witnesses	p500	signing	498	plain	4096
+f10-exhausted-passes	p500	signing	498	plain	0
+f10-refused-by-f9	p500	signing	498	plain	0
+f10-other-ends	p500	signing	498	plain	0
+f10-end	p500	signing	498	plain	witness	4096
+f10-halved	p500	signing	498	plain	957
+f10-passes-total	p500	signing	498	plain	14719792
+f10-passes-most	p500	signing	498	plain	66559
+f10-passes-log2	p500	signing	498	plain	0	1
+f10-passes-log2	p500	signing	498	plain	1	8
+f10-passes-log2	p500	signing	498	plain	2	6
+f10-passes-log2	p500	signing	498	plain	3	13
+f10-passes-log2	p500	signing	498	plain	4	29
+f10-passes-log2	p500	signing	498	plain	5	53
+f10-passes-log2	p500	signing	498	plain	6	105
+f10-passes-log2	p500	signing	498	plain	7	180
+f10-passes-log2	p500	signing	498	plain	8	349
+f10-passes-log2	p500	signing	498	plain	9	559
+f10-passes-log2	p500	signing	498	plain	10	830
+f10-passes-log2	p500	signing	498	plain	11	833
+f10-passes-log2	p500	signing	498	plain	12	672
+f10-passes-log2	p500	signing	498	plain	13	330
+f10-passes-log2	p500	signing	498	plain	14	117
+f10-passes-log2	p500	signing	498	plain	15	10
+f10-passes-log2	p500	signing	498	plain	16	1
+f10-generators-total	p500	signing	498	plain	85269
+f10-generators-most	p500	signing	498	plain	194
+f10-generators-log2	p500	signing	498	plain	0	204
+f10-generators-log2	p500	signing	498	plain	1	390
+f10-generators-log2	p500	signing	498	plain	2	662
+f10-generators-log2	p500	signing	498	plain	3	952
+f10-generators-log2	p500	signing	498	plain	4	1032
+f10-generators-log2	p500	signing	498	plain	5	635
+f10-generators-log2	p500	signing	498	plain	6	201
+f10-generators-log2	p500	signing	498	plain	7	20
+f10-event	p500	signing	498	plain	generator_nonunit	37386
+f10-event	p500	signing	498	plain	skipped	6980149
+f10-event	p500	signing	498	plain	step2_drop	0
+f10-event	p500	signing	498	plain	m_nonpositive	0
+f10-event	p500	signing	498	plain	M_nonpositive	4978430
+f10-event	p500	signing	498	plain	M_wrong_residue_for_0	311907
+f10-event	p500	signing	498	plain	M_wrong_residue_for_1	633887
+f10-event	p500	signing	498	plain	M_wrong_residue_for_2	323546
+f10-event	p500	signing	498	plain	F5_none	1433519
+f10-event	p500	signing	498	plain	exchange	4285
+f10-event	p500	signing	498	plain	not_retained	26914
+f10-event	p500	signing	498	plain	generator_cap	1
+f10-event	p500	signing	498	plain	even_first_degree	13185
+f10-event	p500	signing	498	plain	untransformed	3139
+f10-event	p500	signing	498	plain	one_accept	394
+f10-event	p500	signing	498	plain	one_drop	2270
+f10-event	p500	signing	498	plain	i_accept	563
+f10-event	p500	signing	498	plain	i_drop	1417
+f10-condition	p500	signing	498	plain	generator_norm	0
+f10-condition	p500	signing	498	plain	M_zero_mod_8	0
+f10-condition	p500	signing	498	plain	M_four_mod_8_n_even	0
+f10-by-parity	p500	signing	498	plain	even	2063	2063	9181350	45799	622007	0	2063	0	2063	0	0	0	0
+f10-by-parity	p500	signing	498	plain	odd	2033	2033	5538442	39470	832480	0	2033	0	2033	0	0	0	0
+f10-by-parity	p500	signing	498	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p500	signing	498	both	4096
+f10-witnesses	p500	signing	498	both	4096
+f10-exhausted-passes	p500	signing	498	both	0
+f10-refused-by-f9	p500	signing	498	both	0
+f10-other-ends	p500	signing	498	both	0
+f10-end	p500	signing	498	both	witness	4096
+f10-halved	p500	signing	498	both	1023
+f10-passes-total	p500	signing	498	both	15014950
+f10-passes-most	p500	signing	498	both	45007
+f10-passes-log2	p500	signing	498	both	0	1
+f10-passes-log2	p500	signing	498	both	1	4
+f10-passes-log2	p500	signing	498	both	2	6
+f10-passes-log2	p500	signing	498	both	3	11
+f10-passes-log2	p500	signing	498	both	4	38
+f10-passes-log2	p500	signing	498	both	5	49
+f10-passes-log2	p500	signing	498	both	6	82
+f10-passes-log2	p500	signing	498	both	7	187
+f10-passes-log2	p500	signing	498	both	8	338
+f10-passes-log2	p500	signing	498	both	9	601
+f10-passes-log2	p500	signing	498	both	10	782
+f10-passes-log2	p500	signing	498	both	11	863
+f10-passes-log2	p500	signing	498	both	12	652
+f10-passes-log2	p500	signing	498	both	13	352
+f10-passes-log2	p500	signing	498	both	14	117
+f10-passes-log2	p500	signing	498	both	15	13
+f10-generators-total	p500	signing	498	both	140152
+f10-generators-most	p500	signing	498	both	563
+f10-generators-log2	p500	signing	498	both	0	171
+f10-generators-log2	p500	signing	498	both	1	306
+f10-generators-log2	p500	signing	498	both	2	531
+f10-generators-log2	p500	signing	498	both	3	754
+f10-generators-log2	p500	signing	498	both	4	919
+f10-generators-log2	p500	signing	498	both	5	789
+f10-generators-log2	p500	signing	498	both	6	450
+f10-generators-log2	p500	signing	498	both	7	154
+f10-generators-log2	p500	signing	498	both	8	21
+f10-generators-log2	p500	signing	498	both	9	1
+f10-event	p500	signing	498	both	generator_nonunit	73517
+f10-event	p500	signing	498	both	skipped	7154758
+f10-event	p500	signing	498	both	step2_drop	0
+f10-event	p500	signing	498	both	m_nonpositive	0
+f10-event	p500	signing	498	both	M_nonpositive	4996391
+f10-event	p500	signing	498	both	M_wrong_residue_for_0	322365
+f10-event	p500	signing	498	both	M_wrong_residue_for_1	626658
+f10-event	p500	signing	498	both	M_wrong_residue_for_2	339708
+f10-event	p500	signing	498	both	F5_none	1088436
+f10-event	p500	signing	498	both	exchange	4239
+f10-event	p500	signing	498	both	not_retained	20978
+f10-event	p500	signing	498	both	generator_cap	3
+f10-event	p500	signing	498	both	even_first_degree	9541
+f10-event	p500	signing	498	both	untransformed	3073
+f10-event	p500	signing	498	both	one_accept	398
+f10-event	p500	signing	498	both	one_drop	1511
+f10-event	p500	signing	498	both	i_accept	625
+f10-event	p500	signing	498	both	i_drop	1439
+f10-condition	p500	signing	498	both	generator_norm	29067
+f10-condition	p500	signing	498	both	M_zero_mod_8	367463
+f10-condition	p500	signing	498	both	M_four_mod_8_n_even	0
+f10-by-parity	p500	signing	498	both	even	2063	2063	9493072	97735	483357	1013	248	802	731	1332	0	0	0
+f10-by-parity	p500	signing	498	both	odd	2033	2033	5521878	42417	621666	684	621	728	1322	711	0	0	0
+f10-by-parity	p500	signing	498	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p500	signing	498	both	1697	869	1530
+f10-witness-against-plain	p500	signing	498	both	2053	2043	0	0	0
+discard-key	p500	0	256	0	0	0	0	332023	14165
+discard-key	p500	1	256	0	0	0	0	309669	7914
+discard-key	p500	2	256	0	0	0	0	335656	6239
+discard-key	p500	3	256	0	0	0	0	355259	9791
+discard-key	p500	4	256	0	0	0	0	365084	16261
+discard-key	p500	5	256	0	0	0	0	344171	8636
+discard-key	p500	6	256	0	0	0	0	362324	9159
+discard-key	p500	7	256	0	0	0	0	394481	9027
+discard-key	p500	8	256	0	0	0	0	354412	10087
+discard-key	p500	9	256	0	0	0	0	369451	14300
+discard-key	p500	10	256	0	0	0	0	400376	12980
+discard-key	p500	11	256	0	0	0	0	358068	11052
+discard-key	p500	12	256	0	0	0	0	404565	10043
+discard-key	p500	13	256	0	0	0	0	354598	5827
+discard-key	p500	14	256	0	0	0	0	379258	10552
+discard-key	p500	15	256	0	0	0	0	355325	12613
+discard-key	p500	16	256	0	0	0	0	338306	12678
+discard-key	p500	17	256	0	0	0	0	332683	11461
+discard-key	p500	18	256	0	0	0	0	341232	8965
+discard-key	p500	19	256	0	0	0	0	331150	10210
+discard-key	p500	20	256	0	0	0	0	342577	9080
+discard-key	p500	21	256	0	0	0	0	363387	15185
+discard-key	p500	22	256	0	0	0	0	342662	11796
+discard-key	p500	23	256	0	0	0	0	400993	10925
+discard-key	p500	24	256	0	0	0	0	313617	11511
+discard-key	p500	25	256	0	0	0	0	358715	11003
+discard-key	p500	26	256	0	0	0	0	356911	11353
+discard-key	p500	27	256	0	0	0	0	349092	11078
+discard-key	p500	28	256	0	0	0	0	346899	8959
+discard-key	p500	29	256	0	0	0	0	346748	10316
+discard-key	p500	30	256	0	0	0	0	380050	8856
+discard-key	p500	31	256	0	0	0	0	381534	12481
+discard-keys	p500	32
+discard-draws	p500	8192
+discard-pooled	p500	0
+discard-largest-for-a-key	p500	0
+discard-end	p500	witness	8192

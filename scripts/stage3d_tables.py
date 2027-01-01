@@ -9,8 +9,9 @@
 ignored test `measure::tests::<set>` of `prism-norm-equation` printed (its
 README has the commit and the command). This script reads them, holds the
 identities the counts of a call satisfy, and prints the tables of the
-notebook's entry as Markdown. `--check` holds the identities and prints one
-line; CI runs it.
+notebook's entry as Markdown. `--check` holds the identities, holds the
+committed `docs/benchmarks/stage3d/TABLES.md` to what it would print, and
+prints one line; CI runs it.
 
 The identities, for every set, input kind, exponent and arm:
 
@@ -36,13 +37,18 @@ The identities, for every set, input kind, exponent and arm:
 "F5 calls" in the tables is a sum of events, not a count the run made: the
 passes that F5 refused and those that reached step 7.
 """
+import contextlib
+import io
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs/benchmarks/stage3d"
+TABLES = DATA / "TABLES.md"
 E = {"p248": 248, "p324": 324, "p376": 376, "p500": 500, "p664": 664}
+# `f = (p + 1)/2^e` (item 38 of the specification's section 1).
+COFACTOR = {"p248": 5, "p324": 3, "p376": 65, "p500": 27, "p664": 17}
 # Part 3c's figures on the same keys (the notebook's entry of 2026-12-25).
 THREE_C = {"p248": (76328, 2048), "p324": (98962, 2046), "p376": (116875, 2064), "p500": (143801, 2063),
            "p664": (203460, 2025)}
@@ -123,6 +129,7 @@ class Run:
         """The identities of the docstring, and the run's shape."""
         name, e = self.name, E[self.name]
         assert self.number("keys", name) == KEYS and self.number("keys-not-made", name) == 0, name
+        assert (self.number("cap-passes", name), self.number("cap-per-generator", name)) == (400_000, 20_000), name
         assert (self.number("f8-candidates-total", name), self.number("f9-even", name, "signing")) == THREE_C[name]
         made = self.number("signing-intersections", name)
         assert made + self.number("signing-intersection-refused", name) == 8 * KEYS, name
@@ -195,14 +202,18 @@ def table(header, alignment, rows):
 
 
 def print_tables(runs):
-    print("Inputs\n")
+    print("# Stage 3 part 3d: the tables of the measurements\n")
+    print("Printed by `scripts/stage3d_tables.py` from the five files beside this one; its `--check`, which CI runs, "
+          "holds this file to that output. The README here says what the files are, and "
+          "`docs/SIGNER_SPEC.md` 3.10 what the figures say.\n")
+    print("## Inputs\n")
     table(("Set", "Keys", "Candidates F8 drew", "Intersections", "Refused", "Least norm even"), "lrrrrr",
           [(f"`{run.name}`", KEYS, number(run.number("f8-candidates-total", run.name)),
             number(run.number("signing-intersections", run.name)),
             run.number("signing-intersection-refused", run.name),
             number(run.number("f9-even", run.name, "signing"))) for run in runs])
 
-    print("3.10's row, as 3.6 has it\n")
+    print("## 3.10's row, as 3.6 has it\n")
     rows = []
     for run in runs:
         for kind, t, arm in run.cells():
@@ -220,7 +231,7 @@ def print_tables(runs):
            "Generators a call, mean", "most", "`b = 1`", "Step 2 drops", "`m ≤ 0`", "Generator caps"),
           "llrrrrrrrrrrrrr", rows)
 
-    print("Where the passes went, as 3.6 has it, both input kinds and both exponents pooled, in parts of a thousand\n")
+    print("## Where the passes went, as 3.6 has it, both input kinds and both exponents pooled, in parts of a thousand\n")
     names = ("skipped", "generator_nonunit", "M_nonpositive", "M_wrong_residue_for_0", "M_wrong_residue_for_1",
              "M_wrong_residue_for_2", "F5_none") + STEP_SEVEN
     rows = []
@@ -235,7 +246,42 @@ def print_tables(runs):
         rows.append((f"`{run.name}`", number(total)) + tuple(f"{1000 * sums[name] / total:.1f}" for name in names))
     table(("Set", "Passes") + tuple(f"`{name}`" for name in names), "lr" + "r" * len(names), rows)
 
-    print("The spread of passes a call, as 3.6 has it: calls by the power of two below their count\n")
+    print("## Step 5's refusal of `M ≤ 0`, as 3.6 has it, against `f·2^(e − t)`, both input kinds pooled\n")
+    rows = []
+    for run in runs:
+        for t in (E[run.name], E[run.name] - 2):
+            cells = [run.cell(kind, t, "plain") for kind in ("key", "signing")]
+            calls, passes = (sum(cell[name] for cell in cells) for name in ("calls", "passes"))
+            refused = sum(cell["events"]["M_nonpositive"] for cell in cells)
+            reached = refused + sum(cell["events"][name] for cell in cells
+                                    for name in ("M_wrong_residue_for_0", "M_wrong_residue_for_1",
+                                                 "M_wrong_residue_for_2")) + sum(cell["f5"] for cell in cells)
+            # The largest call at an exponent is over the arms' calls and,
+            # at `t = e`, the draws of the key-by-key run as well.
+            most = max([cell["passes_most"] for cell in cells]
+                       + [int(row[7]) for row in run.rows("discard-key", run.name) if t == E[run.name]])
+            rows.append((COFACTOR[run.name] << (E[run.name] - t), f"`{run.name}`", t, COFACTOR[run.name],
+                         number(reached), number(refused), f"{refused / reached:.4f}", f"{passes / calls:,.1f}",
+                         f"{(passes / calls) * (1 - refused / reached) / E[run.name]:.2f}", number(most),
+                         f"{run.number('cap-passes', run.name) / most:.1f}"))
+    rows.sort(key=lambda row: row[0])
+    table(("`f·2^(e − t)`", "Set", "`t`", "`f`", "Passes that reached step 5", "`M ≤ 0`", "Share",
+           "Passes a call, mean", "That mean, times the share not refused, over `e`", "Most passes of a call",
+           "The cap `passes` over it"), "rlrrrrrrrrr", rows)
+
+    print("## Passes a call by the parity of `n`, as 3.6 has it\n")
+    rows = []
+    for run in runs:
+        for kind, t, arm in run.cells():
+            if arm == "plain":
+                even, odd = (run.cell(kind, t, arm)["split"][parity] for parity in ("even", "odd"))
+                means = [part["passes"] / part["calls"] for part in (even, odd)]
+                rows.append((f"`{run.name}`", kind, t, number(even["calls"]), f"{means[0]:,.1f}",
+                             number(odd["calls"]), f"{means[1]:,.1f}", f"{means[0] / means[1]:.2f}"))
+    table(("Set", "Input", "`t`", "Calls, `n` even", "Passes a call, mean", "Calls, `n` odd", "Passes a call, mean",
+           "Even over odd"), "llrrrrrr", rows)
+
+    print("## The spread of passes a call, as 3.6 has it: calls by the power of two below their count\n")
     rows = []
     for run in runs:
         for kind, t, arm in run.cells():
@@ -244,7 +290,7 @@ def print_tables(runs):
                 rows.append((f"`{run.name}`", kind, t) + tuple(spread.get(power, "") for power in range(19)))
     table(("Set", "Input", "`t`") + tuple(f"2^{power}" for power in range(19)), "llr" + "r" * 19, rows)
 
-    print("The paired run\n")
+    print("## The paired run\n")
     rows = []
     for run in runs:
         for kind, t, arm in run.cells():
@@ -264,7 +310,37 @@ def print_tables(runs):
            "Plain's witness", "Another witness", "None, plain has one", "One, plain has none", "Neither has one"),
           "llrlrrrrrrrrrrrrrrrrrrrr", rows)
 
-    print("The refusals on the sum, by the parity of `n`\n")
+    print("## The paired run, each arm's least and greatest over its cells at the five sets\n")
+    rows = []
+    for arm in ARMS[1:]:
+        for parity in (None, "even", "odd"):
+            if parity and arm not in ("sum", "derived"):
+                continue
+            ratios, lost, gained, cells = defaultdict(list), 0, 0, 0
+            for run in runs:
+                for kind, t, other in run.cells():
+                    if other != arm:
+                        continue
+                    cell, plain = run.cell(kind, t, arm), run.cell(kind, t, "plain")
+                    if parity:
+                        part, whole = cell["split"][parity], plain["split"][parity]
+                        another, missing, found = part["another"], part["lost"], part["gained"]
+                    else:
+                        part, whole = cell, plain
+                        _, another, missing, found, _ = cell["returned"]
+                    cells += 1
+                    for column in ("passes", "generators", "f5"):
+                        ratios[column].append(part[column] / whole[column])
+                    ratios[kind].append(another / part["calls"])
+                    lost, gained = lost + missing, gained + found
+            spans = [f"{min(ratios[column]):.3f} to {max(ratios[column]):.3f}"
+                     for column in ("passes", "generators", "f5", "key", "signing")]
+            rows.append((arm, parity or "all", cells, *spans, lost, gained))
+    table(("Arm", "`n`", "Cells", "Passes to plain", "Generators to plain", "F5 calls to plain",
+           "Another witness, share of key calls", "of signing calls", "None, plain has one",
+           "One, plain has none"), "llrlllllrr", rows)
+
+    print("## The refusals on the sum, by the parity of `n`\n")
     rows = []
     for run in runs:
         for kind, t, arm in run.cells():
@@ -283,7 +359,7 @@ def print_tables(runs):
            "F5 calls", "to plain", "Fewer passes than plain", "The same", "More", "Plain's witness",
            "Another witness", "None, plain has one", "One, plain has none"), "llrllrrrrrrrrrrrrrrr", rows)
 
-    print("The discard of a signing draw, key by key, at `t = e`\n")
+    print("## The discard of a signing draw, key by key, at `t = e`\n")
     rows = []
     for run in runs:
         keys = run.rows("discard-key", run.name)
@@ -300,13 +376,13 @@ def print_tables(runs):
            "Pooled", "Most for a key", "Mean over keys", "A key's mean passes a call, least to most",
            "The mean of those", "Their standard deviation", "Most passes of a call"), "lrrrrrrrrrrlrrr", rows)
 
-    print("Calls that returned no witness\n")
+    print("## Calls that returned no witness\n")
+    absent = []
     for run in runs:
-        for row in run.facts.get("f10-no-witness", []):
-            print("\t".join(row))
-        for label, count in run.rows("discard-end", run.name):
-            if label != "witness":
-                print(f"{run.name}\tdiscard\t{label}\t{count}")
+        absent += ["\t".join(row) for row in run.facts.get("f10-no-witness", [])]
+        absent += [f"{run.name}\tdiscard\t{label}\t{count}" for label, count in run.rows("discard-end", run.name)
+                   if label != "witness"]
+    print("\n".join(f"    {line}" for line in absent) if absent else "None, in any arm or in the run key by key.")
 
 
 def main():
@@ -317,12 +393,20 @@ def main():
     runs = [Run(name) for name in E]
     for run in runs:
         run.hold()
-    if arguments:
-        calls = sum(run.cell(*cell)["calls"] for run in runs for cell in run.cells())
-        print(f"part 3d's measurements: {len(runs)} sets, {calls:,} calls of F10 in the arms and "
-              f"{len(runs) * DEEP_KEYS * DEEP_DRAWS:,} signing draws key by key; the identities of the counts hold")
-    else:
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
         print_tables(runs)
+    if not arguments:
+        sys.stdout.write(printed.getvalue())
+        return 0
+    if TABLES.read_text() != printed.getvalue():
+        print(f"{TABLES.relative_to(ROOT)} is not what this script prints from the files beside it; write it again "
+              "with: python3 -B -S scripts/stage3d_tables.py > docs/benchmarks/stage3d/TABLES.md", file=sys.stderr)
+        return 1
+    calls = sum(run.cell(*cell)["calls"] for run in runs for cell in run.cells())
+    print(f"part 3d's measurements: {len(runs)} sets, {calls:,} calls of F10 in the arms and "
+          f"{len(runs) * DEEP_KEYS * DEEP_DRAWS:,} signing draws key by key; the identities of the counts hold, "
+          "and the committed tables are the ones printed from them")
     return 0
 
 

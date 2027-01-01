@@ -1,0 +1,1036 @@
+keys	p248	512
+f8-candidates-total	p248	76328
+f9-even	p248	signing	2048
+keys-not-made	p248	0
+signing-intersections	p248	4096
+signing-intersection-refused	p248	0
+cap-passes	p248	400000
+cap-per-generator	p248	20000
+f10-calls	p248	key	248	plain	512
+f10-witnesses	p248	key	248	plain	512
+f10-exhausted-passes	p248	key	248	plain	0
+f10-refused-by-f9	p248	key	248	plain	0
+f10-other-ends	p248	key	248	plain	0
+f10-end	p248	key	248	plain	witness	512
+f10-halved	p248	key	248	plain	139
+f10-passes-total	p248	key	248	plain	340200
+f10-passes-most	p248	key	248	plain	3977
+f10-passes-log2	p248	key	248	plain	0	1
+f10-passes-log2	p248	key	248	plain	1	1
+f10-passes-log2	p248	key	248	plain	2	4
+f10-passes-log2	p248	key	248	plain	3	3
+f10-passes-log2	p248	key	248	plain	4	10
+f10-passes-log2	p248	key	248	plain	5	33
+f10-passes-log2	p248	key	248	plain	6	47
+f10-passes-log2	p248	key	248	plain	7	80
+f10-passes-log2	p248	key	248	plain	8	108
+f10-passes-log2	p248	key	248	plain	9	125
+f10-passes-log2	p248	key	248	plain	10	68
+f10-passes-log2	p248	key	248	plain	11	32
+f10-generators-total	p248	key	248	plain	11016
+f10-generators-most	p248	key	248	plain	171
+f10-generators-log2	p248	key	248	plain	0	22
+f10-generators-log2	p248	key	248	plain	1	53
+f10-generators-log2	p248	key	248	plain	2	89
+f10-generators-log2	p248	key	248	plain	3	106
+f10-generators-log2	p248	key	248	plain	4	124
+f10-generators-log2	p248	key	248	plain	5	86
+f10-generators-log2	p248	key	248	plain	6	29
+f10-generators-log2	p248	key	248	plain	7	3
+f10-event	p248	key	248	plain	generator_nonunit	4756
+f10-event	p248	key	248	plain	skipped	158383
+f10-event	p248	key	248	plain	step2_drop	0
+f10-event	p248	key	248	plain	m_nonpositive	0
+f10-event	p248	key	248	plain	M_nonpositive	234
+f10-event	p248	key	248	plain	M_wrong_residue_for_0	20247
+f10-event	p248	key	248	plain	M_wrong_residue_for_1	40945
+f10-event	p248	key	248	plain	M_wrong_residue_for_2	20939
+f10-event	p248	key	248	plain	F5_none	91897
+f10-event	p248	key	248	plain	exchange	558
+f10-event	p248	key	248	plain	not_retained	3461
+f10-event	p248	key	248	plain	generator_cap	0
+f10-event	p248	key	248	plain	even_first_degree	1776
+f10-event	p248	key	248	plain	untransformed	373
+f10-event	p248	key	248	plain	one_accept	66
+f10-event	p248	key	248	plain	one_drop	319
+f10-event	p248	key	248	plain	i_accept	73
+f10-event	p248	key	248	plain	i_drop	192
+f10-condition	p248	key	248	plain	generator_norm	0
+f10-condition	p248	key	248	plain	M_zero_mod_8	0
+f10-condition	p248	key	248	plain	M_four_mod_8_n_even	0
+f10-by-parity	p248	key	248	plain	even	239	239	213650	5786	40267	0	239	0	239	0	0	0	0
+f10-by-parity	p248	key	248	plain	odd	273	273	126550	5230	54429	0	273	0	273	0	0	0	0
+f10-by-parity	p248	key	248	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p248	key	248	both	512
+f10-witnesses	p248	key	248	both	512
+f10-exhausted-passes	p248	key	248	both	0
+f10-refused-by-f9	p248	key	248	both	0
+f10-other-ends	p248	key	248	both	0
+f10-end	p248	key	248	both	witness	512
+f10-halved	p248	key	248	both	123
+f10-passes-total	p248	key	248	both	332384
+f10-passes-most	p248	key	248	both	7071
+f10-passes-log2	p248	key	248	both	0	1
+f10-passes-log2	p248	key	248	both	1	1
+f10-passes-log2	p248	key	248	both	2	5
+f10-passes-log2	p248	key	248	both	3	2
+f10-passes-log2	p248	key	248	both	4	12
+f10-passes-log2	p248	key	248	both	5	34
+f10-passes-log2	p248	key	248	both	6	51
+f10-passes-log2	p248	key	248	both	7	74
+f10-passes-log2	p248	key	248	both	8	112
+f10-passes-log2	p248	key	248	both	9	118
+f10-passes-log2	p248	key	248	both	10	75
+f10-passes-log2	p248	key	248	both	11	24
+f10-passes-log2	p248	key	248	both	12	3
+f10-generators-total	p248	key	248	both	17444
+f10-generators-most	p248	key	248	both	490
+f10-generators-log2	p248	key	248	both	0	24
+f10-generators-log2	p248	key	248	both	1	39
+f10-generators-log2	p248	key	248	both	2	79
+f10-generators-log2	p248	key	248	both	3	93
+f10-generators-log2	p248	key	248	both	4	106
+f10-generators-log2	p248	key	248	both	5	94
+f10-generators-log2	p248	key	248	both	6	53
+f10-generators-log2	p248	key	248	both	7	18
+f10-generators-log2	p248	key	248	both	8	6
+f10-event	p248	key	248	both	generator_nonunit	9144
+f10-event	p248	key	248	both	skipped	149647
+f10-event	p248	key	248	both	step2_drop	0
+f10-event	p248	key	248	both	m_nonpositive	0
+f10-event	p248	key	248	both	M_nonpositive	169
+f10-event	p248	key	248	both	M_wrong_residue_for_0	19267
+f10-event	p248	key	248	both	M_wrong_residue_for_1	38999
+f10-event	p248	key	248	both	M_wrong_residue_for_2	20681
+f10-event	p248	key	248	both	F5_none	66181
+f10-event	p248	key	248	both	exchange	530
+f10-event	p248	key	248	both	not_retained	2679
+f10-event	p248	key	248	both	generator_cap	0
+f10-event	p248	key	248	both	even_first_degree	1156
+f10-event	p248	key	248	both	untransformed	389
+f10-event	p248	key	248	both	one_accept	56
+f10-event	p248	key	248	both	one_drop	203
+f10-event	p248	key	248	both	i_accept	67
+f10-event	p248	key	248	both	i_drop	197
+f10-condition	p248	key	248	both	generator_norm	3553
+f10-condition	p248	key	248	both	M_zero_mod_8	22675
+f10-condition	p248	key	248	both	M_four_mod_8_n_even	0
+f10-by-parity	p248	key	248	both	even	239	239	209810	12168	28753	116	30	93	89	150	0	0	0
+f10-by-parity	p248	key	248	both	odd	273	273	122574	5276	39496	91	88	94	178	95	0	0	0
+f10-by-parity	p248	key	248	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	key	248	both	207	118	187
+f10-witness-against-plain	p248	key	248	both	267	245	0	0	0
+f10-calls	p248	key	248	generator	512
+f10-witnesses	p248	key	248	generator	512
+f10-exhausted-passes	p248	key	248	generator	0
+f10-refused-by-f9	p248	key	248	generator	0
+f10-other-ends	p248	key	248	generator	0
+f10-end	p248	key	248	generator	witness	512
+f10-halved	p248	key	248	generator	130
+f10-passes-total	p248	key	248	generator	326702
+f10-passes-most	p248	key	248	generator	5725
+f10-passes-log2	p248	key	248	generator	0	1
+f10-passes-log2	p248	key	248	generator	1	1
+f10-passes-log2	p248	key	248	generator	2	5
+f10-passes-log2	p248	key	248	generator	3	2
+f10-passes-log2	p248	key	248	generator	4	11
+f10-passes-log2	p248	key	248	generator	5	37
+f10-passes-log2	p248	key	248	generator	6	48
+f10-passes-log2	p248	key	248	generator	7	77
+f10-passes-log2	p248	key	248	generator	8	118
+f10-passes-log2	p248	key	248	generator	9	116
+f10-passes-log2	p248	key	248	generator	10	73
+f10-passes-log2	p248	key	248	generator	11	19
+f10-passes-log2	p248	key	248	generator	12	4
+f10-generators-total	p248	key	248	generator	21547
+f10-generators-most	p248	key	248	generator	490
+f10-generators-log2	p248	key	248	generator	0	15
+f10-generators-log2	p248	key	248	generator	1	33
+f10-generators-log2	p248	key	248	generator	2	68
+f10-generators-log2	p248	key	248	generator	3	79
+f10-generators-log2	p248	key	248	generator	4	118
+f10-generators-log2	p248	key	248	generator	5	93
+f10-generators-log2	p248	key	248	generator	6	71
+f10-generators-log2	p248	key	248	generator	7	27
+f10-generators-log2	p248	key	248	generator	8	8
+f10-event	p248	key	248	generator	generator_nonunit	11201
+f10-event	p248	key	248	generator	skipped	143716
+f10-event	p248	key	248	generator	step2_drop	0
+f10-event	p248	key	248	generator	m_nonpositive	0
+f10-event	p248	key	248	generator	M_nonpositive	203
+f10-event	p248	key	248	generator	M_wrong_residue_for_0	19217
+f10-event	p248	key	248	generator	M_wrong_residue_for_1	38668
+f10-event	p248	key	248	generator	M_wrong_residue_for_2	19897
+f10-event	p248	key	248	generator	F5_none	86805
+f10-event	p248	key	248	generator	exchange	535
+f10-event	p248	key	248	generator	not_retained	3351
+f10-event	p248	key	248	generator	generator_cap	0
+f10-event	p248	key	248	generator	even_first_degree	1624
+f10-event	p248	key	248	generator	untransformed	382
+f10-event	p248	key	248	generator	one_accept	63
+f10-event	p248	key	248	generator	one_drop	295
+f10-event	p248	key	248	generator	i_accept	67
+f10-event	p248	key	248	generator	i_drop	186
+f10-condition	p248	key	248	generator	generator_norm	4378
+f10-condition	p248	key	248	generator	M_zero_mod_8	0
+f10-condition	p248	key	248	generator	M_four_mod_8_n_even	0
+f10-by-parity	p248	key	248	generator	even	239	239	207162	15114	37706	116	31	92	96	143	0	0	0
+f10-by-parity	p248	key	248	generator	odd	273	273	119540	6433	51716	94	149	30	224	49	0	0	0
+f10-by-parity	p248	key	248	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	key	248	generator	210	180	122
+f10-witness-against-plain	p248	key	248	generator	320	192	0	0	0
+f10-calls	p248	key	248	sum	512
+f10-witnesses	p248	key	248	sum	512
+f10-exhausted-passes	p248	key	248	sum	0
+f10-refused-by-f9	p248	key	248	sum	0
+f10-other-ends	p248	key	248	sum	0
+f10-end	p248	key	248	sum	witness	512
+f10-halved	p248	key	248	sum	142
+f10-passes-total	p248	key	248	sum	351858
+f10-passes-most	p248	key	248	sum	6014
+f10-passes-log2	p248	key	248	sum	0	1
+f10-passes-log2	p248	key	248	sum	1	1
+f10-passes-log2	p248	key	248	sum	2	4
+f10-passes-log2	p248	key	248	sum	3	3
+f10-passes-log2	p248	key	248	sum	4	11
+f10-passes-log2	p248	key	248	sum	5	30
+f10-passes-log2	p248	key	248	sum	6	48
+f10-passes-log2	p248	key	248	sum	7	83
+f10-passes-log2	p248	key	248	sum	8	114
+f10-passes-log2	p248	key	248	sum	9	113
+f10-passes-log2	p248	key	248	sum	10	74
+f10-passes-log2	p248	key	248	sum	11	25
+f10-passes-log2	p248	key	248	sum	12	5
+f10-generators-total	p248	key	248	sum	8740
+f10-generators-most	p248	key	248	sum	134
+f10-generators-log2	p248	key	248	sum	0	32
+f10-generators-log2	p248	key	248	sum	1	64
+f10-generators-log2	p248	key	248	sum	2	112
+f10-generators-log2	p248	key	248	sum	3	117
+f10-generators-log2	p248	key	248	sum	4	101
+f10-generators-log2	p248	key	248	sum	5	69
+f10-generators-log2	p248	key	248	sum	6	15
+f10-generators-log2	p248	key	248	sum	7	2
+f10-event	p248	key	248	sum	generator_nonunit	3770
+f10-event	p248	key	248	sum	skipped	165760
+f10-event	p248	key	248	sum	step2_drop	0
+f10-event	p248	key	248	sum	m_nonpositive	0
+f10-event	p248	key	248	sum	M_nonpositive	187
+f10-event	p248	key	248	sum	M_wrong_residue_for_0	20993
+f10-event	p248	key	248	sum	M_wrong_residue_for_1	41385
+f10-event	p248	key	248	sum	M_wrong_residue_for_2	22361
+f10-event	p248	key	248	sum	F5_none	70882
+f10-event	p248	key	248	sum	exchange	553
+f10-event	p248	key	248	sum	not_retained	2736
+f10-event	p248	key	248	sum	generator_cap	0
+f10-event	p248	key	248	sum	even_first_degree	1293
+f10-event	p248	key	248	sum	untransformed	370
+f10-event	p248	key	248	sum	one_accept	63
+f10-event	p248	key	248	sum	one_drop	221
+f10-event	p248	key	248	sum	i_accept	79
+f10-event	p248	key	248	sum	i_drop	208
+f10-condition	p248	key	248	sum	generator_norm	0
+f10-condition	p248	key	248	sum	M_zero_mod_8	24286
+f10-condition	p248	key	248	sum	M_four_mod_8_n_even	0
+f10-by-parity	p248	key	248	sum	even	239	239	221060	4624	31538	39	111	89	186	53	0	0	0
+f10-by-parity	p248	key	248	sum	odd	273	273	130798	4116	41578	42	129	102	210	63	0	0	0
+f10-by-parity	p248	key	248	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	key	248	sum	81	240	191
+f10-witness-against-plain	p248	key	248	sum	396	116	0	0	0
+f10-calls	p248	key	248	derived	512
+f10-witnesses	p248	key	248	derived	512
+f10-exhausted-passes	p248	key	248	derived	0
+f10-refused-by-f9	p248	key	248	derived	0
+f10-other-ends	p248	key	248	derived	0
+f10-end	p248	key	248	derived	witness	512
+f10-halved	p248	key	248	derived	163
+f10-passes-total	p248	key	248	derived	362916
+f10-passes-most	p248	key	248	derived	8451
+f10-passes-log2	p248	key	248	derived	0	1
+f10-passes-log2	p248	key	248	derived	1	1
+f10-passes-log2	p248	key	248	derived	2	4
+f10-passes-log2	p248	key	248	derived	3	3
+f10-passes-log2	p248	key	248	derived	4	11
+f10-passes-log2	p248	key	248	derived	5	29
+f10-passes-log2	p248	key	248	derived	6	48
+f10-passes-log2	p248	key	248	derived	7	85
+f10-passes-log2	p248	key	248	derived	8	115
+f10-passes-log2	p248	key	248	derived	9	111
+f10-passes-log2	p248	key	248	derived	10	71
+f10-passes-log2	p248	key	248	derived	11	25
+f10-passes-log2	p248	key	248	derived	12	7
+f10-passes-log2	p248	key	248	derived	13	1
+f10-generators-total	p248	key	248	derived	7384
+f10-generators-most	p248	key	248	derived	133
+f10-generators-log2	p248	key	248	derived	0	36
+f10-generators-log2	p248	key	248	derived	1	75
+f10-generators-log2	p248	key	248	derived	2	121
+f10-generators-log2	p248	key	248	derived	3	116
+f10-generators-log2	p248	key	248	derived	4	101
+f10-generators-log2	p248	key	248	derived	5	53
+f10-generators-log2	p248	key	248	derived	6	9
+f10-generators-log2	p248	key	248	derived	7	1
+f10-event	p248	key	248	derived	generator_nonunit	2965
+f10-event	p248	key	248	derived	skipped	173020
+f10-event	p248	key	248	derived	step2_drop	0
+f10-event	p248	key	248	derived	m_nonpositive	0
+f10-event	p248	key	248	derived	M_nonpositive	167
+f10-event	p248	key	248	derived	M_wrong_residue_for_0	22243
+f10-event	p248	key	248	derived	M_wrong_residue_for_1	40421
+f10-event	p248	key	248	derived	M_wrong_residue_for_2	24629
+f10-event	p248	key	248	derived	F5_none	61783
+f10-event	p248	key	248	derived	exchange	517
+f10-event	p248	key	248	derived	not_retained	2480
+f10-event	p248	key	248	derived	generator_cap	0
+f10-event	p248	key	248	derived	even_first_degree	1230
+f10-event	p248	key	248	derived	untransformed	349
+f10-event	p248	key	248	derived	one_accept	63
+f10-event	p248	key	248	derived	one_drop	0
+f10-event	p248	key	248	derived	i_accept	100
+f10-event	p248	key	248	derived	i_drop	197
+f10-condition	p248	key	248	derived	generator_norm	0
+f10-condition	p248	key	248	derived	M_zero_mod_8	24799
+f10-condition	p248	key	248	derived	M_four_mod_8_n_even	10950
+f10-by-parity	p248	key	248	derived	even	239	239	232118	3268	22144	68	71	100	138	101	0	0	0
+f10-by-parity	p248	key	248	derived	odd	273	273	130798	4116	41578	42	129	102	210	63	0	0	0
+f10-by-parity	p248	key	248	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	key	248	derived	110	200	202
+f10-witness-against-plain	p248	key	248	derived	348	164	0	0	0
+f10-calls	p248	key	246	plain	512
+f10-witnesses	p248	key	246	plain	512
+f10-exhausted-passes	p248	key	246	plain	0
+f10-refused-by-f9	p248	key	246	plain	0
+f10-other-ends	p248	key	246	plain	0
+f10-end	p248	key	246	plain	witness	512
+f10-halved	p248	key	246	plain	108
+f10-passes-total	p248	key	246	plain	288654
+f10-passes-most	p248	key	246	plain	5195
+f10-passes-log2	p248	key	246	plain	0	2
+f10-passes-log2	p248	key	246	plain	1	2
+f10-passes-log2	p248	key	246	plain	2	4
+f10-passes-log2	p248	key	246	plain	3	6
+f10-passes-log2	p248	key	246	plain	4	15
+f10-passes-log2	p248	key	246	plain	5	26
+f10-passes-log2	p248	key	246	plain	6	60
+f10-passes-log2	p248	key	246	plain	7	92
+f10-passes-log2	p248	key	246	plain	8	117
+f10-passes-log2	p248	key	246	plain	9	101
+f10-passes-log2	p248	key	246	plain	10	67
+f10-passes-log2	p248	key	246	plain	11	19
+f10-passes-log2	p248	key	246	plain	12	1
+f10-generators-total	p248	key	246	plain	9473
+f10-generators-most	p248	key	246	plain	153
+f10-generators-log2	p248	key	246	plain	0	34
+f10-generators-log2	p248	key	246	plain	1	53
+f10-generators-log2	p248	key	246	plain	2	85
+f10-generators-log2	p248	key	246	plain	3	127
+f10-generators-log2	p248	key	246	plain	4	124
+f10-generators-log2	p248	key	246	plain	5	73
+f10-generators-log2	p248	key	246	plain	6	14
+f10-generators-log2	p248	key	246	plain	7	2
+f10-event	p248	key	246	plain	generator_nonunit	3958
+f10-event	p248	key	246	plain	skipped	130035
+f10-event	p248	key	246	plain	step2_drop	0
+f10-event	p248	key	246	plain	m_nonpositive	0
+f10-event	p248	key	246	plain	M_nonpositive	6140
+f10-event	p248	key	246	plain	M_wrong_residue_for_0	15579
+f10-event	p248	key	246	plain	M_wrong_residue_for_1	36222
+f10-event	p248	key	246	plain	M_wrong_residue_for_2	16750
+f10-event	p248	key	246	plain	F5_none	77466
+f10-event	p248	key	246	plain	exchange	540
+f10-event	p248	key	246	plain	not_retained	3011
+f10-event	p248	key	246	plain	generator_cap	0
+f10-event	p248	key	246	plain	even_first_degree	1560
+f10-event	p248	key	246	plain	untransformed	404
+f10-event	p248	key	246	plain	one_accept	47
+f10-event	p248	key	246	plain	one_drop	268
+f10-event	p248	key	246	plain	i_accept	61
+f10-event	p248	key	246	plain	i_drop	164
+f10-condition	p248	key	246	plain	generator_norm	0
+f10-condition	p248	key	246	plain	M_zero_mod_8	0
+f10-condition	p248	key	246	plain	M_four_mod_8_n_even	0
+f10-by-parity	p248	key	246	plain	even	239	239	169389	4691	31158	0	239	0	239	0	0	0	0
+f10-by-parity	p248	key	246	plain	odd	273	273	119265	4782	48812	0	273	0	273	0	0	0	0
+f10-by-parity	p248	key	246	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p248	key	246	both	512
+f10-witnesses	p248	key	246	both	512
+f10-exhausted-passes	p248	key	246	both	0
+f10-refused-by-f9	p248	key	246	both	0
+f10-other-ends	p248	key	246	both	0
+f10-end	p248	key	246	both	witness	512
+f10-halved	p248	key	246	both	105
+f10-passes-total	p248	key	246	both	300971
+f10-passes-most	p248	key	246	both	3889
+f10-passes-log2	p248	key	246	both	0	1
+f10-passes-log2	p248	key	246	both	1	2
+f10-passes-log2	p248	key	246	both	2	5
+f10-passes-log2	p248	key	246	both	3	7
+f10-passes-log2	p248	key	246	both	4	14
+f10-passes-log2	p248	key	246	both	5	23
+f10-passes-log2	p248	key	246	both	6	56
+f10-passes-log2	p248	key	246	both	7	91
+f10-passes-log2	p248	key	246	both	8	115
+f10-passes-log2	p248	key	246	both	9	109
+f10-passes-log2	p248	key	246	both	10	66
+f10-passes-log2	p248	key	246	both	11	23
+f10-generators-total	p248	key	246	both	14932
+f10-generators-most	p248	key	246	both	296
+f10-generators-log2	p248	key	246	both	0	29
+f10-generators-log2	p248	key	246	both	1	36
+f10-generators-log2	p248	key	246	both	2	66
+f10-generators-log2	p248	key	246	both	3	108
+f10-generators-log2	p248	key	246	both	4	129
+f10-generators-log2	p248	key	246	both	5	82
+f10-generators-log2	p248	key	246	both	6	49
+f10-generators-log2	p248	key	246	both	7	11
+f10-generators-log2	p248	key	246	both	8	2
+f10-event	p248	key	246	both	generator_nonunit	7410
+f10-event	p248	key	246	both	skipped	132830
+f10-event	p248	key	246	both	step2_drop	0
+f10-event	p248	key	246	both	m_nonpositive	0
+f10-event	p248	key	246	both	M_nonpositive	5930
+f10-event	p248	key	246	both	M_wrong_residue_for_0	15683
+f10-event	p248	key	246	both	M_wrong_residue_for_1	36330
+f10-event	p248	key	246	both	M_wrong_residue_for_2	17533
+f10-event	p248	key	246	both	F5_none	59471
+f10-event	p248	key	246	both	exchange	570
+f10-event	p248	key	246	both	not_retained	2393
+f10-event	p248	key	246	both	generator_cap	0
+f10-event	p248	key	246	both	even_first_degree	1150
+f10-event	p248	key	246	both	untransformed	407
+f10-event	p248	key	246	both	one_accept	43
+f10-event	p248	key	246	both	one_drop	170
+f10-event	p248	key	246	both	i_accept	62
+f10-event	p248	key	246	both	i_drop	150
+f10-condition	p248	key	246	both	generator_norm	3147
+f10-condition	p248	key	246	both	M_zero_mod_8	20655
+f10-condition	p248	key	246	both	M_four_mod_8_n_even	0
+f10-by-parity	p248	key	246	both	even	239	239	175695	9619	23727	109	32	98	96	143	0	0	0
+f10-by-parity	p248	key	246	both	odd	273	273	125276	5313	37726	75	91	107	190	83	0	0	0
+f10-by-parity	p248	key	246	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	key	246	both	184	123	205
+f10-witness-against-plain	p248	key	246	both	286	226	0	0	0
+f10-calls	p248	key	246	generator	512
+f10-witnesses	p248	key	246	generator	512
+f10-exhausted-passes	p248	key	246	generator	0
+f10-refused-by-f9	p248	key	246	generator	0
+f10-other-ends	p248	key	246	generator	0
+f10-end	p248	key	246	generator	witness	512
+f10-halved	p248	key	246	generator	106
+f10-passes-total	p248	key	246	generator	283818
+f10-passes-most	p248	key	246	generator	3666
+f10-passes-log2	p248	key	246	generator	0	1
+f10-passes-log2	p248	key	246	generator	1	2
+f10-passes-log2	p248	key	246	generator	2	5
+f10-passes-log2	p248	key	246	generator	3	7
+f10-passes-log2	p248	key	246	generator	4	14
+f10-passes-log2	p248	key	246	generator	5	24
+f10-passes-log2	p248	key	246	generator	6	57
+f10-passes-log2	p248	key	246	generator	7	94
+f10-passes-log2	p248	key	246	generator	8	111
+f10-passes-log2	p248	key	246	generator	9	113
+f10-passes-log2	p248	key	246	generator	10	72
+f10-passes-log2	p248	key	246	generator	11	12
+f10-generators-total	p248	key	246	generator	18134
+f10-generators-most	p248	key	246	generator	486
+f10-generators-log2	p248	key	246	generator	0	23
+f10-generators-log2	p248	key	246	generator	1	32
+f10-generators-log2	p248	key	246	generator	2	58
+f10-generators-log2	p248	key	246	generator	3	95
+f10-generators-log2	p248	key	246	generator	4	129
+f10-generators-log2	p248	key	246	generator	5	92
+f10-generators-log2	p248	key	246	generator	6	65
+f10-generators-log2	p248	key	246	generator	7	15
+f10-generators-log2	p248	key	246	generator	8	3
+f10-event	p248	key	246	generator	generator_nonunit	8975
+f10-event	p248	key	246	generator	skipped	120851
+f10-event	p248	key	246	generator	step2_drop	0
+f10-event	p248	key	246	generator	m_nonpositive	0
+f10-event	p248	key	246	generator	M_nonpositive	5949
+f10-event	p248	key	246	generator	M_wrong_residue_for_0	14599
+f10-event	p248	key	246	generator	M_wrong_residue_for_1	35571
+f10-event	p248	key	246	generator	M_wrong_residue_for_2	16041
+f10-event	p248	key	246	generator	F5_none	75639
+f10-event	p248	key	246	generator	exchange	552
+f10-event	p248	key	246	generator	not_retained	2966
+f10-event	p248	key	246	generator	generator_cap	0
+f10-event	p248	key	246	generator	even_first_degree	1522
+f10-event	p248	key	246	generator	untransformed	406
+f10-event	p248	key	246	generator	one_accept	42
+f10-event	p248	key	246	generator	one_drop	246
+f10-event	p248	key	246	generator	i_accept	64
+f10-event	p248	key	246	generator	i_drop	137
+f10-condition	p248	key	246	generator	generator_norm	3776
+f10-condition	p248	key	246	generator	M_zero_mod_8	0
+f10-condition	p248	key	246	generator	M_four_mod_8_n_even	0
+f10-by-parity	p248	key	246	generator	even	239	239	164051	11713	29241	116	38	85	106	133	0	0	0
+f10-by-parity	p248	key	246	generator	odd	273	273	119767	6421	48815	77	158	38	226	47	0	0	0
+f10-by-parity	p248	key	246	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	key	246	generator	193	196	123
+f10-witness-against-plain	p248	key	246	generator	332	180	0	0	0
+f10-calls	p248	key	246	sum	512
+f10-witnesses	p248	key	246	sum	512
+f10-exhausted-passes	p248	key	246	sum	0
+f10-refused-by-f9	p248	key	246	sum	0
+f10-other-ends	p248	key	246	sum	0
+f10-end	p248	key	246	sum	witness	512
+f10-halved	p248	key	246	sum	108
+f10-passes-total	p248	key	246	sum	305021
+f10-passes-most	p248	key	246	sum	4816
+f10-passes-log2	p248	key	246	sum	0	2
+f10-passes-log2	p248	key	246	sum	1	2
+f10-passes-log2	p248	key	246	sum	2	4
+f10-passes-log2	p248	key	246	sum	3	6
+f10-passes-log2	p248	key	246	sum	4	14
+f10-passes-log2	p248	key	246	sum	5	25
+f10-passes-log2	p248	key	246	sum	6	60
+f10-passes-log2	p248	key	246	sum	7	94
+f10-passes-log2	p248	key	246	sum	8	114
+f10-passes-log2	p248	key	246	sum	9	104
+f10-passes-log2	p248	key	246	sum	10	61
+f10-passes-log2	p248	key	246	sum	11	23
+f10-passes-log2	p248	key	246	sum	12	3
+f10-generators-total	p248	key	246	sum	7727
+f10-generators-most	p248	key	246	sum	153
+f10-generators-log2	p248	key	246	sum	0	45
+f10-generators-log2	p248	key	246	sum	1	60
+f10-generators-log2	p248	key	246	sum	2	100
+f10-generators-log2	p248	key	246	sum	3	134
+f10-generators-log2	p248	key	246	sum	4	113
+f10-generators-log2	p248	key	246	sum	5	52
+f10-generators-log2	p248	key	246	sum	6	7
+f10-generators-log2	p248	key	246	sum	7	1
+f10-event	p248	key	246	sum	generator_nonunit	3251
+f10-event	p248	key	246	sum	skipped	140213
+f10-event	p248	key	246	sum	step2_drop	0
+f10-event	p248	key	246	sum	m_nonpositive	0
+f10-event	p248	key	246	sum	M_nonpositive	6522
+f10-event	p248	key	246	sum	M_wrong_residue_for_0	16447
+f10-event	p248	key	246	sum	M_wrong_residue_for_1	36625
+f10-event	p248	key	246	sum	M_wrong_residue_for_2	18453
+f10-event	p248	key	246	sum	F5_none	60481
+f10-event	p248	key	246	sum	exchange	558
+f10-event	p248	key	246	sum	not_retained	2451
+f10-event	p248	key	246	sum	generator_cap	0
+f10-event	p248	key	246	sum	even_first_degree	1177
+f10-event	p248	key	246	sum	untransformed	404
+f10-event	p248	key	246	sum	one_accept	43
+f10-event	p248	key	246	sum	one_drop	171
+f10-event	p248	key	246	sum	i_accept	65
+f10-event	p248	key	246	sum	i_drop	165
+f10-condition	p248	key	246	sum	generator_norm	0
+f10-condition	p248	key	246	sum	M_zero_mod_8	21004
+f10-condition	p248	key	246	sum	M_four_mod_8_n_even	0
+f10-by-parity	p248	key	246	sum	even	239	239	179829	3751	24771	27	132	80	195	44	0	0	0
+f10-by-parity	p248	key	246	sum	odd	273	273	125192	3976	37735	37	130	106	221	52	0	0	0
+f10-by-parity	p248	key	246	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	key	246	sum	64	262	186
+f10-witness-against-plain	p248	key	246	sum	416	96	0	0	0
+f10-calls	p248	key	246	derived	512
+f10-witnesses	p248	key	246	derived	512
+f10-exhausted-passes	p248	key	246	derived	0
+f10-refused-by-f9	p248	key	246	derived	0
+f10-other-ends	p248	key	246	derived	0
+f10-end	p248	key	246	derived	witness	512
+f10-halved	p248	key	246	derived	114
+f10-passes-total	p248	key	246	derived	312244
+f10-passes-most	p248	key	246	derived	7070
+f10-passes-log2	p248	key	246	derived	0	2
+f10-passes-log2	p248	key	246	derived	1	2
+f10-passes-log2	p248	key	246	derived	2	4
+f10-passes-log2	p248	key	246	derived	3	6
+f10-passes-log2	p248	key	246	derived	4	14
+f10-passes-log2	p248	key	246	derived	5	26
+f10-passes-log2	p248	key	246	derived	6	61
+f10-passes-log2	p248	key	246	derived	7	95
+f10-passes-log2	p248	key	246	derived	8	108
+f10-passes-log2	p248	key	246	derived	9	103
+f10-passes-log2	p248	key	246	derived	10	64
+f10-passes-log2	p248	key	246	derived	11	23
+f10-passes-log2	p248	key	246	derived	12	4
+f10-generators-total	p248	key	246	derived	6846
+f10-generators-most	p248	key	246	derived	111
+f10-generators-log2	p248	key	246	derived	0	53
+f10-generators-log2	p248	key	246	derived	1	68
+f10-generators-log2	p248	key	246	derived	2	108
+f10-generators-log2	p248	key	246	derived	3	130
+f10-generators-log2	p248	key	246	derived	4	105
+f10-generators-log2	p248	key	246	derived	5	43
+f10-generators-log2	p248	key	246	derived	6	5
+f10-event	p248	key	246	derived	generator_nonunit	2718
+f10-event	p248	key	246	derived	skipped	144963
+f10-event	p248	key	246	derived	step2_drop	0
+f10-event	p248	key	246	derived	m_nonpositive	0
+f10-event	p248	key	246	derived	M_nonpositive	6749
+f10-event	p248	key	246	derived	M_wrong_residue_for_0	17091
+f10-event	p248	key	246	derived	M_wrong_residue_for_1	35871
+f10-event	p248	key	246	derived	M_wrong_residue_for_2	19857
+f10-event	p248	key	246	derived	F5_none	53041
+f10-event	p248	key	246	derived	exchange	539
+f10-event	p248	key	246	derived	not_retained	2300
+f10-event	p248	key	246	derived	generator_cap	0
+f10-event	p248	key	246	derived	even_first_degree	1141
+f10-event	p248	key	246	derived	untransformed	398
+f10-event	p248	key	246	derived	one_accept	43
+f10-event	p248	key	246	derived	one_drop	0
+f10-event	p248	key	246	derived	i_accept	71
+f10-event	p248	key	246	derived	i_drop	175
+f10-condition	p248	key	246	derived	generator_norm	0
+f10-condition	p248	key	246	derived	M_zero_mod_8	21402
+f10-condition	p248	key	246	derived	M_four_mod_8_n_even	8724
+f10-by-parity	p248	key	246	derived	even	239	239	187052	2870	17134	58	82	99	144	95	0	0	0
+f10-by-parity	p248	key	246	derived	odd	273	273	125192	3976	37735	37	130	106	221	52	0	0	0
+f10-by-parity	p248	key	246	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	key	246	derived	95	212	205
+f10-witness-against-plain	p248	key	246	derived	365	147	0	0	0
+f10-calls	p248	signing	248	plain	4096
+f10-witnesses	p248	signing	248	plain	4096
+f10-exhausted-passes	p248	signing	248	plain	0
+f10-refused-by-f9	p248	signing	248	plain	0
+f10-other-ends	p248	signing	248	plain	0
+f10-end	p248	signing	248	plain	witness	4096
+f10-halved	p248	signing	248	plain	1010
+f10-passes-total	p248	signing	248	plain	2569592
+f10-passes-most	p248	signing	248	plain	11739
+f10-passes-log2	p248	signing	248	plain	0	9
+f10-passes-log2	p248	signing	248	plain	1	17
+f10-passes-log2	p248	signing	248	plain	2	30
+f10-passes-log2	p248	signing	248	plain	3	61
+f10-passes-log2	p248	signing	248	plain	4	114
+f10-passes-log2	p248	signing	248	plain	5	209
+f10-passes-log2	p248	signing	248	plain	6	378
+f10-passes-log2	p248	signing	248	plain	7	639
+f10-passes-log2	p248	signing	248	plain	8	862
+f10-passes-log2	p248	signing	248	plain	9	995
+f10-passes-log2	p248	signing	248	plain	10	611
+f10-passes-log2	p248	signing	248	plain	11	159
+f10-passes-log2	p248	signing	248	plain	12	11
+f10-passes-log2	p248	signing	248	plain	13	1
+f10-generators-total	p248	signing	248	plain	81570
+f10-generators-most	p248	signing	248	plain	366
+f10-generators-log2	p248	signing	248	plain	0	243
+f10-generators-log2	p248	signing	248	plain	1	392
+f10-generators-log2	p248	signing	248	plain	2	648
+f10-generators-log2	p248	signing	248	plain	3	957
+f10-generators-log2	p248	signing	248	plain	4	1017
+f10-generators-log2	p248	signing	248	plain	5	673
+f10-generators-log2	p248	signing	248	plain	6	151
+f10-generators-log2	p248	signing	248	plain	7	14
+f10-generators-log2	p248	signing	248	plain	8	1
+f10-event	p248	signing	248	plain	generator_nonunit	35494
+f10-event	p248	signing	248	plain	skipped	1180270
+f10-event	p248	signing	248	plain	step2_drop	0
+f10-event	p248	signing	248	plain	m_nonpositive	0
+f10-event	p248	signing	248	plain	M_nonpositive	1666
+f10-event	p248	signing	248	plain	M_wrong_residue_for_0	150625
+f10-event	p248	signing	248	plain	M_wrong_residue_for_1	317154
+f10-event	p248	signing	248	plain	M_wrong_residue_for_2	159771
+f10-event	p248	signing	248	plain	F5_none	703738
+f10-event	p248	signing	248	plain	exchange	4277
+f10-event	p248	signing	248	plain	not_retained	25202
+f10-event	p248	signing	248	plain	generator_cap	0
+f10-event	p248	signing	248	plain	even_first_degree	13278
+f10-event	p248	signing	248	plain	untransformed	3086
+f10-event	p248	signing	248	plain	one_accept	428
+f10-event	p248	signing	248	plain	one_drop	2172
+f10-event	p248	signing	248	plain	i_accept	582
+f10-event	p248	signing	248	plain	i_drop	1328
+f10-condition	p248	signing	248	plain	generator_norm	0
+f10-condition	p248	signing	248	plain	M_zero_mod_8	0
+f10-condition	p248	signing	248	plain	M_four_mod_8_n_even	0
+f10-by-parity	p248	signing	248	plain	even	2048	2048	1570570	42992	303080	0	2048	0	2048	0	0	0	0
+f10-by-parity	p248	signing	248	plain	odd	2048	2048	999022	38578	421532	0	2048	0	2048	0	0	0	0
+f10-by-parity	p248	signing	248	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p248	signing	248	both	4096
+f10-witnesses	p248	signing	248	both	4096
+f10-exhausted-passes	p248	signing	248	both	0
+f10-refused-by-f9	p248	signing	248	both	0
+f10-other-ends	p248	signing	248	both	0
+f10-end	p248	signing	248	both	witness	4096
+f10-halved	p248	signing	248	both	1065
+f10-passes-total	p248	signing	248	both	2797387
+f10-passes-most	p248	signing	248	both	7595
+f10-passes-log2	p248	signing	248	both	0	8
+f10-passes-log2	p248	signing	248	both	1	15
+f10-passes-log2	p248	signing	248	both	2	17
+f10-passes-log2	p248	signing	248	both	3	50
+f10-passes-log2	p248	signing	248	both	4	118
+f10-passes-log2	p248	signing	248	both	5	207
+f10-passes-log2	p248	signing	248	both	6	377
+f10-passes-log2	p248	signing	248	both	7	658
+f10-passes-log2	p248	signing	248	both	8	839
+f10-passes-log2	p248	signing	248	both	9	925
+f10-passes-log2	p248	signing	248	both	10	641
+f10-passes-log2	p248	signing	248	both	11	211
+f10-passes-log2	p248	signing	248	both	12	30
+f10-generators-total	p248	signing	248	both	140895
+f10-generators-most	p248	signing	248	both	701
+f10-generators-log2	p248	signing	248	both	0	206
+f10-generators-log2	p248	signing	248	both	1	303
+f10-generators-log2	p248	signing	248	both	2	503
+f10-generators-log2	p248	signing	248	both	3	762
+f10-generators-log2	p248	signing	248	both	4	913
+f10-generators-log2	p248	signing	248	both	5	785
+f10-generators-log2	p248	signing	248	both	6	458
+f10-generators-log2	p248	signing	248	both	7	144
+f10-generators-log2	p248	signing	248	both	8	19
+f10-generators-log2	p248	signing	248	both	9	3
+f10-event	p248	signing	248	both	generator_nonunit	74392
+f10-event	p248	signing	248	both	skipped	1286052
+f10-event	p248	signing	248	both	step2_drop	0
+f10-event	p248	signing	248	both	m_nonpositive	0
+f10-event	p248	signing	248	both	M_nonpositive	1300
+f10-event	p248	signing	248	both	M_wrong_residue_for_0	163861
+f10-event	p248	signing	248	both	M_wrong_residue_for_1	319672
+f10-event	p248	signing	248	both	M_wrong_residue_for_2	172055
+f10-event	p248	signing	248	both	F5_none	546175
+f10-event	p248	signing	248	both	exchange	4204
+f10-event	p248	signing	248	both	not_retained	20237
+f10-event	p248	signing	248	both	generator_cap	0
+f10-event	p248	signing	248	both	even_first_degree	9781
+f10-event	p248	signing	248	both	untransformed	3031
+f10-event	p248	signing	248	both	one_accept	437
+f10-event	p248	signing	248	both	one_drop	1549
+f10-event	p248	signing	248	both	i_accept	628
+f10-event	p248	signing	248	both	i_drop	1403
+f10-condition	p248	signing	248	both	generator_norm	29437
+f10-condition	p248	signing	248	both	M_zero_mod_8	187614
+f10-condition	p248	signing	248	both	M_four_mod_8_n_even	0
+f10-by-parity	p248	signing	248	both	even	2048	2048	1783768	98150	245414	934	253	861	717	1331	0	0	0
+f10-by-parity	p248	signing	248	both	odd	2048	2048	1013619	42745	317590	674	650	724	1357	691	0	0	0
+f10-by-parity	p248	signing	248	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	signing	248	both	1608	903	1585
+f10-witness-against-plain	p248	signing	248	both	2074	2022	0	0	0
+f10-calls	p248	signing	248	generator	4096
+f10-witnesses	p248	signing	248	generator	4096
+f10-exhausted-passes	p248	signing	248	generator	0
+f10-refused-by-f9	p248	signing	248	generator	0
+f10-other-ends	p248	signing	248	generator	0
+f10-end	p248	signing	248	generator	witness	4096
+f10-halved	p248	signing	248	generator	1010
+f10-passes-total	p248	signing	248	generator	2737042
+f10-passes-most	p248	signing	248	generator	10742
+f10-passes-log2	p248	signing	248	generator	0	8
+f10-passes-log2	p248	signing	248	generator	1	15
+f10-passes-log2	p248	signing	248	generator	2	17
+f10-passes-log2	p248	signing	248	generator	3	50
+f10-passes-log2	p248	signing	248	generator	4	120
+f10-passes-log2	p248	signing	248	generator	5	201
+f10-passes-log2	p248	signing	248	generator	6	370
+f10-passes-log2	p248	signing	248	generator	7	660
+f10-passes-log2	p248	signing	248	generator	8	852
+f10-passes-log2	p248	signing	248	generator	9	956
+f10-passes-log2	p248	signing	248	generator	10	626
+f10-passes-log2	p248	signing	248	generator	11	194
+f10-passes-log2	p248	signing	248	generator	12	25
+f10-passes-log2	p248	signing	248	generator	13	2
+f10-generators-total	p248	signing	248	generator	174491
+f10-generators-most	p248	signing	248	generator	701
+f10-generators-log2	p248	signing	248	generator	0	168
+f10-generators-log2	p248	signing	248	generator	1	251
+f10-generators-log2	p248	signing	248	generator	2	418
+f10-generators-log2	p248	signing	248	generator	3	690
+f10-generators-log2	p248	signing	248	generator	4	883
+f10-generators-log2	p248	signing	248	generator	5	857
+f10-generators-log2	p248	signing	248	generator	6	575
+f10-generators-log2	p248	signing	248	generator	7	203
+f10-generators-log2	p248	signing	248	generator	8	44
+f10-generators-log2	p248	signing	248	generator	9	7
+f10-event	p248	signing	248	generator	generator_nonunit	91951
+f10-event	p248	signing	248	generator	skipped	1231621
+f10-event	p248	signing	248	generator	step2_drop	0
+f10-event	p248	signing	248	generator	m_nonpositive	0
+f10-event	p248	signing	248	generator	M_nonpositive	1579
+f10-event	p248	signing	248	generator	M_wrong_residue_for_0	157143
+f10-event	p248	signing	248	generator	M_wrong_residue_for_1	318988
+f10-event	p248	signing	248	generator	M_wrong_residue_for_2	163389
+f10-event	p248	signing	248	generator	F5_none	714854
+f10-event	p248	signing	248	generator	exchange	4269
+f10-event	p248	signing	248	generator	not_retained	25023
+f10-event	p248	signing	248	generator	generator_cap	0
+f10-event	p248	signing	248	generator	even_first_degree	13305
+f10-event	p248	signing	248	generator	untransformed	3086
+f10-event	p248	signing	248	generator	one_accept	429
+f10-event	p248	signing	248	generator	one_drop	2313
+f10-event	p248	signing	248	generator	i_accept	581
+f10-event	p248	signing	248	generator	i_drop	1395
+f10-condition	p248	signing	248	generator	generator_norm	36408
+f10-condition	p248	signing	248	generator	M_zero_mod_8	0
+f10-condition	p248	signing	248	generator	M_four_mod_8_n_even	0
+f10-by-parity	p248	signing	248	generator	even	2048	2048	1724679	120647	313837	994	287	767	804	1244	0	0	0
+f10-by-parity	p248	signing	248	generator	odd	2048	2048	1012363	53844	422126	646	1095	307	1628	420	0	0	0
+f10-by-parity	p248	signing	248	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	signing	248	generator	1640	1382	1074
+f10-witness-against-plain	p248	signing	248	generator	2432	1664	0	0	0
+f10-calls	p248	signing	248	sum	4096
+f10-witnesses	p248	signing	248	sum	4096
+f10-exhausted-passes	p248	signing	248	sum	0
+f10-refused-by-f9	p248	signing	248	sum	0
+f10-other-ends	p248	signing	248	sum	0
+f10-end	p248	signing	248	sum	witness	4096
+f10-halved	p248	signing	248	sum	1041
+f10-passes-total	p248	signing	248	sum	2652777
+f10-passes-most	p248	signing	248	sum	7738
+f10-passes-log2	p248	signing	248	sum	0	9
+f10-passes-log2	p248	signing	248	sum	1	17
+f10-passes-log2	p248	signing	248	sum	2	30
+f10-passes-log2	p248	signing	248	sum	3	62
+f10-passes-log2	p248	signing	248	sum	4	112
+f10-passes-log2	p248	signing	248	sum	5	217
+f10-passes-log2	p248	signing	248	sum	6	372
+f10-passes-log2	p248	signing	248	sum	7	652
+f10-passes-log2	p248	signing	248	sum	8	852
+f10-passes-log2	p248	signing	248	sum	9	936
+f10-passes-log2	p248	signing	248	sum	10	639
+f10-passes-log2	p248	signing	248	sum	11	176
+f10-passes-log2	p248	signing	248	sum	12	22
+f10-generators-total	p248	signing	248	sum	65554
+f10-generators-most	p248	signing	248	sum	162
+f10-generators-log2	p248	signing	248	sum	0	298
+f10-generators-log2	p248	signing	248	sum	1	470
+f10-generators-log2	p248	signing	248	sum	2	774
+f10-generators-log2	p248	signing	248	sum	3	1010
+f10-generators-log2	p248	signing	248	sum	4	972
+f10-generators-log2	p248	signing	248	sum	5	493
+f10-generators-log2	p248	signing	248	sum	6	74
+f10-generators-log2	p248	signing	248	sum	7	5
+f10-event	p248	signing	248	sum	generator_nonunit	28509
+f10-event	p248	signing	248	sum	skipped	1237616
+f10-event	p248	signing	248	sum	step2_drop	0
+f10-event	p248	signing	248	sum	m_nonpositive	0
+f10-event	p248	signing	248	sum	M_nonpositive	1342
+f10-event	p248	signing	248	sum	M_wrong_residue_for_0	158163
+f10-event	p248	signing	248	sum	M_wrong_residue_for_1	315520
+f10-event	p248	signing	248	sum	M_wrong_residue_for_2	170243
+f10-event	p248	signing	248	sum	F5_none	539276
+f10-event	p248	signing	248	sum	exchange	4198
+f10-event	p248	signing	248	sum	not_retained	20319
+f10-event	p248	signing	248	sum	generator_cap	0
+f10-event	p248	signing	248	sum	even_first_degree	9731
+f10-event	p248	signing	248	sum	untransformed	3055
+f10-event	p248	signing	248	sum	one_accept	417
+f10-event	p248	signing	248	sum	one_drop	1531
+f10-event	p248	signing	248	sum	i_accept	624
+f10-event	p248	signing	248	sum	i_drop	1368
+f10-condition	p248	signing	248	sum	generator_norm	0
+f10-condition	p248	signing	248	sum	M_zero_mod_8	185382
+f10-condition	p248	signing	248	sum	M_four_mod_8_n_even	0
+f10-by-parity	p248	signing	248	sum	even	2048	2048	1648392	34632	238633	258	1093	697	1646	402	0	0	0
+f10-by-parity	p248	signing	248	sum	odd	2048	2048	1004385	30922	317369	292	969	787	1643	405	0	0	0
+f10-by-parity	p248	signing	248	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	signing	248	sum	550	2062	1484
+f10-witness-against-plain	p248	signing	248	sum	3289	807	0	0	0
+f10-calls	p248	signing	248	derived	4096
+f10-witnesses	p248	signing	248	derived	4096
+f10-exhausted-passes	p248	signing	248	derived	0
+f10-refused-by-f9	p248	signing	248	derived	0
+f10-other-ends	p248	signing	248	derived	0
+f10-end	p248	signing	248	derived	witness	4096
+f10-halved	p248	signing	248	derived	1110
+f10-passes-total	p248	signing	248	derived	2756702
+f10-passes-most	p248	signing	248	derived	8257
+f10-passes-log2	p248	signing	248	derived	0	9
+f10-passes-log2	p248	signing	248	derived	1	17
+f10-passes-log2	p248	signing	248	derived	2	30
+f10-passes-log2	p248	signing	248	derived	3	63
+f10-passes-log2	p248	signing	248	derived	4	111
+f10-passes-log2	p248	signing	248	derived	5	218
+f10-passes-log2	p248	signing	248	derived	6	374
+f10-passes-log2	p248	signing	248	derived	7	648
+f10-passes-log2	p248	signing	248	derived	8	835
+f10-passes-log2	p248	signing	248	derived	9	907
+f10-passes-log2	p248	signing	248	derived	10	660
+f10-passes-log2	p248	signing	248	derived	11	197
+f10-passes-log2	p248	signing	248	derived	12	26
+f10-passes-log2	p248	signing	248	derived	13	1
+f10-generators-total	p248	signing	248	derived	57197
+f10-generators-most	p248	signing	248	derived	162
+f10-generators-log2	p248	signing	248	derived	0	338
+f10-generators-log2	p248	signing	248	derived	1	518
+f10-generators-log2	p248	signing	248	derived	2	857
+f10-generators-log2	p248	signing	248	derived	3	1041
+f10-generators-log2	p248	signing	248	derived	4	926
+f10-generators-log2	p248	signing	248	derived	5	369
+f10-generators-log2	p248	signing	248	derived	6	44
+f10-generators-log2	p248	signing	248	derived	7	3
+f10-event	p248	signing	248	derived	generator_nonunit	23440
+f10-event	p248	signing	248	derived	skipped	1306046
+f10-event	p248	signing	248	derived	step2_drop	0
+f10-event	p248	signing	248	derived	m_nonpositive	0
+f10-event	p248	signing	248	derived	M_nonpositive	1223
+f10-event	p248	signing	248	derived	M_wrong_residue_for_0	168034
+f10-event	p248	signing	248	derived	M_wrong_residue_for_1	313477
+f10-event	p248	signing	248	derived	M_wrong_residue_for_2	182593
+f10-event	p248	signing	248	derived	F5_none	471750
+f10-event	p248	signing	248	derived	exchange	4134
+f10-event	p248	signing	248	derived	not_retained	18785
+f10-event	p248	signing	248	derived	generator_cap	0
+f10-event	p248	signing	248	derived	even_first_degree	9437
+f10-event	p248	signing	248	derived	untransformed	2986
+f10-event	p248	signing	248	derived	one_accept	417
+f10-event	p248	signing	248	derived	one_drop	0
+f10-event	p248	signing	248	derived	i_accept	693
+f10-event	p248	signing	248	derived	i_drop	1439
+f10-condition	p248	signing	248	derived	generator_norm	0
+f10-condition	p248	signing	248	derived	M_zero_mod_8	190465
+f10-condition	p248	signing	248	derived	M_four_mod_8_n_even	84702
+f10-by-parity	p248	signing	248	derived	even	2048	2048	1752317	26275	169353	452	743	853	1257	791	0	0	0
+f10-by-parity	p248	signing	248	derived	odd	2048	2048	1004385	30922	317369	292	969	787	1643	405	0	0	0
+f10-by-parity	p248	signing	248	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	signing	248	derived	744	1712	1640
+f10-witness-against-plain	p248	signing	248	derived	2900	1196	0	0	0
+f10-calls	p248	signing	246	plain	4096
+f10-witnesses	p248	signing	246	plain	4096
+f10-exhausted-passes	p248	signing	246	plain	0
+f10-refused-by-f9	p248	signing	246	plain	0
+f10-other-ends	p248	signing	246	plain	0
+f10-end	p248	signing	246	plain	witness	4096
+f10-halved	p248	signing	246	plain	971
+f10-passes-total	p248	signing	246	plain	2612759
+f10-passes-most	p248	signing	246	plain	8212
+f10-passes-log2	p248	signing	246	plain	0	11
+f10-passes-log2	p248	signing	246	plain	1	12
+f10-passes-log2	p248	signing	246	plain	2	23
+f10-passes-log2	p248	signing	246	plain	3	65
+f10-passes-log2	p248	signing	246	plain	4	124
+f10-passes-log2	p248	signing	246	plain	5	206
+f10-passes-log2	p248	signing	246	plain	6	387
+f10-passes-log2	p248	signing	246	plain	7	618
+f10-passes-log2	p248	signing	246	plain	8	912
+f10-passes-log2	p248	signing	246	plain	9	951
+f10-passes-log2	p248	signing	246	plain	10	590
+f10-passes-log2	p248	signing	246	plain	11	181
+f10-passes-log2	p248	signing	246	plain	12	15
+f10-passes-log2	p248	signing	246	plain	13	1
+f10-generators-total	p248	signing	246	plain	84151
+f10-generators-most	p248	signing	246	plain	207
+f10-generators-log2	p248	signing	246	plain	0	216
+f10-generators-log2	p248	signing	246	plain	1	403
+f10-generators-log2	p248	signing	246	plain	2	671
+f10-generators-log2	p248	signing	246	plain	3	958
+f10-generators-log2	p248	signing	246	plain	4	1011
+f10-generators-log2	p248	signing	246	plain	5	635
+f10-generators-log2	p248	signing	246	plain	6	181
+f10-generators-log2	p248	signing	246	plain	7	21
+f10-event	p248	signing	246	plain	generator_nonunit	36329
+f10-event	p248	signing	246	plain	skipped	1194042
+f10-event	p248	signing	246	plain	step2_drop	0
+f10-event	p248	signing	246	plain	m_nonpositive	0
+f10-event	p248	signing	246	plain	M_nonpositive	55394
+f10-event	p248	signing	246	plain	M_wrong_residue_for_0	145044
+f10-event	p248	signing	246	plain	M_wrong_residue_for_1	313767
+f10-event	p248	signing	246	plain	M_wrong_residue_for_2	156021
+f10-event	p248	signing	246	plain	F5_none	691072
+f10-event	p248	signing	246	plain	exchange	4347
+f10-event	p248	signing	246	plain	not_retained	26732
+f10-event	p248	signing	246	plain	generator_cap	0
+f10-event	p248	signing	246	plain	even_first_degree	13316
+f10-event	p248	signing	246	plain	untransformed	3125
+f10-event	p248	signing	246	plain	one_accept	436
+f10-event	p248	signing	246	plain	one_drop	2223
+f10-event	p248	signing	246	plain	i_accept	535
+f10-event	p248	signing	246	plain	i_drop	1455
+f10-condition	p248	signing	246	plain	generator_norm	0
+f10-condition	p248	signing	246	plain	M_zero_mod_8	0
+f10-condition	p248	signing	246	plain	M_four_mod_8_n_even	0
+f10-by-parity	p248	signing	246	plain	even	2048	2048	1585921	43093	290958	0	2048	0	2048	0	0	0	0
+f10-by-parity	p248	signing	246	plain	odd	2048	2048	1026838	41058	421204	0	2048	0	2048	0	0	0	0
+f10-by-parity	p248	signing	246	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p248	signing	246	both	4096
+f10-witnesses	p248	signing	246	both	4096
+f10-exhausted-passes	p248	signing	246	both	0
+f10-refused-by-f9	p248	signing	246	both	0
+f10-other-ends	p248	signing	246	both	0
+f10-end	p248	signing	246	both	witness	4096
+f10-halved	p248	signing	246	both	1022
+f10-passes-total	p248	signing	246	both	2833124
+f10-passes-most	p248	signing	246	both	8305
+f10-passes-log2	p248	signing	246	both	0	9
+f10-passes-log2	p248	signing	246	both	1	9
+f10-passes-log2	p248	signing	246	both	2	11
+f10-passes-log2	p248	signing	246	both	3	50
+f10-passes-log2	p248	signing	246	both	4	103
+f10-passes-log2	p248	signing	246	both	5	198
+f10-passes-log2	p248	signing	246	both	6	337
+f10-passes-log2	p248	signing	246	both	7	658
+f10-passes-log2	p248	signing	246	both	8	914
+f10-passes-log2	p248	signing	246	both	9	929
+f10-passes-log2	p248	signing	246	both	10	634
+f10-passes-log2	p248	signing	246	both	11	209
+f10-passes-log2	p248	signing	246	both	12	33
+f10-passes-log2	p248	signing	246	both	13	2
+f10-generators-total	p248	signing	246	both	144534
+f10-generators-most	p248	signing	246	both	719
+f10-generators-log2	p248	signing	246	both	0	164
+f10-generators-log2	p248	signing	246	both	1	308
+f10-generators-log2	p248	signing	246	both	2	503
+f10-generators-log2	p248	signing	246	both	3	774
+f10-generators-log2	p248	signing	246	both	4	925
+f10-generators-log2	p248	signing	246	both	5	801
+f10-generators-log2	p248	signing	246	both	6	417
+f10-generators-log2	p248	signing	246	both	7	180
+f10-generators-log2	p248	signing	246	both	8	23
+f10-generators-log2	p248	signing	246	both	9	1
+f10-event	p248	signing	246	both	generator_nonunit	75895
+f10-event	p248	signing	246	both	skipped	1295708
+f10-event	p248	signing	246	both	step2_drop	0
+f10-event	p248	signing	246	both	m_nonpositive	0
+f10-event	p248	signing	246	both	M_nonpositive	55106
+f10-event	p248	signing	246	both	M_wrong_residue_for_0	160395
+f10-event	p248	signing	246	both	M_wrong_residue_for_1	310854
+f10-event	p248	signing	246	both	M_wrong_residue_for_2	169248
+f10-event	p248	signing	246	both	F5_none	535574
+f10-event	p248	signing	246	both	exchange	4324
+f10-event	p248	signing	246	both	not_retained	21655
+f10-event	p248	signing	246	both	generator_cap	0
+f10-event	p248	signing	246	both	even_first_degree	9726
+f10-event	p248	signing	246	both	untransformed	3074
+f10-event	p248	signing	246	both	one_accept	432
+f10-event	p248	signing	246	both	one_drop	1617
+f10-event	p248	signing	246	both	i_accept	590
+f10-event	p248	signing	246	both	i_drop	1498
+f10-condition	p248	signing	246	both	generator_norm	30047
+f10-condition	p248	signing	246	both	M_zero_mod_8	183360
+f10-condition	p248	signing	246	both	M_four_mod_8_n_even	0
+f10-by-parity	p248	signing	246	both	even	2048	2048	1809012	98938	240507	946	243	859	733	1315	0	0	0
+f10-by-parity	p248	signing	246	both	odd	2048	2048	1024112	45596	312004	698	591	759	1345	703	0	0	0
+f10-by-parity	p248	signing	246	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p248	signing	246	both	1644	834	1618
+f10-witness-against-plain	p248	signing	246	both	2078	2018	0	0	0
+discard-key	p248	0	256	0	0	0	0	161466	5636
+discard-key	p248	1	256	0	0	0	0	163714	6932
+discard-key	p248	2	256	0	0	0	0	163533	4335
+discard-key	p248	3	256	0	0	0	0	156718	5956
+discard-key	p248	4	256	0	0	0	0	157481	3260
+discard-key	p248	5	256	0	0	0	0	145583	3497
+discard-key	p248	6	256	0	0	0	0	159926	5127
+discard-key	p248	7	256	0	0	0	0	168218	6028
+discard-key	p248	8	256	0	0	0	0	150125	5625
+discard-key	p248	9	256	0	0	0	0	184323	5179
+discard-key	p248	10	256	0	0	0	0	142983	4364
+discard-key	p248	11	256	0	0	0	0	161604	3749
+discard-key	p248	12	256	0	0	0	0	170237	6156
+discard-key	p248	13	256	0	0	0	0	164566	3429
+discard-key	p248	14	256	0	0	0	0	164761	3507
+discard-key	p248	15	256	0	0	0	0	174026	6000
+discard-key	p248	16	256	0	0	0	0	167653	3738
+discard-key	p248	17	256	0	0	0	0	182287	6234
+discard-key	p248	18	256	0	0	0	0	162347	3087
+discard-key	p248	19	256	0	0	0	0	167986	4274
+discard-key	p248	20	256	0	0	0	0	160171	3684
+discard-key	p248	21	256	0	0	0	0	178164	4434
+discard-key	p248	22	256	0	0	0	0	144989	3790
+discard-key	p248	23	256	0	0	0	0	144906	3255
+discard-key	p248	24	256	0	0	0	0	161242	4443
+discard-key	p248	25	256	0	0	0	0	147446	4521
+discard-key	p248	26	256	0	0	0	0	152351	4871
+discard-key	p248	27	256	0	0	0	0	184113	4431
+discard-key	p248	28	256	0	0	0	0	155252	6227
+discard-key	p248	29	256	0	0	0	0	157504	4125
+discard-key	p248	30	256	0	0	0	0	147141	3819
+discard-key	p248	31	256	0	0	0	0	143017	5227
+discard-keys	p248	32
+discard-draws	p248	8192
+discard-pooled	p248	0
+discard-largest-for-a-key	p248	0
+discard-end	p248	witness	8192

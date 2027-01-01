@@ -1,0 +1,1060 @@
+keys	p376	512
+f8-candidates-total	p376	116875
+f9-even	p376	signing	2064
+keys-not-made	p376	0
+signing-intersections	p376	4096
+signing-intersection-refused	p376	0
+cap-passes	p376	400000
+cap-per-generator	p376	20000
+f10-calls	p376	key	376	plain	512
+f10-witnesses	p376	key	376	plain	512
+f10-exhausted-passes	p376	key	376	plain	0
+f10-refused-by-f9	p376	key	376	plain	0
+f10-other-ends	p376	key	376	plain	0
+f10-end	p376	key	376	plain	witness	512
+f10-halved	p376	key	376	plain	132
+f10-passes-total	p376	key	376	plain	977356
+f10-passes-most	p376	key	376	plain	21895
+f10-passes-log2	p376	key	376	plain	1	1
+f10-passes-log2	p376	key	376	plain	2	1
+f10-passes-log2	p376	key	376	plain	3	1
+f10-passes-log2	p376	key	376	plain	4	4
+f10-passes-log2	p376	key	376	plain	5	8
+f10-passes-log2	p376	key	376	plain	6	22
+f10-passes-log2	p376	key	376	plain	7	41
+f10-passes-log2	p376	key	376	plain	8	58
+f10-passes-log2	p376	key	376	plain	9	107
+f10-passes-log2	p376	key	376	plain	10	106
+f10-passes-log2	p376	key	376	plain	11	105
+f10-passes-log2	p376	key	376	plain	12	41
+f10-passes-log2	p376	key	376	plain	13	16
+f10-passes-log2	p376	key	376	plain	14	1
+f10-generators-total	p376	key	376	plain	10773
+f10-generators-most	p376	key	376	plain	197
+f10-generators-log2	p376	key	376	plain	0	20
+f10-generators-log2	p376	key	376	plain	1	57
+f10-generators-log2	p376	key	376	plain	2	81
+f10-generators-log2	p376	key	376	plain	3	113
+f10-generators-log2	p376	key	376	plain	4	130
+f10-generators-log2	p376	key	376	plain	5	86
+f10-generators-log2	p376	key	376	plain	6	22
+f10-generators-log2	p376	key	376	plain	7	3
+f10-event	p376	key	376	plain	generator_nonunit	4552
+f10-event	p376	key	376	plain	skipped	449861
+f10-event	p376	key	376	plain	step2_drop	0
+f10-event	p376	key	376	plain	m_nonpositive	0
+f10-event	p376	key	376	plain	M_nonpositive	243075
+f10-event	p376	key	376	plain	M_wrong_residue_for_0	31725
+f10-event	p376	key	376	plain	M_wrong_residue_for_1	64732
+f10-event	p376	key	376	plain	M_wrong_residue_for_2	32791
+f10-event	p376	key	376	plain	F5_none	147824
+f10-event	p376	key	376	plain	exchange	560
+f10-event	p376	key	376	plain	not_retained	3425
+f10-event	p376	key	376	plain	generator_cap	0
+f10-event	p376	key	376	plain	even_first_degree	1813
+f10-event	p376	key	376	plain	untransformed	380
+f10-event	p376	key	376	plain	one_accept	58
+f10-event	p376	key	376	plain	one_drop	292
+f10-event	p376	key	376	plain	i_accept	74
+f10-event	p376	key	376	plain	i_drop	179
+f10-condition	p376	key	376	plain	generator_norm	0
+f10-condition	p376	key	376	plain	M_zero_mod_8	0
+f10-condition	p376	key	376	plain	M_four_mod_8_n_even	0
+f10-by-parity	p376	key	376	plain	even	264	264	598083	5565	63538	0	264	0	264	0	0	0	0
+f10-by-parity	p376	key	376	plain	odd	248	248	379273	5208	87082	0	248	0	248	0	0	0	0
+f10-by-parity	p376	key	376	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p376	key	376	both	512
+f10-witnesses	p376	key	376	both	512
+f10-exhausted-passes	p376	key	376	both	0
+f10-refused-by-f9	p376	key	376	both	0
+f10-other-ends	p376	key	376	both	0
+f10-end	p376	key	376	both	witness	512
+f10-halved	p376	key	376	both	138
+f10-passes-total	p376	key	376	both	964274
+f10-passes-most	p376	key	376	both	22237
+f10-passes-log2	p376	key	376	both	1	1
+f10-passes-log2	p376	key	376	both	2	1
+f10-passes-log2	p376	key	376	both	3	3
+f10-passes-log2	p376	key	376	both	4	5
+f10-passes-log2	p376	key	376	both	5	10
+f10-passes-log2	p376	key	376	both	6	21
+f10-passes-log2	p376	key	376	both	7	36
+f10-passes-log2	p376	key	376	both	8	61
+f10-passes-log2	p376	key	376	both	9	103
+f10-passes-log2	p376	key	376	both	10	114
+f10-passes-log2	p376	key	376	both	11	103
+f10-passes-log2	p376	key	376	both	12	37
+f10-passes-log2	p376	key	376	both	13	16
+f10-passes-log2	p376	key	376	both	14	1
+f10-generators-total	p376	key	376	both	17238
+f10-generators-most	p376	key	376	both	333
+f10-generators-log2	p376	key	376	both	0	15
+f10-generators-log2	p376	key	376	both	1	46
+f10-generators-log2	p376	key	376	both	2	64
+f10-generators-log2	p376	key	376	both	3	98
+f10-generators-log2	p376	key	376	both	4	117
+f10-generators-log2	p376	key	376	both	5	95
+f10-generators-log2	p376	key	376	both	6	53
+f10-generators-log2	p376	key	376	both	7	21
+f10-generators-log2	p376	key	376	both	8	3
+f10-event	p376	key	376	both	generator_nonunit	8931
+f10-event	p376	key	376	both	skipped	447191
+f10-event	p376	key	376	both	step2_drop	0
+f10-event	p376	key	376	both	m_nonpositive	0
+f10-event	p376	key	376	both	M_nonpositive	229555
+f10-event	p376	key	376	both	M_wrong_residue_for_0	31560
+f10-event	p376	key	376	both	M_wrong_residue_for_1	61881
+f10-event	p376	key	376	both	M_wrong_residue_for_2	33828
+f10-event	p376	key	376	both	F5_none	108841
+f10-event	p376	key	376	both	exchange	558
+f10-event	p376	key	376	both	not_retained	2658
+f10-event	p376	key	376	both	generator_cap	0
+f10-event	p376	key	376	both	even_first_degree	1232
+f10-event	p376	key	376	both	untransformed	374
+f10-event	p376	key	376	both	one_accept	56
+f10-event	p376	key	376	both	one_drop	209
+f10-event	p376	key	376	both	i_accept	82
+f10-event	p376	key	376	both	i_drop	175
+f10-condition	p376	key	376	both	generator_norm	3521
+f10-condition	p376	key	376	both	M_zero_mod_8	36838
+f10-condition	p376	key	376	both	M_four_mod_8_n_even	0
+f10-by-parity	p376	key	376	both	even	264	264	598727	11829	47987	123	34	107	89	175	0	0	0
+f10-by-parity	p376	key	376	both	odd	248	248	365547	5409	62982	95	54	99	142	106	0	0	0
+f10-by-parity	p376	key	376	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	key	376	both	218	88	206
+f10-witness-against-plain	p376	key	376	both	231	281	0	0	0
+f10-calls	p376	key	376	generator	512
+f10-witnesses	p376	key	376	generator	512
+f10-exhausted-passes	p376	key	376	generator	0
+f10-refused-by-f9	p376	key	376	generator	0
+f10-other-ends	p376	key	376	generator	0
+f10-end	p376	key	376	generator	witness	512
+f10-halved	p376	key	376	generator	129
+f10-passes-total	p376	key	376	generator	964867
+f10-passes-most	p376	key	376	generator	17933
+f10-passes-log2	p376	key	376	generator	1	1
+f10-passes-log2	p376	key	376	generator	2	1
+f10-passes-log2	p376	key	376	generator	3	2
+f10-passes-log2	p376	key	376	generator	4	5
+f10-passes-log2	p376	key	376	generator	5	9
+f10-passes-log2	p376	key	376	generator	6	20
+f10-passes-log2	p376	key	376	generator	7	35
+f10-passes-log2	p376	key	376	generator	8	57
+f10-passes-log2	p376	key	376	generator	9	102
+f10-passes-log2	p376	key	376	generator	10	125
+f10-passes-log2	p376	key	376	generator	11	104
+f10-passes-log2	p376	key	376	generator	12	37
+f10-passes-log2	p376	key	376	generator	13	13
+f10-passes-log2	p376	key	376	generator	14	1
+f10-generators-total	p376	key	376	generator	21903
+f10-generators-most	p376	key	376	generator	333
+f10-generators-log2	p376	key	376	generator	0	9
+f10-generators-log2	p376	key	376	generator	1	38
+f10-generators-log2	p376	key	376	generator	2	50
+f10-generators-log2	p376	key	376	generator	3	86
+f10-generators-log2	p376	key	376	generator	4	113
+f10-generators-log2	p376	key	376	generator	5	109
+f10-generators-log2	p376	key	376	generator	6	73
+f10-generators-log2	p376	key	376	generator	7	27
+f10-generators-log2	p376	key	376	generator	8	7
+f10-event	p376	key	376	generator	generator_nonunit	11240
+f10-event	p376	key	376	generator	skipped	438560
+f10-event	p376	key	376	generator	step2_drop	0
+f10-event	p376	key	376	generator	m_nonpositive	0
+f10-event	p376	key	376	generator	M_nonpositive	236021
+f10-event	p376	key	376	generator	M_wrong_residue_for_0	30347
+f10-event	p376	key	376	generator	M_wrong_residue_for_1	63835
+f10-event	p376	key	376	generator	M_wrong_residue_for_2	32575
+f10-event	p376	key	376	generator	F5_none	145140
+f10-event	p376	key	376	generator	exchange	567
+f10-event	p376	key	376	generator	not_retained	3514
+f10-event	p376	key	376	generator	generator_cap	0
+f10-event	p376	key	376	generator	even_first_degree	1752
+f10-event	p376	key	376	generator	untransformed	383
+f10-event	p376	key	376	generator	one_accept	52
+f10-event	p376	key	376	generator	one_drop	301
+f10-event	p376	key	376	generator	i_accept	77
+f10-event	p376	key	376	generator	i_drop	169
+f10-condition	p376	key	376	generator	generator_norm	4415
+f10-condition	p376	key	376	generator	M_zero_mod_8	0
+f10-condition	p376	key	376	generator	M_four_mod_8_n_even	0
+f10-by-parity	p376	key	376	generator	even	264	264	594338	14828	61268	125	37	102	95	169	0	0	0
+f10-by-parity	p376	key	376	generator	odd	248	248	370529	7075	86606	85	125	38	197	51	0	0	0
+f10-by-parity	p376	key	376	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	key	376	generator	210	162	140
+f10-witness-against-plain	p376	key	376	generator	292	220	0	0	0
+f10-calls	p376	key	376	sum	512
+f10-witnesses	p376	key	376	sum	512
+f10-exhausted-passes	p376	key	376	sum	0
+f10-refused-by-f9	p376	key	376	sum	0
+f10-other-ends	p376	key	376	sum	0
+f10-end	p376	key	376	sum	witness	512
+f10-halved	p376	key	376	sum	137
+f10-passes-total	p376	key	376	sum	973956
+f10-passes-most	p376	key	376	sum	31361
+f10-passes-log2	p376	key	376	sum	1	1
+f10-passes-log2	p376	key	376	sum	2	1
+f10-passes-log2	p376	key	376	sum	3	2
+f10-passes-log2	p376	key	376	sum	4	4
+f10-passes-log2	p376	key	376	sum	5	9
+f10-passes-log2	p376	key	376	sum	6	23
+f10-passes-log2	p376	key	376	sum	7	42
+f10-passes-log2	p376	key	376	sum	8	60
+f10-passes-log2	p376	key	376	sum	9	107
+f10-passes-log2	p376	key	376	sum	10	99
+f10-passes-log2	p376	key	376	sum	11	109
+f10-passes-log2	p376	key	376	sum	12	41
+f10-passes-log2	p376	key	376	sum	13	13
+f10-passes-log2	p376	key	376	sum	14	1
+f10-generators-total	p376	key	376	sum	8214
+f10-generators-most	p376	key	376	sum	197
+f10-generators-log2	p376	key	376	sum	0	28
+f10-generators-log2	p376	key	376	sum	1	71
+f10-generators-log2	p376	key	376	sum	2	97
+f10-generators-log2	p376	key	376	sum	3	129
+f10-generators-log2	p376	key	376	sum	4	118
+f10-generators-log2	p376	key	376	sum	5	61
+f10-generators-log2	p376	key	376	sum	6	7
+f10-generators-log2	p376	key	376	sum	7	1
+f10-event	p376	key	376	sum	generator_nonunit	3598
+f10-event	p376	key	376	sum	skipped	468394
+f10-event	p376	key	376	sum	step2_drop	0
+f10-event	p376	key	376	sum	m_nonpositive	0
+f10-event	p376	key	376	sum	M_nonpositive	226772
+f10-event	p376	key	376	sum	M_wrong_residue_for_0	33993
+f10-event	p376	key	376	sum	M_wrong_residue_for_1	60238
+f10-event	p376	key	376	sum	M_wrong_residue_for_2	33787
+f10-event	p376	key	376	sum	F5_none	108329
+f10-event	p376	key	376	sum	exchange	566
+f10-event	p376	key	376	sum	not_retained	2478
+f10-event	p376	key	376	sum	generator_cap	0
+f10-event	p376	key	376	sum	even_first_degree	1230
+f10-event	p376	key	376	sum	untransformed	375
+f10-event	p376	key	376	sum	one_accept	58
+f10-event	p376	key	376	sum	one_drop	206
+f10-event	p376	key	376	sum	i_accept	79
+f10-event	p376	key	376	sum	i_drop	190
+f10-condition	p376	key	376	sum	generator_norm	0
+f10-condition	p376	key	376	sum	M_zero_mod_8	36707
+f10-condition	p376	key	376	sum	M_four_mod_8_n_even	0
+f10-by-parity	p376	key	376	sum	even	264	264	636358	4576	51095	34	142	88	209	55	0	0	0
+f10-by-parity	p376	key	376	sum	odd	248	248	337598	3638	59372	56	91	101	174	74	0	0	0
+f10-by-parity	p376	key	376	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	key	376	sum	90	233	189
+f10-witness-against-plain	p376	key	376	sum	383	129	0	0	0
+f10-calls	p376	key	376	derived	512
+f10-witnesses	p376	key	376	derived	512
+f10-exhausted-passes	p376	key	376	derived	0
+f10-refused-by-f9	p376	key	376	derived	0
+f10-other-ends	p376	key	376	derived	0
+f10-end	p376	key	376	derived	witness	512
+f10-halved	p376	key	376	derived	150
+f10-passes-total	p376	key	376	derived	1014941
+f10-passes-most	p376	key	376	derived	16312
+f10-passes-log2	p376	key	376	derived	1	1
+f10-passes-log2	p376	key	376	derived	2	1
+f10-passes-log2	p376	key	376	derived	3	2
+f10-passes-log2	p376	key	376	derived	4	6
+f10-passes-log2	p376	key	376	derived	5	10
+f10-passes-log2	p376	key	376	derived	6	23
+f10-passes-log2	p376	key	376	derived	7	39
+f10-passes-log2	p376	key	376	derived	8	62
+f10-passes-log2	p376	key	376	derived	9	112
+f10-passes-log2	p376	key	376	derived	10	91
+f10-passes-log2	p376	key	376	derived	11	105
+f10-passes-log2	p376	key	376	derived	12	37
+f10-passes-log2	p376	key	376	derived	13	23
+f10-generators-total	p376	key	376	derived	6987
+f10-generators-most	p376	key	376	derived	79
+f10-generators-log2	p376	key	376	derived	0	33
+f10-generators-log2	p376	key	376	derived	1	81
+f10-generators-log2	p376	key	376	derived	2	109
+f10-generators-log2	p376	key	376	derived	3	127
+f10-generators-log2	p376	key	376	derived	4	107
+f10-generators-log2	p376	key	376	derived	5	53
+f10-generators-log2	p376	key	376	derived	6	2
+f10-event	p376	key	376	derived	generator_nonunit	2799
+f10-event	p376	key	376	derived	skipped	491667
+f10-event	p376	key	376	derived	step2_drop	0
+f10-event	p376	key	376	derived	m_nonpositive	0
+f10-event	p376	key	376	derived	M_nonpositive	235123
+f10-event	p376	key	376	derived	M_wrong_residue_for_0	36319
+f10-event	p376	key	376	derived	M_wrong_residue_for_1	59642
+f10-event	p376	key	376	derived	M_wrong_residue_for_2	37198
+f10-event	p376	key	376	derived	F5_none	93935
+f10-event	p376	key	376	derived	exchange	557
+f10-event	p376	key	376	derived	not_retained	2283
+f10-event	p376	key	376	derived	generator_cap	0
+f10-event	p376	key	376	derived	even_first_degree	1187
+f10-event	p376	key	376	derived	untransformed	362
+f10-event	p376	key	376	derived	one_accept	58
+f10-event	p376	key	376	derived	one_drop	0
+f10-event	p376	key	376	derived	i_accept	92
+f10-event	p376	key	376	derived	i_drop	206
+f10-condition	p376	key	376	derived	generator_norm	0
+f10-condition	p376	key	376	derived	M_zero_mod_8	37916
+f10-condition	p376	key	376	derived	M_four_mod_8_n_even	18437
+f10-by-parity	p376	key	376	derived	even	264	264	677343	3349	36468	62	91	111	156	108	0	0	0
+f10-by-parity	p376	key	376	derived	odd	248	248	337598	3638	59372	56	91	101	174	74	0	0	0
+f10-by-parity	p376	key	376	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	key	376	derived	118	182	212
+f10-witness-against-plain	p376	key	376	derived	330	182	0	0	0
+f10-calls	p376	key	374	plain	512
+f10-witnesses	p376	key	374	plain	512
+f10-exhausted-passes	p376	key	374	plain	0
+f10-refused-by-f9	p376	key	374	plain	0
+f10-other-ends	p376	key	374	plain	0
+f10-end	p376	key	374	plain	witness	512
+f10-halved	p376	key	374	plain	125
+f10-passes-total	p376	key	374	plain	3067235
+f10-passes-most	p376	key	374	plain	58523
+f10-passes-log2	p376	key	374	plain	3	2
+f10-passes-log2	p376	key	374	plain	4	3
+f10-passes-log2	p376	key	374	plain	5	4
+f10-passes-log2	p376	key	374	plain	6	13
+f10-passes-log2	p376	key	374	plain	7	22
+f10-passes-log2	p376	key	374	plain	8	29
+f10-passes-log2	p376	key	374	plain	9	57
+f10-passes-log2	p376	key	374	plain	10	69
+f10-passes-log2	p376	key	374	plain	11	102
+f10-passes-log2	p376	key	374	plain	12	93
+f10-passes-log2	p376	key	374	plain	13	68
+f10-passes-log2	p376	key	374	plain	14	44
+f10-passes-log2	p376	key	374	plain	15	6
+f10-generators-total	p376	key	374	plain	9840
+f10-generators-most	p376	key	374	plain	121
+f10-generators-log2	p376	key	374	plain	0	36
+f10-generators-log2	p376	key	374	plain	1	50
+f10-generators-log2	p376	key	374	plain	2	83
+f10-generators-log2	p376	key	374	plain	3	121
+f10-generators-log2	p376	key	374	plain	4	116
+f10-generators-log2	p376	key	374	plain	5	86
+f10-generators-log2	p376	key	374	plain	6	20
+f10-event	p376	key	374	plain	generator_nonunit	4328
+f10-event	p376	key	374	plain	skipped	1470835
+f10-event	p376	key	374	plain	step2_drop	0
+f10-event	p376	key	374	plain	m_nonpositive	0
+f10-event	p376	key	374	plain	M_nonpositive	1347259
+f10-event	p376	key	374	plain	M_wrong_residue_for_0	29019
+f10-event	p376	key	374	plain	M_wrong_residue_for_1	56284
+f10-event	p376	key	374	plain	M_wrong_residue_for_2	28916
+f10-event	p376	key	374	plain	F5_none	128121
+f10-event	p376	key	374	plain	exchange	507
+f10-event	p376	key	374	plain	not_retained	3039
+f10-event	p376	key	374	plain	generator_cap	0
+f10-event	p376	key	374	plain	even_first_degree	1524
+f10-event	p376	key	374	plain	untransformed	387
+f10-event	p376	key	374	plain	one_accept	50
+f10-event	p376	key	374	plain	one_drop	284
+f10-event	p376	key	374	plain	i_accept	75
+f10-event	p376	key	374	plain	i_drop	153
+f10-condition	p376	key	374	plain	generator_norm	0
+f10-condition	p376	key	374	plain	M_zero_mod_8	0
+f10-condition	p376	key	374	plain	M_four_mod_8_n_even	0
+f10-by-parity	p376	key	374	plain	even	264	264	1903329	5377	57812	0	264	0	264	0	0	0	0
+f10-by-parity	p376	key	374	plain	odd	248	248	1163906	4463	72782	0	248	0	248	0	0	0	0
+f10-by-parity	p376	key	374	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p376	key	374	both	512
+f10-witnesses	p376	key	374	both	512
+f10-exhausted-passes	p376	key	374	both	0
+f10-refused-by-f9	p376	key	374	both	0
+f10-other-ends	p376	key	374	both	0
+f10-end	p376	key	374	both	witness	512
+f10-halved	p376	key	374	both	134
+f10-passes-total	p376	key	374	both	3519048
+f10-passes-most	p376	key	374	both	85080
+f10-passes-log2	p376	key	374	both	3	1
+f10-passes-log2	p376	key	374	both	4	3
+f10-passes-log2	p376	key	374	both	5	4
+f10-passes-log2	p376	key	374	both	6	9
+f10-passes-log2	p376	key	374	both	7	24
+f10-passes-log2	p376	key	374	both	8	35
+f10-passes-log2	p376	key	374	both	9	44
+f10-passes-log2	p376	key	374	both	10	75
+f10-passes-log2	p376	key	374	both	11	95
+f10-passes-log2	p376	key	374	both	12	92
+f10-passes-log2	p376	key	374	both	13	72
+f10-passes-log2	p376	key	374	both	14	46
+f10-passes-log2	p376	key	374	both	15	8
+f10-passes-log2	p376	key	374	both	16	4
+f10-generators-total	p376	key	374	both	19615
+f10-generators-most	p376	key	374	both	850
+f10-generators-log2	p376	key	374	both	0	25
+f10-generators-log2	p376	key	374	both	1	37
+f10-generators-log2	p376	key	374	both	2	64
+f10-generators-log2	p376	key	374	both	3	95
+f10-generators-log2	p376	key	374	both	4	100
+f10-generators-log2	p376	key	374	both	5	104
+f10-generators-log2	p376	key	374	both	6	58
+f10-generators-log2	p376	key	374	both	7	23
+f10-generators-log2	p376	key	374	both	8	5
+f10-generators-log2	p376	key	374	both	9	1
+f10-event	p376	key	374	both	generator_nonunit	10577
+f10-event	p376	key	374	both	skipped	1728320
+f10-event	p376	key	374	both	step2_drop	0
+f10-event	p376	key	374	both	m_nonpositive	0
+f10-event	p376	key	374	both	M_nonpositive	1500080
+f10-event	p376	key	374	both	M_wrong_residue_for_0	34672
+f10-event	p376	key	374	both	M_wrong_residue_for_1	59618
+f10-event	p376	key	374	both	M_wrong_residue_for_2	34777
+f10-event	p376	key	374	both	F5_none	107986
+f10-event	p376	key	374	both	exchange	528
+f10-event	p376	key	374	both	not_retained	2653
+f10-event	p376	key	374	both	generator_cap	6
+f10-event	p376	key	374	both	even_first_degree	1229
+f10-event	p376	key	374	both	untransformed	378
+f10-event	p376	key	374	both	one_accept	50
+f10-event	p376	key	374	both	one_drop	240
+f10-event	p376	key	374	both	i_accept	84
+f10-event	p376	key	374	both	i_drop	184
+f10-condition	p376	key	374	both	generator_norm	4214
+f10-condition	p376	key	374	both	M_zero_mod_8	36639
+f10-condition	p376	key	374	both	M_four_mod_8_n_even	0
+f10-by-parity	p376	key	374	both	even	264	264	2271501	14169	51911	122	29	113	89	175	0	0	0
+f10-by-parity	p376	key	374	both	odd	248	248	1247547	5446	58240	77	70	101	151	97	0	0	0
+f10-by-parity	p376	key	374	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	key	374	both	199	99	214
+f10-witness-against-plain	p376	key	374	both	240	272	0	0	0
+f10-calls	p376	key	374	generator	512
+f10-witnesses	p376	key	374	generator	512
+f10-exhausted-passes	p376	key	374	generator	0
+f10-refused-by-f9	p376	key	374	generator	0
+f10-other-ends	p376	key	374	generator	0
+f10-end	p376	key	374	generator	witness	512
+f10-halved	p376	key	374	generator	126
+f10-passes-total	p376	key	374	generator	3334030
+f10-passes-most	p376	key	374	generator	77996
+f10-passes-log2	p376	key	374	generator	3	1
+f10-passes-log2	p376	key	374	generator	4	3
+f10-passes-log2	p376	key	374	generator	5	4
+f10-passes-log2	p376	key	374	generator	6	11
+f10-passes-log2	p376	key	374	generator	7	22
+f10-passes-log2	p376	key	374	generator	8	32
+f10-passes-log2	p376	key	374	generator	9	45
+f10-passes-log2	p376	key	374	generator	10	74
+f10-passes-log2	p376	key	374	generator	11	101
+f10-passes-log2	p376	key	374	generator	12	93
+f10-passes-log2	p376	key	374	generator	13	71
+f10-passes-log2	p376	key	374	generator	14	45
+f10-passes-log2	p376	key	374	generator	15	7
+f10-passes-log2	p376	key	374	generator	16	3
+f10-generators-total	p376	key	374	generator	22996
+f10-generators-most	p376	key	374	generator	850
+f10-generators-log2	p376	key	374	generator	0	22
+f10-generators-log2	p376	key	374	generator	1	27
+f10-generators-log2	p376	key	374	generator	2	56
+f10-generators-log2	p376	key	374	generator	3	80
+f10-generators-log2	p376	key	374	generator	4	102
+f10-generators-log2	p376	key	374	generator	5	116
+f10-generators-log2	p376	key	374	generator	6	71
+f10-generators-log2	p376	key	374	generator	7	30
+f10-generators-log2	p376	key	374	generator	8	7
+f10-generators-log2	p376	key	374	generator	9	1
+f10-event	p376	key	374	generator	generator_nonunit	12244
+f10-event	p376	key	374	generator	skipped	1625554
+f10-event	p376	key	374	generator	step2_drop	0
+f10-event	p376	key	374	generator	m_nonpositive	0
+f10-event	p376	key	374	generator	M_nonpositive	1430172
+f10-event	p376	key	374	generator	M_wrong_residue_for_0	32725
+f10-event	p376	key	374	generator	M_wrong_residue_for_1	57383
+f10-event	p376	key	374	generator	M_wrong_residue_for_2	32320
+f10-event	p376	key	374	generator	F5_none	136100
+f10-event	p376	key	374	generator	exchange	505
+f10-event	p376	key	374	generator	not_retained	3217
+f10-event	p376	key	374	generator	generator_cap	3
+f10-event	p376	key	374	generator	even_first_degree	1604
+f10-event	p376	key	374	generator	untransformed	386
+f10-event	p376	key	374	generator	one_accept	49
+f10-event	p376	key	374	generator	one_drop	318
+f10-event	p376	key	374	generator	i_accept	77
+f10-event	p376	key	374	generator	i_drop	162
+f10-condition	p376	key	374	generator	generator_norm	4936
+f10-condition	p376	key	374	generator	M_zero_mod_8	0
+f10-condition	p376	key	374	generator	M_four_mod_8_n_even	0
+f10-by-parity	p376	key	374	generator	even	264	264	2160899	16449	65294	122	34	108	100	164	0	0	0
+f10-by-parity	p376	key	374	generator	odd	248	248	1173131	6547	73402	79	129	40	185	63	0	0	0
+f10-by-parity	p376	key	374	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	key	374	generator	201	163	148
+f10-witness-against-plain	p376	key	374	generator	285	227	0	0	0
+f10-calls	p376	key	374	sum	512
+f10-witnesses	p376	key	374	sum	512
+f10-exhausted-passes	p376	key	374	sum	0
+f10-refused-by-f9	p376	key	374	sum	0
+f10-other-ends	p376	key	374	sum	0
+f10-end	p376	key	374	sum	witness	512
+f10-halved	p376	key	374	sum	135
+f10-passes-total	p376	key	374	sum	3004882
+f10-passes-most	p376	key	374	sum	68832
+f10-passes-log2	p376	key	374	sum	3	2
+f10-passes-log2	p376	key	374	sum	4	3
+f10-passes-log2	p376	key	374	sum	5	4
+f10-passes-log2	p376	key	374	sum	6	10
+f10-passes-log2	p376	key	374	sum	7	26
+f10-passes-log2	p376	key	374	sum	8	27
+f10-passes-log2	p376	key	374	sum	9	54
+f10-passes-log2	p376	key	374	sum	10	74
+f10-passes-log2	p376	key	374	sum	11	101
+f10-passes-log2	p376	key	374	sum	12	101
+f10-passes-log2	p376	key	374	sum	13	65
+f10-passes-log2	p376	key	374	sum	14	37
+f10-passes-log2	p376	key	374	sum	15	7
+f10-passes-log2	p376	key	374	sum	16	1
+f10-generators-total	p376	key	374	sum	8027
+f10-generators-most	p376	key	374	sum	121
+f10-generators-log2	p376	key	374	sum	0	41
+f10-generators-log2	p376	key	374	sum	1	64
+f10-generators-log2	p376	key	374	sum	2	93
+f10-generators-log2	p376	key	374	sum	3	137
+f10-generators-log2	p376	key	374	sum	4	105
+f10-generators-log2	p376	key	374	sum	5	60
+f10-generators-log2	p376	key	374	sum	6	12
+f10-event	p376	key	374	sum	generator_nonunit	3624
+f10-event	p376	key	374	sum	skipped	1427366
+f10-event	p376	key	374	sum	step2_drop	0
+f10-event	p376	key	374	sum	m_nonpositive	0
+f10-event	p376	key	374	sum	M_nonpositive	1330968
+f10-event	p376	key	374	sum	M_wrong_residue_for_0	28585
+f10-event	p376	key	374	sum	M_wrong_residue_for_1	55221
+f10-event	p376	key	374	sum	M_wrong_residue_for_2	29340
+f10-event	p376	key	374	sum	F5_none	95420
+f10-event	p376	key	374	sum	exchange	494
+f10-event	p376	key	374	sum	not_retained	2427
+f10-event	p376	key	374	sum	generator_cap	3
+f10-event	p376	key	374	sum	even_first_degree	1091
+f10-event	p376	key	374	sum	untransformed	377
+f10-event	p376	key	374	sum	one_accept	53
+f10-event	p376	key	374	sum	one_drop	199
+f10-event	p376	key	374	sum	i_accept	82
+f10-event	p376	key	374	sum	i_drop	171
+f10-condition	p376	key	374	sum	generator_norm	0
+f10-condition	p376	key	374	sum	M_zero_mod_8	32385
+f10-condition	p376	key	374	sum	M_four_mod_8_n_even	0
+f10-by-parity	p376	key	374	sum	even	264	264	1865406	4513	42754	35	147	82	220	44	0	0	0
+f10-by-parity	p376	key	374	sum	odd	248	248	1139476	3514	54639	36	108	104	197	51	0	0	0
+f10-by-parity	p376	key	374	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	key	374	sum	71	255	186
+f10-witness-against-plain	p376	key	374	sum	417	95	0	0	0
+f10-calls	p376	key	374	derived	512
+f10-witnesses	p376	key	374	derived	512
+f10-exhausted-passes	p376	key	374	derived	0
+f10-refused-by-f9	p376	key	374	derived	0
+f10-other-ends	p376	key	374	derived	0
+f10-end	p376	key	374	derived	witness	512
+f10-halved	p376	key	374	derived	145
+f10-passes-total	p376	key	374	derived	2884566
+f10-passes-most	p376	key	374	derived	91649
+f10-passes-log2	p376	key	374	derived	3	2
+f10-passes-log2	p376	key	374	derived	4	3
+f10-passes-log2	p376	key	374	derived	5	4
+f10-passes-log2	p376	key	374	derived	6	10
+f10-passes-log2	p376	key	374	derived	7	25
+f10-passes-log2	p376	key	374	derived	8	26
+f10-passes-log2	p376	key	374	derived	9	54
+f10-passes-log2	p376	key	374	derived	10	75
+f10-passes-log2	p376	key	374	derived	11	106
+f10-passes-log2	p376	key	374	derived	12	99
+f10-passes-log2	p376	key	374	derived	13	68
+f10-passes-log2	p376	key	374	derived	14	34
+f10-passes-log2	p376	key	374	derived	15	5
+f10-passes-log2	p376	key	374	derived	16	1
+f10-generators-total	p376	key	374	derived	6966
+f10-generators-most	p376	key	374	derived	121
+f10-generators-log2	p376	key	374	derived	0	43
+f10-generators-log2	p376	key	374	derived	1	67
+f10-generators-log2	p376	key	374	derived	2	110
+f10-generators-log2	p376	key	374	derived	3	149
+f10-generators-log2	p376	key	374	derived	4	91
+f10-generators-log2	p376	key	374	derived	5	44
+f10-generators-log2	p376	key	374	derived	6	8
+f10-event	p376	key	374	derived	generator_nonunit	3001
+f10-event	p376	key	374	derived	skipped	1353147
+f10-event	p376	key	374	derived	step2_drop	0
+f10-event	p376	key	374	derived	m_nonpositive	0
+f10-event	p376	key	374	derived	M_nonpositive	1292143
+f10-event	p376	key	374	derived	M_wrong_residue_for_0	26926
+f10-event	p376	key	374	derived	M_wrong_residue_for_1	54104
+f10-event	p376	key	374	derived	M_wrong_residue_for_2	28901
+f10-event	p376	key	374	derived	F5_none	79690
+f10-event	p376	key	374	derived	exchange	480
+f10-event	p376	key	374	derived	not_retained	2237
+f10-event	p376	key	374	derived	generator_cap	6
+f10-event	p376	key	374	derived	even_first_degree	1042
+f10-event	p376	key	374	derived	untransformed	367
+f10-event	p376	key	374	derived	one_accept	53
+f10-event	p376	key	374	derived	one_drop	0
+f10-event	p376	key	374	derived	i_accept	92
+f10-event	p376	key	374	derived	i_drop	168
+f10-condition	p376	key	374	derived	generator_norm	0
+f10-condition	p376	key	374	derived	M_zero_mod_8	31557
+f10-condition	p376	key	374	derived	M_four_mod_8_n_even	13375
+f10-by-parity	p376	key	374	derived	even	264	264	1745090	3452	26773	57	106	101	170	94	0	0	0
+f10-by-parity	p376	key	374	derived	odd	248	248	1139476	3514	54639	36	108	104	197	51	0	0	0
+f10-by-parity	p376	key	374	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	key	374	derived	93	214	205
+f10-witness-against-plain	p376	key	374	derived	367	145	0	0	0
+f10-calls	p376	signing	376	plain	4096
+f10-witnesses	p376	signing	376	plain	4096
+f10-exhausted-passes	p376	signing	376	plain	0
+f10-refused-by-f9	p376	signing	376	plain	0
+f10-other-ends	p376	signing	376	plain	0
+f10-end	p376	signing	376	plain	witness	4096
+f10-halved	p376	signing	376	plain	968
+f10-passes-total	p376	signing	376	plain	7118310
+f10-passes-most	p376	signing	376	plain	19426
+f10-passes-log2	p376	signing	376	plain	0	8
+f10-passes-log2	p376	signing	376	plain	1	2
+f10-passes-log2	p376	signing	376	plain	2	6
+f10-passes-log2	p376	signing	376	plain	3	19
+f10-passes-log2	p376	signing	376	plain	4	56
+f10-passes-log2	p376	signing	376	plain	5	79
+f10-passes-log2	p376	signing	376	plain	6	171
+f10-passes-log2	p376	signing	376	plain	7	328
+f10-passes-log2	p376	signing	376	plain	8	572
+f10-passes-log2	p376	signing	376	plain	9	792
+f10-passes-log2	p376	signing	376	plain	10	919
+f10-passes-log2	p376	signing	376	plain	11	708
+f10-passes-log2	p376	signing	376	plain	12	355
+f10-passes-log2	p376	signing	376	plain	13	75
+f10-passes-log2	p376	signing	376	plain	14	6
+f10-generators-total	p376	signing	376	plain	82069
+f10-generators-most	p376	signing	376	plain	185
+f10-generators-log2	p376	signing	376	plain	0	220
+f10-generators-log2	p376	signing	376	plain	1	390
+f10-generators-log2	p376	signing	376	plain	2	670
+f10-generators-log2	p376	signing	376	plain	3	1004
+f10-generators-log2	p376	signing	376	plain	4	988
+f10-generators-log2	p376	signing	376	plain	5	637
+f10-generators-log2	p376	signing	376	plain	6	177
+f10-generators-log2	p376	signing	376	plain	7	10
+f10-event	p376	signing	376	plain	generator_nonunit	36590
+f10-event	p376	signing	376	plain	skipped	3395667
+f10-event	p376	signing	376	plain	step2_drop	0
+f10-event	p376	signing	376	plain	m_nonpositive	0
+f10-event	p376	signing	376	plain	M_nonpositive	1669810
+f10-event	p376	signing	376	plain	M_wrong_residue_for_0	227161
+f10-event	p376	signing	376	plain	M_wrong_residue_for_1	468770
+f10-event	p376	signing	376	plain	M_wrong_residue_for_2	242940
+f10-event	p376	signing	376	plain	F5_none	1056898
+f10-event	p376	signing	376	plain	exchange	4303
+f10-event	p376	signing	376	plain	not_retained	25005
+f10-event	p376	signing	376	plain	generator_cap	0
+f10-event	p376	signing	376	plain	even_first_degree	12776
+f10-event	p376	signing	376	plain	untransformed	3128
+f10-event	p376	signing	376	plain	one_accept	396
+f10-event	p376	signing	376	plain	one_drop	2260
+f10-event	p376	signing	376	plain	i_accept	572
+f10-event	p376	signing	376	plain	i_drop	1342
+f10-condition	p376	signing	376	plain	generator_norm	0
+f10-condition	p376	signing	376	plain	M_zero_mod_8	0
+f10-condition	p376	signing	376	plain	M_four_mod_8_n_even	0
+f10-by-parity	p376	signing	376	plain	even	2064	2064	4463702	44418	452942	0	2064	0	2064	0	0	0	0
+f10-by-parity	p376	signing	376	plain	odd	2032	2032	2654608	37651	624430	0	2032	0	2032	0	0	0	0
+f10-by-parity	p376	signing	376	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p376	signing	376	both	4096
+f10-witnesses	p376	signing	376	both	4096
+f10-exhausted-passes	p376	signing	376	both	0
+f10-refused-by-f9	p376	signing	376	both	0
+f10-other-ends	p376	signing	376	both	0
+f10-end	p376	signing	376	both	witness	4096
+f10-halved	p376	signing	376	both	1001
+f10-passes-total	p376	signing	376	both	7332856
+f10-passes-most	p376	signing	376	both	36045
+f10-passes-log2	p376	signing	376	both	0	4
+f10-passes-log2	p376	signing	376	both	1	2
+f10-passes-log2	p376	signing	376	both	2	8
+f10-passes-log2	p376	signing	376	both	3	14
+f10-passes-log2	p376	signing	376	both	4	51
+f10-passes-log2	p376	signing	376	both	5	92
+f10-passes-log2	p376	signing	376	both	6	177
+f10-passes-log2	p376	signing	376	both	7	344
+f10-passes-log2	p376	signing	376	both	8	535
+f10-passes-log2	p376	signing	376	both	9	792
+f10-passes-log2	p376	signing	376	both	10	943
+f10-passes-log2	p376	signing	376	both	11	688
+f10-passes-log2	p376	signing	376	both	12	345
+f10-passes-log2	p376	signing	376	both	13	93
+f10-passes-log2	p376	signing	376	both	14	7
+f10-passes-log2	p376	signing	376	both	15	1
+f10-generators-total	p376	signing	376	both	141693
+f10-generators-most	p376	signing	376	both	524
+f10-generators-log2	p376	signing	376	both	0	166
+f10-generators-log2	p376	signing	376	both	1	318
+f10-generators-log2	p376	signing	376	both	2	536
+f10-generators-log2	p376	signing	376	both	3	784
+f10-generators-log2	p376	signing	376	both	4	901
+f10-generators-log2	p376	signing	376	both	5	755
+f10-generators-log2	p376	signing	376	both	6	441
+f10-generators-log2	p376	signing	376	both	7	174
+f10-generators-log2	p376	signing	376	both	8	20
+f10-generators-log2	p376	signing	376	both	9	1
+f10-event	p376	signing	376	both	generator_nonunit	75193
+f10-event	p376	signing	376	both	skipped	3454744
+f10-event	p376	signing	376	both	step2_drop	0
+f10-event	p376	signing	376	both	m_nonpositive	0
+f10-event	p376	signing	376	both	M_nonpositive	1704536
+f10-event	p376	signing	376	both	M_wrong_residue_for_0	232179
+f10-event	p376	signing	376	both	M_wrong_residue_for_1	476598
+f10-event	p376	signing	376	both	M_wrong_residue_for_2	253437
+f10-event	p376	signing	376	both	F5_none	813048
+f10-event	p376	signing	376	both	exchange	4258
+f10-event	p376	signing	376	both	not_retained	20508
+f10-event	p376	signing	376	both	generator_cap	0
+f10-event	p376	signing	376	both	even_first_degree	9500
+f10-event	p376	signing	376	both	untransformed	3095
+f10-event	p376	signing	376	both	one_accept	401
+f10-event	p376	signing	376	both	one_drop	1528
+f10-event	p376	signing	376	both	i_accept	600
+f10-event	p376	signing	376	both	i_drop	1436
+f10-condition	p376	signing	376	both	generator_norm	29432
+f10-condition	p376	signing	376	both	M_zero_mod_8	277129
+f10-condition	p376	signing	376	both	M_four_mod_8_n_even	0
+f10-by-parity	p376	signing	376	both	even	2064	2064	4605714	98910	347761	1023	247	794	784	1280	0	0	0
+f10-by-parity	p376	signing	376	both	odd	2032	2032	2727142	42783	481847	695	615	722	1330	702	0	0	0
+f10-by-parity	p376	signing	376	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	signing	376	both	1718	862	1516
+f10-witness-against-plain	p376	signing	376	both	2114	1982	0	0	0
+f10-calls	p376	signing	376	generator	4096
+f10-witnesses	p376	signing	376	generator	4096
+f10-exhausted-passes	p376	signing	376	generator	0
+f10-refused-by-f9	p376	signing	376	generator	0
+f10-other-ends	p376	signing	376	generator	0
+f10-end	p376	signing	376	generator	witness	4096
+f10-halved	p376	signing	376	generator	951
+f10-passes-total	p376	signing	376	generator	7220023
+f10-passes-most	p376	signing	376	generator	47943
+f10-passes-log2	p376	signing	376	generator	0	4
+f10-passes-log2	p376	signing	376	generator	1	2
+f10-passes-log2	p376	signing	376	generator	2	8
+f10-passes-log2	p376	signing	376	generator	3	14
+f10-passes-log2	p376	signing	376	generator	4	51
+f10-passes-log2	p376	signing	376	generator	5	91
+f10-passes-log2	p376	signing	376	generator	6	185
+f10-passes-log2	p376	signing	376	generator	7	338
+f10-passes-log2	p376	signing	376	generator	8	549
+f10-passes-log2	p376	signing	376	generator	9	806
+f10-passes-log2	p376	signing	376	generator	10	891
+f10-passes-log2	p376	signing	376	generator	11	731
+f10-passes-log2	p376	signing	376	generator	12	337
+f10-passes-log2	p376	signing	376	generator	13	78
+f10-passes-log2	p376	signing	376	generator	14	10
+f10-passes-log2	p376	signing	376	generator	15	1
+f10-generators-total	p376	signing	376	generator	177337
+f10-generators-most	p376	signing	376	generator	1235
+f10-generators-log2	p376	signing	376	generator	0	131
+f10-generators-log2	p376	signing	376	generator	1	256
+f10-generators-log2	p376	signing	376	generator	2	454
+f10-generators-log2	p376	signing	376	generator	3	721
+f10-generators-log2	p376	signing	376	generator	4	878
+f10-generators-log2	p376	signing	376	generator	5	797
+f10-generators-log2	p376	signing	376	generator	6	570
+f10-generators-log2	p376	signing	376	generator	7	247
+f10-generators-log2	p376	signing	376	generator	8	36
+f10-generators-log2	p376	signing	376	generator	9	5
+f10-generators-log2	p376	signing	376	generator	10	1
+f10-event	p376	signing	376	generator	generator_nonunit	94122
+f10-event	p376	signing	376	generator	skipped	3365538
+f10-event	p376	signing	376	generator	step2_drop	0
+f10-event	p376	signing	376	generator	m_nonpositive	0
+f10-event	p376	signing	376	generator	M_nonpositive	1681202
+f10-event	p376	signing	376	generator	M_wrong_residue_for_0	224743
+f10-event	p376	signing	376	generator	M_wrong_residue_for_1	481406
+f10-event	p376	signing	376	generator	M_wrong_residue_for_2	242198
+f10-event	p376	signing	376	generator	F5_none	1073148
+f10-event	p376	signing	376	generator	exchange	4325
+f10-event	p376	signing	376	generator	not_retained	25549
+f10-event	p376	signing	376	generator	generator_cap	0
+f10-event	p376	signing	376	generator	even_first_degree	13101
+f10-event	p376	signing	376	generator	untransformed	3145
+f10-event	p376	signing	376	generator	one_accept	405
+f10-event	p376	signing	376	generator	one_drop	2259
+f10-event	p376	signing	376	generator	i_accept	546
+f10-event	p376	signing	376	generator	i_drop	1424
+f10-condition	p376	signing	376	generator	generator_norm	36786
+f10-condition	p376	signing	376	generator	M_zero_mod_8	0
+f10-condition	p376	signing	376	generator	M_four_mod_8_n_even	0
+f10-by-parity	p376	signing	376	generator	even	2064	2064	4463801	123555	449361	1064	282	718	838	1226	0	0	0
+f10-by-parity	p376	signing	376	generator	odd	2032	2032	2756222	53782	644667	673	1067	292	1607	425	0	0	0
+f10-by-parity	p376	signing	376	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	signing	376	generator	1737	1349	1010
+f10-witness-against-plain	p376	signing	376	generator	2445	1651	0	0	0
+f10-calls	p376	signing	376	sum	4096
+f10-witnesses	p376	signing	376	sum	4096
+f10-exhausted-passes	p376	signing	376	sum	0
+f10-refused-by-f9	p376	signing	376	sum	0
+f10-other-ends	p376	signing	376	sum	0
+f10-end	p376	signing	376	sum	witness	4096
+f10-halved	p376	signing	376	sum	984
+f10-passes-total	p376	signing	376	sum	7446617
+f10-passes-most	p376	signing	376	sum	27459
+f10-passes-log2	p376	signing	376	sum	0	8
+f10-passes-log2	p376	signing	376	sum	1	2
+f10-passes-log2	p376	signing	376	sum	2	6
+f10-passes-log2	p376	signing	376	sum	3	19
+f10-passes-log2	p376	signing	376	sum	4	56
+f10-passes-log2	p376	signing	376	sum	5	79
+f10-passes-log2	p376	signing	376	sum	6	167
+f10-passes-log2	p376	signing	376	sum	7	334
+f10-passes-log2	p376	signing	376	sum	8	548
+f10-passes-log2	p376	signing	376	sum	9	798
+f10-passes-log2	p376	signing	376	sum	10	912
+f10-passes-log2	p376	signing	376	sum	11	715
+f10-passes-log2	p376	signing	376	sum	12	338
+f10-passes-log2	p376	signing	376	sum	13	104
+f10-passes-log2	p376	signing	376	sum	14	10
+f10-generators-total	p376	signing	376	sum	67155
+f10-generators-most	p376	signing	376	sum	185
+f10-generators-log2	p376	signing	376	sum	0	271
+f10-generators-log2	p376	signing	376	sum	1	476
+f10-generators-log2	p376	signing	376	sum	2	780
+f10-generators-log2	p376	signing	376	sum	3	1064
+f10-generators-log2	p376	signing	376	sum	4	918
+f10-generators-log2	p376	signing	376	sum	5	491
+f10-generators-log2	p376	signing	376	sum	6	91
+f10-generators-log2	p376	signing	376	sum	7	5
+f10-event	p376	signing	376	sum	generator_nonunit	30152
+f10-event	p376	signing	376	sum	skipped	3599785
+f10-event	p376	signing	376	sum	step2_drop	0
+f10-event	p376	signing	376	sum	m_nonpositive	0
+f10-event	p376	signing	376	sum	M_nonpositive	1734714
+f10-event	p376	signing	376	sum	M_wrong_residue_for_0	243442
+f10-event	p376	signing	376	sum	M_wrong_residue_for_1	468671
+f10-event	p376	signing	376	sum	M_wrong_residue_for_2	258975
+f10-event	p376	signing	376	sum	F5_none	816078
+f10-event	p376	signing	376	sum	exchange	4317
+f10-event	p376	signing	376	sum	not_retained	20424
+f10-event	p376	signing	376	sum	generator_cap	0
+f10-event	p376	signing	376	sum	even_first_degree	9445
+f10-event	p376	signing	376	sum	untransformed	3112
+f10-event	p376	signing	376	sum	one_accept	388
+f10-event	p376	signing	376	sum	one_drop	1619
+f10-event	p376	signing	376	sum	i_accept	596
+f10-event	p376	signing	376	sum	i_drop	1419
+f10-condition	p376	signing	376	sum	generator_norm	0
+f10-condition	p376	signing	376	sum	M_zero_mod_8	278221
+f10-condition	p376	signing	376	sum	M_four_mod_8_n_even	0
+f10-by-parity	p376	signing	376	sum	even	2064	2064	4801357	37031	363991	266	1071	727	1685	379	0	0	0
+f10-by-parity	p376	signing	376	sum	odd	2032	2032	2645260	30124	468666	298	968	766	1614	418	0	0	0
+f10-by-parity	p376	signing	376	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	signing	376	sum	564	2039	1493
+f10-witness-against-plain	p376	signing	376	sum	3299	797	0	0	0
+f10-calls	p376	signing	376	derived	4096
+f10-witnesses	p376	signing	376	derived	4096
+f10-exhausted-passes	p376	signing	376	derived	0
+f10-refused-by-f9	p376	signing	376	derived	0
+f10-other-ends	p376	signing	376	derived	0
+f10-end	p376	signing	376	derived	witness	4096
+f10-halved	p376	signing	376	derived	1085
+f10-passes-total	p376	signing	376	derived	7784082
+f10-passes-most	p376	signing	376	derived	47609
+f10-passes-log2	p376	signing	376	derived	0	8
+f10-passes-log2	p376	signing	376	derived	1	2
+f10-passes-log2	p376	signing	376	derived	2	6
+f10-passes-log2	p376	signing	376	derived	3	19
+f10-passes-log2	p376	signing	376	derived	4	56
+f10-passes-log2	p376	signing	376	derived	5	78
+f10-passes-log2	p376	signing	376	derived	6	167
+f10-passes-log2	p376	signing	376	derived	7	332
+f10-passes-log2	p376	signing	376	derived	8	550
+f10-passes-log2	p376	signing	376	derived	9	786
+f10-passes-log2	p376	signing	376	derived	10	903
+f10-passes-log2	p376	signing	376	derived	11	713
+f10-passes-log2	p376	signing	376	derived	12	339
+f10-passes-log2	p376	signing	376	derived	13	121
+f10-passes-log2	p376	signing	376	derived	14	15
+f10-passes-log2	p376	signing	376	derived	15	1
+f10-generators-total	p376	signing	376	derived	58122
+f10-generators-most	p376	signing	376	derived	183
+f10-generators-log2	p376	signing	376	derived	0	308
+f10-generators-log2	p376	signing	376	derived	1	530
+f10-generators-log2	p376	signing	376	derived	2	880
+f10-generators-log2	p376	signing	376	derived	3	1080
+f10-generators-log2	p376	signing	376	derived	4	863
+f10-generators-log2	p376	signing	376	derived	5	378
+f10-generators-log2	p376	signing	376	derived	6	53
+f10-generators-log2	p376	signing	376	derived	7	4
+f10-event	p376	signing	376	derived	generator_nonunit	24452
+f10-event	p376	signing	376	derived	skipped	3809494
+f10-event	p376	signing	376	derived	step2_drop	0
+f10-event	p376	signing	376	derived	m_nonpositive	0
+f10-event	p376	signing	376	derived	M_nonpositive	1799735
+f10-event	p376	signing	376	derived	M_wrong_residue_for_0	260643
+f10-event	p376	signing	376	derived	M_wrong_residue_for_1	465972
+f10-event	p376	signing	376	derived	M_wrong_residue_for_2	278827
+f10-event	p376	signing	376	derived	F5_none	713490
+f10-event	p376	signing	376	derived	exchange	4206
+f10-event	p376	signing	376	derived	not_retained	18858
+f10-event	p376	signing	376	derived	generator_cap	0
+f10-event	p376	signing	376	derived	even_first_degree	9202
+f10-event	p376	signing	376	derived	untransformed	3011
+f10-event	p376	signing	376	derived	one_accept	388
+f10-event	p376	signing	376	derived	one_drop	0
+f10-event	p376	signing	376	derived	i_accept	697
+f10-event	p376	signing	376	derived	i_drop	1514
+f10-condition	p376	signing	376	derived	generator_norm	0
+f10-condition	p376	signing	376	derived	M_zero_mod_8	286602
+f10-condition	p376	signing	376	derived	M_four_mod_8_n_even	130055
+f10-by-parity	p376	signing	376	derived	even	2064	2064	5138822	27998	259636	467	724	873	1252	812	0	0	0
+f10-by-parity	p376	signing	376	derived	odd	2032	2032	2645260	30124	468666	298	968	766	1614	418	0	0	0
+f10-by-parity	p376	signing	376	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	signing	376	derived	765	1692	1639
+f10-witness-against-plain	p376	signing	376	derived	2866	1230	0	0	0
+f10-calls	p376	signing	374	plain	4096
+f10-witnesses	p376	signing	374	plain	4096
+f10-exhausted-passes	p376	signing	374	plain	0
+f10-refused-by-f9	p376	signing	374	plain	0
+f10-other-ends	p376	signing	374	plain	0
+f10-end	p376	signing	374	plain	witness	4096
+f10-halved	p376	signing	374	plain	946
+f10-passes-total	p376	signing	374	plain	25500966
+f10-passes-most	p376	signing	374	plain	101721
+f10-passes-log2	p376	signing	374	plain	0	1
+f10-passes-log2	p376	signing	374	plain	1	1
+f10-passes-log2	p376	signing	374	plain	2	7
+f10-passes-log2	p376	signing	374	plain	3	6
+f10-passes-log2	p376	signing	374	plain	4	17
+f10-passes-log2	p376	signing	374	plain	5	42
+f10-passes-log2	p376	signing	374	plain	6	92
+f10-passes-log2	p376	signing	374	plain	7	156
+f10-passes-log2	p376	signing	374	plain	8	273
+f10-passes-log2	p376	signing	374	plain	9	380
+f10-passes-log2	p376	signing	374	plain	10	626
+f10-passes-log2	p376	signing	374	plain	11	755
+f10-passes-log2	p376	signing	374	plain	12	751
+f10-passes-log2	p376	signing	374	plain	13	597
+f10-passes-log2	p376	signing	374	plain	14	312
+f10-passes-log2	p376	signing	374	plain	15	69
+f10-passes-log2	p376	signing	374	plain	16	11
+f10-generators-total	p376	signing	374	plain	84915
+f10-generators-most	p376	signing	374	plain	234
+f10-generators-log2	p376	signing	374	plain	0	226
+f10-generators-log2	p376	signing	374	plain	1	397
+f10-generators-log2	p376	signing	374	plain	2	651
+f10-generators-log2	p376	signing	374	plain	3	973
+f10-generators-log2	p376	signing	374	plain	4	982
+f10-generators-log2	p376	signing	374	plain	5	656
+f10-generators-log2	p376	signing	374	plain	6	195
+f10-generators-log2	p376	signing	374	plain	7	16
+f10-event	p376	signing	374	plain	generator_nonunit	38089
+f10-event	p376	signing	374	plain	skipped	12402949
+f10-event	p376	signing	374	plain	step2_drop	0
+f10-event	p376	signing	374	plain	m_nonpositive	0
+f10-event	p376	signing	374	plain	M_nonpositive	11038380
+f10-event	p376	signing	374	plain	M_wrong_residue_for_0	242905
+f10-event	p376	signing	374	plain	M_wrong_residue_for_1	457118
+f10-event	p376	signing	374	plain	M_wrong_residue_for_2	244720
+f10-event	p376	signing	374	plain	F5_none	1055935
+f10-event	p376	signing	374	plain	exchange	4282
+f10-event	p376	signing	374	plain	not_retained	25940
+f10-event	p376	signing	374	plain	generator_cap	16
+f10-event	p376	signing	374	plain	even_first_degree	12975
+f10-event	p376	signing	374	plain	untransformed	3150
+f10-event	p376	signing	374	plain	one_accept	413
+f10-event	p376	signing	374	plain	one_drop	2386
+f10-event	p376	signing	374	plain	i_accept	533
+f10-event	p376	signing	374	plain	i_drop	1413
+f10-condition	p376	signing	374	plain	generator_norm	0
+f10-condition	p376	signing	374	plain	M_zero_mod_8	0
+f10-condition	p376	signing	374	plain	M_four_mod_8_n_even	0
+f10-by-parity	p376	signing	374	plain	even	2064	2064	16552094	47042	487228	0	2064	0	2064	0	0	0	0
+f10-by-parity	p376	signing	374	plain	odd	2032	2032	8948872	37873	589577	0	2032	0	2032	0	0	0	0
+f10-by-parity	p376	signing	374	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p376	signing	374	both	4096
+f10-witnesses	p376	signing	374	both	4096
+f10-exhausted-passes	p376	signing	374	both	0
+f10-refused-by-f9	p376	signing	374	both	0
+f10-other-ends	p376	signing	374	both	0
+f10-end	p376	signing	374	both	witness	4096
+f10-halved	p376	signing	374	both	1030
+f10-passes-total	p376	signing	374	both	25926724
+f10-passes-most	p376	signing	374	both	102587
+f10-passes-log2	p376	signing	374	both	1	1
+f10-passes-log2	p376	signing	374	both	2	5
+f10-passes-log2	p376	signing	374	both	3	5
+f10-passes-log2	p376	signing	374	both	4	16
+f10-passes-log2	p376	signing	374	both	5	35
+f10-passes-log2	p376	signing	374	both	6	93
+f10-passes-log2	p376	signing	374	both	7	154
+f10-passes-log2	p376	signing	374	both	8	269
+f10-passes-log2	p376	signing	374	both	9	384
+f10-passes-log2	p376	signing	374	both	10	623
+f10-passes-log2	p376	signing	374	both	11	751
+f10-passes-log2	p376	signing	374	both	12	763
+f10-passes-log2	p376	signing	374	both	13	597
+f10-passes-log2	p376	signing	374	both	14	315
+f10-passes-log2	p376	signing	374	both	15	78
+f10-passes-log2	p376	signing	374	both	16	7
+f10-generators-total	p376	signing	374	both	147757
+f10-generators-most	p376	signing	374	both	639
+f10-generators-log2	p376	signing	374	both	0	183
+f10-generators-log2	p376	signing	374	both	1	313
+f10-generators-log2	p376	signing	374	both	2	516
+f10-generators-log2	p376	signing	374	both	3	772
+f10-generators-log2	p376	signing	374	both	4	870
+f10-generators-log2	p376	signing	374	both	5	765
+f10-generators-log2	p376	signing	374	both	6	478
+f10-generators-log2	p376	signing	374	both	7	167
+f10-generators-log2	p376	signing	374	both	8	30
+f10-generators-log2	p376	signing	374	both	9	2
+f10-event	p376	signing	374	both	generator_nonunit	79781
+f10-event	p376	signing	374	both	skipped	12603977
+f10-event	p376	signing	374	both	step2_drop	0
+f10-event	p376	signing	374	both	m_nonpositive	0
+f10-event	p376	signing	374	both	M_nonpositive	11151512
+f10-event	p376	signing	374	both	M_wrong_residue_for_0	251764
+f10-event	p376	signing	374	both	M_wrong_residue_for_1	458575
+f10-event	p376	signing	374	both	M_wrong_residue_for_2	255276
+f10-event	p376	signing	374	both	F5_none	803546
+f10-event	p376	signing	374	both	exchange	4240
+f10-event	p376	signing	374	both	not_retained	20432
+f10-event	p376	signing	374	both	generator_cap	30
+f10-event	p376	signing	374	both	even_first_degree	9423
+f10-event	p376	signing	374	both	untransformed	3066
+f10-event	p376	signing	374	both	one_accept	418
+f10-event	p376	signing	374	both	one_drop	1721
+f10-event	p376	signing	374	both	i_accept	612
+f10-event	p376	signing	374	both	i_drop	1462
+f10-condition	p376	signing	374	both	generator_norm	30812
+f10-condition	p376	signing	374	both	M_zero_mod_8	274779
+f10-condition	p376	signing	374	both	M_four_mod_8_n_even	0
+f10-by-parity	p376	signing	374	both	even	2064	2064	16980931	106969	378347	997	233	834	720	1344	0	0	0
+f10-by-parity	p376	signing	374	both	odd	2032	2032	8945793	40788	441901	675	620	737	1358	674	0	0	0
+f10-by-parity	p376	signing	374	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p376	signing	374	both	1672	853	1571
+f10-witness-against-plain	p376	signing	374	both	2078	2018	0	0	0
+discard-key	p376	0	256	0	0	0	0	538247	21729
+discard-key	p376	1	256	0	0	0	0	445978	16309
+discard-key	p376	2	256	0	0	0	0	456074	18939
+discard-key	p376	3	256	0	0	0	0	473019	20859
+discard-key	p376	4	256	0	0	0	0	481607	15362
+discard-key	p376	5	256	0	0	0	0	460706	18833
+discard-key	p376	6	256	0	0	0	0	424975	9168
+discard-key	p376	7	256	0	0	0	0	386690	18188
+discard-key	p376	8	256	0	0	0	0	489754	15294
+discard-key	p376	9	256	0	0	0	0	460291	23379
+discard-key	p376	10	256	0	0	0	0	479090	25577
+discard-key	p376	11	256	0	0	0	0	475007	13962
+discard-key	p376	12	256	0	0	0	0	401606	14131
+discard-key	p376	13	256	0	0	0	0	434100	20209
+discard-key	p376	14	256	0	0	0	0	451870	20715
+discard-key	p376	15	256	0	0	0	0	427581	18847
+discard-key	p376	16	256	0	0	0	0	402517	15382
+discard-key	p376	17	256	0	0	0	0	451707	10972
+discard-key	p376	18	256	0	0	0	0	417530	17256
+discard-key	p376	19	256	0	0	0	0	482616	27461
+discard-key	p376	20	256	0	0	0	0	453657	21680
+discard-key	p376	21	256	0	0	0	0	513599	20524
+discard-key	p376	22	256	0	0	0	0	499623	19300
+discard-key	p376	23	256	0	0	0	0	442002	28134
+discard-key	p376	24	256	0	0	0	0	378215	18025
+discard-key	p376	25	256	0	0	0	0	435352	16093
+discard-key	p376	26	256	0	0	0	0	491683	14877
+discard-key	p376	27	256	0	0	0	0	403096	15371
+discard-key	p376	28	256	0	0	0	0	490522	15080
+discard-key	p376	29	256	0	0	0	0	474059	13845
+discard-key	p376	30	256	0	0	0	0	427406	13088
+discard-key	p376	31	256	0	0	0	0	481482	24422
+discard-keys	p376	32
+discard-draws	p376	8192
+discard-pooled	p376	0
+discard-largest-for-a-key	p376	0
+discard-end	p376	witness	8192

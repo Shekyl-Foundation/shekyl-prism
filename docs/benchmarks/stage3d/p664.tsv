@@ -1,0 +1,1048 @@
+keys	p664	512
+f8-candidates-total	p664	203460
+f9-even	p664	signing	2025
+keys-not-made	p664	0
+signing-intersections	p664	4096
+signing-intersection-refused	p664	0
+cap-passes	p664	400000
+cap-per-generator	p664	20000
+f10-calls	p664	key	664	plain	512
+f10-witnesses	p664	key	664	plain	512
+f10-exhausted-passes	p664	key	664	plain	0
+f10-refused-by-f9	p664	key	664	plain	0
+f10-other-ends	p664	key	664	plain	0
+f10-end	p664	key	664	plain	witness	512
+f10-halved	p664	key	664	plain	116
+f10-passes-total	p664	key	664	plain	910920
+f10-passes-most	p664	key	664	plain	12804
+f10-passes-log2	p664	key	664	plain	1	1
+f10-passes-log2	p664	key	664	plain	2	1
+f10-passes-log2	p664	key	664	plain	3	1
+f10-passes-log2	p664	key	664	plain	4	3
+f10-passes-log2	p664	key	664	plain	5	9
+f10-passes-log2	p664	key	664	plain	6	26
+f10-passes-log2	p664	key	664	plain	7	39
+f10-passes-log2	p664	key	664	plain	8	50
+f10-passes-log2	p664	key	664	plain	9	98
+f10-passes-log2	p664	key	664	plain	10	129
+f10-passes-log2	p664	key	664	plain	11	98
+f10-passes-log2	p664	key	664	plain	12	48
+f10-passes-log2	p664	key	664	plain	13	9
+f10-generators-total	p664	key	664	plain	10643
+f10-generators-most	p664	key	664	plain	118
+f10-generators-log2	p664	key	664	plain	0	26
+f10-generators-log2	p664	key	664	plain	1	47
+f10-generators-log2	p664	key	664	plain	2	66
+f10-generators-log2	p664	key	664	plain	3	138
+f10-generators-log2	p664	key	664	plain	4	122
+f10-generators-log2	p664	key	664	plain	5	91
+f10-generators-log2	p664	key	664	plain	6	22
+f10-event	p664	key	664	plain	generator_nonunit	4449
+f10-event	p664	key	664	plain	skipped	412964
+f10-event	p664	key	664	plain	step2_drop	0
+f10-event	p664	key	664	plain	m_nonpositive	0
+f10-event	p664	key	664	plain	M_nonpositive	6943
+f10-event	p664	key	664	plain	M_wrong_residue_for_0	49342
+f10-event	p664	key	664	plain	M_wrong_residue_for_1	118689
+f10-event	p664	key	664	plain	M_wrong_residue_for_2	55506
+f10-event	p664	key	664	plain	F5_none	260225
+f10-event	p664	key	664	plain	exchange	627
+f10-event	p664	key	664	plain	not_retained	3392
+f10-event	p664	key	664	plain	generator_cap	0
+f10-event	p664	key	664	plain	even_first_degree	1810
+f10-event	p664	key	664	plain	untransformed	396
+f10-event	p664	key	664	plain	one_accept	56
+f10-event	p664	key	664	plain	one_drop	286
+f10-event	p664	key	664	plain	i_accept	60
+f10-event	p664	key	664	plain	i_drop	194
+f10-condition	p664	key	664	plain	generator_norm	0
+f10-condition	p664	key	664	plain	M_zero_mod_8	0
+f10-condition	p664	key	664	plain	M_four_mod_8_n_even	0
+f10-by-parity	p664	key	664	plain	even	239	239	525364	5244	98332	0	239	0	239	0	0	0	0
+f10-by-parity	p664	key	664	plain	odd	273	273	385556	5399	164695	0	273	0	273	0	0	0	0
+f10-by-parity	p664	key	664	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p664	key	664	both	512
+f10-witnesses	p664	key	664	both	512
+f10-exhausted-passes	p664	key	664	both	0
+f10-refused-by-f9	p664	key	664	both	0
+f10-other-ends	p664	key	664	both	0
+f10-end	p664	key	664	both	witness	512
+f10-halved	p664	key	664	both	132
+f10-passes-total	p664	key	664	both	909806
+f10-passes-most	p664	key	664	both	13932
+f10-passes-log2	p664	key	664	both	1	1
+f10-passes-log2	p664	key	664	both	2	1
+f10-passes-log2	p664	key	664	both	3	1
+f10-passes-log2	p664	key	664	both	4	6
+f10-passes-log2	p664	key	664	both	5	11
+f10-passes-log2	p664	key	664	both	6	26
+f10-passes-log2	p664	key	664	both	7	34
+f10-passes-log2	p664	key	664	both	8	56
+f10-passes-log2	p664	key	664	both	9	90
+f10-passes-log2	p664	key	664	both	10	126
+f10-passes-log2	p664	key	664	both	11	107
+f10-passes-log2	p664	key	664	both	12	48
+f10-passes-log2	p664	key	664	both	13	5
+f10-generators-total	p664	key	664	both	16397
+f10-generators-most	p664	key	664	both	300
+f10-generators-log2	p664	key	664	both	0	19
+f10-generators-log2	p664	key	664	both	1	38
+f10-generators-log2	p664	key	664	both	2	54
+f10-generators-log2	p664	key	664	both	3	106
+f10-generators-log2	p664	key	664	both	4	117
+f10-generators-log2	p664	key	664	both	5	117
+f10-generators-log2	p664	key	664	both	6	48
+f10-generators-log2	p664	key	664	both	7	10
+f10-generators-log2	p664	key	664	both	8	3
+f10-event	p664	key	664	both	generator_nonunit	8214
+f10-event	p664	key	664	both	skipped	409157
+f10-event	p664	key	664	both	step2_drop	0
+f10-event	p664	key	664	both	m_nonpositive	0
+f10-event	p664	key	664	both	M_nonpositive	6496
+f10-event	p664	key	664	both	M_wrong_residue_for_0	51604
+f10-event	p664	key	664	both	M_wrong_residue_for_1	113268
+f10-event	p664	key	664	both	M_wrong_residue_for_2	57222
+f10-event	p664	key	664	both	F5_none	193066
+f10-event	p664	key	664	both	exchange	592
+f10-event	p664	key	664	both	not_retained	2642
+f10-event	p664	key	664	both	generator_cap	0
+f10-event	p664	key	664	both	even_first_degree	1298
+f10-event	p664	key	664	both	untransformed	380
+f10-event	p664	key	664	both	one_accept	61
+f10-event	p664	key	664	both	one_drop	178
+f10-event	p664	key	664	both	i_accept	71
+f10-event	p664	key	664	both	i_drop	180
+f10-condition	p664	key	664	both	generator_norm	3373
+f10-condition	p664	key	664	both	M_zero_mod_8	65238
+f10-condition	p664	key	664	both	M_four_mod_8_n_even	0
+f10-by-parity	p664	key	664	both	even	239	239	547713	10861	77157	122	20	97	77	162	0	0	0
+f10-by-parity	p664	key	664	both	odd	273	273	362093	5536	118077	89	80	104	192	81	0	0	0
+f10-by-parity	p664	key	664	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	key	664	both	211	100	201
+f10-witness-against-plain	p664	key	664	both	269	243	0	0	0
+f10-calls	p664	key	664	generator	512
+f10-witnesses	p664	key	664	generator	512
+f10-exhausted-passes	p664	key	664	generator	0
+f10-refused-by-f9	p664	key	664	generator	0
+f10-other-ends	p664	key	664	generator	0
+f10-end	p664	key	664	generator	witness	512
+f10-halved	p664	key	664	generator	120
+f10-passes-total	p664	key	664	generator	885092
+f10-passes-most	p664	key	664	generator	13994
+f10-passes-log2	p664	key	664	generator	1	1
+f10-passes-log2	p664	key	664	generator	2	1
+f10-passes-log2	p664	key	664	generator	3	1
+f10-passes-log2	p664	key	664	generator	4	6
+f10-passes-log2	p664	key	664	generator	5	11
+f10-passes-log2	p664	key	664	generator	6	25
+f10-passes-log2	p664	key	664	generator	7	37
+f10-passes-log2	p664	key	664	generator	8	53
+f10-passes-log2	p664	key	664	generator	9	95
+f10-passes-log2	p664	key	664	generator	10	129
+f10-passes-log2	p664	key	664	generator	11	106
+f10-passes-log2	p664	key	664	generator	12	43
+f10-passes-log2	p664	key	664	generator	13	4
+f10-generators-total	p664	key	664	generator	20636
+f10-generators-most	p664	key	664	generator	332
+f10-generators-log2	p664	key	664	generator	0	18
+f10-generators-log2	p664	key	664	generator	1	31
+f10-generators-log2	p664	key	664	generator	2	43
+f10-generators-log2	p664	key	664	generator	3	95
+f10-generators-log2	p664	key	664	generator	4	113
+f10-generators-log2	p664	key	664	generator	5	121
+f10-generators-log2	p664	key	664	generator	6	61
+f10-generators-log2	p664	key	664	generator	7	24
+f10-generators-log2	p664	key	664	generator	8	6
+f10-event	p664	key	664	generator	generator_nonunit	10299
+f10-event	p664	key	664	generator	skipped	389146
+f10-event	p664	key	664	generator	step2_drop	0
+f10-event	p664	key	664	generator	m_nonpositive	0
+f10-event	p664	key	664	generator	M_nonpositive	7172
+f10-event	p664	key	664	generator	M_wrong_residue_for_0	48205
+f10-event	p664	key	664	generator	M_wrong_residue_for_1	115551
+f10-event	p664	key	664	generator	M_wrong_residue_for_2	53857
+f10-event	p664	key	664	generator	F5_none	253875
+f10-event	p664	key	664	generator	exchange	608
+f10-event	p664	key	664	generator	not_retained	3350
+f10-event	p664	key	664	generator	generator_cap	0
+f10-event	p664	key	664	generator	even_first_degree	1745
+f10-event	p664	key	664	generator	untransformed	392
+f10-event	p664	key	664	generator	one_accept	58
+f10-event	p664	key	664	generator	one_drop	275
+f10-event	p664	key	664	generator	i_accept	62
+f10-event	p664	key	664	generator	i_drop	174
+f10-condition	p664	key	664	generator	generator_norm	4281
+f10-condition	p664	key	664	generator	M_zero_mod_8	0
+f10-condition	p664	key	664	generator	M_four_mod_8_n_even	0
+f10-by-parity	p664	key	664	generator	even	239	239	512592	13476	95630	132	23	84	84	155	0	0	0
+f10-by-parity	p664	key	664	generator	odd	273	273	372500	7160	160951	88	149	36	221	52	0	0	0
+f10-by-parity	p664	key	664	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	key	664	generator	220	172	120
+f10-witness-against-plain	p664	key	664	generator	305	207	0	0	0
+f10-calls	p664	key	664	sum	512
+f10-witnesses	p664	key	664	sum	512
+f10-exhausted-passes	p664	key	664	sum	0
+f10-refused-by-f9	p664	key	664	sum	0
+f10-other-ends	p664	key	664	sum	0
+f10-end	p664	key	664	sum	witness	512
+f10-halved	p664	key	664	sum	124
+f10-passes-total	p664	key	664	sum	927110
+f10-passes-most	p664	key	664	sum	11434
+f10-passes-log2	p664	key	664	sum	1	1
+f10-passes-log2	p664	key	664	sum	2	1
+f10-passes-log2	p664	key	664	sum	3	1
+f10-passes-log2	p664	key	664	sum	4	3
+f10-passes-log2	p664	key	664	sum	5	9
+f10-passes-log2	p664	key	664	sum	6	25
+f10-passes-log2	p664	key	664	sum	7	40
+f10-passes-log2	p664	key	664	sum	8	53
+f10-passes-log2	p664	key	664	sum	9	95
+f10-passes-log2	p664	key	664	sum	10	126
+f10-passes-log2	p664	key	664	sum	11	103
+f10-passes-log2	p664	key	664	sum	12	47
+f10-passes-log2	p664	key	664	sum	13	8
+f10-generators-total	p664	key	664	sum	8521
+f10-generators-most	p664	key	664	sum	86
+f10-generators-log2	p664	key	664	sum	0	27
+f10-generators-log2	p664	key	664	sum	1	57
+f10-generators-log2	p664	key	664	sum	2	83
+f10-generators-log2	p664	key	664	sum	3	157
+f10-generators-log2	p664	key	664	sum	4	110
+f10-generators-log2	p664	key	664	sum	5	68
+f10-generators-log2	p664	key	664	sum	6	10
+f10-event	p664	key	664	sum	generator_nonunit	3535
+f10-event	p664	key	664	sum	skipped	423379
+f10-event	p664	key	664	sum	step2_drop	0
+f10-event	p664	key	664	sum	m_nonpositive	0
+f10-event	p664	key	664	sum	M_nonpositive	6453
+f10-event	p664	key	664	sum	M_wrong_residue_for_0	51776
+f10-event	p664	key	664	sum	M_wrong_residue_for_1	117124
+f10-event	p664	key	664	sum	M_wrong_residue_for_2	58182
+f10-event	p664	key	664	sum	F5_none	197270
+f10-event	p664	key	664	sum	exchange	618
+f10-event	p664	key	664	sum	not_retained	2713
+f10-event	p664	key	664	sum	generator_cap	0
+f10-event	p664	key	664	sum	even_first_degree	1373
+f10-event	p664	key	664	sum	untransformed	388
+f10-event	p664	key	664	sum	one_accept	57
+f10-event	p664	key	664	sum	one_drop	200
+f10-event	p664	key	664	sum	i_accept	67
+f10-event	p664	key	664	sum	i_drop	188
+f10-condition	p664	key	664	sum	generator_norm	0
+f10-condition	p664	key	664	sum	M_zero_mod_8	67118
+f10-condition	p664	key	664	sum	M_four_mod_8_n_even	0
+f10-by-parity	p664	key	664	sum	even	239	239	549696	4246	77334	35	119	85	190	49	0	0	0
+f10-by-parity	p664	key	664	sum	odd	273	273	377414	4275	122209	33	126	114	229	44	0	0	0
+f10-by-parity	p664	key	664	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	key	664	sum	68	245	199
+f10-witness-against-plain	p664	key	664	sum	419	93	0	0	0
+f10-calls	p664	key	664	derived	512
+f10-witnesses	p664	key	664	derived	512
+f10-exhausted-passes	p664	key	664	derived	0
+f10-refused-by-f9	p664	key	664	derived	0
+f10-other-ends	p664	key	664	derived	0
+f10-end	p664	key	664	derived	witness	512
+f10-halved	p664	key	664	derived	134
+f10-passes-total	p664	key	664	derived	999383
+f10-passes-most	p664	key	664	derived	16002
+f10-passes-log2	p664	key	664	derived	1	1
+f10-passes-log2	p664	key	664	derived	2	1
+f10-passes-log2	p664	key	664	derived	3	1
+f10-passes-log2	p664	key	664	derived	4	3
+f10-passes-log2	p664	key	664	derived	5	9
+f10-passes-log2	p664	key	664	derived	6	25
+f10-passes-log2	p664	key	664	derived	7	37
+f10-passes-log2	p664	key	664	derived	8	52
+f10-passes-log2	p664	key	664	derived	9	100
+f10-passes-log2	p664	key	664	derived	10	128
+f10-passes-log2	p664	key	664	derived	11	87
+f10-passes-log2	p664	key	664	derived	12	54
+f10-passes-log2	p664	key	664	derived	13	14
+f10-generators-total	p664	key	664	derived	7590
+f10-generators-most	p664	key	664	derived	86
+f10-generators-log2	p664	key	664	derived	0	30
+f10-generators-log2	p664	key	664	derived	1	62
+f10-generators-log2	p664	key	664	derived	2	93
+f10-generators-log2	p664	key	664	derived	3	161
+f10-generators-log2	p664	key	664	derived	4	110
+f10-generators-log2	p664	key	664	derived	5	48
+f10-generators-log2	p664	key	664	derived	6	8
+f10-event	p664	key	664	derived	generator_nonunit	2955
+f10-event	p664	key	664	derived	skipped	470198
+f10-event	p664	key	664	derived	step2_drop	0
+f10-event	p664	key	664	derived	m_nonpositive	0
+f10-event	p664	key	664	derived	M_nonpositive	6626
+f10-event	p664	key	664	derived	M_wrong_residue_for_0	58003
+f10-event	p664	key	664	derived	M_wrong_residue_for_1	117144
+f10-event	p664	key	664	derived	M_wrong_residue_for_2	64912
+f10-event	p664	key	664	derived	F5_none	178079
+f10-event	p664	key	664	derived	exchange	611
+f10-event	p664	key	664	derived	not_retained	2571
+f10-event	p664	key	664	derived	generator_cap	0
+f10-event	p664	key	664	derived	even_first_degree	1348
+f10-event	p664	key	664	derived	untransformed	378
+f10-event	p664	key	664	derived	one_accept	57
+f10-event	p664	key	664	derived	one_drop	0
+f10-event	p664	key	664	derived	i_accept	77
+f10-event	p664	key	664	derived	i_drop	204
+f10-condition	p664	key	664	derived	generator_norm	0
+f10-condition	p664	key	664	derived	M_zero_mod_8	70127
+f10-condition	p664	key	664	derived	M_four_mod_8_n_even	29275
+f10-by-parity	p664	key	664	derived	even	239	239	621969	3315	57934	59	75	105	136	103	0	0	0
+f10-by-parity	p664	key	664	derived	odd	273	273	377414	4275	122209	33	126	114	229	44	0	0	0
+f10-by-parity	p664	key	664	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	key	664	derived	92	201	219
+f10-witness-against-plain	p664	key	664	derived	365	147	0	0	0
+f10-calls	p664	key	662	plain	512
+f10-witnesses	p664	key	662	plain	512
+f10-exhausted-passes	p664	key	662	plain	0
+f10-refused-by-f9	p664	key	662	plain	0
+f10-other-ends	p664	key	662	plain	0
+f10-end	p664	key	662	plain	witness	512
+f10-halved	p664	key	662	plain	111
+f10-passes-total	p664	key	662	plain	1646260
+f10-passes-most	p664	key	662	plain	33557
+f10-passes-log2	p664	key	662	plain	2	1
+f10-passes-log2	p664	key	662	plain	3	1
+f10-passes-log2	p664	key	662	plain	4	2
+f10-passes-log2	p664	key	662	plain	5	6
+f10-passes-log2	p664	key	662	plain	6	10
+f10-passes-log2	p664	key	662	plain	7	30
+f10-passes-log2	p664	key	662	plain	8	41
+f10-passes-log2	p664	key	662	plain	9	87
+f10-passes-log2	p664	key	662	plain	10	97
+f10-passes-log2	p664	key	662	plain	11	95
+f10-passes-log2	p664	key	662	plain	12	101
+f10-passes-log2	p664	key	662	plain	13	31
+f10-passes-log2	p664	key	662	plain	14	9
+f10-passes-log2	p664	key	662	plain	15	1
+f10-generators-total	p664	key	662	plain	11520
+f10-generators-most	p664	key	662	plain	171
+f10-generators-log2	p664	key	662	plain	0	19
+f10-generators-log2	p664	key	662	plain	1	40
+f10-generators-log2	p664	key	662	plain	2	87
+f10-generators-log2	p664	key	662	plain	3	126
+f10-generators-log2	p664	key	662	plain	4	119
+f10-generators-log2	p664	key	662	plain	5	83
+f10-generators-log2	p664	key	662	plain	6	35
+f10-generators-log2	p664	key	662	plain	7	3
+f10-event	p664	key	662	plain	generator_nonunit	4837
+f10-event	p664	key	662	plain	skipped	737163
+f10-event	p664	key	662	plain	step2_drop	0
+f10-event	p664	key	662	plain	m_nonpositive	0
+f10-event	p664	key	662	plain	M_nonpositive	432119
+f10-event	p664	key	662	plain	M_wrong_residue_for_0	50434
+f10-event	p664	key	662	plain	M_wrong_residue_for_1	114733
+f10-event	p664	key	662	plain	M_wrong_residue_for_2	55303
+f10-event	p664	key	662	plain	F5_none	248870
+f10-event	p664	key	662	plain	exchange	572
+f10-event	p664	key	662	plain	not_retained	3882
+f10-event	p664	key	662	plain	generator_cap	0
+f10-event	p664	key	662	plain	even_first_degree	1783
+f10-event	p664	key	662	plain	untransformed	401
+f10-event	p664	key	662	plain	one_accept	44
+f10-event	p664	key	662	plain	one_drop	299
+f10-event	p664	key	662	plain	i_accept	67
+f10-event	p664	key	662	plain	i_drop	207
+f10-condition	p664	key	662	plain	generator_norm	0
+f10-condition	p664	key	662	plain	M_zero_mod_8	0
+f10-condition	p664	key	662	plain	M_four_mod_8_n_even	0
+f10-by-parity	p664	key	662	plain	even	239	239	953031	5611	100064	0	239	0	239	0	0	0	0
+f10-by-parity	p664	key	662	plain	odd	273	273	693229	5909	151607	0	273	0	273	0	0	0	0
+f10-by-parity	p664	key	662	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p664	key	662	both	512
+f10-witnesses	p664	key	662	both	512
+f10-exhausted-passes	p664	key	662	both	0
+f10-refused-by-f9	p664	key	662	both	0
+f10-other-ends	p664	key	662	both	0
+f10-end	p664	key	662	both	witness	512
+f10-halved	p664	key	662	both	126
+f10-passes-total	p664	key	662	both	1558301
+f10-passes-most	p664	key	662	both	35069
+f10-passes-log2	p664	key	662	both	2	1
+f10-passes-log2	p664	key	662	both	3	1
+f10-passes-log2	p664	key	662	both	4	2
+f10-passes-log2	p664	key	662	both	5	5
+f10-passes-log2	p664	key	662	both	6	14
+f10-passes-log2	p664	key	662	both	7	30
+f10-passes-log2	p664	key	662	both	8	47
+f10-passes-log2	p664	key	662	both	9	73
+f10-passes-log2	p664	key	662	both	10	109
+f10-passes-log2	p664	key	662	both	11	112
+f10-passes-log2	p664	key	662	both	12	81
+f10-passes-log2	p664	key	662	both	13	30
+f10-passes-log2	p664	key	662	both	14	6
+f10-passes-log2	p664	key	662	both	15	1
+f10-generators-total	p664	key	662	both	15904
+f10-generators-most	p664	key	662	both	434
+f10-generators-log2	p664	key	662	both	0	20
+f10-generators-log2	p664	key	662	both	1	36
+f10-generators-log2	p664	key	662	both	2	71
+f10-generators-log2	p664	key	662	both	3	108
+f10-generators-log2	p664	key	662	both	4	117
+f10-generators-log2	p664	key	662	both	5	90
+f10-generators-log2	p664	key	662	both	6	56
+f10-generators-log2	p664	key	662	both	7	13
+f10-generators-log2	p664	key	662	both	8	1
+f10-event	p664	key	662	both	generator_nonunit	7836
+f10-event	p664	key	662	both	skipped	708680
+f10-event	p664	key	662	both	step2_drop	0
+f10-event	p664	key	662	both	m_nonpositive	0
+f10-event	p664	key	662	both	M_nonpositive	393069
+f10-event	p664	key	662	both	M_wrong_residue_for_0	47840
+f10-event	p664	key	662	both	M_wrong_residue_for_1	107155
+f10-event	p664	key	662	both	M_wrong_residue_for_2	53003
+f10-event	p664	key	662	both	F5_none	175619
+f10-event	p664	key	662	both	exchange	530
+f10-event	p664	key	662	both	not_retained	2710
+f10-event	p664	key	662	both	generator_cap	0
+f10-event	p664	key	662	both	even_first_degree	1153
+f10-event	p664	key	662	both	untransformed	386
+f10-event	p664	key	662	both	one_accept	52
+f10-event	p664	key	662	both	one_drop	174
+f10-event	p664	key	662	both	i_accept	74
+f10-event	p664	key	662	both	i_drop	170
+f10-condition	p664	key	662	both	generator_norm	3349
+f10-condition	p664	key	662	both	M_zero_mod_8	59741
+f10-condition	p664	key	662	both	M_four_mod_8_n_even	0
+f10-by-parity	p664	key	662	both	even	239	239	907692	10232	71299	129	19	91	88	151	0	0	0
+f10-by-parity	p664	key	662	both	odd	273	273	650609	5672	106329	99	83	91	178	95	0	0	0
+f10-by-parity	p664	key	662	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	key	662	both	228	102	182
+f10-witness-against-plain	p664	key	662	both	266	246	0	0	0
+f10-calls	p664	key	662	generator	512
+f10-witnesses	p664	key	662	generator	512
+f10-exhausted-passes	p664	key	662	generator	0
+f10-refused-by-f9	p664	key	662	generator	0
+f10-other-ends	p664	key	662	generator	0
+f10-end	p664	key	662	generator	witness	512
+f10-halved	p664	key	662	generator	116
+f10-passes-total	p664	key	662	generator	1530801
+f10-passes-most	p664	key	662	generator	28020
+f10-passes-log2	p664	key	662	generator	2	1
+f10-passes-log2	p664	key	662	generator	3	1
+f10-passes-log2	p664	key	662	generator	4	2
+f10-passes-log2	p664	key	662	generator	5	5
+f10-passes-log2	p664	key	662	generator	6	13
+f10-passes-log2	p664	key	662	generator	7	29
+f10-passes-log2	p664	key	662	generator	8	42
+f10-passes-log2	p664	key	662	generator	9	93
+f10-passes-log2	p664	key	662	generator	10	95
+f10-passes-log2	p664	key	662	generator	11	105
+f10-passes-log2	p664	key	662	generator	12	84
+f10-passes-log2	p664	key	662	generator	13	35
+f10-passes-log2	p664	key	662	generator	14	7
+f10-generators-total	p664	key	662	generator	19863
+f10-generators-most	p664	key	662	generator	434
+f10-generators-log2	p664	key	662	generator	0	11
+f10-generators-log2	p664	key	662	generator	1	29
+f10-generators-log2	p664	key	662	generator	2	61
+f10-generators-log2	p664	key	662	generator	3	102
+f10-generators-log2	p664	key	662	generator	4	105
+f10-generators-log2	p664	key	662	generator	5	103
+f10-generators-log2	p664	key	662	generator	6	79
+f10-generators-log2	p664	key	662	generator	7	19
+f10-generators-log2	p664	key	662	generator	8	3
+f10-event	p664	key	662	generator	generator_nonunit	9586
+f10-event	p664	key	662	generator	skipped	672351
+f10-event	p664	key	662	generator	step2_drop	0
+f10-event	p664	key	662	generator	m_nonpositive	0
+f10-event	p664	key	662	generator	M_nonpositive	399733
+f10-event	p664	key	662	generator	M_wrong_residue_for_0	45158
+f10-event	p664	key	662	generator	M_wrong_residue_for_1	109933
+f10-event	p664	key	662	generator	M_wrong_residue_for_2	51843
+f10-event	p664	key	662	generator	F5_none	235509
+f10-event	p664	key	662	generator	exchange	551
+f10-event	p664	key	662	generator	not_retained	3589
+f10-event	p664	key	662	generator	generator_cap	0
+f10-event	p664	key	662	generator	even_first_degree	1618
+f10-event	p664	key	662	generator	untransformed	396
+f10-event	p664	key	662	generator	one_accept	50
+f10-event	p664	key	662	generator	one_drop	265
+f10-event	p664	key	662	generator	i_accept	66
+f10-event	p664	key	662	generator	i_drop	185
+f10-condition	p664	key	662	generator	generator_norm	4108
+f10-condition	p664	key	662	generator	M_zero_mod_8	0
+f10-condition	p664	key	662	generator	M_four_mod_8_n_even	0
+f10-by-parity	p664	key	662	generator	even	239	239	851192	12282	90212	136	27	76	109	130	0	0	0
+f10-by-parity	p664	key	662	generator	odd	273	273	679609	7581	147877	101	143	29	220	53	0	0	0
+f10-by-parity	p664	key	662	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	key	662	generator	237	170	105
+f10-witness-against-plain	p664	key	662	generator	329	183	0	0	0
+f10-calls	p664	key	662	sum	512
+f10-witnesses	p664	key	662	sum	512
+f10-exhausted-passes	p664	key	662	sum	0
+f10-refused-by-f9	p664	key	662	sum	0
+f10-other-ends	p664	key	662	sum	0
+f10-end	p664	key	662	sum	witness	512
+f10-halved	p664	key	662	sum	118
+f10-passes-total	p664	key	662	sum	1675183
+f10-passes-most	p664	key	662	sum	28396
+f10-passes-log2	p664	key	662	sum	2	1
+f10-passes-log2	p664	key	662	sum	3	1
+f10-passes-log2	p664	key	662	sum	4	2
+f10-passes-log2	p664	key	662	sum	5	6
+f10-passes-log2	p664	key	662	sum	6	11
+f10-passes-log2	p664	key	662	sum	7	30
+f10-passes-log2	p664	key	662	sum	8	44
+f10-passes-log2	p664	key	662	sum	9	77
+f10-passes-log2	p664	key	662	sum	10	101
+f10-passes-log2	p664	key	662	sum	11	98
+f10-passes-log2	p664	key	662	sum	12	94
+f10-passes-log2	p664	key	662	sum	13	38
+f10-passes-log2	p664	key	662	sum	14	9
+f10-generators-total	p664	key	662	sum	8743
+f10-generators-most	p664	key	662	sum	101
+f10-generators-log2	p664	key	662	sum	0	28
+f10-generators-log2	p664	key	662	sum	1	50
+f10-generators-log2	p664	key	662	sum	2	100
+f10-generators-log2	p664	key	662	sum	3	141
+f10-generators-log2	p664	key	662	sum	4	119
+f10-generators-log2	p664	key	662	sum	5	57
+f10-generators-log2	p664	key	662	sum	6	17
+f10-event	p664	key	662	sum	generator_nonunit	3679
+f10-event	p664	key	662	sum	skipped	771736
+f10-event	p664	key	662	sum	step2_drop	0
+f10-event	p664	key	662	sum	m_nonpositive	0
+f10-event	p664	key	662	sum	M_nonpositive	422564
+f10-event	p664	key	662	sum	M_wrong_residue_for_0	53778
+f10-event	p664	key	662	sum	M_wrong_residue_for_1	111788
+f10-event	p664	key	662	sum	M_wrong_residue_for_2	57711
+f10-event	p664	key	662	sum	F5_none	188016
+f10-event	p664	key	662	sum	exchange	574
+f10-event	p664	key	662	sum	not_retained	2885
+f10-event	p664	key	662	sum	generator_cap	0
+f10-event	p664	key	662	sum	even_first_degree	1272
+f10-event	p664	key	662	sum	untransformed	394
+f10-event	p664	key	662	sum	one_accept	47
+f10-event	p664	key	662	sum	one_drop	199
+f10-event	p664	key	662	sum	i_accept	71
+f10-event	p664	key	662	sum	i_drop	196
+f10-condition	p664	key	662	sum	generator_norm	0
+f10-condition	p664	key	662	sum	M_zero_mod_8	63732
+f10-condition	p664	key	662	sum	M_four_mod_8_n_even	0
+f10-by-parity	p664	key	662	sum	even	239	239	996073	4259	80034	29	111	99	180	59	0	0	0
+f10-by-parity	p664	key	662	sum	odd	273	273	679110	4484	110161	46	123	104	212	61	0	0	0
+f10-by-parity	p664	key	662	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	key	662	sum	75	234	203
+f10-witness-against-plain	p664	key	662	sum	392	120	0	0	0
+f10-calls	p664	key	662	derived	512
+f10-witnesses	p664	key	662	derived	512
+f10-exhausted-passes	p664	key	662	derived	0
+f10-refused-by-f9	p664	key	662	derived	0
+f10-other-ends	p664	key	662	derived	0
+f10-end	p664	key	662	derived	witness	512
+f10-halved	p664	key	662	derived	130
+f10-passes-total	p664	key	662	derived	1690101
+f10-passes-most	p664	key	662	derived	45462
+f10-passes-log2	p664	key	662	derived	2	1
+f10-passes-log2	p664	key	662	derived	3	1
+f10-passes-log2	p664	key	662	derived	4	2
+f10-passes-log2	p664	key	662	derived	5	6
+f10-passes-log2	p664	key	662	derived	6	11
+f10-passes-log2	p664	key	662	derived	7	29
+f10-passes-log2	p664	key	662	derived	8	46
+f10-passes-log2	p664	key	662	derived	9	72
+f10-passes-log2	p664	key	662	derived	10	98
+f10-passes-log2	p664	key	662	derived	11	103
+f10-passes-log2	p664	key	662	derived	12	93
+f10-passes-log2	p664	key	662	derived	13	44
+f10-passes-log2	p664	key	662	derived	14	5
+f10-passes-log2	p664	key	662	derived	15	1
+f10-generators-total	p664	key	662	derived	7583
+f10-generators-most	p664	key	662	derived	101
+f10-generators-log2	p664	key	662	derived	0	34
+f10-generators-log2	p664	key	662	derived	1	59
+f10-generators-log2	p664	key	662	derived	2	113
+f10-generators-log2	p664	key	662	derived	3	144
+f10-generators-log2	p664	key	662	derived	4	109
+f10-generators-log2	p664	key	662	derived	5	40
+f10-generators-log2	p664	key	662	derived	6	13
+f10-event	p664	key	662	derived	generator_nonunit	2969
+f10-event	p664	key	662	derived	skipped	784697
+f10-event	p664	key	662	derived	step2_drop	0
+f10-event	p664	key	662	derived	m_nonpositive	0
+f10-event	p664	key	662	derived	M_nonpositive	424115
+f10-event	p664	key	662	derived	M_wrong_residue_for_0	53927
+f10-event	p664	key	662	derived	M_wrong_residue_for_1	109312
+f10-event	p664	key	662	derived	M_wrong_residue_for_2	60343
+f10-event	p664	key	662	derived	F5_none	162009
+f10-event	p664	key	662	derived	exchange	557
+f10-event	p664	key	662	derived	not_retained	2689
+f10-event	p664	key	662	derived	generator_cap	0
+f10-event	p664	key	662	derived	even_first_degree	1217
+f10-event	p664	key	662	derived	untransformed	382
+f10-event	p664	key	662	derived	one_accept	47
+f10-event	p664	key	662	derived	one_drop	0
+f10-event	p664	key	662	derived	i_accept	83
+f10-event	p664	key	662	derived	i_drop	196
+f10-condition	p664	key	662	derived	generator_norm	0
+f10-condition	p664	key	662	derived	M_zero_mod_8	64029
+f10-condition	p664	key	662	derived	M_four_mod_8_n_even	26775
+f10-by-parity	p664	key	662	derived	even	239	239	1010991	3099	53773	59	72	108	123	116	0	0	0
+f10-by-parity	p664	key	662	derived	odd	273	273	679110	4484	110161	46	123	104	212	61	0	0	0
+f10-by-parity	p664	key	662	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	key	662	derived	105	195	212
+f10-witness-against-plain	p664	key	662	derived	335	177	0	0	0
+f10-calls	p664	signing	664	plain	4096
+f10-witnesses	p664	signing	664	plain	4096
+f10-exhausted-passes	p664	signing	664	plain	0
+f10-refused-by-f9	p664	signing	664	plain	0
+f10-other-ends	p664	signing	664	plain	0
+f10-end	p664	signing	664	plain	witness	4096
+f10-halved	p664	signing	664	plain	960
+f10-passes-total	p664	signing	664	plain	7388791
+f10-passes-most	p664	signing	664	plain	19349
+f10-passes-log2	p664	signing	664	plain	0	4
+f10-passes-log2	p664	signing	664	plain	1	4
+f10-passes-log2	p664	signing	664	plain	2	10
+f10-passes-log2	p664	signing	664	plain	3	21
+f10-passes-log2	p664	signing	664	plain	4	30
+f10-passes-log2	p664	signing	664	plain	5	77
+f10-passes-log2	p664	signing	664	plain	6	148
+f10-passes-log2	p664	signing	664	plain	7	305
+f10-passes-log2	p664	signing	664	plain	8	526
+f10-passes-log2	p664	signing	664	plain	9	777
+f10-passes-log2	p664	signing	664	plain	10	967
+f10-passes-log2	p664	signing	664	plain	11	775
+f10-passes-log2	p664	signing	664	plain	12	382
+f10-passes-log2	p664	signing	664	plain	13	67
+f10-passes-log2	p664	signing	664	plain	14	3
+f10-generators-total	p664	signing	664	plain	85155
+f10-generators-most	p664	signing	664	plain	248
+f10-generators-log2	p664	signing	664	plain	0	198
+f10-generators-log2	p664	signing	664	plain	1	380
+f10-generators-log2	p664	signing	664	plain	2	681
+f10-generators-log2	p664	signing	664	plain	3	955
+f10-generators-log2	p664	signing	664	plain	4	1017
+f10-generators-log2	p664	signing	664	plain	5	660
+f10-generators-log2	p664	signing	664	plain	6	184
+f10-generators-log2	p664	signing	664	plain	7	21
+f10-event	p664	signing	664	plain	generator_nonunit	37348
+f10-event	p664	signing	664	plain	skipped	3487308
+f10-event	p664	signing	664	plain	step2_drop	0
+f10-event	p664	signing	664	plain	m_nonpositive	0
+f10-event	p664	signing	664	plain	M_nonpositive	62609
+f10-event	p664	signing	664	plain	M_wrong_residue_for_0	419005
+f10-event	p664	signing	664	plain	M_wrong_residue_for_1	896774
+f10-event	p664	signing	664	plain	M_wrong_residue_for_2	450183
+f10-event	p664	signing	664	plain	F5_none	2014185
+f10-event	p664	signing	664	plain	exchange	4305
+f10-event	p664	signing	664	plain	not_retained	26428
+f10-event	p664	signing	664	plain	generator_cap	0
+f10-event	p664	signing	664	plain	even_first_degree	13438
+f10-event	p664	signing	664	plain	untransformed	3136
+f10-event	p664	signing	664	plain	one_accept	409
+f10-event	p664	signing	664	plain	one_drop	2340
+f10-event	p664	signing	664	plain	i_accept	551
+f10-event	p664	signing	664	plain	i_drop	1505
+f10-condition	p664	signing	664	plain	generator_norm	0
+f10-condition	p664	signing	664	plain	M_zero_mod_8	0
+f10-condition	p664	signing	664	plain	M_four_mod_8_n_even	0
+f10-by-parity	p664	signing	664	plain	even	2025	2025	4520686	44538	837490	0	2025	0	2025	0	0	0	0
+f10-by-parity	p664	signing	664	plain	odd	2071	2071	2868105	40617	1198074	0	2071	0	2071	0	0	0	0
+f10-by-parity	p664	signing	664	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p664	signing	664	both	4096
+f10-witnesses	p664	signing	664	both	4096
+f10-exhausted-passes	p664	signing	664	both	0
+f10-refused-by-f9	p664	signing	664	both	0
+f10-other-ends	p664	signing	664	both	0
+f10-end	p664	signing	664	both	witness	4096
+f10-halved	p664	signing	664	both	1025
+f10-passes-total	p664	signing	664	both	7466462
+f10-passes-most	p664	signing	664	both	21303
+f10-passes-log2	p664	signing	664	both	0	4
+f10-passes-log2	p664	signing	664	both	1	3
+f10-passes-log2	p664	signing	664	both	2	5
+f10-passes-log2	p664	signing	664	both	3	21
+f10-passes-log2	p664	signing	664	both	4	45
+f10-passes-log2	p664	signing	664	both	5	81
+f10-passes-log2	p664	signing	664	both	6	140
+f10-passes-log2	p664	signing	664	both	7	312
+f10-passes-log2	p664	signing	664	both	8	520
+f10-passes-log2	p664	signing	664	both	9	784
+f10-passes-log2	p664	signing	664	both	10	913
+f10-passes-log2	p664	signing	664	both	11	818
+f10-passes-log2	p664	signing	664	both	12	373
+f10-passes-log2	p664	signing	664	both	13	71
+f10-passes-log2	p664	signing	664	both	14	6
+f10-generators-total	p664	signing	664	both	143037
+f10-generators-most	p664	signing	664	both	730
+f10-generators-log2	p664	signing	664	both	0	172
+f10-generators-log2	p664	signing	664	both	1	292
+f10-generators-log2	p664	signing	664	both	2	535
+f10-generators-log2	p664	signing	664	both	3	786
+f10-generators-log2	p664	signing	664	both	4	929
+f10-generators-log2	p664	signing	664	both	5	768
+f10-generators-log2	p664	signing	664	both	6	428
+f10-generators-log2	p664	signing	664	both	7	149
+f10-generators-log2	p664	signing	664	both	8	34
+f10-generators-log2	p664	signing	664	both	9	3
+f10-event	p664	signing	664	both	generator_nonunit	75792
+f10-event	p664	signing	664	both	skipped	3493896
+f10-event	p664	signing	664	both	step2_drop	0
+f10-event	p664	signing	664	both	m_nonpositive	0
+f10-event	p664	signing	664	both	M_nonpositive	63130
+f10-event	p664	signing	664	both	M_wrong_residue_for_0	427921
+f10-event	p664	signing	664	both	M_wrong_residue_for_1	882011
+f10-event	p664	signing	664	both	M_wrong_residue_for_2	462488
+f10-event	p664	signing	664	both	F5_none	1506438
+f10-event	p664	signing	664	both	exchange	4153
+f10-event	p664	signing	664	both	not_retained	20717
+f10-event	p664	signing	664	both	generator_cap	0
+f10-event	p664	signing	664	both	even_first_degree	9498
+f10-event	p664	signing	664	both	untransformed	3071
+f10-event	p664	signing	664	both	one_accept	426
+f10-event	p664	signing	664	both	one_drop	1553
+f10-event	p664	signing	664	both	i_accept	599
+f10-event	p664	signing	664	both	i_drop	1507
+f10-condition	p664	signing	664	both	generator_norm	29874
+f10-condition	p664	signing	664	both	M_zero_mod_8	508258
+f10-condition	p664	signing	664	both	M_four_mod_8_n_even	0
+f10-by-parity	p664	signing	664	both	even	2025	2025	4654927	99457	642590	975	236	814	723	1302	0	0	0
+f10-by-parity	p664	signing	664	both	odd	2071	2071	2811535	43580	880502	708	602	761	1334	737	0	0	0
+f10-by-parity	p664	signing	664	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	signing	664	both	1683	838	1575
+f10-witness-against-plain	p664	signing	664	both	2057	2039	0	0	0
+f10-calls	p664	signing	664	generator	4096
+f10-witnesses	p664	signing	664	generator	4096
+f10-exhausted-passes	p664	signing	664	generator	0
+f10-refused-by-f9	p664	signing	664	generator	0
+f10-other-ends	p664	signing	664	generator	0
+f10-end	p664	signing	664	generator	witness	4096
+f10-halved	p664	signing	664	generator	974
+f10-passes-total	p664	signing	664	generator	7405901
+f10-passes-most	p664	signing	664	generator	35357
+f10-passes-log2	p664	signing	664	generator	0	4
+f10-passes-log2	p664	signing	664	generator	1	3
+f10-passes-log2	p664	signing	664	generator	2	5
+f10-passes-log2	p664	signing	664	generator	3	21
+f10-passes-log2	p664	signing	664	generator	4	45
+f10-passes-log2	p664	signing	664	generator	5	79
+f10-passes-log2	p664	signing	664	generator	6	138
+f10-passes-log2	p664	signing	664	generator	7	320
+f10-passes-log2	p664	signing	664	generator	8	510
+f10-passes-log2	p664	signing	664	generator	9	789
+f10-passes-log2	p664	signing	664	generator	10	932
+f10-passes-log2	p664	signing	664	generator	11	808
+f10-passes-log2	p664	signing	664	generator	12	375
+f10-passes-log2	p664	signing	664	generator	13	63
+f10-passes-log2	p664	signing	664	generator	14	3
+f10-passes-log2	p664	signing	664	generator	15	1
+f10-generators-total	p664	signing	664	generator	179805
+f10-generators-most	p664	signing	664	generator	867
+f10-generators-log2	p664	signing	664	generator	0	132
+f10-generators-log2	p664	signing	664	generator	1	231
+f10-generators-log2	p664	signing	664	generator	2	450
+f10-generators-log2	p664	signing	664	generator	3	702
+f10-generators-log2	p664	signing	664	generator	4	890
+f10-generators-log2	p664	signing	664	generator	5	845
+f10-generators-log2	p664	signing	664	generator	6	556
+f10-generators-log2	p664	signing	664	generator	7	231
+f10-generators-log2	p664	signing	664	generator	8	52
+f10-generators-log2	p664	signing	664	generator	9	7
+f10-event	p664	signing	664	generator	generator_nonunit	95358
+f10-event	p664	signing	664	generator	skipped	3451208
+f10-event	p664	signing	664	generator	step2_drop	0
+f10-event	p664	signing	664	generator	m_nonpositive	0
+f10-event	p664	signing	664	generator	M_nonpositive	60879
+f10-event	p664	signing	664	generator	M_wrong_residue_for_0	420823
+f10-event	p664	signing	664	generator	M_wrong_residue_for_1	880468
+f10-event	p664	signing	664	generator	M_wrong_residue_for_2	447125
+f10-event	p664	signing	664	generator	F5_none	1991644
+f10-event	p664	signing	664	generator	exchange	4257
+f10-event	p664	signing	664	generator	not_retained	26051
+f10-event	p664	signing	664	generator	generator_cap	0
+f10-event	p664	signing	664	generator	even_first_degree	13133
+f10-event	p664	signing	664	generator	untransformed	3122
+f10-event	p664	signing	664	generator	one_accept	421
+f10-event	p664	signing	664	generator	one_drop	2386
+f10-event	p664	signing	664	generator	i_accept	553
+f10-event	p664	signing	664	generator	i_drop	1475
+f10-condition	p664	signing	664	generator	generator_norm	37306
+f10-condition	p664	signing	664	generator	M_zero_mod_8	0
+f10-condition	p664	signing	664	generator	M_four_mod_8_n_even	0
+f10-by-parity	p664	signing	664	generator	even	2025	2025	4604290	124620	841278	1009	266	750	798	1227	0	0	0
+f10-by-parity	p664	signing	664	generator	odd	2071	2071	2801611	55185	1171456	694	1094	283	1638	433	0	0	0
+f10-by-parity	p664	signing	664	generator	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	signing	664	generator	1703	1360	1033
+f10-witness-against-plain	p664	signing	664	generator	2436	1660	0	0	0
+f10-calls	p664	signing	664	sum	4096
+f10-witnesses	p664	signing	664	sum	4096
+f10-exhausted-passes	p664	signing	664	sum	0
+f10-refused-by-f9	p664	signing	664	sum	0
+f10-other-ends	p664	signing	664	sum	0
+f10-end	p664	signing	664	sum	witness	4096
+f10-halved	p664	signing	664	sum	1004
+f10-passes-total	p664	signing	664	sum	7472403
+f10-passes-most	p664	signing	664	sum	21403
+f10-passes-log2	p664	signing	664	sum	0	4
+f10-passes-log2	p664	signing	664	sum	1	4
+f10-passes-log2	p664	signing	664	sum	2	10
+f10-passes-log2	p664	signing	664	sum	3	21
+f10-passes-log2	p664	signing	664	sum	4	30
+f10-passes-log2	p664	signing	664	sum	5	77
+f10-passes-log2	p664	signing	664	sum	6	152
+f10-passes-log2	p664	signing	664	sum	7	292
+f10-passes-log2	p664	signing	664	sum	8	520
+f10-passes-log2	p664	signing	664	sum	9	798
+f10-passes-log2	p664	signing	664	sum	10	930
+f10-passes-log2	p664	signing	664	sum	11	797
+f10-passes-log2	p664	signing	664	sum	12	375
+f10-passes-log2	p664	signing	664	sum	13	84
+f10-passes-log2	p664	signing	664	sum	14	2
+f10-generators-total	p664	signing	664	sum	66632
+f10-generators-most	p664	signing	664	sum	147
+f10-generators-log2	p664	signing	664	sum	0	252
+f10-generators-log2	p664	signing	664	sum	1	468
+f10-generators-log2	p664	signing	664	sum	2	811
+f10-generators-log2	p664	signing	664	sum	3	1033
+f10-generators-log2	p664	signing	664	sum	4	960
+f10-generators-log2	p664	signing	664	sum	5	488
+f10-generators-log2	p664	signing	664	sum	6	78
+f10-generators-log2	p664	signing	664	sum	7	6
+f10-event	p664	signing	664	sum	generator_nonunit	29085
+f10-event	p664	signing	664	sum	skipped	3541070
+f10-event	p664	signing	664	sum	step2_drop	0
+f10-event	p664	signing	664	sum	m_nonpositive	0
+f10-event	p664	signing	664	sum	M_nonpositive	65114
+f10-event	p664	signing	664	sum	M_wrong_residue_for_0	431887
+f10-event	p664	signing	664	sum	M_wrong_residue_for_1	886119
+f10-event	p664	signing	664	sum	M_wrong_residue_for_2	470154
+f10-event	p664	signing	664	sum	F5_none	1519222
+f10-event	p664	signing	664	sum	exchange	4229
+f10-event	p664	signing	664	sum	not_retained	20704
+f10-event	p664	signing	664	sum	generator_cap	0
+f10-event	p664	signing	664	sum	even_first_degree	9641
+f10-event	p664	signing	664	sum	untransformed	3092
+f10-event	p664	signing	664	sum	one_accept	415
+f10-event	p664	signing	664	sum	one_drop	1556
+f10-event	p664	signing	664	sum	i_accept	589
+f10-event	p664	signing	664	sum	i_drop	1550
+f10-condition	p664	signing	664	sum	generator_norm	0
+f10-condition	p664	signing	664	sum	M_zero_mod_8	512909
+f10-condition	p664	signing	664	sum	M_four_mod_8_n_even	0
+f10-by-parity	p664	signing	664	sum	even	2025	2025	4646514	35148	646839	293	1041	691	1619	406	0	0	0
+f10-by-parity	p664	signing	664	sum	odd	2071	2071	2825889	31484	889226	322	923	826	1616	455	0	0	0
+f10-by-parity	p664	signing	664	sum	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	signing	664	sum	615	1964	1517
+f10-witness-against-plain	p664	signing	664	sum	3235	861	0	0	0
+f10-calls	p664	signing	664	derived	4096
+f10-witnesses	p664	signing	664	derived	4096
+f10-exhausted-passes	p664	signing	664	derived	0
+f10-refused-by-f9	p664	signing	664	derived	0
+f10-other-ends	p664	signing	664	derived	0
+f10-end	p664	signing	664	derived	witness	4096
+f10-halved	p664	signing	664	derived	1102
+f10-passes-total	p664	signing	664	derived	7533930
+f10-passes-most	p664	signing	664	derived	22109
+f10-passes-log2	p664	signing	664	derived	0	4
+f10-passes-log2	p664	signing	664	derived	1	4
+f10-passes-log2	p664	signing	664	derived	2	10
+f10-passes-log2	p664	signing	664	derived	3	21
+f10-passes-log2	p664	signing	664	derived	4	31
+f10-passes-log2	p664	signing	664	derived	5	78
+f10-passes-log2	p664	signing	664	derived	6	151
+f10-passes-log2	p664	signing	664	derived	7	294
+f10-passes-log2	p664	signing	664	derived	8	527
+f10-passes-log2	p664	signing	664	derived	9	795
+f10-passes-log2	p664	signing	664	derived	10	925
+f10-passes-log2	p664	signing	664	derived	11	773
+f10-passes-log2	p664	signing	664	derived	12	399
+f10-passes-log2	p664	signing	664	derived	13	82
+f10-passes-log2	p664	signing	664	derived	14	2
+f10-generators-total	p664	signing	664	derived	57655
+f10-generators-most	p664	signing	664	derived	135
+f10-generators-log2	p664	signing	664	derived	0	293
+f10-generators-log2	p664	signing	664	derived	1	541
+f10-generators-log2	p664	signing	664	derived	2	891
+f10-generators-log2	p664	signing	664	derived	3	1068
+f10-generators-log2	p664	signing	664	derived	4	882
+f10-generators-log2	p664	signing	664	derived	5	368
+f10-generators-log2	p664	signing	664	derived	6	52
+f10-generators-log2	p664	signing	664	derived	7	1
+f10-event	p664	signing	664	derived	generator_nonunit	23469
+f10-event	p664	signing	664	derived	skipped	3572567
+f10-event	p664	signing	664	derived	step2_drop	0
+f10-event	p664	signing	664	derived	m_nonpositive	0
+f10-event	p664	signing	664	derived	M_nonpositive	65014
+f10-event	p664	signing	664	derived	M_wrong_residue_for_0	441262
+f10-event	p664	signing	664	derived	M_wrong_residue_for_1	874567
+f10-event	p664	signing	664	derived	M_wrong_residue_for_2	489727
+f10-event	p664	signing	664	derived	F5_none	1314826
+f10-event	p664	signing	664	derived	exchange	4148
+f10-event	p664	signing	664	derived	not_retained	19139
+f10-event	p664	signing	664	derived	generator_cap	0
+f10-event	p664	signing	664	derived	even_first_degree	9343
+f10-event	p664	signing	664	derived	untransformed	2994
+f10-event	p664	signing	664	derived	one_accept	415
+f10-event	p664	signing	664	derived	one_drop	0
+f10-event	p664	signing	664	derived	i_accept	687
+f10-event	p664	signing	664	derived	i_drop	1608
+f10-condition	p664	signing	664	derived	generator_norm	0
+f10-condition	p664	signing	664	derived	M_zero_mod_8	517559
+f10-condition	p664	signing	664	derived	M_four_mod_8_n_even	219892
+f10-by-parity	p664	signing	664	derived	even	2025	2025	4708041	26171	440647	501	715	809	1225	800	0	0	0
+f10-by-parity	p664	signing	664	derived	odd	2071	2071	2825889	31484	889226	322	923	826	1616	455	0	0	0
+f10-by-parity	p664	signing	664	derived	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	signing	664	derived	823	1638	1635
+f10-witness-against-plain	p664	signing	664	derived	2841	1255	0	0	0
+f10-calls	p664	signing	662	plain	4096
+f10-witnesses	p664	signing	662	plain	4096
+f10-exhausted-passes	p664	signing	662	plain	0
+f10-refused-by-f9	p664	signing	662	plain	0
+f10-other-ends	p664	signing	662	plain	0
+f10-end	p664	signing	662	plain	witness	4096
+f10-halved	p664	signing	662	plain	1006
+f10-passes-total	p664	signing	662	plain	13071100
+f10-passes-most	p664	signing	662	plain	37935
+f10-passes-log2	p664	signing	662	plain	0	4
+f10-passes-log2	p664	signing	662	plain	1	4
+f10-passes-log2	p664	signing	662	plain	2	8
+f10-passes-log2	p664	signing	662	plain	3	11
+f10-passes-log2	p664	signing	662	plain	4	36
+f10-passes-log2	p664	signing	662	plain	5	57
+f10-passes-log2	p664	signing	662	plain	6	96
+f10-passes-log2	p664	signing	662	plain	7	221
+f10-passes-log2	p664	signing	662	plain	8	375
+f10-passes-log2	p664	signing	662	plain	9	561
+f10-passes-log2	p664	signing	662	plain	10	801
+f10-passes-log2	p664	signing	662	plain	11	874
+f10-passes-log2	p664	signing	662	plain	12	680
+f10-passes-log2	p664	signing	662	plain	13	298
+f10-passes-log2	p664	signing	662	plain	14	66
+f10-passes-log2	p664	signing	662	plain	15	4
+f10-generators-total	p664	signing	662	plain	83668
+f10-generators-most	p664	signing	662	plain	241
+f10-generators-log2	p664	signing	662	plain	0	204
+f10-generators-log2	p664	signing	662	plain	1	404
+f10-generators-log2	p664	signing	662	plain	2	684
+f10-generators-log2	p664	signing	662	plain	3	966
+f10-generators-log2	p664	signing	662	plain	4	986
+f10-generators-log2	p664	signing	662	plain	5	663
+f10-generators-log2	p664	signing	662	plain	6	173
+f10-generators-log2	p664	signing	662	plain	7	16
+f10-event	p664	signing	662	plain	generator_nonunit	36622
+f10-event	p664	signing	662	plain	skipped	6203780
+f10-event	p664	signing	662	plain	step2_drop	0
+f10-event	p664	signing	662	plain	m_nonpositive	0
+f10-event	p664	signing	662	plain	M_nonpositive	3180012
+f10-event	p664	signing	662	plain	M_wrong_residue_for_0	403086
+f10-event	p664	signing	662	plain	M_wrong_residue_for_1	860018
+f10-event	p664	signing	662	plain	M_wrong_residue_for_2	431390
+f10-event	p664	signing	662	plain	F5_none	1935178
+f10-event	p664	signing	662	plain	exchange	4349
+f10-event	p664	signing	662	plain	not_retained	26032
+f10-event	p664	signing	662	plain	generator_cap	0
+f10-event	p664	signing	662	plain	even_first_degree	13199
+f10-event	p664	signing	662	plain	untransformed	3090
+f10-event	p664	signing	662	plain	one_accept	427
+f10-event	p664	signing	662	plain	one_drop	2288
+f10-event	p664	signing	662	plain	i_accept	579
+f10-event	p664	signing	662	plain	i_drop	1431
+f10-condition	p664	signing	662	plain	generator_norm	0
+f10-condition	p664	signing	662	plain	M_zero_mod_8	0
+f10-condition	p664	signing	662	plain	M_four_mod_8_n_even	0
+f10-by-parity	p664	signing	662	plain	even	2025	2025	7978393	43133	807323	0	2025	0	2025	0	0	0	0
+f10-by-parity	p664	signing	662	plain	odd	2071	2071	5092707	40535	1148869	0	2071	0	2071	0	0	0	0
+f10-by-parity	p664	signing	662	plain	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-calls	p664	signing	662	both	4096
+f10-witnesses	p664	signing	662	both	4096
+f10-exhausted-passes	p664	signing	662	both	0
+f10-refused-by-f9	p664	signing	662	both	0
+f10-other-ends	p664	signing	662	both	0
+f10-end	p664	signing	662	both	witness	4096
+f10-halved	p664	signing	662	both	1023
+f10-passes-total	p664	signing	662	both	13624719
+f10-passes-most	p664	signing	662	both	61321
+f10-passes-log2	p664	signing	662	both	0	3
+f10-passes-log2	p664	signing	662	both	1	2
+f10-passes-log2	p664	signing	662	both	2	6
+f10-passes-log2	p664	signing	662	both	3	8
+f10-passes-log2	p664	signing	662	both	4	32
+f10-passes-log2	p664	signing	662	both	5	54
+f10-passes-log2	p664	signing	662	both	6	103
+f10-passes-log2	p664	signing	662	both	7	207
+f10-passes-log2	p664	signing	662	both	8	363
+f10-passes-log2	p664	signing	662	both	9	599
+f10-passes-log2	p664	signing	662	both	10	805
+f10-passes-log2	p664	signing	662	both	11	855
+f10-passes-log2	p664	signing	662	both	12	672
+f10-passes-log2	p664	signing	662	both	13	299
+f10-passes-log2	p664	signing	662	both	14	76
+f10-passes-log2	p664	signing	662	both	15	12
+f10-generators-total	p664	signing	662	both	141118
+f10-generators-most	p664	signing	662	both	690
+f10-generators-log2	p664	signing	662	both	0	181
+f10-generators-log2	p664	signing	662	both	1	334
+f10-generators-log2	p664	signing	662	both	2	543
+f10-generators-log2	p664	signing	662	both	3	810
+f10-generators-log2	p664	signing	662	both	4	851
+f10-generators-log2	p664	signing	662	both	5	749
+f10-generators-log2	p664	signing	662	both	6	448
+f10-generators-log2	p664	signing	662	both	7	156
+f10-generators-log2	p664	signing	662	both	8	23
+f10-generators-log2	p664	signing	662	both	9	1
+f10-event	p664	signing	662	both	generator_nonunit	74221
+f10-event	p664	signing	662	both	skipped	6531918
+f10-event	p664	signing	662	both	step2_drop	0
+f10-event	p664	signing	662	both	m_nonpositive	0
+f10-event	p664	signing	662	both	M_nonpositive	3262769
+f10-event	p664	signing	662	both	M_wrong_residue_for_0	429178
+f10-event	p664	signing	662	both	M_wrong_residue_for_1	841138
+f10-event	p664	signing	662	both	M_wrong_residue_for_2	458902
+f10-event	p664	signing	662	both	F5_none	1480492
+f10-event	p664	signing	662	both	exchange	4332
+f10-event	p664	signing	662	both	not_retained	20845
+f10-event	p664	signing	662	both	generator_cap	1
+f10-event	p664	signing	662	both	even_first_degree	9585
+f10-event	p664	signing	662	both	untransformed	3073
+f10-event	p664	signing	662	both	one_accept	425
+f10-event	p664	signing	662	both	one_drop	1593
+f10-event	p664	signing	662	both	i_accept	598
+f10-event	p664	signing	662	both	i_drop	1452
+f10-condition	p664	signing	662	both	generator_norm	29325
+f10-condition	p664	signing	662	both	M_zero_mod_8	500050
+f10-condition	p664	signing	662	both	M_four_mod_8_n_even	0
+f10-by-parity	p664	signing	662	both	even	2025	2025	8602080	97583	645375	961	250	814	724	1301	0	0	0
+f10-by-parity	p664	signing	662	both	odd	2071	2071	5022639	43535	851843	691	641	739	1375	696	0	0	0
+f10-by-parity	p664	signing	662	both	refused-by-f9	0	0	0	0	0	0	0	0	0	0	0	0	0
+f10-passes-against-plain	p664	signing	662	both	1652	891	1553
+f10-witness-against-plain	p664	signing	662	both	2099	1997	0	0	0
+discard-key	p664	0	256	0	0	0	0	461145	11558
+discard-key	p664	1	256	0	0	0	0	416577	13674
+discard-key	p664	2	256	0	0	0	0	463210	9877
+discard-key	p664	3	256	0	0	0	0	422239	9686
+discard-key	p664	4	256	0	0	0	0	425676	8562
+discard-key	p664	5	256	0	0	0	0	500773	13741
+discard-key	p664	6	256	0	0	0	0	458598	14822
+discard-key	p664	7	256	0	0	0	0	475329	19198
+discard-key	p664	8	256	0	0	0	0	441520	14093
+discard-key	p664	9	256	0	0	0	0	419414	11292
+discard-key	p664	10	256	0	0	0	0	506498	15214
+discard-key	p664	11	256	0	0	0	0	455740	10047
+discard-key	p664	12	256	0	0	0	0	445769	15878
+discard-key	p664	13	256	0	0	0	0	442356	18343
+discard-key	p664	14	256	0	0	0	0	447978	12960
+discard-key	p664	15	256	0	0	0	0	479751	12993
+discard-key	p664	16	256	0	0	0	0	449421	11317
+discard-key	p664	17	256	0	0	0	0	428479	10024
+discard-key	p664	18	256	0	0	0	0	466017	14458
+discard-key	p664	19	256	0	0	0	0	405539	12710
+discard-key	p664	20	256	0	0	0	0	448315	12367
+discard-key	p664	21	256	0	0	0	0	418042	11349
+discard-key	p664	22	256	0	0	0	0	484726	15068
+discard-key	p664	23	256	0	0	0	0	477133	16327
+discard-key	p664	24	256	0	0	0	0	420591	10482
+discard-key	p664	25	256	0	0	0	0	461308	14602
+discard-key	p664	26	256	0	0	0	0	446379	11366
+discard-key	p664	27	256	0	0	0	0	488051	13899
+discard-key	p664	28	256	0	0	0	0	471333	11496
+discard-key	p664	29	256	0	0	0	0	454466	13603
+discard-key	p664	30	256	0	0	0	0	427386	30459
+discard-key	p664	31	256	0	0	0	0	446608	13155
+discard-keys	p664	32
+discard-draws	p664	8192
+discard-pooled	p664	0
+discard-largest-for-a-key	p664	0
+discard-end	p664	witness	8192
