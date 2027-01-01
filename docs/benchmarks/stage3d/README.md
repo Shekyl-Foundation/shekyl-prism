@@ -24,7 +24,7 @@ They were made at commit `901d22b`. The module's documentation (`prism-norm-equa
 python3 -B -S scripts/stage3d_tables.py
 ```
 
-prints the tables from these files, and `TABLES.md` here is that output, committed. With `--check`, which CI runs, it holds `TABLES.md` to what it prints and holds the identities the counts satisfy: every pass ends in exactly one way, every generator in exactly one way, a witness is one of step 7's three acceptances, an arm's split by the parity of `n` adds up to the arm, and where `n` is odd the arm `derived` is the arm `sum`. The notebook's entry is `docs/lab/NOTEBOOK.md`, 2027-01-01, "Stage 3 part 3d, second pull request".
+prints the tables from these files, and `TABLES.md` here is that output, committed. With `--check`, which CI runs, it holds `TABLES.md` to what it prints and holds the identities the counts satisfy: every pass ends in exactly one way, and every generator in exactly one way unless the cap `passes` of its call stopped it, a witness is one of step 7's three acceptances, an arm's split by the parity of `n` adds up to the arm, and where `n` is odd the arm `derived` is the arm `sum`. The notebook's entry is `docs/lab/NOTEBOOK.md`, 2027-01-01, "Stage 3 part 3d, second pull request".
 
 ## What is measured
 

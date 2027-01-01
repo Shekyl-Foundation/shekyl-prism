@@ -21,8 +21,9 @@ The identities, for every set, input kind, exponent and arm:
   finding no pair; or one of step 7's six outcomes;
 - every generator ends in exactly one of: step 1's refusal, the
   reference's first condition, step 2's drop, not being retained, its cap,
-  one of step 7's three drops, the witness of its call, or the cap
-  `passes` of its call;
+  one of step 7's three drops, or the witness of its call; but that a
+  call which ends at the cap `passes` may leave one generator with none of
+  these, the one the cap stopped between two multipliers;
 - a witness is one of step 7's three acceptances, and `b = 1` is the two
   of them that transform;
 - a call ends with a witness, at the cap `passes`, or in another way the
@@ -146,8 +147,13 @@ class Run:
             assert cell["witnesses"] + cell["at_passes"] + cell["by_f9"] + cell["other"] == cell["calls"], where
             assert sum(calls for _, calls in cell["spread"]) == cell["calls"], where
             assert cell["passes"] == sum(events[end] for end in PASS_ENDS) + sum(conditions.values()), where
-            assert cell["generators"] == (sum(events[end] for end in GENERATOR_ENDS) + conditions["generator_norm"]
-                                          + cell["witnesses"] + cell["at_passes"]), where
+            # A call that ends at the cap `passes` leaves at most one
+            # generator with no end of its own, the one whose next
+            # multiplier the cap stopped; and none, when the call's last
+            # pass ended its generator (the order at a set, to a cap of
+            # 4,096: 4,096 generators, 4,096 drops at step 2).
+            ended = sum(events[end] for end in GENERATOR_ENDS) + conditions["generator_norm"] + cell["witnesses"]
+            assert ended <= cell["generators"] <= ended + cell["at_passes"], where
             assert cell["witnesses"] == sum(events[end] for end in ACCEPTS), where
             assert cell["halved"] == events["one_accept"] + events["i_accept"], where
             assert tuple(conditions) == CONDITIONS, where
