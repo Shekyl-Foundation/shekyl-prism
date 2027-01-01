@@ -892,7 +892,22 @@ built binaries; and what it costs on one build machine. Written
 
 SHA-256. A probe's hash holds its line tables, which name the paths of
 the build; the hash of its `.text` section (`objcopy -O binary
---only-section=.text`) is of its instructions alone.
+--only-section=.text`) is of its instructions alone. **Neither hash
+is the same for a build in another directory.** The probes were built
+again from a fresh clone of the pushed branch: each `.text` has the
+same length and other bytes, because the crates' symbol hashes depend
+on the path and the functions are laid out in another order.
+`ct/compare_probes.py` compares two builds function by function
+(`ct/results/compare_fresh_build.txt`): the same functions with the
+same sequence of instructions (operands hold addresses and are not
+compared), both located branches among them, but for the array helpers of
+`CheckedKey::models_encoded`, where the compiler inlined one helper
+at other sets in the second build (twelve functions on x86-64, six on
+AArch64). That code copies the key's models when the key is built,
+before the region the instruments watch. The hashes below are of the
+binaries that were measured; a rebuilt probe is compared with them by
+that script, not by hash, and the structural runs were not repeated
+on the rebuilt ones.
 
 | File | SHA-256 |
 | --- | --- |
@@ -911,6 +926,7 @@ the build; the hash of its `.text` section (`objcopy -O binary
 | `ct/results/bench_4.txt` | `11c8e4afe8dab2e6376570847c36ba9e25814a367bfaa9d6bf6467d8ab361226` |
 | `ct/results/bench_5.txt` | `5accea37924de8a5067471fc87dc69948ba8facc344824232291dc32d53b915a` |
 | `ct/results/bench_6.txt` | `d0f9eb8cdc0ddb6a8c1cc8e0b3e6765371f22fe850acb558fb36c54fe3e79ccf` |
+| `ct/results/compare_fresh_build.txt` | `4b68d710aa858baede5ebbaf0f2c82ea91a9acab198761589d7b4b1ec1bd2c85` |
 | `ct/results/fixed_counts.txt` | `0b0876ffacfd35244fb71658c9ed928dfb0233d180e8b16dd37717401d932982` |
 | `ct/results/ignore_aarch64.tsv` | `8b233f27e266121260272cac66b2cda21b01111c41bfcb32280c96c4a000a47a` |
 | `ct/results/ignore_x86_64.tsv` | `4dea945a2d55a612318ffc6b0bcfe96adfabed8804c04c5b815e472d51ef070c` |

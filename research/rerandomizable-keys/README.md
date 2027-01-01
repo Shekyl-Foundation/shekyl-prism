@@ -166,6 +166,7 @@ python3 ct/run_memcheck.py OUT/x86_64-unknown-linux-gnu/release/ct_probe ct/case
 python3 ct/run_traces.py aarch64 OUT/aarch64-unknown-linux-gnu/release/ct_probe OUT/tracehash ct/cases.tsv RESULTS 6 \
     prims,fixed-off,fixed-variable,variable              # and the same with x86_64
 python3 ct/scan_asm.py x86_64 OUT/x86_64-unknown-linux-gnu/release/ct_probe RESULTS [LOCATED_ADDRESS ...]
+python3 ct/compare_probes.py x86_64 PROBE_A PROBE_B       # two builds, function by function: the hashes differ by directory
 python3 ct/tables.py memcheck RESULTS/memcheck_….json    # the report's tables
 python3 ct/tables.py traces RESULTS/traces_aarch64_….json RESULTS/traces_x86_64_….json
 ```

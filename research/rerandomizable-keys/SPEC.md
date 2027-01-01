@@ -990,8 +990,10 @@ The basis test's `6e` doublings are `VERIFIER_SPEC.md`'s figure
 
 **Measured, x86-64 (W6).** Part 4, `REPORT.md`: one build machine
 (Intel Core i9-11950H), one thread, medians of 201 calls over four
-keys, the first of three runs. The machine was not idle. It is not the
-floor device.
+keys, the first of six runs. The machine was not idle in any of them,
+and later runs are faster by nothing to 20%: the times are good to
+about a fifth, and the ratios between the columns held across the six.
+It is not the floor device.
 
 | Set | `check_public` | Walk from a checked key, variable time | Fixed work, row 8 off | Fixed work, row 8 variable | The two hops alone, fixed work | Row 4, variable / fixed | Row 8, variable / fixed (costed) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -1003,9 +1005,10 @@ floor device.
 
 - "The two hops alone" is the two ladders and the two chains. Against
   the Round 0 estimate's x86-64 column (1.45, 3.63, 4.58, 10.97,
-  24.76 ms) it is between 6% below and 2% above. The estimate's own
-  caveat, that it is about two times too low, is not borne out on
-  this machine. `check_public` is 1.9 to 2.5 times its estimate: it
+  24.76 ms) it is between 6% below and 2% above in this run; the
+  other runs' times are up to a fifth lower. The
+  estimate's own caveat, that it is about two times too low, is not
+  borne out on this machine. `check_public` is 1.9 to 2.5 times its estimate: it
   has the least-model test, the second model and the basis search,
   which the estimate leaves out.
 - In the operations table, `X` for a character test is an
