@@ -68,7 +68,7 @@ if arch == "x86_64":
     COND = re.compile(r"^j(?!mp)[a-z]+$")
     VAR = re.compile(r"^(i?div[bwlq]?|div[sp][sd]|sqrt[sp][sd]|fdiv\w*|fsqrt)$")
 else:
-    CALL = re.compile(r"^(bl|b)$")
+    CALL = re.compile(r"^(bl|b|blr|br)$")
     COND = re.compile(r"^(b\.\w+|cbz|cbnz|tbz|tbnz)$")
     VAR = re.compile(r"^([us]div|fdiv|fsqrt)$")
 TARGET = re.compile(r"<(.+?)(?:\+0x[0-9a-f]+)?>$")

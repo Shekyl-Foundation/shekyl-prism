@@ -921,7 +921,7 @@ on the rebuilt ones.
 | its `.text` | `6e8cee133e3b780c65ae7e14c0c87d19cfbbcdf00161a844fda17656b4d31f86` |
 | `tracehash`, built from `ct/tracehash.c` | `b8bbdf84cd123a51b9484c5271e015fdbfaa3925d389a5dbe9e177533f9fd33b` |
 | Memcheck's full result (every stack of every process; 403 MB, not committed) | `e4fd68368177465a2be080d447a4fb1502245a79a6e6bbbfa854bc4502189c6f` |
-| `ct/results/asm_aarch64.json` | `d65b1fd6ae8745ca269dde475c5f2f9812eae683f83d6e8dbb374e4780d3c3c9` |
+| `ct/results/asm_aarch64.json` | `5b69066164ecc3cdf07601fe4c579b70ec952d7f60c06fb22411e34b00ec2ac9` |
 | `ct/results/asm_x86_64.json` | `a5f99aef893b7006dd83012213eb636490ca1b02967eeb26a6cc04a6807813c5` |
 | `ct/results/bench_1.txt` | `9f44aada17609a3393f2b377e3815691cb36b36c7891f75f1a8b38791b86680a` |
 | `ct/results/bench_2.txt` | `aa61541cf0972a84d8b1a591bedcb95fa38af884179d248a9b7e38f9ddd2ae09` |
@@ -936,7 +936,7 @@ on the rebuilt ones.
 | `ct/results/memcheck.txt` | `2d10bf13466d741ad5305a58ee8ceb1dcc54bac90432622443e3e1fd39fead23` |
 | `ct/results/memcheck_compact.json` | `2064ab595415a2f9e8ae4aa9761b259eb28c5a688e8410c87a92c86f741bbf4f` |
 | `ct/results/memcheck_tables.md` | `e4bef081839fa803602ea52b90302ca338d3f9ea53531bab003788e06aa3912d` |
-| `ct/results/scan_aarch64.txt` | `9fd41e4cb14e26eed9ac672fe217e7da1ed418e32ff5b5316b902eba04e4f20e` |
+| `ct/results/scan_aarch64.txt` | `c6e3429828250cc12fa2c8c9ef43f120fa60c639fe30511fc6743f13cf4316b8` |
 | `ct/results/scan_x86_64.txt` | `77342f6b3cb47aeaa8d809f22182c75dae2fe78cee6f495c373bfd1e620a95aa` |
 | `ct/results/traces_aarch64.json` | `56ce681b596579cb04adbcad90f6997691b6f8c72d46b039b83c7a422839aecc` |
 | `ct/results/traces_aarch64.txt` | `460be4e83415e7f089453c8cd1ef0aebf82991e4ceb7c94592caf09fc8d51330` |
@@ -990,11 +990,22 @@ walk. `walk.rs`'s walk is unchanged; what changed in that file is in
 | Test | What it compares | Count | Result |
 | --- | --- | --- | --- |
 | `fixed_work_agrees` | bytes and verdict against part 2's walk, row 8 variable and off: the tweaks of `vectors/<set>.tsv` against the committed bytes, and 1,000 fresh tweaks a key from the seed | 4,024 walks a set, twice | equal |
-| `fixed_work_edges` | the same on drawn values: `k₁` and `k₂` all zeros, all ones, one bit, the top bit, with each `d` | 192 walks a set, twice | equal |
+| `fixed_work_edges` | the same on drawn values (bytes and verdict): `k₁` and `k₂` all zeros, all ones, one bit, the top bit, with each `d` | 192 walks a set, twice | equal |
 | `fixed_fields_agree` | each operation of the fixed-work field against `prism-field`'s, on encodings: zero, one, `p − 1`, the unit `i`, and random values | 205 values a set | equal |
 | `fixed_order_agrees` | the masked order against part 2's `less`, with pairs that differ in one byte of either component | about 4,250 pairs a set | equal |
 | `fixed_flags` | each of the nine flags set alone and in pairs gives the verdict W4 states | all | held |
 | `fixed_counts_constant` | the count of each field operation, by stage, on every walk of the two tests above | 4,216 walks a set, both forms | equal on all |
+
+*Corrected 2027-01-01, after a review comment.* Until commit
+`72ee7c5` the first two tests compared the derived key's bytes on the
+24 committed walks a set only. On the fresh tweaks and the edge walks
+they compared the verdict, and the helper writes `-` for every walk
+that returns a key: two different keys would have passed. They now
+compare the bytes, or the refusal's name, on every walk, and pass
+(x86-64, 263 s; the walk is unchanged). On the 1,761 walks of the
+structural runs the bytes had been compared: the probe's `check`
+mode, which wrote the input list, asserts the three walks' keys
+equal, and it was run again on both architectures on 2027-01-01.
 
 None of the 4,216 walks a set refuses. The three refusals have the
 probabilities of B.8 and no input is known for any; the flags are
@@ -1271,6 +1282,15 @@ the division's jump at `p248` (`ct/results/ignore_ARCH.tsv`).
 | aarch64 | the 13 operations at `p500`, 20 value pairs each | 260 | more than 1: `prim-sqrt` 2 (1 with fp2's blocks ignored) | | | |
 | aarch64 | the 13 operations at `p664`, 20 value pairs each | 260 | more than 1: `prim-sqrt` 2 (1 with fp2's blocks ignored) | | | |
 
+In "Blocks to the exit", a group of more than eight classes shows
+the range of its eight shortest classes, not of all of them: the
+driver kept eight counts a group (found by a review comment,
+2027-01-01). That is every AArch64 fixed group, of 16 classes, and
+every `variable` group. The column describes; no verdict reads it.
+The driver now keeps every count, and `ct/tables.py` marks a result
+file that has fewer counts than classes. The runs were not repeated
+for it.
+
 aarch64 control-branch: {'bit 0 and bit 1 differ': True, '0 and 2 equal': True, 'counts': [5, 68, 5]}
 
 | x86_64 | `fixed-off p248 tweak` | 160 | 1 | 223717 | 1 | 1 |
@@ -1350,6 +1370,19 @@ Every row from 1 to 8 is there. The square roots and inversions are
 reported because `prism-field`'s return an `Option` (`lib.rs:792`,
 `lib.rs:802`).
 
+*The variable-time control, tightened 2027-01-01 after a review
+comment.* `ct/run_memcheck.py` counted a `variable` process as
+flagged when it had any error, and every process has the start-up's
+and the harness's. It now requires an undefined condition or value
+with the watched region on its stack. By that rule, applied to the
+stored full result, all 1,761 `variable` processes are flagged (352,
+352, 353, 352, 352); the table of rows above was made from the sites
+and does not change. Both drivers now refuse an input list with no
+walk for a group that was asked for, and the trace driver checks
+that every block it leaves out is `fp2`'s, not the first of each arm
+only: the 17 committed blocks all are, and the single operations run
+again on the AArch64 probe gave the same list.
+
 ### The assembly scan
 
 `ct/scan_asm.py`, on what the fixed-work walk's two entries reach
@@ -1368,6 +1401,22 @@ width is one. The scan sees the located branches among `fp2`'s (the
 x86-64 jump and the five `tbnz`), and the binaries hold divides
 elsewhere, so it can see what it says is absent. The walk's bounds
 checks are on public lengths and no run entered a panic.
+
+Indirect calls, which the scan's call graph does not follow (added
+2027-01-01, after a review comment: the scan did not count AArch64's
+`blr` and `br` and reported none there). Counted now: 46 at every set
+on AArch64, and 6, 42, 42, 41, 59 on x86-64 as before. **Read** in
+the disassembly: on AArch64 no function of `fixed`, `fp2`, the hash
+or the barrier holds one; they are in the C library and the unwinder.
+On x86-64 every indirect call of the `fixed` module through memory is
+through one of three slots of the global offset table, whose
+relocations name `memcpy`, `memcmp` and `memset`; the calls through a
+register were followed in `chain` at `p664` only, where the register
+is loaded from `memcpy`'s slot. `memcmp` is referenced from
+`Drawn::new` alone: the tests' constructor of drawn values, variable
+time by its own comment, which runs before the watched region. The
+traces and Memcheck follow execution into all of these; the scan's
+list of divides does not cover them.
 
 ### What the evidence is, and is not
 
@@ -1791,13 +1840,13 @@ output, on every walk of the input list and on both architectures
 | patched x86-64 probe | `0434b8f6cdc0f0a7d861a8bf31831de0578289901baf9f2da63f22337912e024` |
 | patched AArch64 probe | `0a4aec9f13965b7c301fcabf22fbde8a86c02753fc75e07312476f5d08c77606` |
 | Memcheck's full result on the patched probe (19 MB, not committed) | `7e98f711f07a2980dc2c570fb0e87157a730b17544d9c90904b4fde36023913f` |
-| `ct/results/barrier/asm_aarch64.json` | `4e0380986a5b8f2143c4b42d3f330fad627bde64bb02ea77c79d76519c4931c1` |
+| `ct/results/barrier/asm_aarch64.json` | `5d501011e283abb93200f8120b0ab4139d2e283187c98879087448b9d5564323` |
 | `ct/results/barrier/asm_x86_64.json` | `baea78df8ca9feeec8ec1f2e025fa5ab9f311413b8cb2c04d5339bede4efc938` |
 | `ct/results/barrier/check.txt` | `2fa71e5f726ab04fdf7fa510915f8838dc80cc12539f4267b76a4740ea771680` |
 | `ct/results/barrier/memcheck.txt` | `5f33a3c74f8431988b7e7aa7dde0c4771447f94ec9a97ab5738c11eae368c2db` |
 | `ct/results/barrier/memcheck_compact.json` | `d13444313bbbecde2b1cecd4015c8e3f9e83fdff503a527800092ea7e425efb0` |
 | `ct/results/barrier/memcheck_tables.md` | `df04a125f0673f44632eb394855c26453ebc5d7b9a0d92c305839bf06abc959f` |
-| `ct/results/barrier/scan_aarch64.txt` | `ad7fde586b83aea0202bd631f397ce1a4ea21a334967499b690c6314909da87c` |
+| `ct/results/barrier/scan_aarch64.txt` | `7be06ca297a93b0a6436d154ca163f3cc4100f306e15eb7d4c132518e7d9995d` |
 | `ct/results/barrier/scan_x86_64.txt` | `5ad3cb864d2f6d66fbcd4967a7017261835427d5daa29886e60c2dd67aeb85f4` |
 | `ct/results/barrier/traces_aarch64.json` | `1c31d0592342b7992927be89e933f9ac978977aeff9533365329a65aeb2fbe10` |
 | `ct/results/barrier/traces_aarch64.txt` | `abe8326dd462a0308f572f6012be8b4d4b12f5a8ecdc63221ca0ace28e15184a` |

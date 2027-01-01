@@ -109,6 +109,9 @@ def traces(paths):
                 continue
             blocks = raw["blocks"]
             span = f"{min(blocks)}" if len(set(blocks)) == 1 else f"{min(blocks)} to {max(blocks)}"
+            if len(blocks) < raw["classes"]:
+                # A result file written before the driver kept every count.
+                span += f" (the {len(blocks)} shortest classes)"
             print(f"| {data['arch']} | `{label}` | {item['walks']} | {raw['classes']} | {span} | "
                   f"{past['classes']} | {raw['classes_with_the_exit']} |")
         for name, ops in prims.items():

@@ -233,13 +233,15 @@ def main():
 
     def summary(to_exit, whole):
         return {"classes": len(to_exit), "classes_with_the_exit": len(whole),
-                "blocks": sorted(k[0] for k in to_exit)[:8],
+                "blocks": sorted(k[0] for k in to_exit),
                 "class_sizes": sorted((len(v) for v in to_exit.values()), reverse=True)[:8],
                 "hashes": sorted(k[1] for k in to_exit)[:8]}
 
     for (mode, name, entry), (start, mark, members) in groups.items():
         if not members:
-            continue
+            # A group with no walk would be skipped and the run would
+            # still pass: refuse it.
+            raise SystemExit(f"{cases}: no walk for {mode} {name} {entry}")
         res, to_exit, whole = classes(members, start, mark, False)
         item = {"walks": len(members), "nothing_ignored": summary(to_exit, whole), "divergences": [], "rounds": 0}
         label = f"{mode} {name} {entry}"
@@ -267,7 +269,8 @@ def main():
                     owner_is_fp2(arch, binary, d[k]) for k in ("pc_a", "pc_b") if d.get(k))
                 item["divergences"].append({"a": " ".join(members[a]), "b": " ".join(members[b]),
                                             "walks_in_b": len(ordered[1]), "ignoring": len(IGNORE), **d})
-                if not (in_fp2 and arms):
+                # Every block left out must be fp2's, not the first of each arm only.
+                if not (in_fp2 and arms and all(owner_is_fp2(arch, binary, pc) for pc in arms[0] + arms[1])):
                     break
                 for pc in arms[0] + arms[1]:
                     IGNORE[pc] = addr2line(arch, binary, pc)

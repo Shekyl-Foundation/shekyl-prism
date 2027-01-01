@@ -48,8 +48,20 @@ fn test_keys(set: &str) -> Vec<Vec<u8>> {
     keys
 }
 
-fn fixed_verdict(result: &Result<rerandomizable_keys_walk::fixed::Derived, Stop>) -> String {
-    verdict(
+/// What a walk returned, for comparing two walks: the derived key's
+/// bytes, or the refusal's name. `verdict` alone writes `-` for every
+/// walk that returns a key, and so does not compare the keys.
+fn outcome(result: &Result<Vec<u8>, Stop>) -> Result<Vec<u8>, String> {
+    match result {
+        Ok(bytes) => Ok(bytes.clone()),
+        Err(_) => Err(verdict(result)),
+    }
+}
+
+fn fixed_outcome(
+    result: &Result<rerandomizable_keys_walk::fixed::Derived, Stop>,
+) -> Result<Vec<u8>, String> {
+    outcome(
         &result
             .as_ref()
             .map(|derived| derived.as_bytes().to_vec())
@@ -67,14 +79,14 @@ fn agree_on<S: FixedSet>(set: &str, key: &[u8], tweak: &[u8]) {
     let variable = checked.rerandomize(tweak, &mut Scale::none(), None);
     let with_row_8 = fixed.rerandomize(tweak, Row8::Variable);
     assert_eq!(
-        fixed_verdict(&with_row_8),
-        verdict(&variable),
+        fixed_outcome(&with_row_8),
+        outcome(&variable),
         "{set}: row 8 variable, tweak {tweak:02x?}"
     );
     let off = fixed.rerandomize(tweak, Row8::Off);
     assert_eq!(
-        fixed_verdict(&off),
-        verdict(&variable),
+        fixed_outcome(&off),
+        outcome(&variable),
         "{set}: row 8 off, tweak {tweak:02x?}"
     );
 }
@@ -143,8 +155,8 @@ fn fixed_work_edges_at<S: FixedSet>(set: &str) -> usize {
             for row_8 in [Row8::Variable, Row8::Off] {
                 let walked = fixed.walk(&drawn, row_8, &mut ());
                 assert_eq!(
-                    fixed_verdict(&walked),
-                    verdict(&variable),
+                    fixed_outcome(&walked),
+                    outcome(&variable),
                     "{set}: {row_8:?}, d {} k1 {:02x?} k2 {:02x?}",
                     edge.d,
                     &edge.k1[..4],

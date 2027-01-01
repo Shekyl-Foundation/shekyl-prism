@@ -161,6 +161,11 @@ def main():
         elif w == "controls":
             tasks += [(mode, name, 0, "1") for name in SETS for mode in ("control-branch", "control-index")]
         else:
+            # A walk mode with no walk at a set would report nothing and
+            # pass: refuse it.
+            missing = [name for name in SETS if not any(r[0] == name for r in rows)]
+            if missing:
+                raise SystemExit(f"{cases}: no walk at {missing} for mode {w}")
             tasks += [(w, name, key, case) for name, key, case in rows]
     results = {}
 
@@ -194,7 +199,11 @@ def main():
         elif mode == "control-index":
             flagged[(name, mode)] = any(e["kind"] == "UninitValue" and "control_index" in e["site"] for e in res["errors"])
         elif mode == "variable":
-            flagged[(name, mode)] = flagged.get((name, mode), True) and bool(res["errors"])
+            # Every process has errors of the start-up and of the harness:
+            # only an error with the watched region on its stack counts.
+            flagged[(name, mode)] = flagged.get((name, mode), True) and any(
+                e["kind"] in ("UninitCondition", "UninitValue") and any("region_" in f["fn"] for f in e["frames"])
+                for e in res["errors"])
     for (name, mode), n in sorted(runs.items()):
         print(f"processes {name} {mode}: {n}")
     for k, n in sorted(summary.items()):

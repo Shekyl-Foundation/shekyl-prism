@@ -1406,3 +1406,21 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **Recorded.** `REPORT.md` (the new section; the Result's cost bullet), `ct/results/barrier/`, `review/fp2_barrier_experiment.patch`, the README, both ledger rows.
 
 **Who.** The research agent (Claude Code, `claude-fable-5-2`), on the review of 2027-01-01. The patch is the reviewer's. An advisor model was consulted on how to run the experiment.
+
+## 2027-01-01 — Rerandomizable keys, part 4: seven comments of the automated reviewer, and one of them a wrong claim of mine
+
+**Question.** The automated reviewer left seven comments on PR #100 after it left draft. Which are true, and does any change a result?
+
+**Found, and it was a wrong claim.** `fixed_work_agrees` and `fixed_work_edges` compared the derived key's bytes on the 24 committed walks a set only. On the 4,000 fresh tweaks and the 192 edge walks a set they compared `verdict(...)`, which writes `-` for every walk that returns a key. The report said "same bytes on 4,216 walks a set"; the tests did not show that. They compare bytes now and pass (**Ran**, x86-64, 5 tests, 263 s), so the statement is true, and it is true as of this commit and not before. I did not make a red edit to see the new comparison fail: nothing in the walk can be made to return another key without changing the walk.
+
+**The others.**
+
+- The `variable` control of the Memcheck driver passed on any error, and every process has start-up errors: true, and the control was empty as written. It now needs an error with the watched region on its stack. **Ran** on the stored full result: 1,761 of 1,761 flagged.
+- The trace driver checked the owner of the first block of each arm and left out all of them: true. It checks every block now. **Ran**: the 17 committed blocks are all `fp2`'s by the rule, and the single operations on the unpatched AArch64 probe give the same list of 15.
+- "Blocks to the exit" showed the eight shortest classes of a group: true for the 16-class groups and the `variable` groups. The driver keeps every count now; the committed result files were not made again and the report says which rows are affected. No verdict reads the column.
+- The scan did not count AArch64's `blr` and `br`: true; it reported 0 indirect calls there and now 46 a set. **Read**: none in a function of `fixed`, `fp2`, the hash or the barrier. On x86-64 the `fixed` module's are calls of `memcpy`, `memcmp` and `memset` through the offset table; `memcmp` from `Drawn::new` only, the tests' variable-time constructor.
+- Two comments on an empty input list: no run had one; both drivers refuse it now.
+
+**Conclusion.** No result changes. One claim was unsupported when written and is supported now; one control was empty as coded and holds under the stricter rule. Both are the kind of thing the brief's "a run counts only if the controls are flagged" exists for, and I had not tested the control's own rule.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`). The seven comments are the automated reviewer's.

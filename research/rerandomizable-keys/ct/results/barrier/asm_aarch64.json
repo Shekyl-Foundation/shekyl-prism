@@ -4,7 +4,7 @@
   "p248": {
    "functions": 261,
    "instructions": 26529,
-   "indirect_calls": 0,
+   "indirect_calls": 46,
    "variable_latency": [
     {
      "address": "0x52ec00",
@@ -35,17 +35,17 @@
      "class": "other: malloc.o"
     },
     {
-     "address": "0x4cd410",
-     "op": "sdiv",
-     "args": "w0, w0, w2",
-     "function": "___pthread_mutex_lock",
-     "class": "std"
-    },
-    {
      "address": "0x4ec5e0",
      "op": "udiv",
      "args": "x4, x3, x2",
      "function": "_itoa_word",
+     "class": "std"
+    },
+    {
+     "address": "0x4cd410",
+     "op": "sdiv",
+     "args": "w0, w0, w2",
+     "function": "___pthread_mutex_lock",
      "class": "std"
     }
    ],
@@ -333,7 +333,7 @@
   "p324": {
    "functions": 268,
    "instructions": 26629,
-   "indirect_calls": 0,
+   "indirect_calls": 46,
    "variable_latency": [
     {
      "address": "0x52ec00",
@@ -364,17 +364,17 @@
      "class": "other: malloc.o"
     },
     {
-     "address": "0x4cd410",
-     "op": "sdiv",
-     "args": "w0, w0, w2",
-     "function": "___pthread_mutex_lock",
-     "class": "std"
-    },
-    {
      "address": "0x4ec5e0",
      "op": "udiv",
      "args": "x4, x3, x2",
      "function": "_itoa_word",
+     "class": "std"
+    },
+    {
+     "address": "0x4cd410",
+     "op": "sdiv",
+     "args": "w0, w0, w2",
+     "function": "___pthread_mutex_lock",
      "class": "std"
     }
    ],
@@ -669,7 +669,7 @@
   "p376": {
    "functions": 268,
    "instructions": 26658,
-   "indirect_calls": 0,
+   "indirect_calls": 46,
    "variable_latency": [
     {
      "address": "0x52ec00",
@@ -700,17 +700,17 @@
      "class": "other: malloc.o"
     },
     {
-     "address": "0x4cd410",
-     "op": "sdiv",
-     "args": "w0, w0, w2",
-     "function": "___pthread_mutex_lock",
-     "class": "std"
-    },
-    {
      "address": "0x4ec5e0",
      "op": "udiv",
      "args": "x4, x3, x2",
      "function": "_itoa_word",
+     "class": "std"
+    },
+    {
+     "address": "0x4cd410",
+     "op": "sdiv",
+     "args": "w0, w0, w2",
+     "function": "___pthread_mutex_lock",
      "class": "std"
     }
    ],
@@ -1005,7 +1005,7 @@
   "p500": {
    "functions": 267,
    "instructions": 29068,
-   "indirect_calls": 0,
+   "indirect_calls": 46,
    "variable_latency": [
     {
      "address": "0x52ec00",
@@ -1036,17 +1036,17 @@
      "class": "other: malloc.o"
     },
     {
-     "address": "0x4cd410",
-     "op": "sdiv",
-     "args": "w0, w0, w2",
-     "function": "___pthread_mutex_lock",
-     "class": "std"
-    },
-    {
      "address": "0x4ec5e0",
      "op": "udiv",
      "args": "x4, x3, x2",
      "function": "_itoa_word",
+     "class": "std"
+    },
+    {
+     "address": "0x4cd410",
+     "op": "sdiv",
+     "args": "w0, w0, w2",
+     "function": "___pthread_mutex_lock",
      "class": "std"
     }
    ],
@@ -1340,7 +1340,7 @@
   "p664": {
    "functions": 267,
    "instructions": 29168,
-   "indirect_calls": 0,
+   "indirect_calls": 46,
    "variable_latency": [
     {
      "address": "0x52ec00",
@@ -1371,17 +1371,17 @@
      "class": "other: malloc.o"
     },
     {
-     "address": "0x4cd410",
-     "op": "sdiv",
-     "args": "w0, w0, w2",
-     "function": "___pthread_mutex_lock",
-     "class": "std"
-    },
-    {
      "address": "0x4ec5e0",
      "op": "udiv",
      "args": "x4, x3, x2",
      "function": "_itoa_word",
+     "class": "std"
+    },
+    {
+     "address": "0x4cd410",
+     "op": "sdiv",
+     "args": "w0, w0, w2",
+     "function": "___pthread_mutex_lock",
      "class": "std"
     }
    ],
