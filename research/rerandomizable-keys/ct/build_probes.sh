@@ -29,4 +29,4 @@ for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
         cargo build --release --locked --bin ct_probe --target "$target" --target-dir "$out"
     sha256sum "$out/$target/release/ct_probe"
 done
-cc -O2 -o "$out/tracehash" "$here/../../structural-ct/tracehash/tracehash.c"
+cc -O2 -o "$out/tracehash" "$here/tracehash.c"

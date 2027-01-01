@@ -193,11 +193,15 @@ pub struct PinnedHop {
 
 /// A model of the key's curve with the walk's pair in it.
 #[derive(Clone, Copy, Debug)]
-struct Model<F> {
-    a: F,
-    p: Point<F>,
-    q: Point<F>,
-    r: Point<F>,
+pub struct Model<F> {
+    /// The coefficient.
+    pub a: F,
+    /// `x(P)`.
+    pub p: Point<F>,
+    /// `x(Q)`.
+    pub q: Point<F>,
+    /// `x(R)`, `R = P − Q`.
+    pub r: Point<F>,
 }
 
 /// A key that passed `check_public`.
@@ -254,7 +258,7 @@ fn row_0_key_basis<L: ParameterSet>(key_bytes: &[u8]) -> Result<BasisHint, Stop>
 }
 
 /// B.9 row 8, and B.1 row 11: the same search and test on the derived key.
-pub(crate) fn row_8_derived_basis<L: ParameterSet>(derived_bytes: &[u8]) -> Result<(), Stop> {
+pub fn row_8_derived_basis<L: ParameterSet>(derived_bytes: &[u8]) -> Result<(), Stop> {
     match PreparedKey::<L>::prepare(derived_bytes) {
         Ok(_) => Ok(()),
         Err(VerifyError::Basis) => Err(Refusal::DerivedBasis.into()),
@@ -414,17 +418,18 @@ pub fn rerandomize_public<L: ParameterSet>(
 }
 
 /// What the three-point ladder of hop 1 takes, and the complement point.
-struct Direction<F> {
+pub struct Direction<F> {
     base: Point<F>,
     step: Point<F>,
     difference: Point<F>,
     scalar: Vec<bool>,
-    complement: Point<F>,
+    /// The complement point `C`.
+    pub complement: Point<F>,
 }
 
 impl<F: Field> Direction<F> {
     /// The kernel generator `K₁`.
-    fn kernel(&self, curve: Curve<F>, scale: &mut Scale<'_, F>) -> Point<F> {
+    pub fn kernel(&self, curve: Curve<F>, scale: &mut Scale<'_, F>) -> Point<F> {
         three_point_ladder(
             curve,
             &self.scalar,
@@ -440,7 +445,7 @@ impl<F: Field> Direction<F> {
 /// and the scalar of the three-point ladder, for `d` and `k₁` (B.4):
 /// `P + [2k₁]Q`, `P + [2k₁ + 1]Q` or `Q + [2k₁]P`; and the complement
 /// point `C`.
-fn row_1_direction<F: Field>(model: &Model<F>, d: u8, k1: &[bool]) -> Direction<F> {
+pub fn row_1_direction<F: Field>(model: &Model<F>, d: u8, k1: &[bool]) -> Direction<F> {
     let mut scalar = Vec::with_capacity(k1.len() + 1);
     scalar.push(d == 1);
     scalar.extend_from_slice(k1);
@@ -467,7 +472,7 @@ fn row_1_direction<F: Field>(model: &Model<F>, d: u8, k1: &[bool]) -> Direction<
 /// B.9 row 2: the model hop 1 starts from. The kernel `[2k₁]P + Q` is
 /// above `(0,0)` in the given model; in the turned one its top is not
 /// `(0,0)`, and one isogeny routine serves all three directions.
-fn row_2_start<L: ParameterSet>(key: &CheckedKey<L>, d: u8) -> &Model<L::Ext> {
+pub fn row_2_start<L: ParameterSet>(key: &CheckedKey<L>, d: u8) -> &Model<L::Ext> {
     if d == 2 {
         &key.turned
     } else {
@@ -477,7 +482,7 @@ fn row_2_start<L: ParameterSet>(key: &CheckedKey<L>, d: u8) -> &Model<L::Ext> {
 
 /// B.9 row 3: the sign of `A₁` (B.5, condition 2). The lesser of the two
 /// coefficients, and `x(Q₂)` in that model.
-fn row_3_sign<L: ParameterSet>(
+pub fn row_3_sign<L: ParameterSet>(
     a1: L::Ext,
     q2: Point<L::Ext>,
     scale: &mut Scale<'_, L::Ext>,
@@ -522,7 +527,7 @@ fn second_point_unit<L: ParameterSet>() -> Option<L::Ext> {
 }
 
 /// B.9 row 5: `D₂` (B.6), the lesser of the two abscissas of `P₂ ± Q₂`.
-fn row_5_difference<L: ParameterSet>(
+pub fn row_5_difference<L: ParameterSet>(
     a1: L::Ext,
     p2: Point<L::Ext>,
     q2: Point<L::Ext>,
@@ -532,7 +537,7 @@ fn row_5_difference<L: ParameterSet>(
 }
 
 /// B.9 row 6: the model of `E′` (B.7). The least of its six coefficients.
-fn row_6_endpoint_model<L: ParameterSet>(a_end: L::Ext) -> Option<L::Ext> {
+pub fn row_6_endpoint_model<L: ParameterSet>(a_end: L::Ext) -> Option<L::Ext> {
     let candidates = class_coefficients(a_end)?;
     if candidates.len() != 6 {
         return None;

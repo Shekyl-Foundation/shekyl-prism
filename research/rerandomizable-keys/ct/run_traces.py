@@ -25,7 +25,19 @@ under row 8's exit the verifier's search.
 
 A split is located: checkpoints give the 65,536-address window, a second
 pair of runs dumps it, and the first differing addresses are named by
-addr2line with inline frames. The run counts only if `control-branch`
+addr2line with inline frames.
+
+Looking past a split. Two sequences that differ at one branch differ in
+their hashes from there on, so a second branch behind the first would
+not be seen. When the first differing blocks of a split are both inside
+`fp2` (the crate this part may not change), the blocks of both arms up
+to where the sequences meet again are added to an ignore list, the
+group is run again without them, and this repeats until the group is one
+class or splits at a site that is not `fp2`'s. Both results are
+reported: the classes with nothing ignored, and the classes with the
+listed blocks ignored. Every ignored block is listed with its site. The
+list is kept in OUTDIR/ignore_ARCH.tsv and read at the start, so a full
+run starts from what a sample found. The run counts only if `control-branch`
 gives different traces for a secret bit of 0 and 1 and equal traces for
 0 and 2, and the `variable` mode (when asked for) splits at every set.
 A secret index changes no trace: `control-index` is Memcheck's control.
@@ -67,13 +79,18 @@ def symbol(table, name, marker=None):
     return found[0]
 
 
-def traced(arch, binary, tracehash, args, start, end, mark, dump=None):
+IGNORE = {}
+
+
+def traced(arch, binary, tracehash, args, start, end, mark, dump=None, ignore=True):
     with tempfile.TemporaryDirectory() as tmp:
         fifo = Path(tmp) / "log"
         os.mkfifo(fifo)
         env = dict(os.environ)
         if dump:
             env["DUMP"] = dump
+        if ignore and IGNORE:
+            env["IGNORE"] = ",".join(sorted(IGNORE))
         # The reader opens the FIFO first; its output goes to a file so that
         # neither process can block on a full pipe.
         result = Path(tmp) / "hash.txt"
@@ -114,7 +131,7 @@ def addr2line(arch, binary, pc):
     return " < ".join(frames[:4])
 
 
-def locate(arch, binary, tracehash, args_a, args_b, a, b, start, end, mark):
+def locate(arch, binary, tracehash, args_a, args_b, a, b, start, end, mark, ignore):
     """The first differing address between two runs, and both sites."""
     lo = 0
     for (n1, h1), (n2, h2) in zip(a["chk"], b["chk"]):
@@ -122,15 +139,32 @@ def locate(arch, binary, tracehash, args_a, args_b, a, b, start, end, mark):
             break
         lo = n1
     hi = lo + 65536
-    da = traced(arch, binary, tracehash, args_a, start, end, mark, f"{lo}:{hi}")["pcs"]
-    db = traced(arch, binary, tracehash, args_b, start, end, mark, f"{lo}:{hi}")["pcs"]
+    da = traced(arch, binary, tracehash, args_a, start, end, mark, f"{lo}:{hi}", ignore)["pcs"]
+    db = traced(arch, binary, tracehash, args_b, start, end, mark, f"{lo}:{hi}", ignore)["pcs"]
     for i in range(lo, hi + 1):
         if da.get(i) != db.get(i):
+            # Where the two meet again: the fewest blocks to drop from each.
+            arms = None
+            for total in range(2, 13):
+                for j in range(0, total + 1):
+                    k = total - j
+                    if i + j in da and i + k in db and da[i + j] == db[i + k] and \
+                            all(da.get(i + j + t) == db.get(i + k + t) for t in range(1, 4)):
+                        arms = ([da[i + t] for t in range(j)], [db[i + t] for t in range(k)])
+                        break
+                if arms:
+                    break
             return {"index": i, "pc_a": da.get(i), "pc_b": db.get(i),
                     "site_a": addr2line(arch, binary, da[i]) if i in da else "(trace ended)",
                     "site_b": addr2line(arch, binary, db[i]) if i in db else "(trace ended)",
-                    "branch_block": addr2line(arch, binary, da[i - 1]) if i - 1 in da else ""}
+                    "branch_block": addr2line(arch, binary, da[i - 1]) if i - 1 in da else "",
+                    "arms": arms}
     return {"index": None}
+
+
+def raw_site(arch, binary, pc):
+    return subprocess.run([TOOLS[arch] + "addr2line", "-i", "-e", str(binary), hex(int(pc, 16))],
+                          capture_output=True, text=True).stdout
 
 
 def main():
@@ -174,39 +208,82 @@ def main():
                 members = [[w, n, k, case] for n, k, case in rows if n == name and case.startswith(letter)]
                 groups[(w, name, entry)] = (start, mark, members)
 
-    for (mode, name, entry), (start, mark, members) in groups.items():
-        if not members:
-            continue
+    ignore_file = outdir / f"ignore_{arch}.tsv"
+    if ignore_file.exists():
+        for line in ignore_file.read_text().splitlines():
+            if line and not line.startswith("#"):
+                pc, site = line.split("\t", 1)
+                IGNORE[pc] = site
+
+    def classes(members, start, mark, ignore):
         with ThreadPoolExecutor(jobs) as pool:
-            res = list(pool.map(lambda args: run(args, start, mark), members))
+            res = list(pool.map(lambda args: traced(arch, binary, tracehash, args, start, end, mark, None, ignore), members))
         to_exit, whole = {}, {}
         for i, r in enumerate(res):
             key = r["mark"] if mark else (r["count"], r["hash"])
             to_exit.setdefault(tuple(key), []).append(i)
             whole.setdefault((r["count"], r["hash"]), []).append(i)
-        item = {"walks": len(members), "classes": len(to_exit), "classes_with_the_exit": len(whole),
+        return res, to_exit, whole
+
+    def summary(to_exit, whole):
+        return {"classes": len(to_exit), "classes_with_the_exit": len(whole),
                 "blocks": sorted(k[0] for k in to_exit)[:8],
                 "class_sizes": sorted((len(v) for v in to_exit.values()), reverse=True)[:8],
-                "hashes": sorted(k[1] for k in to_exit)[:8], "divergences": []}
+                "hashes": sorted(k[1] for k in to_exit)[:8]}
+
+    for (mode, name, entry), (start, mark, members) in groups.items():
+        if not members:
+            continue
+        res, to_exit, whole = classes(members, start, mark, False)
+        item = {"walks": len(members), "nothing_ignored": summary(to_exit, whole), "divergences": [], "rounds": 0}
+        label = f"{mode} {name} {entry}"
+        print(arch, label, "walks", item["walks"], "classes", len(to_exit),
+              "blocks", item["nothing_ignored"]["blocks"][:3], "with the exit", len(whole), flush=True)
         ordered = sorted(to_exit.values(), key=len, reverse=True)
         a = ordered[0][0]
-        for other in ordered[1:4]:
+        for other in ordered[1:3]:
             b = other[0]
-            item["divergences"].append({"a": " ".join(members[a]), "b": " ".join(members[b]), "walks_in_b": len(other),
-                                        **locate(arch, binary, tracehash, members[a], members[b], res[a], res[b], start, end, mark)})
-        report["groups"][f"{mode} {name} {entry}"] = item
-        print(arch, mode, name, entry, "walks", item["walks"], "classes", item["classes"],
-              "blocks", item["blocks"][:3], "with the exit", item["classes_with_the_exit"], flush=True)
+            d = {"a": " ".join(members[a]), "b": " ".join(members[b]), "walks_in_b": len(other), "ignoring": 0,
+                 **locate(arch, binary, tracehash, members[a], members[b], res[a], res[b], start, end, mark, False)}
+            d.pop("arms", None)
+            item["divergences"].append(d)
+        # Look past the splits that are fp2's.
+        if len(to_exit) > 1 and mode != "variable":
+            for _ in range(24):
+                res, to_exit, whole = classes(members, start, mark, True)
+                if len(to_exit) == 1:
+                    break
+                ordered = sorted(to_exit.values(), key=len, reverse=True)
+                a, b = ordered[0][0], ordered[1][0]
+                d = locate(arch, binary, tracehash, members[a], members[b], res[a], res[b], start, end, mark, True)
+                arms = d.pop("arms", None)
+                in_fp2 = d.get("index") is not None and all(
+                    "fp2-0.6.0/src/" in raw_site(arch, binary, d[k]).splitlines()[0] for k in ("pc_a", "pc_b") if d.get(k))
+                item["divergences"].append({"a": " ".join(members[a]), "b": " ".join(members[b]),
+                                            "walks_in_b": len(ordered[1]), "ignoring": len(IGNORE), **d})
+                if not (in_fp2 and arms):
+                    break
+                for pc in arms[0] + arms[1]:
+                    IGNORE[pc] = addr2line(arch, binary, pc)
+                item["rounds"] += 1
+                ignore_file.write_text("# blocks left out of the sequence, and their sites\n" +
+                                       "".join(f"{pc}\t{site}\n" for pc, site in sorted(IGNORE.items())))
+            item["fp2_blocks_ignored"] = summary(to_exit, whole)
+            print("  with fp2's located blocks ignored:", len(to_exit), "classes,", len(IGNORE), "blocks in the list", flush=True)
+        item["classes"] = len(to_exit)
+        report["groups"][label] = item
         for d in item["divergences"]:
-            print("  SPLIT", d["a"], "|", d["b"], f"({d['walks_in_b']} walks) at", d["index"],
+            print("  SPLIT", d["a"], "|", d["b"], f"({d['walks_in_b']} walks, {d['ignoring']} ignored) at", d["index"],
                   "\n    A:", d.get("site_a"), "\n    B:", d.get("site_b"), "\n    after:", d.get("branch_block"), flush=True)
         if mode == "variable":
             ok &= item["classes"] > 1
         (outdir / f"traces_{arch}_{'_'.join(what)}.json").write_text(json.dumps(report, indent=1))
 
     fixed = [(k, v) for k, v in report["groups"].items() if not k.startswith("variable")]
-    print("groups of a fixed mode or an operation with more than one class:",
-          [k for k, v in fixed if v["classes"] != 1] or "none")
+    print("groups of a fixed mode or an operation with more than one class, nothing ignored:",
+          [k for k, v in fixed if v["nothing_ignored"]["classes"] != 1] or "none")
+    print("the same with fp2's located blocks ignored:", [k for k, v in fixed if v["classes"] != 1] or "none")
+    print("ignored blocks:", len(IGNORE))
     print("the control and the variable mode in this call:", "flagged" if ok else "A CONTROL WAS MISSED: fix the harness")
     return 0 if ok else 1
 

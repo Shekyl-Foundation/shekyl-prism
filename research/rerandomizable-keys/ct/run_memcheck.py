@@ -26,7 +26,11 @@ The run counts only if both leaky controls are flagged at every set and
 the `variable` mode is flagged at every set.
 
 Usage: run_memcheck.py BINARY CASES.tsv OUTDIR JOBS WHAT[,WHAT]
-  WHAT: prims, controls, fixed-off, fixed-variable, variable
+  WHAT: baseline, prims, controls, fixed-off, fixed-variable, variable
+
+`baseline` is one `fixed-off` process a set with nothing marked: what it
+reports is what a process reports of itself, and no error of it may be
+inside a region.
 """
 import json
 import re
@@ -45,6 +49,8 @@ PRIM_VALUES = 20
 
 
 def one(binary, mode, name, key, case):
+    unmarked = mode == "baseline"
+    mode = "fixed-off" if unmarked else mode
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         prefix = f"--vgdb-prefix={tmp}/vgdb"
@@ -52,7 +58,7 @@ def one(binary, mode, name, key, case):
         resume = tmp / "resume"
         cmd = ["valgrind", "--tool=memcheck", "--vgdb-poll=1000", prefix, "--xml=yes",
                f"--xml-file={xml}", "--num-callers=60", "--read-inline-info=yes",
-               "--track-origins=no", str(binary), mode, name, str(key), case, str(resume)]
+               "--track-origins=no", "--error-limit=no", str(binary), mode, name, str(key), case, str(resume)]
         with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as proc:
             try:
                 regions = []
@@ -76,7 +82,7 @@ def one(binary, mode, name, key, case):
                     raise RuntimeError("no region")
                 mon = ["vgdb", prefix, f"--pid={proc.pid}", "--cmd-time-out=60", "--max-invoke-ms=0"]
                 marked = 0
-                for address, length in regions:
+                for address, length in [] if unmarked else regions:
                     r = subprocess.run([*mon, "-c", f"make_memory undefined {address} {length}",
                                         "-c", f"get_vbits {address} {length}"],
                                        capture_output=True, text=True, timeout=120)
@@ -111,6 +117,8 @@ def classify(mode, err):
         return "exit-row8"
     if mode.startswith("control"):
         return "control"
+    if mode == "baseline" and any("region_" in fn for fn in fns):
+        return "BASELINE-IN-REGION"
     if not any("ct_probe" in fn for fn in fns):
         return "startup"
     if not any("region_" in fn for fn in fns):
@@ -148,6 +156,8 @@ def main():
     for w in what:
         if w == "prims":
             tasks += [(f"prim-{op}", name, 0, f"v{v}") for name in SETS for op in PRIMS for v in range(PRIM_VALUES)]
+        elif w == "baseline":
+            tasks += [("baseline", name, 0, "t0") for name in SETS]
         elif w == "controls":
             tasks += [(mode, name, 0, "1") for name in SETS for mode in ("control-branch", "control-index")]
         else:
@@ -192,6 +202,9 @@ def main():
     for (name, mode), hit in sorted(flagged.items()):
         print(f"must be flagged: {name} {mode}: {'flagged' if hit else 'MISSED'}")
         ok &= hit
+    if any(k[2] == "BASELINE-IN-REGION" for k in summary):
+        print("an unmarked process reported an error inside a region: fix the harness")
+        ok = False
     findings = sum(n for k, n in summary.items() if k[2] == "FINDING")
     print("findings (processes x sites):", findings)
     print("the controls and the variable mode in this call:", "all flagged" if ok else "A CONTROL WAS MISSED: fix the harness")

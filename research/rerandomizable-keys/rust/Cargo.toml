@@ -29,6 +29,10 @@ prism-ct-barrier = { path = "../../ct-barrier-policy/prism-ct-barrier" }
 # on this thread. For `fixed_counts_constant` and the cost tables; the
 # probe and the timed binary are built without it.
 fixed-counts = []
+# The binary that counts the variable-time walk's operations. It does not
+# turn `prism-field`'s counter on (no manifest may): the command line
+# asks for `prism-field/op-count` beside it.
+variable-counts = []
 
 [lints.rust]
 unsafe_code = "forbid"
@@ -43,3 +47,7 @@ overflow-checks = true
 [[test]]
 name = "part4_counts"
 required-features = ["fixed-counts"]
+
+[[bin]]
+name = "variable_counts"
+required-features = ["variable-counts"]
