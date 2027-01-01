@@ -247,17 +247,28 @@ pub fn less<F: Fe>(left: F, right: F) -> Mask {
     left.encode(&mut a);
     right.encode(&mut b);
     let width = F::LEN / 2;
-    // Of each component: the borrow of a − b, and whether a ≠ b.
+    // Of each component: the borrow of a − b, and whether a ≠ b. The
+    // bytes are taken eight at a time as little-endian words, and the
+    // borrow goes through the barrier at every word: without it one
+    // compiler (AArch64, part 4's traces) turned the chain into a branch
+    // on each borrow.
     let mut borrow = [0u64; 2];
     let mut differs = [0u64; 2];
     for component in 0..2 {
-        for index in 0..width {
-            let (x, y) = (
-                u64::from(a[component * width + index]),
-                u64::from(b[component * width + index]),
-            );
-            borrow[component] = x.wrapping_sub(y).wrapping_sub(borrow[component]) >> 63;
+        let mut index = 0;
+        while index < width {
+            let take = (width - index).min(8);
+            let (mut x, mut y) = (0u64, 0u64);
+            for byte in 0..take {
+                x |= u64::from(a[component * width + index + byte]) << (8 * byte);
+                y |= u64::from(b[component * width + index + byte]) << (8 * byte);
+            }
+            let difference = u128::from(x)
+                .wrapping_sub(u128::from(y))
+                .wrapping_sub(u128::from(borrow[component]));
+            borrow[component] = value_barrier_u64((difference >> 127) as u64);
             differs[component] |= x ^ y;
+            index += take;
         }
     }
     let real_less = Mask::from_bit(borrow[0]);
