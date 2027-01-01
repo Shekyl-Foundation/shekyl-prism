@@ -1075,7 +1075,7 @@ mod tests {
                 other => panic!("limbs {other}"),
             });
         }
-        assert_eq!(branches.len(), 24);
+        assert_eq!(branches.len(), 25);
         // Each event of the tally has a line that names it.
         for event in Event::ALL {
             assert!(branches.contains(&event.name()), "{}", event.name());
@@ -1084,6 +1084,10 @@ mod tests {
         // which is `⌊√p⌋`. The oracle holds this line to a result that a
         // generator kept at equality changes.
         assert!(branches.contains(&"not_retained_at_equality"));
+        // The other two bounds with an equality a call reaches: `m = 0`
+        // is counted with `m ≤ 0`, and `M = 0` is refused with `M ≤ 0`,
+        // on one pass of a generator given by its coefficients.
+        assert!(branches.contains(&"m_zero_M_zero"));
     }
 
     /// The lines `order`: at each set the order itself, `n = 1`, at
