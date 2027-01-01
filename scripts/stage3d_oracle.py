@@ -42,6 +42,7 @@ TOY = (
     ("exchange", 23, 3, 58, 60, 2, 64, 8, 1),
     ("second_multiplier", 7, 1, 30, 30, 2, 64, 8, 2),
     ("not_retained", 7, 1, 58, 60, 2, 64, 8, 1),
+    ("not_retained_at_equality", 31, 3, 58, 60, 2, 64, 8, 0),
     ("skipped", 11, 3, 58, 60, 2, 64, 8, 0),
     ("generator_cap", 7, 1, 58, 60, 2, 64, 8, 0),
     ("exhausted", 7, 1, 4, 12, 2, 64, 8, 0),
@@ -67,7 +68,8 @@ def toy_pair(prime, norm, limbs):
     return terminal_pair(prime, norm, lifted)
 
 
-def toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index, reduce_target=True):
+def toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index, reduce_target=True,
+            **changed):
     """One toy invocation: the pair, the source, the tally, the trace, and the witness or the refusal."""
     u, v, form = toy_pair(prime, norm, limbs)
     label = f"shekyl-prism stage 3d/toy/{branch}/{index}"
@@ -76,7 +78,7 @@ def toy_run(branch, prime, norm, t, e, limbs, passes, per_generator, index, redu
     try:
         outcome = equation(prime, norm, (u, v), form, t, e, limbs, TOY_WIDTH[limbs], source, counts,
                            pass_cap=passes, per_generator=per_generator, trace=trace,
-                           reduce_target=reduce_target)
+                           reduce_target=reduce_target, **changed)
     except Refused as refusal:
         outcome = refusal.args[0]
     return (u, v, form), source, counts, trace, outcome
@@ -102,6 +104,17 @@ def toy_reaches(branch, prime, norm, t, e, limbs, passes, per_generator, index):
         # negative. This line is one where the two differ.
         _, other, other_counts, _, other_outcome = toy_run(branch, prime, norm, t, e, limbs, passes,
                                                            per_generator, index, reduce_target=False)
+        return (outcome, counts, source.used) != (other_outcome, other_counts, other.used)
+    if branch == "not_retained_at_equality":
+        # Step 8 keeps a generator only below ⌊√p⌋, which is 5 at p = 31.
+        # The ideal's n is 3, and a lattice of determinant 3 has a reduced
+        # basis of squared lengths 2 and 5, or 1 and 9. So no generator of
+        # this line is kept and each pass draws one; kept at equality, the
+        # generators of the first kind take further multipliers. This line
+        # is one where the two differ.
+        _, other, other_counts, _, other_outcome = toy_run(branch, prime, norm, t, e, limbs, passes,
+                                                           per_generator, index,
+                                                           retained=STEP_EIGHT_CHANGES["at equality"])
         return (outcome, counts, source.used) != (other_outcome, other_counts, other.used)
     if branch in ("one_accept", "i_accept"):
         return accepted and outcome.b == 1 and counts[branch] == 1
@@ -167,8 +180,12 @@ def check_kept_target():
     # A zero target is a kept pass and belongs to the nonpositive tally.
     results = [kept_target(7, 1, 5, 1, (0, 0), (2 * a, 0, 0, 0)) for a in (0, 4, 5)]
     assert results == [32, 0, -18]
-    # Equality at the drop threshold is possible even when the generator
-    # fails other steps. This tests the local decision alone.
+    # Equality at the drop threshold, on the local decision alone. It
+    # needs p to divide n·2^(t+1), so p to divide n, and this reaches it
+    # with n = p. F9 returns no such n: its n is at most ⌊√(p/2)⌋ (3.5.3),
+    # so on an input F10 accepts the drop is a strict inequality and no
+    # line of the file is at equality (3.6, "Step 2's drop at equality").
+    assert 7 * 1 * gaussian_norm((8, 0)) == 2 * 7 * (1 << 5)
     assert kept_target(7, 7, 5, 1, (8, 0), None) is None
 
 
@@ -278,15 +295,38 @@ def transform(prime, n, first, second, counts):
     return lower, upper, 1
 
 
+def retained(common, length, root):
+    """Step 8: whether a generator is kept for its next multiplier.
+
+    `common` is gcd(x₀, x₁), `length` the squared length of the longer
+    vector of the reduced basis, `root` is ⌊√p⌋.
+    """
+    return common == 1 and length < root
+
+
+# Three changes of step 8's test: the length kept at equality, the test
+# without its gcd, and the test without its length. The toy line
+# `not_retained_at_equality` is the one line a generator is not kept on
+# by the equality alone, and `check_step_eight` holds every change to a
+# line whose result it alters. Nothing else passes one of these.
+STEP_EIGHT_CHANGES = {
+    "at equality": lambda common, length, root: common == 1 and length <= root,
+    "without the gcd": lambda common, length, root: length < root,
+    "without the length": lambda common, length, root: common == 1,
+}
+
+
 def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, source, counts,
              pass_cap=PASSES, per_generator=PER_GENERATOR, trace=None, reduce_target=True,
-             conditions=(False, False)):
+             retained=retained, conditions=(False, False)):
     """One bounded invocation on a public fixture. The first multiplier shares the draw's pass.
 
     `trace`, when given, receives one entry for each pass: its multiplier,
     and the target `m` or `None` for a drop. The toy lines use it to show
-    which branch each reaches; it is not an output. `conditions` switches on
-    the reference's two conditions of `CONDITIONS`; 3.6 takes neither.
+    which branch each reaches; it is not an output. `retained` is step 8's
+    test; the controls of `STEP_EIGHT_CHANGES` pass a change of it.
+    `conditions` switches on the reference's two conditions of
+    `CONDITIONS`; 3.6 takes neither.
     """
     if not 4 <= exponent <= set_exponent or width < set_exponent + 2:
         raise Refused("refused:count")
@@ -338,7 +378,7 @@ def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, sour
                                   norm_four(prime, first, n), norm_four(prime, second, n), bit)
                 check_witness(prime, norm, pair, exponent, witness)
                 return witness
-            if gcd(generator[0], generator[1]) != 1 or sum(k*k for k in lattice[2:]) >= isqrt(prime):
+            if not retained(gcd(generator[0], generator[1]), sum(k*k for k in lattice[2:]), isqrt(prime)):
                 counts["not_retained"] += 1
                 break
         else:
@@ -385,12 +425,32 @@ def check_controls():
     identity, j = (2, 0, 0, 0), (0, 0, 2, 0)
     integral = Witness(identity, j, j, 1, 31, 0)
     four = (8, 0, 0, 0)
-    cases = (("E1", replace(integral, first=(1, 0, 0, 0))),
+    # E1 and E2 each say one thing of β₁ and the same of β₂, E2 says two
+    # things of each, and E3 two things: every one of those has a variant
+    # that fails by it alone. E5's clauses are one name here. Its product
+    # clause implies the other two once E1 and E2 hold, so a θ that fails
+    # the order or the norm fails the product as well, and only the
+    # product can fail alone: θ = −j does. The Rust gives the three
+    # clauses three names and a control each.
+    zero, half, i_half = (0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0)
+    cases = (("E1", replace(integral, first=half)),
+             ("E1", replace(integral, second=half)),
              ("E2", replace(integral, d1=3)),
+             ("E2", replace(integral, d2=29)),
+             ("E2", replace(integral, first=zero, d1=0)),
+             ("E2", replace(integral, second=zero, d2=0)),
              ("E3", replace(integral, b=1)),
+             # b outside {0, 1} alone: 1 + 63 = 2^(5 + 1), β₂ of norm 63.
+             ("E3", Witness(identity, (10, 11, 1, 0), (10, 11, 1, 0), 1, 63, -1)),
              ("E4", Witness(four, four, (32, 0, 0, 0), 16, 16, 0)),
              ("E5", replace(integral, theta=identity)),
+             ("E5", replace(integral, theta=half)),
+             ("E5", replace(integral, theta=i_half)),
+             ("E5", replace(integral, theta=(0, 0, -2, 0))),
              ("E6", integral))
+    basis = stage2.columns(u, v)
+    inside = lambda w: stage2.in_lattice(basis, stage2.determinant(basis), w)
+    assert inside(identity) and inside(j) and inside(zero) and not inside(half)
     for label, witness in cases:
         try:
             check_witness(prime, norm, (u, v), t, witness)
@@ -643,6 +703,25 @@ def check_order():
         check_witness(prime, 1, (u, v), e, Witness(first, second, theta, d1, d2, 0))
 
 
+def check_step_eight():
+    """Each change of step 8's test alters the result of a toy line.
+
+    The test is two conditions and a boundary under one event,
+    `not_retained`. The line of that name is not kept by its gcd alone
+    and `rounding_tie` has a generator not kept by its length alone; the
+    boundary is the line `not_retained_at_equality` and no other.
+    """
+    def result(branch, *parameters, **changed):
+        _, source, counts, _, outcome = toy_run(branch, *parameters, **changed)
+        return outcome, counts, source.used
+    told = {name: [branch for branch, *parameters in TOY
+                   if result(branch, *parameters) != result(branch, *parameters, retained=change)]
+            for name, change in STEP_EIGHT_CHANGES.items()}
+    assert told["at equality"] == ["not_retained_at_equality"], told
+    assert "not_retained" in told["without the gcd"] and "not_retained" not in told["without the length"], told
+    assert "rounding_tie" in told["without the length"] and "rounding_tie" not in told["without the gcd"], told
+
+
 # The toy ideals `check_sum_modulo_eight` runs, whose least norms `n` are
 # 4, 3, 5 and 2, and the streams of each.
 SUM_TOY = ((47, 59), (23, 3), (59, 19), (23, 7))
@@ -656,7 +735,8 @@ def check_sum_modulo_eight():
     `M = u² + v²` is 0 modulo 4, `u` and `v` are even and `θ` is `d₁`
     modulo `2·O0`: the pass ends at an even `d₁` or in the class of 1,
     where `γ₁' = (γ₁ − γ₂)/2` has `d₁' = n·M/4`. So a pass with `M ≡ 0`
-    modulo 8 is never accepted. The other way, the class of 1 has
+    modulo 8 is never accepted, and neither is one with `M ≡ 0` modulo 4
+    when `n` is even. The other way, the class of 1 has
     `M ≡ 0` modulo 4: an odd `M` ends at an even `d₁` or with `b = 0`, and
     `M ≡ 2` modulo 4 at an even `d₁` or in the class of `i`. So a pass in
     the class of 1 is accepted exactly when `n` is odd and `M ≡ 4`
@@ -665,7 +745,8 @@ def check_sum_modulo_eight():
     Step 7 is wrapped for the run, and every candidate of 500 streams on
     four toy ideals, with `n` even and odd, and of a key's line at each
     set goes through the wrapper. Returns the candidates with `M ≡ 0`
-    modulo 8 and those accepted in the class of 1.
+    modulo 8, those with `M ≡ 4` modulo 8 and `n` even, and those accepted
+    in the class of 1.
     """
     global transform
     seen, inner = Counter(), transform
@@ -684,9 +765,10 @@ def check_sum_modulo_eight():
             lower = divided(tuple(k - j for k, j in zip(first, second)), 2)
             assert 4 * norm_four(prime, lower, n) == n * total, event
             assert (event == "one_accept") == (n % 2 == 1 and total % 8 == 4), (n % 2, total % 8, event)
-        if total % 8 == 0:
+        if total % 8 == 0 or (total % 4 == 0 and n % 2 == 0):
             assert result is None, event
         seen["zero" if total % 8 == 0 else event] += 1
+        seen["four, n even"] += total % 8 == 4 and n % 2 == 0
         seen["n even", total % 4] += n % 2 == 0
         seen["n", n % 4] += 1
         return result
@@ -704,10 +786,10 @@ def check_sum_modulo_eight():
     # The check has its subject: enough candidates of each kind went
     # through it, with `n` of each residue modulo 4, and with `n` even for
     # each residue of `M`.
-    assert seen["zero"] >= 1000 and seen["one_accept"] >= 100, seen
+    assert seen["zero"] >= 1000 and seen["four, n even"] >= 100 and seen["one_accept"] >= 100, seen
     assert all(seen["n", residue] >= 100 for residue in range(4)), seen
     assert all(seen["n even", residue] >= 100 for residue in range(3)), seen
-    return seen["zero"], seen["one_accept"]
+    return seen["zero"], seen["four, n even"], seen["one_accept"]
 
 
 def vector_lines():
@@ -744,7 +826,8 @@ def main():
     check_residues()
     check_controls()
     check_order()
-    zero, one = check_sum_modulo_eight()
+    check_step_eight()
+    zero, four, one = check_sum_modulo_eight()
     path = Path(__file__).resolve().parents[1] / "prism-norm-equation/tests/data/equation.tsv"
     header = ("# set, kind, T, lifted root (2), t, consumed stream hex, =, beta1 (4), beta2 (4), theta (4), d1, d2, b"
               " or the refusal, nonzero counts\n"
@@ -763,8 +846,8 @@ def main():
     paired = sum(line.startswith("paired\t") for line in lines)
     print(f"{len(lines) - toys - orders - paired} F10 lines at the sets, {orders} of the order, {toys} at toy"
           f" primes and {paired} with the reference's conditions; E1–E6 checked on every witness")
-    print(f"{zero} candidates with M = 0 modulo 8, none accepted; {one} accepted in the class of 1, each with n odd and"
-          " M = 4 modulo 8")
+    print(f"{zero} candidates with M = 0 modulo 8 and {four} with M = 4 modulo 8 and n even, none accepted;"
+          f" {one} accepted in the class of 1, each with n odd and M = 4 modulo 8")
 
 
 if __name__ == "__main__":

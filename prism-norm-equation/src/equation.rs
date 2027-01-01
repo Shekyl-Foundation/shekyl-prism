@@ -1148,11 +1148,15 @@ mod tests {
                 other => panic!("limbs {other}"),
             });
         }
-        assert_eq!(branches.len(), 23);
+        assert_eq!(branches.len(), 24);
         // Each event of the tally has a line that names it.
         for event in Event::ALL {
             assert!(branches.contains(&event.name()), "{}", event.name());
         }
+        // Step 8's bound at equality: the squared length 5 at `p = 31`,
+        // which is `⌊√p⌋`. The oracle holds this line to a result that a
+        // generator kept at equality changes.
+        assert!(branches.contains(&"not_retained_at_equality"));
     }
 
     /// The lines `paired`: the reference's two conditions switched on
@@ -1425,7 +1429,11 @@ mod tests {
     /// The control of `scripts/stage3d_oracle.py`, `check_controls`: at
     /// `p = 31`, the order, `t = 5`. With `β₁ = 1` and `β₂ = j` the first
     /// five identities hold and `θ = j` is integral; each variant fails
-    /// its named identity first.
+    /// its named identity first. An identity that says the same of `β₁`
+    /// and of `β₂`, or two things of one value, has a variant for each:
+    /// E1 on either element with the other in the ideal, E2 on either
+    /// element by its norm and by a degree below one, and the order's
+    /// two parities in E5.
     #[test]
     fn each_identity_has_its_refusal() {
         type Toy = Int<2>;
@@ -1442,20 +1450,43 @@ mod tests {
                 halved: Zeroizing::new(b),
             };
         let (one, j) = ([2, 0, 0, 0], [0, 0, 2, 0]);
+        let (zero, half) = ([0, 0, 0, 0], [1, 0, 0, 0]);
+        // 1, j and 0 are in the ideal and 1/2 is not, so each variant of
+        // E1 has one element outside it and the other inside.
+        for (element, inside) in [(one, true), (j, true), (zero, true), (half, false)] {
+            assert_eq!(is_member(&u, &v, &small(element)), Ok(inside));
+        }
         let cases = [
+            (witness(half, j, j, [1, 31], false), invariant::EQUATION_E1),
             (
-                witness([1, 0, 0, 0], j, j, [1, 31], false),
+                witness(one, half, j, [1, 31], false),
                 invariant::EQUATION_E1,
             ),
+            // E2 by the norm of β₁, then of β₂, the other degree right.
             (witness(one, j, j, [3, 31], false), invariant::EQUATION_E2),
+            (witness(one, j, j, [1, 29], false), invariant::EQUATION_E2),
+            // E2 by a degree below one, with its norm: β₁ = 0, then β₂ = 0.
+            (
+                witness(zero, j, zero, [0, 31], false),
+                invariant::EQUATION_E2,
+            ),
+            (
+                witness(one, zero, zero, [1, 0], false),
+                invariant::EQUATION_E2,
+            ),
             (witness(one, j, j, [1, 31], true), invariant::EQUATION_E3),
             (
                 witness([8, 0, 0, 0], [8, 0, 0, 0], [32, 0, 0, 0], [16, 16], false),
                 invariant::EQUATION_E4,
             ),
-            // θ = 1/2, outside the order by one parity alone.
+            // θ = 1/2, outside the order by one parity alone, and θ = i/2,
+            // by the other alone.
             (
-                witness(one, j, [1, 0, 0, 0], [1, 31], false),
+                witness(one, j, half, [1, 31], false),
+                invariant::EQUATION_E5_ORDER,
+            ),
+            (
+                witness(one, j, [0, 1, 0, 0], [1, 31], false),
                 invariant::EQUATION_E5_ORDER,
             ),
             // θ = 1, in the order, of norm 1 and not 31.
@@ -1476,11 +1507,6 @@ mod tests {
                 "{name}"
             );
         }
-        // A degree below one, with its norm: E2.
-        let zero = witness(one, [0, 0, 0, 0], [0, 0, 0, 0], [1, 0], false);
-        assert!(
-            check(&prime, &norm, &u, &v, 5, &zero) == Err(Error::Invariant(invariant::EQUATION_E2))
-        );
     }
 
     /// `t` outside `[4, e]`, and a primality width below `e + 2` bits, are
