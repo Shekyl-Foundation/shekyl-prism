@@ -39,7 +39,7 @@ pub mod xonly;
 use crate::stream::{field_width, set_id, TWEAK_LEN, WALK_DOMAIN};
 use crate::walk::{row_8_derived_basis, second_point_b0, CheckedKey, Refusal, Stop};
 use core::marker::PhantomData;
-use field::{less, lesser, Fe, FixedSet, Mask, MAX_LEN};
+use field::{less, Fe, FixedSet, Mask, MAX_LEN};
 use prism_field::ParameterSet;
 use sha3::digest::core_api::CoreWrapper;
 use sha3::digest::{ExtendableOutput, Update, XofReader};
@@ -142,11 +142,38 @@ impl Stage {
 pub trait Observer {
     /// `stage` has just ended.
     fn after(&mut self, stage: Stage);
+
+    /// The choices of the walk that is ending. Told once, before the
+    /// exits. The default drops them.
+    #[inline(always)]
+    fn choices(&mut self, choices: &Choices) {
+        let _ = choices;
+    }
 }
 
 impl Observer for () {
     #[inline(always)]
     fn after(&mut self, _stage: Stage) {}
+}
+
+/// The masked choices one walk made, as numbers. They are secret values:
+/// a walk hands them to its observer and to nothing else, and `()` drops
+/// them. Part 4's structural runs read them to report how often each
+/// choice was exercised.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Choices {
+    /// `d` (row 1; row 2 is `d = 2`).
+    pub d: u64,
+    /// Row 3: 1 when the chain's coefficient was negated.
+    pub sign: u64,
+    /// Row 4: the index `n`, or 0 when no candidate qualified.
+    pub n: u64,
+    /// Row 5: 1 when `D₂` is the second of the two abscissas as this
+    /// walk formed them, `(Bxz − root)/Bzz`.
+    pub difference: u64,
+    /// Row 6: which of the six coefficients won, in the order `A`, `−A`,
+    /// then the two from each root of `x² + A·x + 1`.
+    pub model: u64,
 }
 
 /// A derived key's bytes, in a buffer of the longest set's length.
@@ -210,6 +237,14 @@ pub struct Drawn {
     k2: [u8; SCALAR_LEN],
 }
 
+/// A value's place in memory, as an address and a length.
+fn region_of<T>(value: &T) -> (usize, usize) {
+    (
+        core::ptr::from_ref(value) as usize,
+        core::mem::size_of_val(value),
+    )
+}
+
 /// Keep the low `bits` bits of a little-endian integer. `bits` is public.
 fn keep_low_bits(bytes: &mut [u8; SCALAR_LEN], bits: usize) {
     for (index, byte) in bytes.iter_mut().enumerate() {
@@ -223,6 +258,11 @@ fn keep_low_bits(bytes: &mut [u8; SCALAR_LEN], bits: usize) {
 }
 
 impl Drawn {
+    /// Where the three values are in memory. All of them are secret.
+    pub fn secret_region(&self) -> (usize, usize) {
+        region_of(self)
+    }
+
     /// From `d` and the two scalars as little-endian bytes, as a test
     /// supplies them. Variable time: it refuses a `d` above 2 and a
     /// scalar wider than its field.
@@ -388,8 +428,8 @@ fn row_2_start<F: Fe>(secret: &Secret<F>, is_two: Mask) -> Model<F> {
 }
 
 /// B.9 row 3: the sign of `A₁` (B.5, condition 2). The lesser of the two
-/// coefficients, and `x(Q₂)` in that model.
-fn row_3_sign<F: Fe>(a1: F, q2: Point<F>) -> (F, Point<F>) {
+/// coefficients, and `x(Q₂)` in that model; and the mask of the choice.
+fn row_3_sign<F: Fe>(a1: F, q2: Point<F>) -> (F, Point<F>, Mask) {
     let flip = less(a1.negate(), a1);
     (
         a1.cond_negate(flip),
@@ -397,6 +437,7 @@ fn row_3_sign<F: Fe>(a1: F, q2: Point<F>) -> (F, Point<F>) {
             x: q2.x.cond_negate(flip),
             z: q2.z,
         },
+        flip,
     )
 }
 
@@ -426,19 +467,29 @@ pub fn row_4_second_point<F: Fe>(a1: F, unit: F, bound: u16) -> (F, u64, Mask) {
 }
 
 /// B.9 row 5: `D₂` (B.6), the lesser of the two abscissas of `P₂ ± Q₂`;
-/// and whether they are not two field elements.
-fn row_5_difference<F: Fe>(a1: F, p2: Point<F>, q2: Point<F>) -> (F, Mask) {
+/// whether they are not two field elements; and the mask of the choice.
+fn row_5_difference<F: Fe>(a1: F, p2: Point<F>, q2: Point<F>) -> (F, Mask, Mask) {
     let ([first, second], bad) = sum_and_difference(a1, p2, q2);
-    (lesser(first, second), bad)
+    let take_second = less(second, first);
+    (F::select(first, second, take_second), bad, take_second)
 }
 
 /// B.9 row 6: the model of `E′` (B.7). The least of its six
-/// coefficients; and whether there are not six.
-fn row_6_endpoint_model<F: Fe>(a_end: F) -> (F, Mask) {
+/// coefficients; whether there are not six; and which one won.
+fn row_6_endpoint_model<F: Fe>(a_end: F) -> (F, Mask, u64) {
     let (root, found) = a_end.square().sub(F::from_pair(4, 0)).sqrt();
     let mut bad = found.negated();
     let half = F::from_pair(2, 0).invert();
-    let mut best = lesser(a_end, a_end.negate());
+    let mut best = a_end;
+    let mut winner = 0u64;
+    let mut number = 0u64;
+    let mut offer = |candidate: F| {
+        number += 1;
+        let take = less(candidate, best);
+        best = F::select(best, candidate, take);
+        winner = take.choose_u64(winner, number);
+    };
+    offer(a_end.negate());
     for alpha in [
         root.sub(a_end).mul(half),
         root.negate().sub(a_end).mul(half),
@@ -446,10 +497,10 @@ fn row_6_endpoint_model<F: Fe>(a_end: F) -> (F, Mask) {
         let (lambda, found) = alpha.square().sub(F::one()).sqrt();
         bad = bad.or(found.negated()).or(lambda.is_zero());
         let moved = alpha.add(alpha).add(alpha).add(a_end).mul(lambda.invert());
-        best = lesser(best, moved);
-        best = lesser(best, moved.negate());
+        offer(moved);
+        offer(moved.negate());
     }
-    (best, bad)
+    (best, bad, winner)
 }
 
 /// B.9 row 7: the class test behind `Intermediate` and `Endpoint`, as a
@@ -502,10 +553,7 @@ impl<S: FixedSet> FixedKey<S> {
     /// length: its bytes and both models, and nothing public. For a
     /// tool that marks them (part 4's structural runs).
     pub fn secret_region(&self) -> (usize, usize) {
-        (
-            core::ptr::from_ref(&self.secret) as usize,
-            core::mem::size_of_val(&self.secret),
-        )
+        region_of(&self.secret)
     }
 
     /// `u = 1 + b₀·i` of the set (B.6).
@@ -580,19 +628,19 @@ impl<S: FixedSet> FixedKey<S> {
         observer.after(Stage::Hop1Chain);
         let (raw, bad) = codomain.coefficient();
         flags.counterexample[1] = bad;
-        let (a1, q2) = row_3_sign(raw, images[0]);
+        let (a1, q2, sign) = row_3_sign(raw, images[0]);
         observer.after(Stage::Row3);
         flags.intermediate = row_7_excluded(a1);
         observer.after(Stage::Row7);
 
         // Hop 2 (B.6).
         let curve_1 = Curve::from_coefficient(a1);
-        let (x_n, _, none) = row_4_second_point(a1, self.unit, SECOND_POINT_BOUND);
+        let (x_n, n, none) = row_4_second_point(a1, self.unit, SECOND_POINT_BOUND);
         flags.second_point = none;
         observer.after(Stage::Row4);
         let p2 = multiply_public(curve_1, Point::affine(x_n), cofactor);
         observer.after(Stage::Cofactor);
-        let (d2, bad) = row_5_difference(a1, p2, q2);
+        let (d2, bad, difference) = row_5_difference(a1, p2, q2);
         flags.counterexample[2] = bad;
         observer.after(Stage::Row5);
         let scalar = Scalar {
@@ -610,7 +658,7 @@ impl<S: FixedSet> FixedKey<S> {
         // The derived key (B.7).
         flags.endpoint = row_7_excluded(a_end);
         observer.after(Stage::Row7);
-        let (derived_key, bad) = row_6_endpoint_model(a_end);
+        let (derived_key, bad, model) = row_6_endpoint_model(a_end);
         flags.counterexample[5] = bad;
         observer.after(Stage::Row6);
         let mut derived = Derived {
@@ -620,6 +668,13 @@ impl<S: FixedSet> FixedKey<S> {
         derived_key.encode(&mut derived.bytes);
         let code = flags.code();
         observer.after(Stage::Verdict);
+        observer.choices(&Choices {
+            d: drawn.d,
+            sign: sign.choose_u64(0, 1),
+            n,
+            difference: difference.choose_u64(0, 1),
+            model,
+        });
 
         // The exits (W3).
         match row_8 {

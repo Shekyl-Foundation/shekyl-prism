@@ -26,7 +26,7 @@ use std::path::PathBuf;
 type PubExt<S> = <<S as FixedSet>::Public as ParameterSet>::Ext;
 
 /// The seed of the fresh tweaks.
-const SEED: u64 = 2026_1231;
+const SEED: u64 = 20_261_231;
 /// Fresh tweaks a key in `fixed_work_agrees`.
 const FRESH: u64 = 1_000;
 

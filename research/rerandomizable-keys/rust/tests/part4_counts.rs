@@ -21,7 +21,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The seed and the number of fresh tweaks a key of `fixed_work_agrees`.
-const SEED: u64 = 2026_1231;
+const SEED: u64 = 20_261_231;
 const FRESH: u64 = 1_000;
 
 // This file is built only with the feature that counts.
