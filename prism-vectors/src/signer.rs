@@ -24,10 +24,13 @@
 //!   basis search ran.
 //! - `shared.txt` ([`shared`]): what does not depend on the prime. The
 //!   list of small primes the norm equation divides by, and four bounds
-//!   of the quaternion layer. **The four bounds are provisional at the
-//!   sets [`Shared::provisional_at`] names** (ledger O26 and O29): they
-//!   are the C reference's constants, which that code has at three
-//!   primes only.
+//!   of the quaternion layer. The four are the C reference's constants,
+//!   which that code has at three primes only. **Above each the file has
+//!   its label at all five sets** (ruling R22 of `docs/SIGNER_SPEC.md`;
+//!   ledger O26 and O29): three are kept on the signer's own
+//!   measurements, with no probability of exhaustion established, and
+//!   the native signer does not use the fourth, the primality rounds.
+//!   No row names a set where a bound is provisional.
 //! - `oracle_c_reference.txt` and `oracle_sqisign_rs.txt` ([`oracle`]):
 //!   the same values as two other code bases have them, extracted by the
 //!   same script, each file with the repository, the commit and the
@@ -164,19 +167,19 @@ pub struct SetConstants {
 pub struct Shared {
     /// 2 and the first primes that are 1 modulo 4, increasing.
     pub small_primes: Vec<u16>,
-    /// Rounds of the quaternion layer's primality test. Provisional.
+    /// Rounds of the reference's primality test in its quaternion layer.
+    /// Not used by the native signer, whose test is deterministic
+    /// (`docs/SIGNER_SPEC.md` 3.3, F3).
     pub primality_rounds: u32,
     /// Half-width of the box searched for an equivalent ideal of prime
-    /// norm. Provisional.
+    /// norm. Kept; no probability of exhaustion is established.
     pub equivalent_ideal_box: u32,
     /// Bit length of the coefficients a generator of an ideal is drawn
-    /// from. Provisional.
+    /// from. Kept; no probability of exhaustion is established.
     pub generator_bits: u32,
-    /// Multiples of one generator tried before another is drawn.
-    /// Provisional.
+    /// Multiples of one generator tried before another is drawn. Kept;
+    /// no probability of exhaustion is established.
     pub steps_per_generator: u32,
-    /// The sets at which the four bounds are provisional.
-    pub provisional_at: Vec<&'static str>,
 }
 
 /// The rows of a file: `<name> <value>` lines, `#` lines dropped. A name
@@ -281,7 +284,6 @@ fn parse_shared(text: &'static str) -> Result<Shared, Error> {
         equivalent_ideal_box: number(get("equivalent_ideal_box")?)?,
         generator_bits: number(get("generator_bits")?)?,
         steps_per_generator: number(get("steps_per_generator")?)?,
-        provisional_at: get("provisional_at")?.split(' ').collect(),
     })
 }
 
@@ -428,7 +430,7 @@ mod tests {
     }
 
     #[test]
-    fn the_shared_file_has_the_list_and_marks_the_bounds_provisional() {
+    fn the_shared_file_has_the_list_and_each_bound_under_its_label() {
         let shared = shared().expect("the committed file parses");
         assert_eq!(shared.small_primes.len(), 101);
         assert_eq!(shared.small_primes[..4], [2, 5, 13, 17]);
@@ -442,8 +444,42 @@ mod tests {
             ),
             (32, 64, 17, 20_000)
         );
-        assert_eq!(shared.provisional_at, ["p324", "p664"]);
-        assert!(SHARED_TEXT.contains("PROVISIONAL"));
+        // Ruling R22: no bound is provisional at any set. The file has
+        // no row that names such sets and does not use the word.
+        let names: Vec<&str> = rows(SHARED_TEXT)
+            .expect("the committed file parses")
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect();
+        assert_eq!(
+            names,
+            [
+                "small_primes",
+                "small_primes_length",
+                "primality_rounds",
+                "equivalent_ideal_box",
+                "generator_bits",
+                "steps_per_generator"
+            ]
+        );
+        assert!(!SHARED_TEXT.to_ascii_lowercase().contains("provisional"));
+        // Each bound's label is the comment that ends on the line above
+        // its row.
+        for labelled in [
+            "# Not used by the native signer: its primality test is deterministic (F3).\n\
+             primality_rounds 32\n",
+            "# Kept; measured workable at all five sets (2026-12-25, part 3c);\n\
+             # exhaustion probability not established (O-3.4).\n\
+             equivalent_ideal_box 64\n",
+            "# Kept; measured workable (2027-01-01); exhaustion probability not\n\
+             # established (O-3.10, ledger O29).\n\
+             generator_bits 17\n",
+            "# Kept; measured workable (2027-01-01); exhaustion probability not\n\
+             # established (O-3.10, ledger O29).\n\
+             steps_per_generator 20000\n",
+        ] {
+            assert!(SHARED_TEXT.contains(labelled), "{labelled}");
+        }
     }
 
     #[test]
