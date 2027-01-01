@@ -2717,3 +2717,47 @@ With them: the hosted mutation jobs at `3ff2fdf` stand for pull request 101, who
 Conclusion: part 3d's open items are ruled. What stays open after it: O-3.3 and O4 for the independent isogeny review (R18); the probability that a call exhausts (O-3.10, ledger O29), for the hardening stage; and the line of the generated file.
 
 Who: Rick ruled. The reviewer reviewed pull request 101 at `979994f`. The coding agent (Claude Code, `claude-fable-5-2`) recorded the rulings, wrote the comment and this entry. Not reviewed.
+
+## 2027-01-01 — R22 amended: the other two bounds, and the generated file takes the labels
+
+Question: R22 named two of R2's four bounds. What are the other two labelled, and what does the generated file's line `provisional_at` become?
+
+**The answers (Rick, 2027-01-01), as given.** They are to the two questions the entry above left.
+
+1. `shared.txt` changes, in pull request 102: the `provisional_at` line, with the generator, the digest and the reader's documentation and test. The follow-up says it is owed, and the note in ledger O26 is closed when it lands.
+2. 64 takes R22's words, with its own date: kept; measured workable at all five sets (2026-12-25, part 3c); exhaustion probability not established (O-3.4 for `box`). The 32 primality rounds are labelled "not used by the native signer" (F3 is the deterministic test), not provisional. Both are recorded as an amendment to R22.
+
+The first is read here as: the change is in this pull request; `3e0f79d` says it is owed and `f675248` makes it and closes the note.
+
+**Done, in two commits.**
+
+- `3e0f79d`, documents. R22 carries its amendment in the specification's "Rulings" and in the ledger, and R2 points to R22 for all four labels. 1.7's rows for items 20 and 22 and the paragraph under them, 3.2's paragraph on the four bounds and 3.11's O-3.4 take the labels. 3.2 and 1.7 no longer say "if F3 is the deterministic test" or "Stage 3 may replace the test": F3 is that test (3.3; O-3.1, closed in part 3b).
+- `f675248`, the file. With the amendment no bound is provisional at any set, so the row `provisional_at p324 p664` has nothing to name. `scripts/signer_constants.py` writes each bound's label as the comment above its row, in the ruling's words, and writes no such row; `PROVISIONAL_AT` is removed. `prism-vectors/src/signer.rs` loses the public field `Shared::provisional_at`, which nothing read (**Read**: `grep -rn provisional_at` over the Rust, Python and workflow files gave the generator, the reader and the file alone). The four values are unchanged: 32, 64, 17, 20,000.
+
+**The file is the generator's, and only it changed (Ran).** On the development machine at `f675248`'s tree: `python3 -B scripts/signer_constants.py --write` wrote six files and `git status` showed `shared.txt` alone as changed; the script's own check then held ("6 files are what the script generates, at 5 sets; equal to the C reference at 3 and to sqisign-rs at 3"). `python3 -B scripts/ci/check_vectors_manifest.py --write` changed one line of `prism-vectors/data.sha256`: the file's SHA-256 goes from `509d12ef055b19c0b53b24381f99f8c29fc10419dd2df6f1557da1f4f4908f7e` to `e34d46758b0c9554485689132ce8e296b01639d68a2c8408a317669efd1f21f0`.
+
+**The reader's test, green and red (Ran).** `the_shared_file_has_the_list_and_each_bound_under_its_label` holds three things: the file's rows are the six names, in order; the word "provisional" is not in the file, in either case; each label is the comment that ends on the line above its row. On a build machine, a clone at `f675248`, `cargo test -p prism-vectors --locked`:
+
+| The file | Result |
+| --- | --- |
+| as committed | 26 passed, 0 failed |
+| as it is on `dev` (`git show origin/dev:prism-vectors/data/signer/shared.txt`) | that test fails: the rows end in `provisional_at` |
+| as committed, with the label of `generator_bits` moved below its row | that test fails, at the label's assertion |
+| as committed again (`git checkout`, then `touch`) | 26 passed, 0 failed |
+
+The parser itself takes a file with a row it does not know, as it did; it is this test that holds the list of rows.
+
+**A finding of the review of pull request 102, fixed in `3e0f79d` (Read).** R21 is on the two refusals on the sum. The entry above says it was written on "the two rows of 'Where we differ' that said 'not taken'"; one of those is the row of the reference's second generator condition, which R21 does not rule on, and 3.11's O-3.3 cited R21 for both conditions. The generator condition's row says "Not taken", as it did before R21, and O-3.3 now says neither is taken in part 3d and cites R21 for the sum alone. O-3.3 stays open for the outside review (R18) in both.
+
+**Mutation: the reason of the entry above no longer covers this pull request, and this one does (Read, Ran).** That entry's reason was that the source change is comments only. `f675248` removes a field and a line of the parser in `prism-vectors`. No hosted mutation job mutates that crate: `prism-vectors` is named in neither `nightly.yml` nor `mutants-shard.yml`, and the arithmetic tool has no site in it. In the crates the jobs do mutate nothing but the four comment lines has changed since `3ff2fdf`, and `python3 -B scripts/ci/arith_mutants.py --list` gives the same 1,010 lines at `f675248` as at `979994f`, byte for byte. So the runs at `3ff2fdf` stand and are not dispatched again. Their slowest shards: 44 min 10 s (`mutants-norm-equation`) and 41 min 8 s (`mutants-arith`), each of an 80-minute limit.
+
+**Two places where the labels meet text that was there, left as they are and told to Rick.**
+
+- 3.2 keeps the cap `box` on a figure: under the pooled rate, taken as each class's, the cap is exhausted with probability `2⁻⁶³⁴` to `2⁻²³⁸`. The label of 64 says the exhaustion probability is not established. The two stand side by side; whether 3.2's figure is reworded is not decided here.
+- The file's first lines and 1.8 say every row is shipped to the signer, and item 20's row in 1.3 marks it needed, "as a decision: 1.5". The label of item 20 says the native signer does not use it. Neither the file's line, 1.8's "all shipped" nor 1.3's column is changed here.
+
+**Gates (Ran).** On the development machine at `f675248`'s tree: every `run` step of the `lint` job of `ci.yml` but the fetch of dependencies (it holds the generator's `--selftest` and `--check`, the manifest's checks, `cargo fmt`, clippy and the documentation builds), the `hygiene` job's gates, the runner-boundary check and the trailer check over `origin/dev..HEAD`: all pass. Hosted CI passed at `432366f`, the head before these commits (run 53216046257); the `test`, `c-vectors` and `deny` jobs at the new head are hosted CI's to record.
+
+Conclusion: none of R2's four bounds is labelled provisional, in the documents or in the generated file. What stays open is what the labels name: the probability that a call exhausts, for `passes`, 20,000 and 17 (O-3.10, ledger O29) and for `box` (O-3.4).
+
+Who: Rick ruled. A review bot's finding on pull request 102 is the R21 correction. The coding agent (Claude Code, `claude-fable-5-2`) made the changes, ran the checks and wrote this entry. Not reviewed.
