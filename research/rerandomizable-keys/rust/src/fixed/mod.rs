@@ -377,14 +377,14 @@ impl Flags {
     /// B.1's order if one is set, and otherwise a counterexample if any
     /// of the six is.
     pub fn verdict(&self) -> Result<(), Stop> {
-        exit_verdict(self.code())
+        verdict_of(self.code())
     }
 }
 
-/// The branch on the verdict. Never inlined, so that a tool that reads
-/// the built binary finds the exit under this name.
-#[inline(never)]
-fn exit_verdict(code: u64) -> Result<(), Stop> {
+/// The verdict a code names. It branches on the code, which is secret:
+/// it is called from the two exits and from nowhere else in a walk.
+#[inline(always)]
+fn verdict_of(code: u64) -> Result<(), Stop> {
     match code {
         0 => Ok(()),
         8 => Err(Refusal::Intermediate.into()),
@@ -402,12 +402,30 @@ fn exit_verdict(code: u64) -> Result<(), Stop> {
     }
 }
 
-/// B.9 row 8 in its variable form: the exit, then the verifier's search
-/// and test on the derived key. Never inlined, for the same reason.
+/// The first exit (W3): the branch on the verdict, and the walk's
+/// result. Never inlined, and the walk returns what it returns without
+/// looking at it, so that a tool that reads the built binary finds
+/// every branch of the exit under this name.
 #[inline(never)]
-fn exit_row_8<S: FixedSet>(code: u64, derived: &Derived) -> Result<(), Stop> {
-    exit_verdict(code)?;
-    row_8_derived_basis::<S::Public>(derived.as_bytes())
+fn exit_verdict(code: u64, derived: Derived) -> Result<Derived, Stop> {
+    match verdict_of(code) {
+        Ok(()) => Ok(derived),
+        Err(stop) => Err(stop),
+    }
+}
+
+/// The second exit (W3), of row 8's variable form: the branch on the
+/// verdict, then the verifier's search and test on the derived key.
+/// Never inlined, for the same reason.
+#[inline(never)]
+fn exit_row_8<S: FixedSet>(code: u64, derived: Derived) -> Result<Derived, Stop> {
+    match verdict_of(code) {
+        Ok(()) => match row_8_derived_basis::<S::Public>(derived.as_bytes()) {
+            Ok(()) => Ok(derived),
+            Err(stop) => Err(stop),
+        },
+        Err(stop) => Err(stop),
+    }
 }
 
 /// B.9 row 1: hop 1's direction. The triple `(base, step, difference)`
@@ -678,13 +696,12 @@ impl<S: FixedSet> FixedKey<S> {
 
         // The exits (W3).
         match row_8 {
-            Row8::Off => exit_verdict(code)?,
+            Row8::Off => exit_verdict(code, derived),
             Row8::Variable => {
-                let verdict = exit_row_8::<S>(code, &derived);
+                let result = exit_row_8::<S>(code, derived);
                 observer.after(Stage::Row8);
-                verdict?;
+                result
             }
         }
-        Ok(derived)
     }
 }
