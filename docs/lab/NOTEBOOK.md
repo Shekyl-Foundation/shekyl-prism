@@ -2457,3 +2457,17 @@ Against the kept record, `docs/lab/MUTANTS.toml`: the crate job has nothing miss
 **Ledger.** O53 is new: neither mutation tool moves a comparison's bound inward (`>=` to `>`, `<=` to `<`), so a record with nothing missed says nothing of an equality. The rule for the arithmetic tool is its own later change (the review, item 4). For `equation.rs` the last rows of the table above are that check made by hand.
 
 **Gates at the head (Ran).** On a build host at `e1a6cf4`, `cargo test -p prism-norm-equation --no-fail-fast`: 94 tests in 8 binaries, none failed. On the development machine, at the commit of this entry: every `run` step of the `lint` job of `ci.yml`, taken from the file, but the fetch of dependencies (38 of its 39 steps, among them `cargo fmt --all --check`, the four `cargo clippy` runs with `-D warnings`, the five `cargo doc` runs, the three oracles' checks, the surface, label and secret-exit checks, and the estate copies against shekyl-core `dev` at `e29ad955d6`), and the `hygiene` job's gates with the trailer check over `origin/dev..HEAD`: all pass. Not run here: the `test` jobs on the other architecture, `c-vectors`, `deny`, and the hosted mutation jobs at this head (above).
+
+### 2026-12-31 — The norm equation's search ends as a type
+
+Question: can F10's generator loop say why it stopped, and can the numerator operations have one home, without a witness or a tally changing?
+
+Expected: every line of `equation.tsv` still agrees, in the witness, the tally and the bytes used. Step 1, `nrd(α₀)/n`, the lattice and step 8 are each a property of the generator, so each is computed once; a generator that stops is not also counted at its cap.
+
+Done: this commit. `cargo fmt --all --check`. `cargo clippy -p prism-norm-equation --all-targets --locked -- -D warnings`. `cargo test -p prism-norm-equation --locked`: 64 tests in the library, 16 in the six integration binaries, 14 doc tests, none failed. `scripts/ci/check_norm_equation_surface.py` and `scripts/ideal_widths.py` pass. The public surface is unchanged.
+
+Result: **Ran.** `GeneratorEnd` is how one generator stops (`Found`, `Dropped`, `Capped`), and `Call` is the ideal and the bounds every generator reads. The product, the conjugate, the determinant and the reduced norm live in `equivalent` beside `inner` and `turned`; F9's determinant is that function. The module's tests are `src/equation/tests.rs`. Both test crates write a witness line through `tests/support/oracle_line.rs`. Step 8 keeps a generator when `gcd(x₀, x₁) = 1` and the squared length is below `⌊√p⌋`, so equality still drops it; the line `not_retained_at_equality` is that bound. 3.6's "As built" paragraph says the same.
+
+Conclusion: the search is the steps, and the arithmetic of a numerator is one place. No output changed.
+
+Who: proposed by the structure review of PR #97 / implemented by the coding agent (Grok, xAI, in Grok Build) / checked by the crate's tests
