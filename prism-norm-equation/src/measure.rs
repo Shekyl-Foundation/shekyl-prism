@@ -50,7 +50,10 @@
 //!   even). Each call that returns no
 //!   witness is a line with its key, and each arm but `plain` has the
 //!   calls that took fewer passes than the plain arm's call on the same
-//!   input and stream, the same, and more. Each arm is also split by
+//!   input and stream, the same, and more, and the calls that returned
+//!   the plain arm's witness, another, none where the plain arm returned
+//!   one, one where it returned none, and none where it returned none.
+//!   Each arm is also split by
 //!   whether the input's least norm `n` is even: the third condition
 //!   acts on those inputs alone;
 //! - the discard rate of a signing draw, for each of the first
@@ -218,6 +221,9 @@ struct Record {
     generators: u32,
     events: [u32; Event::ALL.len()],
     conditions: [u32; 3],
+    /// SHAKE256 of the witness's fifteen values as a fixture line has
+    /// them, to compare an arm's witness with the plain arm's.
+    witness: Option<[u8; 32]>,
 }
 
 /// One call of F10 on `input` at `exponent`, with `conditions`, from the
@@ -261,6 +267,16 @@ where
         Ok(_) => "witness".to_owned(),
         Err(error) => format!("{error:?}"),
     };
+    let witness = found.as_ref().ok().map(|witness| {
+        let mut hasher = Shake256::default();
+        for value in witness.shown() {
+            hasher.update(value.as_bytes());
+            hasher.update(b"\n");
+        }
+        let mut digest = [0u8; 32];
+        hasher.finalize_xof().read(&mut digest);
+        digest
+    });
     let (end, halved) = match found {
         Ok(witness) => (End::Witness, *witness.halved),
         Err(Error::Exhausted(Cap::Passes)) => (End::Passes, false),
@@ -278,6 +294,7 @@ where
         generators: *tally.generators,
         events: *tally.events,
         conditions: *tally.conditions,
+        witness,
     }
 }
 
@@ -389,10 +406,30 @@ fn pooled(set: &str, kind: &str, exponent: u32, arm: &str, records: &[Record]) {
     }
 }
 
+/// An arm's witnesses against the plain arm's, call by call on the same
+/// input and stream: the calls where both return the same witness, where
+/// both return one and they differ, where the plain arm alone returns
+/// one, where this arm alone does, and where neither does.
+fn against_plain<'a>(pairs: impl Iterator<Item = (&'a Record, &'a Record)>) -> [u64; 5] {
+    let mut counts = [0u64; 5];
+    for (with, without) in pairs {
+        let index = match (&with.witness, &without.witness) {
+            (Some(ours), Some(plain)) if ours == plain => 0,
+            (Some(_), Some(_)) => 1,
+            (None, Some(_)) => 2,
+            (Some(_), None) => 3,
+            (None, None) => 4,
+        };
+        counts[index] += 1;
+    }
+    counts
+}
+
 /// One arm's calls split by the parity of the input's least norm `n`,
 /// which F9 gives: calls, witnesses, passes, generators, the passes that
-/// reached F5, and the calls with fewer passes than the plain arm's call
-/// on the same input and stream, the same, and more. The third condition
+/// reached F5, the calls with fewer passes than the plain arm's call
+/// on the same input and stream, the same, and more, and the five counts
+/// of [`against_plain`]. The third condition
 /// refuses nothing when `n` is odd, so the arm `derived` is the arm `sum`
 /// there, and on the inputs with `n` even it is the refusal of every
 /// `M ≡ 0` modulo 4.
@@ -443,8 +480,9 @@ fn by_parity(at: &str, even: &[Option<bool>], records: &[Record], plain: &[Recor
                 std::cmp::Ordering::Greater => more += 1,
             }
         }
+        let [same, another, lost, gained, neither] = against_plain(chosen.iter().copied());
         println!(
-            "f10-by-parity\t{at}\t{name}\t{}\t{witnesses}\t{passes}\t{generators}\t{searched}\t{fewer}\t{equal}\t{more}",
+            "f10-by-parity\t{at}\t{name}\t{}\t{witnesses}\t{passes}\t{generators}\t{searched}\t{fewer}\t{equal}\t{more}\t{same}\t{another}\t{lost}\t{gained}\t{neither}",
             chosen.len()
         );
     }
@@ -608,6 +646,11 @@ where
                         }
                     }
                     println!("f10-passes-against-plain\t{at}\t{fewer}\t{equal}\t{more}");
+                    let [same, another, lost, gained, neither] =
+                        against_plain(records.iter().zip(&plain));
+                    println!(
+                        "f10-witness-against-plain\t{at}\t{same}\t{another}\t{lost}\t{gained}\t{neither}"
+                    );
                 }
             }
         }

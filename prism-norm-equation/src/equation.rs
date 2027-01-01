@@ -1068,17 +1068,23 @@ mod tests {
         out
     }
 
-    fn shown<const G: usize>(witness: &Witness<G>) -> Vec<String> {
-        let mut out: Vec<String> = witness
-            .first
-            .iter()
-            .chain(&witness.second)
-            .chain(&witness.theta)
-            .chain(&witness.degrees)
-            .map(Int::public_hex)
-            .collect();
-        out.push(format!("0x{}", u8::from(*witness.halved)));
-        out
+    impl<const G: usize> Witness<G> {
+        /// The fifteen values in the order of a fixture line, as text:
+        /// for the tests here and the measurements, whose witnesses are
+        /// of public fixtures. It is in this module so that no build of
+        /// the library has it.
+        pub(crate) fn shown(&self) -> Vec<String> {
+            let mut out: Vec<String> = self
+                .first
+                .iter()
+                .chain(&self.second)
+                .chain(&self.theta)
+                .chain(&self.degrees)
+                .map(Int::public_hex)
+                .collect();
+            out.push(format!("0x{}", u8::from(*self.halved)));
+            out
+        }
     }
 
     /// One line `toy` or `order` at `G` limbs and the primality width
@@ -1128,7 +1134,7 @@ mod tests {
         let counts = tallied(&tally);
         match found {
             Ok(witness) => {
-                assert_eq!(shown(&witness), results[..15], "{at}");
+                assert_eq!(witness.shown(), results[..15], "{at}");
                 assert_eq!(counts, results[15..], "{at}");
             }
             Err(Error::Exhausted(cap)) => {
@@ -1172,10 +1178,13 @@ mod tests {
 
     /// The lines `paired`: the conditions of [`Conditions`] switched on
     /// (3.10's paired run, O-3.3), through the private entry, since the
-    /// public function has no switch. Five at toy primes: each of the
-    /// reference's two alone and both, the third alone, and the third
+    /// public function has no switch. Six at toy primes. Five are each of
+    /// the reference's two alone and both, the third alone, and the third
     /// with the second (`derived`), each a call the oracle holds to a
-    /// result that is not the plain call's. And at each set at `t = e`,
+    /// result that is not the plain call's. The sixth has the third on
+    /// where `n` is odd: the oracle holds it to the plain call's result,
+    /// an accepted pass with `M ≡ 4` modulo 8, which the third without
+    /// its test of the parity refuses. And at each set at `t = e`,
     /// at 3.2's caps: the key or the intersection with the reference's
     /// two on, and `derived` on the one of them whose `n` is even. A
     /// plain line never counts a refusal by a condition.
@@ -1210,6 +1219,7 @@ mod tests {
                 "both/both_accept",
                 "even/M_four_mod_8_n_even",
                 "derived/derived_accept",
+                "even/M_four_mod_8_n_odd",
                 "both/p248/intersection",
                 "derived/p248/key",
                 "both/p324/key",
