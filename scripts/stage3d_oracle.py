@@ -268,6 +268,9 @@ def norm_four(prime, vector, n):
     return exact(stage2.inner(prime, vector, vector), 4 * n)
 
 
+EITHER_PARITY = "at either parity"
+
+
 def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts, reduce_target=True,
               sum_modulo_eight=False, sum_even_norm=False):
     """Steps 4 and 5. A refused multiplier can still leave its generator usable.
@@ -275,7 +278,9 @@ def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts, reduce_
     `reduce_target=False` leaves τ unreduced modulo n. It is the control of the
     toy line `rounding_tie` and nothing else passes it. `sum_modulo_eight` is
     the reference's second condition of `CONDITIONS` and `sum_even_norm`
-    the third switch there.
+    the third switch there. `sum_even_norm=EITHER_PARITY` is that switch
+    without its test of n's parity: the control of the paired line
+    `M_four_mod_8_n_odd`, and nothing else passes it.
     """
     residue = target * pow(alpha[0], -1, n) if n > 1 else 0
     if reduce_target:
@@ -293,7 +298,7 @@ def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts, reduce_
     if sum_modulo_eight and total % 8 == 0:
         counts["M_zero_mod_8"] += 1
         return None
-    if sum_even_norm and total % 8 == 4 and n % 2 == 0:
+    if sum_even_norm and total % 8 == 4 and (n % 2 == 0 or sum_even_norm == EITHER_PARITY):
         counts["M_four_mod_8_n_even"] += 1
         return None
     squares = cornacchia_extended(total, limbs, width)
@@ -681,6 +686,16 @@ PAIRED_TOY = (
 )
 
 
+# The third switch tests two things, the sum and the parity of n, and the
+# lines above have it on where n is even. This line has it on where n = 3.
+# The call is then the call without it, byte for byte of the stream, and it
+# ends at `one_accept`: a pass with `M ≡ 4` modulo 8 that is accepted. The
+# switch without its test of the parity, `EITHER_PARITY`, refuses that pass.
+# It is the first stream at this ideal that ends at `one_accept`.
+# name, switches, prime, norm, t, e, limbs, passes, passes on one generator, index
+PAIRED_ODD = (("M_four_mod_8_n_odd", "even", 31, 7, 58, 60, 2, 64, 8, 8),)
+
+
 def paired_toy_run(name, switches, prime, norm, t, e, limbs, passes, per_generator, index, conditions):
     u, v, form = toy_pair(prime, norm, limbs)
     label = f"shekyl-prism stage 3d/paired/{name}/{index}"
@@ -705,6 +720,20 @@ def paired_lines():
         ok = (all(counts[count] > 0 for count in reached)
               and (outcome, counts, source.used) != (plain_outcome, plain_counts, plain.used)
               and (not accepted or (isinstance(outcome, Witness) and outcome != plain_outcome)))
+        if not ok:
+            raise SystemExit(f"paired line {name} does not reach its branch")
+        payload = ["paired", f"{switches}/{name}", str(limbs), hex(prime), hex(norm), *map(hex, (*u, *v, *form)),
+                   str(t), str(e), str(passes), str(per_generator), source.data[:source.used].hex() or "-", "="]
+        yield "\t".join(payload + witness_fields(outcome) + tally_fields(counts))
+    for arguments in PAIRED_ODD:
+        name, switches, prime, norm, t, e, limbs, passes, per_generator, index = arguments
+        (u, v, form), source, counts, outcome = paired_toy_run(*arguments, CONDITIONS[switches])
+        _, plain, plain_counts, plain_outcome = paired_toy_run(*arguments, PLAIN)
+        _, _, control_counts, control_outcome = paired_toy_run(*arguments, (False, False, EITHER_PARITY))
+        n = shortest_equivalent(prime, norm, u, v, form)[0]
+        ok = (n > 1 and n % 2 == 1 and isinstance(outcome, Witness) and counts["one_accept"] == 1
+              and (outcome, counts, source.used) == (plain_outcome, plain_counts, plain.used)
+              and control_counts["M_four_mod_8_n_even"] > 0 and control_outcome != outcome)
         if not ok:
             raise SystemExit(f"paired line {name} does not reach its branch")
         payload = ["paired", f"{switches}/{name}", str(limbs), hex(prime), hex(norm), *map(hex, (*u, *v, *form)),
