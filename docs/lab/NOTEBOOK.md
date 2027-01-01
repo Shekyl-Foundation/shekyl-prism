@@ -2482,6 +2482,209 @@ Done: this commit. No code.
 
 Result: **Derived.** A uniform draw that succeeds with probability `p` is published with probability `p/E[p]`. The distance from uniform is `E[(p − E[p])₊]/E[p]`, which is at most `1 − E[p]`, with equality when every success probability is 0 or 1. F10's success also depends on the stream, so `p` lies between. Two ideals, each of probability 1/2, succeeding with probabilities 1/4 and 3/4, are discarded with probability 1/2 and published at distance 1/4. The four sentences now say the bound. The equality is withdrawn.
 
+**Correction, 2027-01-01 (raised by Copilot on PR #101).** `p/E[p]` is the published ideal's density against uniform, not its probability: an ideal of uniform probability `w` is published with probability `w·p/E[p]`. In the example the two ideals are published with probabilities 1/4 and 3/4, and `p/E[p]` is 1/2 and 3/2. The distance and the bound are as stated. 3.4 says "times its uniform probability" now.
+
 Conclusion: part 3d's per-key figure is the discard probability, and it upper-bounds the distance.
 
 Who: raised by Copilot on PR #97 / evaluated and written by the coding agent (Grok, xAI, in Grok Build) / the two-response arithmetic is the check
+
+## 2027-01-01 — Stage 3 part 3d, second pull request: the measurements of the norm equation (F10)
+
+**Built.** The measurements 3.10 asks of part 3d, as ignored tests of `prism-norm-equation` in a module compiled only for its tests (`measure`): F10 as 3.6 has it at the five sets on part 3c's keys and signing intersections, at `t = e` and `t = e − 2`; the discard of a signing draw key by key (R20, ledger O4); and the paired run with the reference's two conditions switched on (R20, O-3.3), with a third switch for the refusal 3.6 derives from the sum modulo 8. With them: the switch itself, three crate-private fields of the search; the oracle's lines for it; the output of the five runs and the script that prints every table from it (`docs/benchmarks/stage3d/`, `scripts/stage3d_tables.py`); two tests that hold the harness to its counts, in CI; and a generator's cap as a type that has no zero, which the review of pull request 97 asked for. Not built: any change to 3.6's steps; any exit on the sum; a retry; anything of Stage 4; any constant-time work.
+
+**Who wrote what.** Every commit of this pull request is by Claude Code as `claude-fable-5-2`, committed under Rick's name on the development machine. It is built on pull request 97, whose two last commits, `fc72657` and `2352592`, are by another coding agent (Grok, xAI, in Grok Build) and are recorded in that pull request's entries above. Rick ruled and briefed. The reviewer (Claude, in a chat session) wrote the brief of 2026-12-31 and the two reviews below. Not reviewed.
+
+**Read: the brief, the rulings and the reviews, with their dates.**
+
+- *R20 (Rick, 2026-12-31).* Part 3d makes both measurements itself; the independent isogeny review reviews them, and O4 and O-3.3 stay open as conditions of any release until it has (R18, 2026-12-30).
+- *The brief of 2026-12-31* ("all coding in this lane"): 3.10's row for each set, input kind and exponent on part 3c's keys and challenges, at least 256 calls from key generation and 2,048 from signing; the discard rate for each key by kind, and how many challenges a key and why; the paired run with a switch that the public surface does not reach and that leaves the default path unchanged; `passes` kept or changed with the distributions; F9 on intersections cited from 2026-12-25 and not run again; and beside the figures, that a measured rate is not a bound and not a proof that refusals are independent of the key.
+- *The review of pull request 97 at `aa0e16c` (2026-12-31).* `M ≡ 0` modulo 8 is not adopted as an exit in 3d: it is kept as the measured switch and brought to Rick with the five-set figures, with the stronger exit the same derivation gives.
+- *The review of pull request 97 at `2352592` (2027-01-01).* The stronger exit as the union of the two refusals is what was meant, with no arm for the even `n` alone, since the split by the parity of `n` covers it. For this pull request: the per-key discard rate is reported as an upper bound on the distance from uniform and not as the distance; a generator's cap of zero is rejected, or its arm removed, and tested; and neither exit is adopted in 3d, the five-set figures going to Rick.
+
+**The oracle before the Rust, a commit of its own each time.** `a64edc2` (the reference's two conditions behind a switch) before `6cb59fb`; `3753cec` (the third switch) before `7980a49`; `a0b319b` (the third switch on an odd `n`, and its control) before `0603412`; `7f723b8` (a generator has at least one pass) before `b228447`. `2688a3e` is the oracle alone (what `M` modulo 8 decides, on every candidate; pull request 97 has the same check). The harness has no oracle of its own: it is not one of F1 to F10, and what holds it is below. *Oracle against Rust:* no disagreement. The Rust agreed with the oracle's 13 lines of the first two switches at its first run, and it agrees with the three lines of the third switch and with the toy line of the least cap; the oracle's file has 89 lines now, 37 at the sets, 10 of the order, 26 at toy primes and 16 with a switch on.
+
+**How the switch is done, and that the default path is unchanged.** `Conditions` is a crate-private type of three booleans, a field of the crate-private `Caps`; the public `norm_equation` builds `Caps` with the constant `PLAIN`, all three off, and no public item names either type. The three tests are lines of the search: the reference's second generator condition after step 1, its refusal of `M ≡ 0` modulo 8 and the refusal of `M ≡ 0` modulo 4 on an even `n` in step 5, before F5. Each is counted in a tally of its own, which is zero in every call of the public function. `measure` is declared under `cfg(test)` and calls the search's private entry after the same exit from the secret type (`leave`, X2 of 3.9), so no new site leaves the secret type outside a test. What holds the default path: the surface check's list is the 162 lines it was at pull request 97; every line of the oracle's file without a switch agrees as before, in the witness, the tally and the bytes used; the test `measure::tests::public_path_at_every_set` holds the plain arm's passes, generators and events to the public function's on a set's first key and first intersection at both exponents; and the output of the smallest set is the same file before and after each later change to the search (below). No non-test line of `prism-ideal`, `prism-int` or `prism-prime` is changed: `git diff origin/dev...HEAD --stat` names none of their files.
+
+**The inputs are part 3c's.** The stream of part 3c's example `measure_3c` is read again, draw for draw: for each of 512 keys an ideal of norm `D` by F7, F8 on it, and eight challenge ideals by F7. A run fails before its first call of F10 unless it counts two figures of the entry of 2026-12-25 again, the candidates F8 drew over the 512 keys and the intersections whose least norm is even: 76,328 and 2,048; 98,962 and 2,046; 116,875 and 2,064; 143,801 and 2,063; 203,460 and 2,025. All five do. F9's measurement on these intersections is that entry's and is not run again ([five-set table at `9e0d699`](https://github.com/Shekyl-Foundation/shekyl-prism/blob/9e0d699/docs/lab/NOTEBOOK.md#L2107-L2115)): none refused at construction, none refused by F9. The harness calls F9 on each input once more only to read the parity of `n` for the split. F10 draws from a stream of its own for each call, named by the set, the input and the exponent, so the arms of a call start from the same bytes. Every key is made from a fixed public stream; no figure here is a time.
+
+**The runs (Ran): the commit and the command of every figure.** On a build host, at `901d22b`:
+
+```text
+cargo test --release --locked -p prism-norm-equation --lib -- --ignored --nocapture --exact measure::tests::<set>
+```
+
+for each of `p248`, `p324`, `p376`, `p500` and `p664`, with the tab-separated lines of the output kept as `docs/benchmarks/stage3d/<set>.tsv` (`a674a30`). Every table below is printed from those five files by `python3 -B -S scripts/stage3d_tables.py`, and `docs/benchmarks/stage3d/TABLES.md` is that output whole. A run took from 10 minutes (`p248`) to 5.4 hours (`p664`) on 16 cores that other runs shared; the counts do not depend on the machine, its load or its threads. Three checks that a file is what the command gives:
+
+- *Two machines.* `p248` at the earlier commit `05aa26f`, on two build hosts at 8 and at 12 threads: the same file. `p324` at `901d22b`, on two build hosts: the same file.
+- *Every set against an earlier commit.* The harness at `05aa26f` had four arms and no split by the parity of `n`, and all five sets were run there. With the fifth arm's lines, the split, the witnesses against the plain arm's and the third condition's count taken out, each file of `901d22b` is the output of `05aa26f` at its set, byte for byte: 795, 796, 818, 802 and 807 lines. So neither the third switch nor the search as `fc72657` restructured it changes a count of an arm that was there before, at any set.
+- *The smallest set at each later commit.* `p248` at `0603412` (before the restructured search was merged in), at `ec19608` (the harness's check of each kind of discard) and at `b228447` (the cap's type): each is the committed `p248.tsv`, byte for byte.
+
+`python3 -B -S scripts/stage3d_tables.py --check`, which CI runs, holds the identities of the counts over all five files and holds `TABLES.md` to what the script prints: every pass ends in exactly one way, and every generator in exactly one way unless the cap `passes` of its call stopped it; a witness is one of step 7's three acceptances; an arm's split by the parity of `n` adds up to the arm; where `n` is odd the arm `derived` is the arm `sum`, count for count; and the intersections made and refused are eight a key. Two controls were run and restored: one figure changed in `TABLES.md`, and one witness fewer in `p324.tsv`; the check fails on each.
+
+**Result: F10 as 3.6 has it (Measured).** 46,080 calls, and every one returns a witness.
+
+| Set | Input | `t` | Calls | Witnesses | At `passes` | Other ends | Passes a call, mean | most | Generators a call, mean | most | `b = 1` | Step 2 drops | `m ≤ 0` | Generator caps |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `p248` | key | 248 | 512 | 512 | 0 | 0 | 664.5 | 3,977 | 21.52 | 171 | 0.271 | 0 | 0 | 0 |
+| `p248` | key | 246 | 512 | 512 | 0 | 0 | 563.8 | 5,195 | 18.50 | 153 | 0.211 | 0 | 0 | 0 |
+| `p248` | signing | 248 | 4,096 | 4,096 | 0 | 0 | 627.3 | 11,739 | 19.91 | 366 | 0.247 | 0 | 0 | 0 |
+| `p248` | signing | 246 | 4,096 | 4,096 | 0 | 0 | 637.9 | 8,212 | 20.54 | 207 | 0.237 | 0 | 0 | 0 |
+| `p324` | key | 324 | 512 | 512 | 0 | 0 | 856.7 | 5,625 | 19.81 | 132 | 0.232 | 0 | 0 | 0 |
+| `p324` | key | 322 | 512 | 512 | 0 | 0 | 862.5 | 8,254 | 21.79 | 123 | 0.246 | 0 | 0 | 0 |
+| `p324` | signing | 324 | 4,096 | 4,096 | 0 | 0 | 850.0 | 12,166 | 20.26 | 233 | 0.242 | 0 | 0 | 0 |
+| `p324` | signing | 322 | 4,096 | 4,096 | 0 | 0 | 806.7 | 8,833 | 19.64 | 187 | 0.242 | 0 | 0 | 0 |
+| `p376` | key | 376 | 512 | 512 | 0 | 0 | 1,908.9 | 21,895 | 21.04 | 197 | 0.258 | 0 | 0 | 0 |
+| `p376` | key | 374 | 512 | 512 | 0 | 0 | 5,990.7 | 58,523 | 19.22 | 121 | 0.244 | 0 | 0 | 0 |
+| `p376` | signing | 376 | 4,096 | 4,096 | 0 | 0 | 1,737.9 | 19,426 | 20.04 | 185 | 0.236 | 0 | 0 | 0 |
+| `p376` | signing | 374 | 4,096 | 4,096 | 0 | 0 | 6,225.8 | 101,721 | 20.73 | 234 | 0.231 | 0 | 0 | 16 |
+| `p500` | key | 500 | 512 | 512 | 0 | 0 | 1,426.8 | 14,133 | 19.65 | 112 | 0.248 | 0 | 0 | 0 |
+| `p500` | key | 498 | 512 | 512 | 0 | 0 | 2,948.6 | 30,152 | 18.31 | 136 | 0.203 | 0 | 0 | 0 |
+| `p500` | signing | 500 | 4,096 | 4,096 | 0 | 0 | 1,437.7 | 13,996 | 19.59 | 159 | 0.245 | 0 | 0 | 0 |
+| `p500` | signing | 498 | 4,096 | 4,096 | 0 | 0 | 3,593.7 | 66,559 | 20.82 | 194 | 0.234 | 0 | 0 | 1 |
+| `p664` | key | 664 | 512 | 512 | 0 | 0 | 1,779.1 | 12,804 | 20.79 | 118 | 0.227 | 0 | 0 | 0 |
+| `p664` | key | 662 | 512 | 512 | 0 | 0 | 3,215.4 | 33,557 | 22.50 | 171 | 0.217 | 0 | 0 | 0 |
+| `p664` | signing | 664 | 4,096 | 4,096 | 0 | 0 | 1,803.9 | 19,349 | 20.79 | 248 | 0.234 | 0 | 0 | 0 |
+| `p664` | signing | 662 | 4,096 | 4,096 | 0 | 0 | 3,191.2 | 37,935 | 20.43 | 241 | 0.246 | 0 | 0 | 0 |
+
+No call ends at the cap `passes`, none is refused by F9's tests, none ends any other way. No generator is dropped at step 2 and no kept pass has `m ≤ 0`, at any set, exponent or arm: step 2's bound is not reached on a drawn input, as 3.6 derives ("Step 2's drop at the five sets"). A generator reaches its cap of 20,000 only at `t = e − 2`: 16 at `p376` and one at `p500`, each in a call that went on to a witness. Where the passes go is in `TABLES.md`: 46 to 48 in 100 are multipliers skipped for sharing a factor with `n`, and of the rest most end at step 5 (the residue of `M`, its sign) or with F5 finding no pair.
+
+**Step 5's refusal of `M ≤ 0` follows the cofactor (Derived to first order; Measured).** The sets do not cost in the order of their size: `p376` takes more passes than `p500` at both exponents. The reason is 3.6's new paragraph. With `γ̄ = (γ₁ + γ₂)/2 = α + n·(A + B·i)/2`, the parallelogram identity gives `2^t = 2·nrd(γ̄)/n + n·M/2`, so `M > 0` exactly when `nrd(γ̄) < n·2^(t−1)`. To first order `nrd(γ̄)` is `n²·(A² + B²)/4`, and the test reads `(A² + B²)/n < (2/(f·2^(e−t)))·(p + 1)/n²`: the left side is the squared length of a coset's short representative in a lattice scaled to determinant 1, and `p/n²` has the same law at every set. So to first order the share refused depends on the set and the exponent through `f·2^(e−t)` alone, and grows with it. Measured, both input kinds pooled:
+
+| `f·2^(e − t)` | Set | `t` | `f` | Passes that reached step 5 | `M ≤ 0` | Share | Passes a call, mean | That mean, times the share not refused, over `e` | Most passes of a call | The cap `passes` over it |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | `p324` | 324 | 3 | 2,030,660 | 1,158 | 0.0006 | 850.8 | 2.62 | 12,166 | 32.9 |
+| 5 | `p248` | 248 | 5 | 1,530,889 | 1,900 | 0.0012 | 631.5 | 2.54 | 11,739 | 34.1 |
+| 12 | `p324` | 322 | 3 | 1,967,873 | 7,670 | 0.0039 | 812.9 | 2.50 | 8,833 | 45.3 |
+| 17 | `p664` | 664 | 17 | 4,357,642 | 69,552 | 0.0160 | 1,801.2 | 2.67 | 30,459 | 13.1 |
+| 20 | `p248` | 246 | 5 | 1,537,049 | 61,534 | 0.0400 | 629.6 | 2.44 | 8,212 | 48.7 |
+| 27 | `p500` | 500 | 27 | 3,412,618 | 335,000 | 0.0982 | 1,436.5 | 2.59 | 16,261 | 24.6 |
+| 65 | `p376` | 376 | 65 | 4,208,996 | 1,912,885 | 0.4545 | 1,756.9 | 2.55 | 28,134 | 14.2 |
+| 68 | `p664` | 662 | 17 | 7,734,958 | 3,612,131 | 0.4670 | 3,193.9 | 2.56 | 37,935 | 10.5 |
+| 108 | `p500` | 498 | 27 | 8,504,122 | 5,472,438 | 0.6435 | 3,522.0 | 2.51 | 66,559 | 6.0 |
+| 260 | `p376` | 374 | 65 | 14,652,000 | 12,385,639 | 0.8453 | 6,199.7 | 2.55 | 101,721 | 3.9 |
+
+The share grows along all ten. No two rows have the same `f·2^(e−t)`; the nearest pair, 65 and 68, is two different sets and has 0.4545 and 0.4670. That is as far as "alone" is tested: it is not shown. The column after the mean is a second regularity: the mean passes of a call, times the share of the passes reaching step 5 that step 5 does not refuse this way, over `e`, is 2.44 to 2.67 in all ten. So the cost of a call follows the bit length and the cofactor and nothing else that these ten rows show. At `t = e − 2`, the reference's exponent, the cofactor counts four times: `p376` there refuses 85 in 100. The reference does not refuse such an `M`; it prints a debug line and calls Cornacchia on it (3.6, "Where we differ").
+
+**The caps are kept (O-3.4).** The last two columns above are the largest call at each exponent, over the arms' calls and, at `t = e`, the 8,192 draws of the run key by key as well.
+
+- *`passes` = 400,000.* At `t = e`, the native signer's exponent, the largest of 64,000 calls took 30,459 passes (`p664`), 13.1 times under the cap; `p376` is next at 28,134. At `t = e − 2`, test-only, the largest of 23,040 took 101,721 (`p376`), 3.9 times under it. Kept.
+- *A generator's 20,000.* Not reached at `t = e`. Reached by 17 generators at `t = e − 2`. Kept.
+- *R2's 17 bits of a generator's coefficients.* Not varied: every figure here is at 17. Kept because nothing here speaks against it, and for no stronger reason.
+- *What this is not.* Room on these inputs, and not a probability. The largest call is 6.0 to 18.7 times the mean of its row. Passes that each succeed at one rate would give about 6.8 times among 512 calls and 8.9 among 4,096 (the mean of the largest of `N` geometric counts is near `ln N + 0.58` means), so the tail is a mixture over inputs, and the argument part 3c makes for `box`, a rate and `exp(−K·rate)`, is not made for `passes`. The probability that a call exhausts is not established; it is the hardening stage's (O-3.10, ledger O29).
+- *`p324` and `p664`.* The reference does not build there. These figures are the only evidence.
+
+The spread of passes a call, by powers of two, for each of the twenty rows is in `TABLES.md`.
+
+**The discard of a signing draw, key by key (Measured; R20, ledger O4).** For each of a set's first 32 keys, 256 further challenge ideals from a stream of the key's own, at `t = e`, conditions off.
+
+| Set | Keys | Draws a key | Draws | Intersection refused | F9 | F10 at `passes` | Other | Pooled | Most for a key | Mean over keys | A key's mean passes a call, least to most | The mean of those | Their standard deviation | Most passes of a call |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| `p248` | 32 | 256 | 8,192 | 0 | 0 | 0 | 0 | 0 | 0 | 0.000 | 559 to 720 | 628 | 46 | 6,932 |
+| `p324` | 32 | 256 | 8,192 | 0 | 0 | 0 | 0 | 0 | 0 | 0.000 | 648 to 946 | 836 | 68 | 9,317 |
+| `p376` | 32 | 256 | 8,192 | 0 | 0 | 0 | 0 | 0 | 0 | 0.000 | 1,477 to 2,103 | 1,774 | 147 | 28,134 |
+| `p500` | 32 | 256 | 8,192 | 0 | 0 | 0 | 0 | 0 | 0 | 0.000 | 1,210 to 1,580 | 1,392 | 92 | 16,261 |
+| `p664` | 32 | 256 | 8,192 | 0 | 0 | 0 | 0 | 0 | 0 | 0.000 | 1,584 to 1,979 | 1,765 | 100 | 30,459 |
+
+No draw is discarded, of any kind, at any set. The rate is 0 for every key, so 0 at the most, 0 in the mean and 0 pooled.
+
+- *How many challenges a key, and why.* 256. A rate for one key means something down to about one in a hundred at that count: a key that discards one draw in 50 shows a discard among 256 with probability `1 − 0.98²⁵⁶ = 0.994`, and no discard in 256 puts one key's rate below `3/256`, 1.2 in 100, at 95 in 100. The 32 keys make the pooled count 8,192, which puts a rate common to the keys below `3/8,192`, 4 in 10,000. A smaller rate is not resolved key by key. More draws a key would lower both, at a cost linear in them.
+- *An upper bound, not the distance.* The discard rate upper-bounds the total-variation distance of the response distribution from uniform for the key in use (3.4; the entry above of 2026-12-31, "The discard rate bounds the distance"). It is not that distance.
+- *A measured rate is not a bound.* The true rate is not zero: F10 exhausts on the principal class with certainty (3.6), and a drawn class is principal with probability about `14/p`. Zero of 8,192 is a statement about 8,192 draws.
+- *Not a proof that refusals are independent of the key.* With no discard there is nothing to compare between keys. These figures show neither that refusals depend on the key nor that they do not.
+- *What does vary with the input is the work.* A key's mean passes a call has a standard deviation over the 32 keys of 6 to 8 in 100 of the mean, which is of the size chance gives a mean of 256 counts whose own spread is near their mean (one part in sixteen). So the keys are not told apart by it. The parity of `n` is: an input with `n` even takes 1.48 to 1.93 times the passes of one with `n` odd, at every set, kind and exponent (`TABLES.md`, "Passes a call by the parity of `n`"). Every second multiplier of such an input shares the factor 2 with `n` and is a skipped pass, which accounts for most of that: Derived, since the files do not count skipped passes by the parity of `n`, and not all of it, since half an even input's passes is below an odd input's in most rows. An even input calls F5 less often than an odd one, not more. 3.9 says what the counts reveal, and Stage 5 returns none of them.
+
+**The harness is held to its counts.** A table of zeros is also what a counter that cannot move prints. Three things stand against that.
+
+- *Each kind is made to happen.* `measure::tests::each_kind_of_discard_is_counted_at_every_set`, at every set: an intersection refused (a challenge scalar of no bytes, on the stream that gives an intersection with the set's own scalar); F10 at the cap `passes` (a cap of one pass); F9's refusal (a key's norm with an intersection's reduced basis); another end (an exponent of 3). The calls are then counted by the function that writes the pooled lines and the discard lines, in unequal numbers: one witness, two at the cap, three refused by F9 and four other ends, and the count must be those four figures.
+- *The plain arm is the public function.* `measure::tests::public_path_at_every_set`, above.
+- *The totals.* The intersections made are 4,096 a set, eight a key, and the draws key by key that returned a witness are 8,192 a set, 256 a key: a refusal that went uncounted would leave one of those short, and `--check` holds both. A control was run and restored: with one draw fewer returning a witness in `p500.tsv` and no discard counted for it, the check fails.
+
+CI runs the two tests in release by their full names in both test jobs and fails unless the log shows two passed. *Planted faults in the harness (Ran, on a build host).* each change made alone in `measure.rs`, the two tests run in release, the file restored. At `a674a30`, seven changes: the three that switch a condition on in the harness's call, or give it a generator's cap of one pass, fail `public_path_at_every_set`; and four pass both tests. Three of the four were a finding against the test itself: the count of the cap's calls put under the witnesses' name, F9's refusals under the other ends' and the other ends under F9's all pass, because the test made one call of each kind and held the count to one of each, which a kind counted under another's name also gives. `550e76f` makes the numbers unequal, and at `550e76f` those three and a fourth, the cap's calls and F9's refusals exchanged, fail `each_kind_of_discard_is_counted_at_every_set`: eight changes, seven caught. The one that still passes both tests is a refused intersection of the run key by key left uncounted. No test reaches that line, since the tests refuse an intersection through the function the run calls and not through the run; what holds it is the total above, by the control on `p500.tsv`. The function that counts, `by_end`, is not changed by `550e76f`; and the committed outputs were printed at `901d22b`, before it existed, and `p248` printed through it at `ec19608` is the same file.
+
+**The zero cap (the review of 2027-01-01).** A cap of zero passes on a generator drew generators without a pass spent, so the call ended only when the source did. Only the crate's tests could give one. The oracle first (`7f723b8`): `equation()` refuses a cap below one before a byte is drawn, its controls hold that nothing is used and nothing counted, and a toy line `least_generator_cap` runs a cap of one to exhaustion, 16 passes on 16 generators, every multiplier 1. Two controls were run and restored: without the refusal the check fails with the source's end, and with the line at a cap of two it fails as not reaching its branch. Then the Rust (`b228447`, a change to non-test code): the cap is `NonZeroU32`, the public function's is a constant built from `PER_GENERATOR` at compile time, the arm that answered a zero is gone, and a test holds the constant to the public figure. `p248` is byte for byte the same file after it.
+
+**Mutation and planted faults (Ran).**
+
+- *Pull request 97's head, `2352592`, recorded here because that head is the reviewed one and takes no further commit.* The hosted jobs, both dispatched once at that head through `nightly.yml`: `mutants-norm-equation`, [run 53090029041](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/53090029041), 666 mutants, 321 caught, 0 missed, 0 timed out, 345 unviable, its twelve shards 21 min 49 s to 38 min 0 s; `mutants-arith`, [run 53097049149](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/53097049149), 1,009 sites, 963 caught, 31 missed, 0 timed out, 15 unviable, its sixteen shards 32 min 31 s to 39 min 3 s. The 31 are each explained by an entry of `docs/lab/MUTANTS.toml`, all in `prism-ideal`; none is unexplained and no entry matches no mutant. The slowest shard of either is under half of the 80-minute limit. Planted by hand at the same head on a build host, each alone with the crate's tests run: 24 changes, 20 caught, 4 pass every test. The four: step 2's drop at `>` and the compiled width at `>`, each the same function as the code it replaces (the entry above); the zero cap's arm answering "dropped" for "capped", which is the arm this pull request removes; and the test of the pass cap before step 1 in `one_generator` answering "capped" for "dropped", which no call reaches, because the loop that calls it runs only while passes remain.
+- *This branch, at `b228447`, on a build host.* The crate's tests: 95 pass in 8 binaries. `cargo mutants --in-diff` on what the branch changes in the crate's sources since `2352592`: 42 mutants, 14 caught, 28 unviable, 0 missed, in 362 seconds. Planted by hand: 36 changes, which are 23 of the 24 above (the zero cap's arm is gone), 11 on the switches and 2 on the cap; 33 caught, 3 pass. The three are step 2's drop, the compiled width and the pass cap before step 1. All eleven changes to a switch (its test without its condition, at the wrong residue, on the wrong parity, without the switch, counted as another's) are caught by `the_paired_lines_agree_with_the_oracle`, and the two on the cap by the toy line and by the test of the constant.
+- *The arithmetic tool on this branch.* Its list (`python3 -B scripts/ci/arith_mutants.py --list`) has 1,010 sites at this head and 1,009 at `2352592`; with the line numbers taken out, the two differ by one site, the negation of `n.is_odd()` in the third switch. That change is one of the eleven planted above ("the third switch on an odd `n`") and is caught. The tool's own inventory and trial were then run on `equation.rs` at `a049e2c` on a build host, five trees at a time: 99 sites, 99 caught, 0 missed, 0 unviable, 0 timed out, in 2,073 seconds. Its hosted run over every file is the record for the rest.
+- *What neither tool mutates.* `measure.rs` is a test module: `cargo mutants` leaves out a module declared under `cfg(test)`, and the arithmetic tool's list is the crate's library modules. What holds it is the paragraph above.
+- *The hosted jobs at this pull request's head* are dispatched once its head is final, one at a time, and their counts and shard times go in an entry of their own. No shard is added before them. At `b228447`, whose library sources are this head's, the crate has 683 mutants where pull request 97's head has 666, none of them in `measure.rs`, and the arithmetic tool's list has 1,010 sites where it had 1,009. A planted build and run of the crate's tests took 169 seconds in the mean at `2352592` and 171 at `b228447` on a build host. So the slowest shards are expected near 39 minutes each, where they were 38 min 0 s and 39 min 3 s, under the 60 at which shards are added. The 80-minute limit is unchanged.
+
+**Review findings on pull request 101 (2027-01-01), each fixed here.** *The generator identity of `stage3d_tables.py`* (Copilot, and Cursor Bugbot): it added one generator for every call that ends at the cap `passes`, but such a call has a generator with no end of its own only when the cap stops one between two multipliers, and none when its last pass ended its generator, as on the order at a set (4,096 generators, 4,096 drops at step 2). No committed file has a call at the cap, so the identity held as written and would have failed a correct run that had one. It is a bracket now: the generators are at least the ends counted and at most those plus the calls at the cap. *`p/E[p]` in 3.4* (Copilot): a density against uniform and not a probability; 3.4 is reworded and the entry of 2026-12-31 has a dated correction. That text came with pull request 97.
+
+**Ledger O53, a correction.** Its sentence on the arithmetic tool said the tool has no rule for a comparison. It has three, `cmp-swap`, `cmp-boundary` and `cmp-negate`, for the constant-time method `ct_lt`, which the public integers of F10 do not use; it has none for a comparison operator. The row says that now. What the row asks for is unchanged.
+
+**Gates (Ran).** On a build host at `550e76f`, the last commit that changes a source file: `cargo test -p prism-norm-equation --locked --no-fail-fast`, 95 tests in 8 binaries, none failed, 7 ignored; and CI's step of the two harness tests in release, both passed. On the development machine, on the tree of this entry's commit: every `run` step of the `lint` job of `ci.yml`, taken from the file, but the fetch of dependencies (39 of its 40 steps, among them `cargo fmt --all --check`, the `cargo clippy` runs with `-D warnings`, the `cargo doc` runs, the three oracles' checks, `stage3d_tables.py --check`, the surface, label and secret-exit checks, the runner boundary and the estate copies), and the `hygiene` job's gates with the trailer check over `origin/dev..HEAD`: all pass. Not run here: the `test` jobs on the other architecture, `c-vectors`, `deny`, and the hosted mutation jobs.
+
+**Departures from 3.6 and the brief, and why.**
+
+- *Three switches, not two.* The brief names the reference's two conditions. The third is the stronger refusal the review of 2026-12-31 asked to be measured with them; the review of 2027-01-01 confirmed the union.
+- *The single-switch arms do not run on the signing inputs at `t = e − 2`.* The arm `both`, which is the paired run the brief names, runs on every call of the first row. `generator`, `sum` and `derived` run on the keys at both exponents and on the signing inputs at `t = e`: 25,600 calls each. The fourth cell would add 61,440 calls at the costliest exponent to split an effect that 15 cells already split.
+- *The measurements are tests inside the crate, where part 3c's are an example on the public surface.* The switch and the tally of a call that ends at a cap are not public, and are not made public for this.
+- *A change to non-test code after pull request 97's review* (`b228447`, the cap's type; and the switch itself, `6cb59fb`, `7980a49`). Both are this pull request's to be reviewed in.
+- *3.6 gains a paragraph* ("Step 5's refusal of `M ≤ 0`, and the cofactor"). It changes no step. It is there because the measurement could not be read without it.
+- *Pull request 97's hosted figures and its planted faults at its head are in this entry,* not in one of its own, since its head is frozen at the reviewed commit.
+
+**For Rick: the two refusals on the sum, at the five sets.** The signing inputs at `t = e`, 4,096 calls a set; the ratio of each arm to the plain arm, and the calls in 100 that return another witness than 3.6's. The last four columns are the inputs with `n` even, about half, where alone the second refusal acts.
+
+| Set | `sum`: passes | generators | F5 calls | another witness | `derived`: passes | generators | F5 calls | another witness | `derived`, `n` even: passes | generators | F5 calls | another witness |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `p248` | 1.032 | 0.804 | 0.767 | 19.7 | 1.073 | 0.701 | 0.672 | 29.2 | 1.116 | 0.611 | 0.559 | 38.6 |
+| `p324` | 1.015 | 0.794 | 0.752 | 20.2 | 1.043 | 0.690 | 0.652 | 30.2 | 1.073 | 0.602 | 0.535 | 40.3 |
+| `p376` | 1.046 | 0.818 | 0.773 | 19.5 | 1.094 | 0.708 | 0.676 | 30.0 | 1.151 | 0.630 | 0.573 | 39.3 |
+| `p500` | 1.021 | 0.807 | 0.764 | 19.2 | 1.057 | 0.695 | 0.659 | 29.7 | 1.084 | 0.603 | 0.540 | 39.4 |
+| `p664` | 1.011 | 0.782 | 0.755 | 21.0 | 1.020 | 0.677 | 0.653 | 30.6 | 1.041 | 0.588 | 0.526 | 39.5 |
+
+Over every row of an arm at the five sets, keys and both exponents included:
+
+| Arm | `n` | Cells | Passes to plain | Generators to plain | F5 calls to plain | Another witness, share of key calls | of signing calls | None, plain has one | One, plain has none |
+| --- | --- | ---: | --- | --- | --- | --- | --- | ---: | ---: |
+| both | all | 20 | 0.947 to 1.157 | 1.381 to 1.993 | 0.704 to 0.843 | 0.441 to 0.549 | 0.480 to 0.499 | 0 | 0 |
+| generator | all | 15 | 0.914 to 1.161 | 1.724 to 2.375 | 0.910 to 1.074 | 0.352 to 0.443 | 0.397 to 0.406 | 0 | 0 |
+| sum | all | 15 | 0.980 to 1.057 | 0.759 to 0.844 | 0.733 to 0.787 | 0.174 to 0.252 | 0.192 to 0.210 | 0 | 0 |
+| sum | even | 15 | 0.976 to 1.089 | 0.759 to 0.880 | 0.733 to 0.830 | 0.155 to 0.247 | 0.184 to 0.204 | 0 | 0 |
+| sum | odd | 15 | 0.890 to 1.050 | 0.699 to 0.831 | 0.682 to 0.775 | 0.161 to 0.298 | 0.198 to 0.220 | 0 | 0 |
+| derived | all | 15 | 0.940 to 1.158 | 0.649 to 0.736 | 0.623 to 0.702 | 0.268 to 0.355 | 0.292 to 0.306 | 0 | 0 |
+| derived | even | 15 | 0.917 to 1.266 | 0.526 to 0.669 | 0.463 to 0.604 | 0.347 to 0.485 | 0.386 to 0.403 | 0 | 0 |
+| derived | odd | 15 | 0.890 to 1.050 | 0.699 to 0.831 | 0.682 to 0.775 | 0.161 to 0.298 | 0.198 to 0.220 | 0 | 0 |
+
+What the figures say. No refusal, and neither condition of the reference, changes whether a call returns a witness: 168,960 calls, none gained and none lost. The refusal of `M ≡ 0` modulo 8 saves about a quarter of the calls of F5 and a fifth of the generators; the union saves about a third of the calls of F5, and nearly half on an even `n`. The passes of a call do not fall with them: they rise by 1 to 5 in 100 on the signing inputs at `t = e` under `sum` and by 2 to 9 under `derived`, because a refused pass is still a pass and its generator goes on to step 8 where step 7 would have dropped it. Either refusal returns another witness in a fifth to three tenths of calls, so every recorded line at a set would change with it. These are counts; no time is measured, and how much of a call's time F5 is has not been measured either. The reference's generator condition alone about doubles the generators a call draws and saves nothing here.
+
+**Open, put to Rick.**
+
+1. Whether either refusal on the sum becomes a step of 3.6, on the figures above (O-3.3). Neither is taken here.
+2. The caps are kept on room and not on a probability (O-3.4). Whether that lifts R2's "provisional" at `p324` and `p664` is his word; 3.2 says the label stands until he changes it.
+3. The resolution of the discard rate: 256 draws for each of 32 keys. If the outside review wants a finer figure, the run is the same command with two constants changed, and its cost is linear in them.
+4. The test of the pass cap before step 1 in `one_generator` is unreachable and is left as it is: it is the second of two tests of one bound, and removing it is a change to the search that nothing here asked for.
+
+**Not run here.** The hosted mutation jobs at this pull request's head (above); the taint check and the assembly scan, since Stage 2 is not changed; any timing.
+
+**Conclusion.** On 512 keys and 4,096 signing intersections a set, F10 as 3.6 has it returns a witness every time at all five sets and both exponents, with 13 times the largest call's passes to spare under the cap at the native exponent. No signing draw of 8,192 a set is discarded, which bounds a key's rate near one in a hundred and proves nothing smaller. The reference's two conditions change which witness is returned and never whether one is. What a call costs is set by the bit length and by the cofactor `f` through step 5's test of the sign of `M`.
+
+**Who.** Rick ruled (R20) and briefed / the reviewer reviewed pull request 97 twice and set this pull request's three items / implemented, run and written by the coding agent (Claude Code, `claude-fable-5-2`) / checked by the oracle's lines, the identities of the counts, the byte-for-byte comparisons and the two tests of the harness; not reviewed.
+
+## 2027-01-01 — The hosted mutation jobs at the head of part 3d's second pull request
+
+Question: do the two hosted mutation jobs the brief asks for pass at the head of pull request 101 with no unexplained survivor, and is the slowest shard of each under the 60 minutes at which shards are added?
+
+Expected (the entry above): 683 mutants in the crate and 1,010 sites in the arithmetic tool's list, nothing missed outside the kept record, and the slowest shard of each near 39 minutes.
+
+Done: pull request 97 merged into `dev` as `4f12493`. Both jobs were then dispatched once through `nightly.yml` at `3ff2fdf`, one at a time: `gh workflow run nightly.yml --ref feat/stage3d-measurements -f only=mutants-norm-equation`, and the same with `only=mutants-arith` once the first had ended.
+
+Result (Ran):
+
+| Job | Run | Mutants | Caught | Missed | Timeout | Unviable | Slowest shard | Fastest | All shards |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
+| `mutants-norm-equation`, 12 shards | [53134761252](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/53134761252) | 683 | 334 | 0 | 0 | 349 | 44 min 10 s | 35 min 22 s | 466 min |
+| `mutants-arith`, 16 shards | [53145236893](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/53145236893) | 1,010 | 964 | 31 | 0 | 15 | 41 min 8 s | 37 min 47 s | 629 min |
+
+The times are each shard's job, from its start to its end. Against the kept record, `docs/lab/MUTANTS.toml`: the crate job has nothing missed. The arithmetic job's summary has 31 missed, each explained by an entry, none unexplained, and no entry that matches no mutant. The 31 are the same lines as in the run at pull request 97's head (run 53097049149; the two lists compared byte for byte), all in `prism-ideal`: 6 in `admission.rs`, 3 in `intersection.rs`, 6 in `modulus.rs`, 16 in `reduce.rs`. So the one site this pull request adds, the negation of `n.is_odd()` in the third switch, is caught on the hosted run as it was when planted by hand. Nothing is added to the record.
+
+**Shard times (Measured, on runners other work shares).** The slowest shard of either job is 44 min 10 s, under the 60 minutes at which shards are added and the 80 of the limit. The count of shards stays at twelve and sixteen and the limit is unchanged. The estimate of 39 minutes in the entry above was low for the crate job by five minutes. At pull request 97's head the same job's shards took 21 min 49 s to 38 min 0 s and 361 minutes together, and the arithmetic job's took 32 min 31 s to 39 min 3 s and 564 minutes together. The unmutated pass `cargo mutants` prints at the start of each crate shard took 55 to 63 seconds of build and 118 to 130 of tests at `2352592`, and 60 to 73 and 138 to 152 at `3ff2fdf`. On a build host the same two sources took 169 and 171 seconds for a planted build and run of the crate's tests (the entry above). The arithmetic job rose by a ninth for one more site among 1,010, most of which run the tests of crates this pull request does not change. Those two figures point to slower runners during the second pair of runs (an inference, not a measurement), and this pull request's share of the crate job's rise is not separated from that. The next scheduled run on `dev` after the merge is the next figure.
+
+**A departure from the brief, which asks for these jobs at the head.** The branch's head is past `3ff2fdf` by the merge of `dev` (`d2ae241`) and by this entry's commit. The merge's tree is the tree of `3ff2fdf` (`a0a7fc890fe6`): pull request 97's head was already in this branch, and `dev` held nothing else. This entry's commit changes this file alone. The jobs are not dispatched again.
+
+Conclusion: at the sources of pull request 101's head, neither hosted job has an unexplained survivor, and no shard is added.
+
+Who: Rick briefed. The coding agent (Claude Code, `claude-fable-5-2`) dispatched the jobs, read their summaries and wrote this entry. Not reviewed.

@@ -54,6 +54,7 @@ TOY = (
     ("i_accept", 47, 59, 58, 60, 2, 64, 8, 3),
     ("i_drop", 59, 19, 58, 60, 2, 64, 8, 1),
     ("rounding_tie", 47, 59, 37, 60, 2, 64, 8, 20036),
+    ("least_generator_cap", 7, 1, 58, 60, 2, 16, 1, 0),
 )
 
 
@@ -116,6 +117,15 @@ def toy_reaches(branch, prime, norm, t, e, limbs, passes, per_generator, index):
                                                            per_generator, index,
                                                            retained=STEP_EIGHT_CHANGES["at equality"])
         return (outcome, counts, source.used) != (other_outcome, other_counts, other.used)
+    if branch == "least_generator_cap":
+        # One pass on a generator is the least a generator has: the draw
+        # and λ = 1 are that pass. So every generator spends one, the call
+        # ends at the cap `passes` with as many generators as passes, and
+        # a generator that reaches step 8 and is kept there ends at its
+        # cap without a second multiplier.
+        return (per_generator == 1 and outcome == "exhausted:passes"
+                and counts["generators"] == counts["passes"] == passes
+                and counts["generator_cap"] > 0 and all(multiplier == 1 for multiplier, _ in trace))
     if branch in ("one_accept", "i_accept"):
         return accepted and outcome.b == 1 and counts[branch] == 1
     if branch == "untransformed":
@@ -268,11 +278,19 @@ def norm_four(prime, vector, n):
     return exact(stage2.inner(prime, vector, vector), 4 * n)
 
 
-def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts, reduce_target=True):
+EITHER_PARITY = "at either parity"
+
+
+def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts, reduce_target=True,
+              sum_modulo_eight=False, sum_even_norm=False):
     """Steps 4 and 5. A refused multiplier can still leave its generator usable.
 
     `reduce_target=False` leaves τ unreduced modulo n. It is the control of the
-    toy line `rounding_tie` and nothing else passes it.
+    toy line `rounding_tie` and nothing else passes it. `sum_modulo_eight` is
+    the reference's second condition of `CONDITIONS` and `sum_even_norm`
+    the third switch there. `sum_even_norm=EITHER_PARITY` is that switch
+    without its test of n's parity: the control of the paired line
+    `M_four_mod_8_n_odd`, and nothing else passes it.
     """
     residue = target * pow(alpha[0], -1, n) if n > 1 else 0
     if reduce_target:
@@ -286,6 +304,12 @@ def candidate(prime, n, alpha, lattice, x, target, limbs, width, counts, reduce_
     required = a % 2 + b % 2
     if total % 4 != required:
         counts[f"M_wrong_residue_for_{required}"] += 1
+        return None
+    if sum_modulo_eight and total % 8 == 0:
+        counts["M_zero_mod_8"] += 1
+        return None
+    if sum_even_norm and total % 8 == 4 and (n % 2 == 0 or sum_even_norm == EITHER_PARITY):
+        counts["M_four_mod_8_n_even"] += 1
         return None
     squares = cornacchia_extended(total, limbs, width)
     if squares is None:
@@ -351,14 +375,25 @@ STEP_EIGHT_CHANGES = {
 
 def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, source, counts,
              pass_cap=PASSES, per_generator=PER_GENERATOR, trace=None, reduce_target=True,
-             retained=retained):
+             retained=retained, conditions=(False, False, False)):
     """One bounded invocation on a public fixture. The first multiplier shares the draw's pass.
 
     `trace`, when given, receives one entry for each pass: its multiplier,
     and the target `m` or `None` for a drop. The toy lines use it to show
     which branch each reaches; it is not an output. `retained` is step 8's
     test; the controls of `STEP_EIGHT_CHANGES` pass a change of it.
+    `conditions` switches on the three conditions of `CONDITIONS`; 3.6
+    takes none of them.
+
+    `per_generator` is at least 1. The draw and its first multiplier are
+    one pass (3.6, "Passes"), so a generator with no pass is not a thing
+    3.6 has; and a call that drew generators without spending a pass would
+    end only when its source did. That is no refusal of F10's: it is a
+    cap this harness was given wrongly, and `ValueError` says so before
+    anything is read.
     """
+    if per_generator < 1:
+        raise ValueError("a generator has at least one pass")
     if not 4 <= exponent <= set_exponent or width < set_exponent + 2:
         raise Refused("refused:count")
     n, g, unit = shortest_equivalent(prime, norm, *pair, form)
@@ -378,6 +413,9 @@ def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, sour
             if multiplier == 1 and gcd(generator[0], n) != 1:
                 counts["generator_nonunit"] += 1
                 break
+            if multiplier == 1 and conditions[0] and gcd(norm_four(prime, generator, n), n) != 1:
+                counts["generator_norm"] += 1
+                break
             if gcd(multiplier, n) != 1:
                 counts["skipped"] += 1
                 continue
@@ -393,7 +431,8 @@ def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, sour
                 x = generator[1] * pow(generator[0], -1, n) % n if n > 1 else 0
                 lattice = reduce_lattice(n, x, limbs)
             alpha = tuple(multiplier * k for k in generator)
-            gammas = candidate(prime, n, alpha, lattice, x, m, limbs, width, counts, reduce_target)
+            gammas = candidate(prime, n, alpha, lattice, x, m, limbs, width, counts, reduce_target,
+                               conditions[1], conditions[2])
             if gammas is not None:
                 transformed = transform(prime, n, *gammas, counts)
                 if transformed is None:
@@ -445,6 +484,15 @@ def check_controls():
             assert error.args == ("refused:count",) and empty.used == 0
         else:
             raise AssertionError("invalid exponent accepted")
+    # No pass on a generator is not a cap: it is refused before a byte is
+    # read and before a generator is counted.
+    empty, counts = Bytes(b""), Counter()
+    try:
+        equation(prime, norm, (u, v), form, t, t, 2, 64, empty, counts, pass_cap=4, per_generator=0)
+    except ValueError:
+        assert empty.used == 0 and not counts
+    else:
+        raise AssertionError("a generator with no pass accepted")
     # With β₁ = 1 and β₂ = j the first five identities hold and θ = j
     # is integral. Each variant below first violates its named identity.
     identity, j = (2, 0, 0, 0), (0, 0, 2, 0)
@@ -624,6 +672,129 @@ def gaussian_line(name):
     return "\t".join(payload + [outcome] + tally_fields(counts))
 
 
+# The paired run of 3.10 (O-3.3, R20): the reference's two conditions that
+# 3.6 does not take, and a third that 3.6 derives and does not take, each
+# behind a switch that is off in every line above.
+#
+# The first is its second test of a generator, `gcd(nrd(α₀), n²) = n`
+# (**Read**, `quat_lideal_generator_small_coprime`): `nrd(α₀)/n` has no
+# factor in common with n. The reference draws again without counting; here
+# the generator is refused at its first pass, after step 1's test, and the
+# pass is spent, as for step 1's refusal. The second is its refusal of
+# `M ≡ 0` modulo 8 before Cornacchia (**Read**,
+# `quat_qlapoti_check_mod_condition`). The reference tests it before the
+# residue modulo 4; here it comes after, so that its count is the passes
+# the switch takes from F5 and no others. The outcome of a pass is the same
+# either way. The third is not the reference's: 3.6 ("The sum modulo 8")
+# shows that a pass with `M ≡ 0` modulo 4 is never accepted when `n` is
+# even, and this switch refuses before F5 the part of those the second
+# leaves, `M ≡ 4` modulo 8 with `n` even. With the second it is the whole
+# refusal that derivation allows, under the name `derived`.
+#
+# A line `paired` is in the toy lines' layout, and its name says which
+# switches are on: `generator`, `sum`, `both` (the reference's two),
+# `even` (the third alone) or `derived` (the second and third). At toy
+# primes each is the first stream that reaches its counts. At each set
+# `both` runs the key and the intersection of the first lines at t = e on
+# their streams, so a line and its pair start from the same bytes, and the
+# file has the one of the two that spends fewer passes; `derived` runs the
+# one of the two whose `n` is even, which every set has: the crate's tests run these lines in a test
+# build, and every mutant of the mutation job pays for them.
+CONDITIONS = {"generator": (True, False, False), "sum": (False, True, False), "both": (True, True, False),
+              "even": (False, False, True), "derived": (False, True, True)}
+PLAIN = (False, False, False)
+# name, switches, counts reached, whether the call ends in a witness, prime, norm, t, e, limbs, passes,
+# passes on one generator, index
+PAIRED_TOY = (
+    ("generator_norm", "generator", ("generator_norm",), False, 47, 59, 58, 60, 2, 64, 8, 0),
+    ("M_zero_mod_8", "sum", ("M_zero_mod_8",), False, 23, 3, 58, 60, 2, 64, 8, 0),
+    ("both_accept", "both", ("generator_norm", "M_zero_mod_8"), True, 59, 19, 58, 60, 2, 64, 8, 10),
+    ("M_four_mod_8_n_even", "even", ("M_four_mod_8_n_even",), False, 47, 59, 58, 60, 2, 64, 8, 0),
+    ("derived_accept", "derived", ("M_four_mod_8_n_even",), True, 631, 47, 58, 60, 2, 64, 8, 8),
+)
+
+
+# The third switch tests two things, the sum and the parity of n, and the
+# lines above have it on where n is even. This line has it on where n = 3.
+# The call is then the call without it, byte for byte of the stream, and it
+# ends at `one_accept`: a pass with `M ≡ 4` modulo 8 that is accepted. The
+# switch without its test of the parity, `EITHER_PARITY`, refuses that pass.
+# It is the first stream at this ideal that ends at `one_accept`.
+# name, switches, prime, norm, t, e, limbs, passes, passes on one generator, index
+PAIRED_ODD = (("M_four_mod_8_n_odd", "even", 31, 7, 58, 60, 2, 64, 8, 8),)
+
+
+def paired_toy_run(name, switches, prime, norm, t, e, limbs, passes, per_generator, index, conditions):
+    u, v, form = toy_pair(prime, norm, limbs)
+    label = f"shekyl-prism stage 3d/paired/{name}/{index}"
+    source = Bytes(shake_256(label.encode()).digest(1 << 16))
+    counts = Counter()
+    try:
+        outcome = equation(prime, norm, (u, v), form, t, e, limbs, TOY_WIDTH[limbs], source, counts,
+                           pass_cap=passes, per_generator=per_generator, conditions=conditions)
+    except Refused as refusal:
+        outcome = refusal.args[0]
+    return (u, v, form), source, counts, outcome
+
+
+def paired_lines():
+    for name, switches, reached, accepted, prime, norm, t, e, limbs, passes, per_generator, index in PAIRED_TOY:
+        arguments = (name, switches, prime, norm, t, e, limbs, passes, per_generator, index)
+        (u, v, form), source, counts, outcome = paired_toy_run(*arguments, CONDITIONS[switches])
+        _, plain, plain_counts, plain_outcome = paired_toy_run(*arguments, PLAIN)
+        # Each named count is reached and the call is not the call without
+        # the switches. An accepting line also ends in a witness, which is
+        # then not what the call without them returns.
+        ok = (all(counts[count] > 0 for count in reached)
+              and (outcome, counts, source.used) != (plain_outcome, plain_counts, plain.used)
+              and (not accepted or (isinstance(outcome, Witness) and outcome != plain_outcome)))
+        if not ok:
+            raise SystemExit(f"paired line {name} does not reach its branch")
+        payload = ["paired", f"{switches}/{name}", str(limbs), hex(prime), hex(norm), *map(hex, (*u, *v, *form)),
+                   str(t), str(e), str(passes), str(per_generator), source.data[:source.used].hex() or "-", "="]
+        yield "\t".join(payload + witness_fields(outcome) + tally_fields(counts))
+    for arguments in PAIRED_ODD:
+        name, switches, prime, norm, t, e, limbs, passes, per_generator, index = arguments
+        (u, v, form), source, counts, outcome = paired_toy_run(*arguments, CONDITIONS[switches])
+        _, plain, plain_counts, plain_outcome = paired_toy_run(*arguments, PLAIN)
+        _, _, control_counts, control_outcome = paired_toy_run(*arguments, (False, False, EITHER_PARITY))
+        n = shortest_equivalent(prime, norm, u, v, form)[0]
+        ok = (n > 1 and n % 2 == 1 and isinstance(outcome, Witness) and counts["one_accept"] == 1
+              and (outcome, counts, source.used) == (plain_outcome, plain_counts, plain.used)
+              and control_counts["M_four_mod_8_n_even"] > 0 and control_outcome != outcome)
+        if not ok:
+            raise SystemExit(f"paired line {name} does not reach its branch")
+        payload = ["paired", f"{switches}/{name}", str(limbs), hex(prime), hex(norm), *map(hex, (*u, *v, *form)),
+                   str(t), str(e), str(passes), str(per_generator), source.data[:source.used].hex() or "-", "="]
+        yield "\t".join(payload + witness_fields(outcome) + tally_fields(counts))
+    for name in NAMES:
+        limbs, e, _, _ = SETS[name]
+        prime = prime_of(name)
+        width = next(w for w in PRIME_WIDTHS if w >= e + 2)
+        made, even = [], []
+        for kind, norm, root in public_ideals(name):
+            u, v, form = terminal_pair(prime, norm, root)
+            for switches, lines in (("both", made), ("derived", even)):
+                if switches == "derived" and shortest_equivalent(prime, norm, u, v, form)[0] % 2:
+                    continue
+                label = f"shekyl-prism stage 3d/{name}/{kind}/{e}"
+                source = Bytes(shake_256(label.encode("ascii")).digest(1 << 20))
+                counts = Counter()
+                witness = equation(prime, norm, (u, v), form, e, e, limbs, width, source, counts,
+                                   conditions=CONDITIONS[switches])
+                payload = ["paired", f"{switches}/{name}/{kind}", str(limbs), hex(prime), hex(norm),
+                           *map(hex, (*u, *v, *form)), str(e), str(e), str(PASSES), str(PER_GENERATOR),
+                           source.data[:source.used].hex(), "="]
+                lines.append((counts["passes"], counts["M_four_mod_8_n_even"],
+                              "\t".join(payload + witness_fields(witness) + tally_fields(counts))))
+        yield min(made)[2]
+        # The third switch has its subject at the set: an ideal whose n is
+        # even, and a pass the switch refuses.
+        if len(even) != 1 or not even[0][1]:
+            raise SystemExit(f"{name}: no line for the third switch")
+        yield even[0][2]
+
+
 def check_order():
     """The note above `GAUSSIAN_PASSES`, computed at each set."""
     for name in NAMES:
@@ -761,6 +932,7 @@ def vector_lines():
         yield gaussian_line(name)
     yield from toy_lines()
     yield from recorded_lines()
+    yield from paired_lines()
 
 
 def main():
@@ -776,8 +948,9 @@ def main():
     path = Path(__file__).resolve().parents[1] / "prism-norm-equation/tests/data/equation.tsv"
     header = ("# set, kind, T, lifted root (2), t, consumed stream hex, =, beta1 (4), beta2 (4), theta (4), d1, d2, b"
               " or the refusal, nonzero counts\n"
-              "# toy, order or gaussian, branch or set, limbs, prime, T, U (4), V (4), form (4), t, e, passes,"
-              " passes on one generator, consumed stream hex or byte*count, =, the same\n")
+              "# toy, order, gaussian or paired, branch or set, limbs, prime, T, U (4), V (4), form (4), t, e, passes,"
+              " passes on one generator, consumed stream hex or byte*count, =, the same\n"
+              "# paired: with the conditions named before the first slash switched on\n")
     made = header + "\n".join(vector_lines()) + "\n"
     if args.check:
         if path.read_text() != made:
@@ -787,8 +960,9 @@ def main():
     lines = [line for line in made.splitlines() if not line.startswith("#")]
     toys = sum(line.startswith("toy\t") for line in lines)
     orders = sum(line.startswith(("order\t", "gaussian\t")) for line in lines)
-    print(f"{len(lines) - toys - orders} F10 lines at the sets, {orders} of the order and {toys} at toy primes;"
-          " E1–E6 checked on every witness")
+    paired = sum(line.startswith("paired\t") for line in lines)
+    print(f"{len(lines) - toys - orders - paired} F10 lines at the sets, {orders} of the order, {toys} at toy"
+          f" primes and {paired} with a condition switched on; E1–E6 checked on every witness")
     print(f"{zero} candidates with M = 0 modulo 8 and {four} with M = 4 modulo 8 and n even, none accepted;"
           f" {one} accepted in the class of 1, each with n odd and M = 4 modulo 8")
 

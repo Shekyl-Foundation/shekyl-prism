@@ -51,3 +51,8 @@ mod width;
 
 pub use error::{Cap, Error};
 pub use source::{RandomSource, SourceRefused};
+
+// After every public item: the surface check reads a file up to its first
+// test-only item.
+#[cfg(test)]
+mod measure;

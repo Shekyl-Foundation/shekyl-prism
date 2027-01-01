@@ -20,6 +20,7 @@
 //! depends on the input ideal and the stream (3.9, H11 and H12).
 
 use core::marker::PhantomData;
+use core::num::NonZeroU32;
 
 use prism_field::{DegreeWidth, ParameterSet};
 use prism_ideal::reduce::Reduced;
@@ -42,6 +43,12 @@ pub const PASSES: u32 = 400_000;
 
 /// Passes on one generator before another is drawn (3.6, step 8).
 pub const PER_GENERATOR: u32 = 20_000;
+
+/// [`PER_GENERATOR`] as a call carries it: not zero.
+pub(crate) const GENERATOR_PASSES: NonZeroU32 = match NonZeroU32::new(PER_GENERATOR) {
+    Some(cap) => cap,
+    None => panic!("a generator has at least one pass"),
+};
 
 /// The least exponent `t` F10 takes (3.6, the contract).
 pub const LEAST_EXPONENT: u32 = 4;
@@ -154,18 +161,23 @@ impl Event {
 ///
 /// **A secret.** In signing the counts are a function of the key and of
 /// the response (3.9, H11). They are wiped when this is dropped.
-struct Tally {
-    passes: Zeroizing<u32>,
-    generators: Zeroizing<u32>,
-    events: Zeroizing<[u32; Event::ALL.len()]>,
+pub(crate) struct Tally {
+    pub(crate) passes: Zeroizing<u32>,
+    pub(crate) generators: Zeroizing<u32>,
+    /// In the order of [`Event::ALL`].
+    pub(crate) events: Zeroizing<[u32; Event::ALL.len()]>,
+    /// What the three conditions refused, in the order of
+    /// [`Conditions`]: zero in every call of the public function.
+    pub(crate) conditions: Zeroizing<[u32; 3]>,
 }
 
 impl Tally {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             passes: Zeroizing::new(0),
             generators: Zeroizing::new(0),
             events: Zeroizing::new([0; Event::ALL.len()]),
+            conditions: Zeroizing::new([0; 3]),
         }
     }
 
@@ -204,12 +216,12 @@ pub struct Solution<const G: usize> {
 ///
 /// **A secret.** As [`Solution`] is: no `Debug`, no `Display`, wiped
 /// when dropped.
-struct Witness<const G: usize> {
+pub(crate) struct Witness<const G: usize> {
     first: [Int<G>; 4],
     second: [Int<G>; 4],
     theta: [Int<G>; 4],
     degrees: [Int<G>; 2],
-    halved: Zeroizing<bool>,
+    pub(crate) halved: Zeroizing<bool>,
 }
 
 impl<const G: usize> Solution<G> {
@@ -354,7 +366,8 @@ where
     let () = Fits::<S, P>::SUM;
     let caps = Caps {
         passes: PASSES,
-        per_generator: PER_GENERATOR,
+        per_generator: GENERATOR_PASSES,
+        conditions: PLAIN,
     };
     within(exponent, S::E, P::BITS)?;
     let norm = leave(norm)?;
@@ -366,10 +379,44 @@ where
 
 /// **Public.** The caps of a call. The public function takes 3.2's; the tests take
 /// smaller ones, to reach them at toy sizes.
+///
+/// `per_generator` is not zero. The draw of a generator and its first
+/// multiplier are one pass (3.6, "Passes"), so every generator spends at
+/// least one, and a call that draws generators ends at `passes`. With no
+/// pass on a generator it would draw without spending one and end only
+/// when its source did, so the type has no such cap.
 pub(crate) struct Caps {
     pub(crate) passes: u32,
-    pub(crate) per_generator: u32,
+    pub(crate) per_generator: NonZeroU32,
+    pub(crate) conditions: Conditions,
 }
+
+/// **Public.** Two conditions of the reference that 3.6 does not take
+/// (3.6, "Where we differ"; O-3.3), and a third that 3.6 derives and does
+/// not take ("The sum modulo 8"), each behind a switch for the paired
+/// run of 3.10. The public function has all three off, and no item
+/// outside the crate can name this type: it is not part of the surface.
+pub(crate) struct Conditions {
+    /// The reference's second test of a generator, `gcd(nrd(α₀), n²) = n`:
+    /// a generator whose norm over `n` shares a factor with `n` is
+    /// refused at its first pass, after step 1's test.
+    pub(crate) generator_norm: bool,
+    /// The reference's refusal of `M ≡ 0` modulo 8: such a pass is
+    /// refused after step 5's test of the residue modulo 4, before F5.
+    pub(crate) sum_modulo_eight: bool,
+    /// Not the reference's. A pass with `M ≡ 0` modulo 4 is never
+    /// accepted when `n` is even; this refuses, before F5, the part of
+    /// those that the second condition leaves: `M ≡ 4` modulo 8 with `n`
+    /// even. With the second it is the whole refusal 3.6 derives.
+    pub(crate) sum_even_norm: bool,
+}
+
+/// No condition: 3.6 as it is written.
+pub(crate) const PLAIN: Conditions = Conditions {
+    generator_norm: false,
+    sum_modulo_eight: false,
+    sum_even_norm: false,
+};
 
 /// `4 ≤ t ≤ e`, and the primality width holds `e + 2` bits.
 fn within(exponent: u32, set_exponent: u32, width: usize) -> Result<(), Error> {
@@ -423,7 +470,7 @@ pub(crate) fn solve<P: DegreeWidth, const G: usize>(
     clippy::too_many_arguments,
     reason = "attempt takes the declassified ideal, the exponent, the caps and the tally the tests read on an error"
 )]
-fn attempt<P: DegreeWidth, const G: usize>(
+pub(crate) fn attempt<P: DegreeWidth, const G: usize>(
     prime: &Int<G>,
     norm: &Int<G>,
     u: &[Int<G>; 4],
@@ -512,6 +559,8 @@ struct Call<'a, const G: usize> {
     /// `ε` of `J`'s pair.
     unit: &'a [Int<G>; 2],
     bounds: &'a SearchBounds<G>,
+    /// The switches of the paired run: all off in the public function.
+    conditions: &'a Conditions,
 }
 
 /// **A secret.** What one call fixes before the first draw.
@@ -622,6 +671,7 @@ fn search<P: DegreeWidth, const G: usize>(
         generator: g,
         unit,
         bounds: &bounds,
+        conditions: &caps.conditions,
     };
     while *tally.passes < caps.passes {
         *tally.generators += 1;
@@ -662,11 +712,6 @@ fn one_generator<P: DegreeWidth, const G: usize>(
             .mul(&coefficient_b[0])?
             .add(&coefficient_b[1].mul(&coefficient_b[1])?)?,
     };
-    // No multiplier is tried. The draw is spent, as it is when the loop
-    // bound is empty, and the generator has used its cap.
-    if caps.per_generator == 0 {
-        return Ok(GeneratorEnd::Capped);
-    }
     // The draw and λ = 1 are one pass (3.6, "Passes"). Step 1 is that pass.
     if !begin_pass(tally, caps) {
         return Ok(GeneratorEnd::Dropped);
@@ -675,13 +720,21 @@ fn one_generator<P: DegreeWidth, const G: usize>(
         tally.count(Event::GeneratorNotUnit);
         return Ok(GeneratorEnd::Dropped);
     }
+    // The first switch: the generator is refused at this pass, after
+    // step 1's test, and the pass is spent, as for step 1's refusal.
+    if call.conditions.generator_norm
+        && norm_over(call, &drawn.element)?.gcd(call.norm)? != bounds.one
+    {
+        tally.conditions[0] += 1;
+        return Ok(GeneratorEnd::Dropped);
+    }
     let mut lambda = bounds.one.clone();
     let lattice = match opening_pass::<P, G>(call, &drawn, &lambda, tally)? {
         Opening::Found(found) => return Ok(GeneratorEnd::Found(found)),
         Opening::Dropped => return Ok(GeneratorEnd::Dropped),
         Opening::Continue(lattice) => lattice,
     };
-    for _multiplier in 2..=caps.per_generator {
+    for _multiplier in 2..=caps.per_generator.get() {
         if !begin_pass(tally, caps) {
             return Ok(GeneratorEnd::Dropped);
         }
@@ -755,6 +808,17 @@ fn kept_square<const G: usize>(
     Ok(Some(squared))
 }
 
+/// `nrd(α₀)/n` for a generator `α₀` of `J`, from its numerators: both
+/// divisions are exact.
+fn norm_over<const G: usize>(call: &Call<'_, G>, element: &[Int<G>; 4]) -> Result<Int<G>, Error> {
+    let reduced_norm = exact(
+        &inner(call.prime, element, element)?,
+        &Int::from_u64(N4_FACTOR),
+        invariant::EQUATION_GENERATOR_NORM,
+    )?;
+    exact(&reduced_norm, call.norm, invariant::EQUATION_GENERATOR_NORM)
+}
+
 /// `nrd(α₀)/n`, and the lattice of step 3. Both are properties of the
 /// generator: the first kept pass computes them, and a drop before that
 /// pass does not.
@@ -762,12 +826,7 @@ fn generator_lattice<const G: usize>(
     call: &Call<'_, G>,
     element: &[Int<G>; 4],
 ) -> Result<GeneratorLattice<G>, Error> {
-    let reduced_norm = exact(
-        &inner(call.prime, element, element)?,
-        &Int::from_u64(N4_FACTOR),
-        invariant::EQUATION_GENERATOR_NORM,
-    )?;
-    let norm_over_norm = exact(&reduced_norm, call.norm, invariant::EQUATION_GENERATOR_NORM)?;
+    let norm_over_norm = norm_over(call, element)?;
     let x = if *call.norm == call.bounds.one {
         Int::zero()
     } else {
@@ -809,6 +868,7 @@ fn run_pass<P: DegreeWidth, const G: usize>(
         &lattice.x,
         &lattice.basis,
         &target,
+        call.conditions,
         tally,
     )? {
         Pass::Candidate(first, second) => {
@@ -844,12 +904,14 @@ fn keeps_generator<const G: usize>(
 
 /// Steps 4 and 5, and step 6's candidate: `γ₁` and `γ₂`, or a refusal
 /// of the pass. A refused pass can leave its generator usable.
+/// `conditions` gives the two switches of [`Conditions`] on the sum.
 fn pass<P: DegreeWidth, const G: usize>(
     n: &Int<G>,
     alpha: &[Int<G>; 4],
     x: &Int<G>,
     basis: &Basis2<G>,
     target: &Int<G>,
+    conditions: &Conditions,
     tally: &mut Tally,
 ) -> Result<Pass<G>, Error> {
     let one = Int::<G>::one();
@@ -884,6 +946,14 @@ fn pass<P: DegreeWidth, const G: usize>(
             1 => Event::WrongResidueForOne,
             _ => Event::WrongResidueForTwo,
         });
+        return Ok(Pass::Refused);
+    }
+    if conditions.sum_modulo_eight && sum.residue_pow2(3)? == 0 {
+        tally.conditions[1] += 1;
+        return Ok(Pass::Refused);
+    }
+    if conditions.sum_even_norm && !n.is_odd() && sum.residue_pow2(3)? == 4 {
+        tally.conditions[2] += 1;
         return Ok(Pass::Refused);
     }
     let Some((mut first_square, mut second_square)) = cornacchia_extended::<P, G>(&sum)? else {

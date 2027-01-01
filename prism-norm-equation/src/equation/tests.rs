@@ -15,10 +15,12 @@ mod oracle_line;
 
 use super::{
     attempt, check, combination, conjugate, determinant, inner, is_member, multiply, scaled,
-    step_seven, Caps, Event, Tally, Witness, LEAST_EXPONENT, PER_GENERATOR, RADIUS_BITS,
+    step_seven, Caps, Conditions, Event, Tally, Witness, GENERATOR_PASSES, LEAST_EXPONENT, PASSES,
+    PER_GENERATOR, PLAIN, RADIUS_BITS,
 };
 use crate::error::{invariant, Error};
 use crate::source::{RandomSource, SourceRefused};
+use core::num::NonZeroU32;
 use prism_field::{DegreeLimbs, DegreeWidth};
 use prism_int::{Int, IntError};
 use zeroize::Zeroizing;
@@ -76,12 +78,18 @@ impl RandomSource for Recorded {
 }
 
 /// The tally as the oracle writes it: `name=count`, sorted, zeros
-/// left out.
+/// left out. The refusals of the three conditions are written as events
+/// are, under the oracle's names for them.
 fn tallied(tally: &Tally) -> Vec<String> {
     oracle_line::tally_line(
         Event::ALL
             .iter()
-            .map(|event| (event.name(), tally.events[event.index()])),
+            .map(|event| (event.name(), tally.events[event.index()]))
+            .chain([
+                ("generator_norm", tally.conditions[0]),
+                ("M_zero_mod_8", tally.conditions[1]),
+                ("M_four_mod_8_n_even", tally.conditions[2]),
+            ]),
         *tally.generators,
         *tally.passes,
     )
@@ -100,8 +108,18 @@ fn shown<const G: usize>(witness: &Witness<G>) -> Vec<String> {
     )
 }
 
-/// One line `toy`, `order` or `gaussian` at `G` limbs and the primality
-/// width `P`. The caller names the line from `fields`, which is `'static`.
+impl<const G: usize> Witness<G> {
+    /// [`shown`], for the measurements, whose witnesses are of public
+    /// fixtures. It is in this module so that no build of the library
+    /// has it.
+    pub(crate) fn shown(&self) -> Vec<String> {
+        shown(self)
+    }
+}
+
+/// One line `toy`, `order`, `gaussian` or `paired` at `G` limbs and the
+/// primality width `P`. The caller names the line from `fields`, which is
+/// `'static`.
 fn toy<P: DegreeWidth, const G: usize>(fields: &[&str]) {
     let branch = fields[1];
     let at = format!("{} line {branch}", fields[0]);
@@ -110,9 +128,24 @@ fn toy<P: DegreeWidth, const G: usize>(fields: &[&str]) {
     let [u, v, form] = [5, 9, 13].map(|from| four::<G>(&fields[from..from + 4]));
     let number = |at: usize| fields[at].parse::<u32>().expect("a count");
     let (exponent, set_exponent) = (number(17), number(18));
+    // A line `paired` names its switches before the first slash.
+    let switches = match (fields[0], fields[1].split('/').next()) {
+        ("paired", Some("generator")) => [true, false, false],
+        ("paired", Some("sum")) => [false, true, false],
+        ("paired", Some("both")) => [true, true, false],
+        ("paired", Some("even")) => [false, false, true],
+        ("paired", Some("derived")) => [false, true, true],
+        ("paired", other) => panic!("switches {other:?}"),
+        _ => [false; 3],
+    };
     let caps = Caps {
         passes: number(19),
-        per_generator: number(20),
+        per_generator: NonZeroU32::new(number(20)).expect("a generator has at least one pass"),
+        conditions: Conditions {
+            generator_norm: switches[0],
+            sum_modulo_eight: switches[1],
+            sum_even_norm: switches[2],
+        },
     };
     let mut source = Recorded::new(fields[21]);
     let results = &fields[23..];
@@ -159,7 +192,7 @@ fn the_toy_lines_agree_with_the_oracle() {
         }
         branches.push(fields[1]);
     }
-    assert_eq!(branches.len(), 25);
+    assert_eq!(branches.len(), 26);
     // Each event of the tally has a line that names it.
     for event in Event::ALL {
         assert!(branches.contains(&event.name()), "{}", event.name());
@@ -172,6 +205,78 @@ fn the_toy_lines_agree_with_the_oracle() {
     // is counted with `m ≤ 0`, and `M = 0` is refused with `M ≤ 0`,
     // on one pass of a generator given by its coefficients.
     assert!(branches.contains(&"m_zero_M_zero"));
+    // The least cap on a generator, one pass: every generator of that
+    // line spends its pass and the call ends at the cap `passes`. A
+    // call's cap on a generator is not zero by its type, and the
+    // library's is the public constant.
+    assert!(branches.contains(&"least_generator_cap"));
+    assert_eq!(GENERATOR_PASSES.get(), PER_GENERATOR);
+}
+
+/// The lines `paired`: the conditions of [`Conditions`] switched on
+/// (3.10's paired run, O-3.3), through the private entry, since the
+/// public function has no switch. Six at toy primes. Five are each of
+/// the reference's two alone and both, the third alone, and the third
+/// with the second (`derived`), each a call the oracle holds to a
+/// result that is not the plain call's. The sixth has the third on
+/// where `n` is odd: the oracle holds it to the plain call's result,
+/// an accepted pass with `M ≡ 4` modulo 8, which the third without
+/// its test of the parity refuses. And at each set at `t = e`,
+/// at 3.2's caps: the key or the intersection with the reference's
+/// two on, and `derived` on the one of them whose `n` is even. A
+/// plain line never counts a refusal by a condition.
+#[test]
+fn the_paired_lines_agree_with_the_oracle() {
+    type Test = DegreeLimbs<16>;
+    let mut names = Vec::new();
+    for line in FILE.lines().filter(|line| line.starts_with("paired\t")) {
+        let fields: Vec<&str> = line.split('\t').collect();
+        assert_eq!(fields[22], "=");
+        if fields[2] != "2" {
+            assert_eq!(
+                fields[19..21],
+                [PASSES.to_string(), PER_GENERATOR.to_string()]
+            );
+        }
+        match fields[2] {
+            "2" => toy::<DegreeLimbs<1>, 2>(&fields),
+            "26" => toy::<Test, 26>(&fields),
+            "33" => toy::<Test, 33>(&fields),
+            "38" => toy::<Test, 38>(&fields),
+            "49" => toy::<Test, 49>(&fields),
+            "65" => toy::<Test, 65>(&fields),
+            other => panic!("limbs {other}"),
+        }
+        names.push(fields[1]);
+    }
+    assert_eq!(
+        names,
+        [
+            "generator/generator_norm",
+            "sum/M_zero_mod_8",
+            "both/both_accept",
+            "even/M_four_mod_8_n_even",
+            "derived/derived_accept",
+            "even/M_four_mod_8_n_odd",
+            "both/p248/intersection",
+            "derived/p248/key",
+            "both/p324/key",
+            "derived/p324/key",
+            "both/p376/key",
+            "derived/p376/intersection",
+            "both/p500/key",
+            "derived/p500/intersection",
+            "both/p664/key",
+            "derived/p664/intersection",
+        ]
+    );
+    for line in FILE.lines().filter(|line| !line.starts_with("paired\t")) {
+        assert!(
+            !line.contains("generator_norm=")
+                && !line.contains("M_zero_mod_8=")
+                && !line.contains("M_four_mod_8_n_even=")
+        );
+    }
 }
 
 /// The lines `order`: at each set the order itself, `n = 1`, at
@@ -294,6 +399,7 @@ fn each_inner_identity_has_its_refusal() {
         &zero,
         &basis,
         &one,
+        &PLAIN,
         &mut Tally::new(),
     );
     assert!(passed.err() == refused(invariant::EQUATION_INVERSE));
@@ -306,6 +412,7 @@ fn each_inner_identity_has_its_refusal() {
         &one,
         &basis,
         &int(2),
+        &PLAIN,
         &mut Tally::new(),
     );
     assert!(passed.err() == refused(invariant::EQUATION_SUM));
@@ -314,7 +421,8 @@ fn each_inner_identity_has_its_refusal() {
     // (g, ε) = (1, 1) and of norm 1/4 for (1, 0).
     let caps = Caps {
         passes: 1,
-        per_generator: 1,
+        per_generator: NonZeroU32::MIN,
+        conditions: PLAIN,
     };
     for epsilon in [one.clone(), zero.clone()] {
         let mut source = Recorded::new("000002000002010002000002");
@@ -490,7 +598,8 @@ fn the_exponent_is_refused_outside_its_range_before_a_draw() {
     );
     let caps = Caps {
         passes: 1,
-        per_generator: 1,
+        per_generator: NonZeroU32::MIN,
+        conditions: PLAIN,
     };
     let run = |exponent: u32, set_exponent: u32| {
         let mut source = Recorded::new("-");
