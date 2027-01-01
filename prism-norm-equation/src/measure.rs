@@ -68,7 +68,9 @@ use prism_int::{Int, SecretInt};
 use sha3::digest::{ExtendableOutput, Update, XofReader};
 use sha3::Shake256;
 
-use crate::equation::{attempt, Caps, Conditions, Event, Tally, PASSES, PER_GENERATOR};
+use crate::equation::{
+    attempt, norm_equation, Caps, Conditions, Event, Tally, PASSES, PER_GENERATOR,
+};
 use crate::equivalent::{leave, leave_each, shortest_equivalent, small_prime_equivalent};
 use crate::error::{Cap, Error};
 use crate::sample::sample_root;
@@ -567,9 +569,110 @@ where
     ends("discard-end", set, &every);
 }
 
+/// The harness's path against the public function's. On the set's first
+/// key and that key's first intersection, at both exponents, the same
+/// input and the same stream go through [`norm_equation`] and through
+/// [`call`] with the conditions off: the passes, the generators, every
+/// event and the bit `b` must be equal. So what [`run`] counts in its
+/// plain arm is what the public function counts.
+fn public_path<S, const W: usize, const D: usize, const G: usize>(text: &str)
+where
+    S: ReductionSet<W, D>,
+{
+    let set = S::NAME;
+    let prime_narrow = prism_ideal::field_prime::<S, W, D>().expect("the set has a prime");
+    let prime: Int<G> = resized(&prime_narrow);
+    let norm = constant::<G>(text, "secret_norm ");
+    let narrow = constant::<W>(text, "secret_norm ");
+    let bounds = Bounds::<W, D>::new::<S>().expect("the set's bounds fit");
+    let secret_norm = SecretInt::from_public(&narrow);
+    let (scalar, degree) = challenge::<G>(set, 0, S::S_LEN);
+    let mut source = Stream::of_3c(&format!("{set} F8 keys"));
+    // As `run` makes its first key and that key's first intersection.
+    let root = sample_root(&norm, &prime, &mut source).expect("a root");
+    let lifted = root.generic::<W>().expect("the lift fits");
+    let (u, v) = GenericHnf::from_norm_and_root(&secret_norm, &lifted).generators();
+    let reduced = Basis::from_intersection(&secret_norm, u, v, Class::Generic, &bounds)
+        .reduce(Schedule::StepTable);
+    let found =
+        small_prime_equivalent::<S, Test, W, D, G>(&prime, &narrow, &reduced, &bounds, &mut source)
+            .expect("the first key of part 3c");
+    let key_norm = SecretInt::from_public(&resized::<G, W>(found.norm()));
+    let (key, key_reduced) = found.into_ideal();
+    let root = sample_root(&degree, &prime, &mut source).expect("a root");
+    let residues = root.gaussian::<W>().expect("the residues fit");
+    let meet = key
+        .intersection(&scalar, &residues)
+        .expect("the first intersection of part 3c");
+    let total = meet.norm.clone();
+    let met = Basis::from_intersection(&total, meet.u, meet.v, Class::Guarded, &bounds)
+        .reduce(Schedule::StepTable);
+    let inputs = [
+        (
+            "key",
+            Input {
+                key: 0,
+                norm: key_norm,
+                reduced: key_reduced,
+            },
+        ),
+        (
+            "signing",
+            Input {
+                key: 0,
+                norm: total,
+                reduced: met,
+            },
+        ),
+    ];
+    let mut calls = 0;
+    for (kind, input) in &inputs {
+        for exponent in [S::E, S::E - 2] {
+            // The label `run` gives this call.
+            let label = format!("{set} F10 {kind} 0 0 {exponent}");
+            let plain = Conditions {
+                generator_norm: false,
+                sum_modulo_eight: false,
+            };
+            let record = call::<S, W, D, G>(&prime, input, exponent, plain, &label);
+            let mut stream = Stream::of_3d(&label);
+            let solution = norm_equation::<S, Test, W, D, G>(
+                &prime,
+                &input.norm,
+                &input.reduced,
+                exponent,
+                &mut stream,
+            )
+            .unwrap_or_else(|error| panic!("{label}: {error:?}"));
+            assert!(record.end == End::Witness, "{label}");
+            assert_eq!(solution.passes(), record.passes, "{label}");
+            assert_eq!(solution.generators(), record.generators, "{label}");
+            assert_eq!(
+                Event::ALL.map(|event| solution.count(event)),
+                record.events,
+                "{label}"
+            );
+            assert_eq!(solution.halved(), record.halved, "{label}");
+            assert!(record.passes > 0 && record.generators > 0, "{label}");
+            calls += 1;
+        }
+    }
+    println!("public-path-agrees\t{set}\t{calls}");
+}
+
 mod tests {
-    use super::run;
+    use super::{public_path, run};
     use prism_field::{P248, P324, P376, P500, P664};
+
+    #[test]
+    #[ignore = "a check of the measurement's path: run by name, in release"]
+    fn public_path_at_every_set() {
+        public_path::<P248, 11, 22, 26>(include_str!("../../prism-vectors/data/signer/p248.txt"));
+        public_path::<P324, 14, 28, 33>(include_str!("../../prism-vectors/data/signer/p324.txt"));
+        public_path::<P376, 16, 32, 38>(include_str!("../../prism-vectors/data/signer/p376.txt"));
+        public_path::<P500, 21, 42, 49>(include_str!("../../prism-vectors/data/signer/p500.txt"));
+        public_path::<P664, 27, 54, 65>(include_str!("../../prism-vectors/data/signer/p664.txt"));
+    }
 
     #[test]
     #[ignore = "a measurement: run by name, in release"]
