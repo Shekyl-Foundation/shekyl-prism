@@ -77,7 +77,8 @@ use sha3::digest::{ExtendableOutput, Update, XofReader};
 use sha3::Shake256;
 
 use crate::equation::{
-    attempt, norm_equation, Caps, Conditions, Event, Tally, PASSES, PER_GENERATOR, PLAIN,
+    attempt, norm_equation, Caps, Conditions, Event, Tally, GENERATOR_PASSES, PASSES,
+    PER_GENERATOR, PLAIN,
 };
 use crate::equivalent::{leave, leave_each, shortest_equivalent, small_prime_equivalent};
 use crate::error::{Cap, Error};
@@ -269,7 +270,7 @@ where
 {
     let caps = Caps {
         passes,
-        per_generator: PER_GENERATOR,
+        per_generator: GENERATOR_PASSES,
         conditions,
     };
     let mut source = Stream::of_3d(label);

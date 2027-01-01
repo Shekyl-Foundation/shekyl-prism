@@ -15,11 +15,12 @@ mod oracle_line;
 
 use super::{
     attempt, check, combination, conjugate, determinant, inner, is_member, multiply, scaled,
-    step_seven, Caps, Conditions, Event, Tally, Witness, LEAST_EXPONENT, PASSES, PER_GENERATOR,
-    PLAIN, RADIUS_BITS,
+    step_seven, Caps, Conditions, Event, Tally, Witness, GENERATOR_PASSES, LEAST_EXPONENT, PASSES,
+    PER_GENERATOR, PLAIN, RADIUS_BITS,
 };
 use crate::error::{invariant, Error};
 use crate::source::{RandomSource, SourceRefused};
+use core::num::NonZeroU32;
 use prism_field::{DegreeLimbs, DegreeWidth};
 use prism_int::{Int, IntError};
 use zeroize::Zeroizing;
@@ -139,7 +140,7 @@ fn toy<P: DegreeWidth, const G: usize>(fields: &[&str]) {
     };
     let caps = Caps {
         passes: number(19),
-        per_generator: number(20),
+        per_generator: NonZeroU32::new(number(20)).expect("a generator has at least one pass"),
         conditions: Conditions {
             generator_norm: switches[0],
             sum_modulo_eight: switches[1],
@@ -191,7 +192,7 @@ fn the_toy_lines_agree_with_the_oracle() {
         }
         branches.push(fields[1]);
     }
-    assert_eq!(branches.len(), 25);
+    assert_eq!(branches.len(), 26);
     // Each event of the tally has a line that names it.
     for event in Event::ALL {
         assert!(branches.contains(&event.name()), "{}", event.name());
@@ -204,6 +205,12 @@ fn the_toy_lines_agree_with_the_oracle() {
     // is counted with `m ≤ 0`, and `M = 0` is refused with `M ≤ 0`,
     // on one pass of a generator given by its coefficients.
     assert!(branches.contains(&"m_zero_M_zero"));
+    // The least cap on a generator, one pass: every generator of that
+    // line spends its pass and the call ends at the cap `passes`. A
+    // call's cap on a generator is not zero by its type, and the
+    // library's is the public constant.
+    assert!(branches.contains(&"least_generator_cap"));
+    assert_eq!(GENERATOR_PASSES.get(), PER_GENERATOR);
 }
 
 /// The lines `paired`: the conditions of [`Conditions`] switched on
@@ -414,7 +421,7 @@ fn each_inner_identity_has_its_refusal() {
     // (g, ε) = (1, 1) and of norm 1/4 for (1, 0).
     let caps = Caps {
         passes: 1,
-        per_generator: 1,
+        per_generator: NonZeroU32::MIN,
         conditions: PLAIN,
     };
     for epsilon in [one.clone(), zero.clone()] {
@@ -591,7 +598,7 @@ fn the_exponent_is_refused_outside_its_range_before_a_draw() {
     );
     let caps = Caps {
         passes: 1,
-        per_generator: 1,
+        per_generator: NonZeroU32::MIN,
         conditions: PLAIN,
     };
     let run = |exponent: u32, set_exponent: u32| {

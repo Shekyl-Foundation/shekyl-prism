@@ -20,6 +20,7 @@
 //! depends on the input ideal and the stream (3.9, H11 and H12).
 
 use core::marker::PhantomData;
+use core::num::NonZeroU32;
 
 use prism_field::{DegreeWidth, ParameterSet};
 use prism_ideal::reduce::Reduced;
@@ -42,6 +43,12 @@ pub const PASSES: u32 = 400_000;
 
 /// Passes on one generator before another is drawn (3.6, step 8).
 pub const PER_GENERATOR: u32 = 20_000;
+
+/// [`PER_GENERATOR`] as a call carries it: not zero.
+pub(crate) const GENERATOR_PASSES: NonZeroU32 = match NonZeroU32::new(PER_GENERATOR) {
+    Some(cap) => cap,
+    None => panic!("a generator has at least one pass"),
+};
 
 /// The least exponent `t` F10 takes (3.6, the contract).
 pub const LEAST_EXPONENT: u32 = 4;
@@ -359,7 +366,7 @@ where
     let () = Fits::<S, P>::SUM;
     let caps = Caps {
         passes: PASSES,
-        per_generator: PER_GENERATOR,
+        per_generator: GENERATOR_PASSES,
         conditions: PLAIN,
     };
     within(exponent, S::E, P::BITS)?;
@@ -372,9 +379,15 @@ where
 
 /// **Public.** The caps of a call. The public function takes 3.2's; the tests take
 /// smaller ones, to reach them at toy sizes.
+///
+/// `per_generator` is not zero. The draw of a generator and its first
+/// multiplier are one pass (3.6, "Passes"), so every generator spends at
+/// least one, and a call that draws generators ends at `passes`. With no
+/// pass on a generator it would draw without spending one and end only
+/// when its source did, so the type has no such cap.
 pub(crate) struct Caps {
     pub(crate) passes: u32,
-    pub(crate) per_generator: u32,
+    pub(crate) per_generator: NonZeroU32,
     pub(crate) conditions: Conditions,
 }
 
@@ -699,11 +712,6 @@ fn one_generator<P: DegreeWidth, const G: usize>(
             .mul(&coefficient_b[0])?
             .add(&coefficient_b[1].mul(&coefficient_b[1])?)?,
     };
-    // No multiplier is tried. The draw is spent, as it is when the loop
-    // bound is empty, and the generator has used its cap.
-    if caps.per_generator == 0 {
-        return Ok(GeneratorEnd::Capped);
-    }
     // The draw and λ = 1 are one pass (3.6, "Passes"). Step 1 is that pass.
     if !begin_pass(tally, caps) {
         return Ok(GeneratorEnd::Dropped);
@@ -726,7 +734,7 @@ fn one_generator<P: DegreeWidth, const G: usize>(
         Opening::Dropped => return Ok(GeneratorEnd::Dropped),
         Opening::Continue(lattice) => lattice,
     };
-    for _multiplier in 2..=caps.per_generator {
+    for _multiplier in 2..=caps.per_generator.get() {
         if !begin_pass(tally, caps) {
             return Ok(GeneratorEnd::Dropped);
         }
