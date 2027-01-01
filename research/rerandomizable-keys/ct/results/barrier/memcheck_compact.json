@@ -1,0 +1,3193 @@
+{
+"processes": {
+"baseline p248": 1,
+"baseline p324": 1,
+"baseline p376": 1,
+"baseline p500": 1,
+"baseline p664": 1,
+"control-branch p248": 1,
+"control-branch p324": 1,
+"control-branch p376": 1,
+"control-branch p500": 1,
+"control-branch p664": 1,
+"control-index p248": 1,
+"control-index p324": 1,
+"control-index p376": 1,
+"control-index p500": 1,
+"control-index p664": 1,
+"fixed-off p248": 352,
+"fixed-off p324": 352,
+"fixed-off p376": 353,
+"fixed-off p500": 352,
+"fixed-off p664": 352,
+"prim-add_sub_negate p248": 20,
+"prim-add_sub_negate p324": 20,
+"prim-add_sub_negate p376": 20,
+"prim-add_sub_negate p500": 20,
+"prim-add_sub_negate p664": 20,
+"prim-cond_negate p248": 20,
+"prim-cond_negate p324": 20,
+"prim-cond_negate p376": 20,
+"prim-cond_negate p500": 20,
+"prim-cond_negate p664": 20,
+"prim-cond_swap p248": 20,
+"prim-cond_swap p324": 20,
+"prim-cond_swap p376": 20,
+"prim-cond_swap p500": 20,
+"prim-cond_swap p664": 20,
+"prim-encode p248": 20,
+"prim-encode p324": 20,
+"prim-encode p376": 20,
+"prim-encode p500": 20,
+"prim-encode p664": 20,
+"prim-equals p248": 20,
+"prim-equals p324": 20,
+"prim-equals p376": 20,
+"prim-equals p500": 20,
+"prim-equals p664": 20,
+"prim-invert p248": 20,
+"prim-invert p324": 20,
+"prim-invert p376": 20,
+"prim-invert p500": 20,
+"prim-invert p664": 20,
+"prim-is_square p248": 20,
+"prim-is_square p324": 20,
+"prim-is_square p376": 20,
+"prim-is_square p500": 20,
+"prim-is_square p664": 20,
+"prim-is_zero p248": 20,
+"prim-is_zero p324": 20,
+"prim-is_zero p376": 20,
+"prim-is_zero p500": 20,
+"prim-is_zero p664": 20,
+"prim-less p248": 20,
+"prim-less p324": 20,
+"prim-less p376": 20,
+"prim-less p500": 20,
+"prim-less p664": 20,
+"prim-mul p248": 20,
+"prim-mul p324": 20,
+"prim-mul p376": 20,
+"prim-mul p500": 20,
+"prim-mul p664": 20,
+"prim-select p248": 20,
+"prim-select p324": 20,
+"prim-select p376": 20,
+"prim-select p500": 20,
+"prim-select p664": 20,
+"prim-sqrt p248": 20,
+"prim-sqrt p324": 20,
+"prim-sqrt p376": 20,
+"prim-sqrt p500": 20,
+"prim-sqrt p664": 20,
+"prim-square p248": 20,
+"prim-square p324": 20,
+"prim-square p376": 20,
+"prim-square p500": 20,
+"prim-square p664": 20
+},
+"marked_bytes": {
+"baseline p248": [
+0
+],
+"baseline p324": [
+0
+],
+"baseline p376": [
+0
+],
+"baseline p500": [
+0
+],
+"baseline p664": [
+0
+],
+"control-branch p248": [
+32
+],
+"control-branch p324": [
+32
+],
+"control-branch p376": [
+32
+],
+"control-branch p500": [
+32
+],
+"control-branch p664": [
+32
+],
+"control-index p248": [
+32
+],
+"control-index p324": [
+32
+],
+"control-index p376": [
+32
+],
+"control-index p500": [
+32
+],
+"control-index p664": [
+32
+],
+"fixed-off p248": [
+1096,
+1240
+],
+"fixed-off p324": [
+1544,
+1688
+],
+"fixed-off p376": [
+1544,
+1688
+],
+"fixed-off p500": [
+1992,
+2136
+],
+"fixed-off p664": [
+2664,
+2808
+],
+"prim-add_sub_negate p248": [
+129
+],
+"prim-add_sub_negate p324": [
+193
+],
+"prim-add_sub_negate p376": [
+193
+],
+"prim-add_sub_negate p500": [
+257
+],
+"prim-add_sub_negate p664": [
+353
+],
+"prim-cond_negate p248": [
+129
+],
+"prim-cond_negate p324": [
+193
+],
+"prim-cond_negate p376": [
+193
+],
+"prim-cond_negate p500": [
+257
+],
+"prim-cond_negate p664": [
+353
+],
+"prim-cond_swap p248": [
+129
+],
+"prim-cond_swap p324": [
+193
+],
+"prim-cond_swap p376": [
+193
+],
+"prim-cond_swap p500": [
+257
+],
+"prim-cond_swap p664": [
+353
+],
+"prim-encode p248": [
+129
+],
+"prim-encode p324": [
+193
+],
+"prim-encode p376": [
+193
+],
+"prim-encode p500": [
+257
+],
+"prim-encode p664": [
+353
+],
+"prim-equals p248": [
+129
+],
+"prim-equals p324": [
+193
+],
+"prim-equals p376": [
+193
+],
+"prim-equals p500": [
+257
+],
+"prim-equals p664": [
+353
+],
+"prim-invert p248": [
+129
+],
+"prim-invert p324": [
+193
+],
+"prim-invert p376": [
+193
+],
+"prim-invert p500": [
+257
+],
+"prim-invert p664": [
+353
+],
+"prim-is_square p248": [
+129
+],
+"prim-is_square p324": [
+193
+],
+"prim-is_square p376": [
+193
+],
+"prim-is_square p500": [
+257
+],
+"prim-is_square p664": [
+353
+],
+"prim-is_zero p248": [
+129
+],
+"prim-is_zero p324": [
+193
+],
+"prim-is_zero p376": [
+193
+],
+"prim-is_zero p500": [
+257
+],
+"prim-is_zero p664": [
+353
+],
+"prim-less p248": [
+129
+],
+"prim-less p324": [
+193
+],
+"prim-less p376": [
+193
+],
+"prim-less p500": [
+257
+],
+"prim-less p664": [
+353
+],
+"prim-mul p248": [
+129
+],
+"prim-mul p324": [
+193
+],
+"prim-mul p376": [
+193
+],
+"prim-mul p500": [
+257
+],
+"prim-mul p664": [
+353
+],
+"prim-select p248": [
+129
+],
+"prim-select p324": [
+193
+],
+"prim-select p376": [
+193
+],
+"prim-select p500": [
+257
+],
+"prim-select p664": [
+353
+],
+"prim-sqrt p248": [
+129
+],
+"prim-sqrt p324": [
+193
+],
+"prim-sqrt p376": [
+193
+],
+"prim-sqrt p500": [
+257
+],
+"prim-sqrt p664": [
+353
+],
+"prim-square p248": [
+129
+],
+"prim-square p324": [
+193
+],
+"prim-square p376": [
+193
+],
+"prim-square p500": [
+257
+],
+"prim-square p664": [
+353
+]
+},
+"errors": [
+{
+"mode": "baseline",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "baseline",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p248",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p248",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p248",
+"class": "control",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p248",
+"class": "control",
+"kind": "UninitCondition",
+"site": "control_branch ct_probe.rs:187 < run ct_probe.rs:321",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p248",
+"class": "control",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p324",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p324",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p324",
+"class": "control",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p324",
+"class": "control",
+"kind": "UninitCondition",
+"site": "control_branch ct_probe.rs:187 < run ct_probe.rs:321",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p324",
+"class": "control",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p376",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p376",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p376",
+"class": "control",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p376",
+"class": "control",
+"kind": "UninitCondition",
+"site": "control_branch ct_probe.rs:187 < run ct_probe.rs:321",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p376",
+"class": "control",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p500",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p500",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p500",
+"class": "control",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p500",
+"class": "control",
+"kind": "UninitCondition",
+"site": "control_branch ct_probe.rs:187 < run ct_probe.rs:321",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p500",
+"class": "control",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p664",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p664",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p664",
+"class": "control",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p664",
+"class": "control",
+"kind": "UninitCondition",
+"site": "control_branch ct_probe.rs:187 < run ct_probe.rs:321",
+"processes": 1
+},
+{
+"mode": "control-branch",
+"set": "p664",
+"class": "control",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p248",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p248",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p248",
+"class": "control",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p248",
+"class": "control",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p248",
+"class": "control",
+"kind": "UninitValue",
+"site": "control_index ct_probe.rs:205 < run ct_probe.rs:323",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p324",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p324",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p324",
+"class": "control",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p324",
+"class": "control",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p324",
+"class": "control",
+"kind": "UninitValue",
+"site": "control_index ct_probe.rs:205 < run ct_probe.rs:323",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p376",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p376",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p376",
+"class": "control",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p376",
+"class": "control",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p376",
+"class": "control",
+"kind": "UninitValue",
+"site": "control_index ct_probe.rs:205 < run ct_probe.rs:323",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p500",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p500",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p500",
+"class": "control",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p500",
+"class": "control",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p500",
+"class": "control",
+"kind": "UninitValue",
+"site": "control_index ct_probe.rs:205 < run ct_probe.rs:323",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p664",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p664",
+"class": "control",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p664",
+"class": "control",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p664",
+"class": "control",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 1
+},
+{
+"mode": "control-index",
+"set": "p664",
+"class": "control",
+"kind": "UninitValue",
+"site": "control_index ct_probe.rs:205 < run ct_probe.rs:323",
+"processes": 1
+},
+{
+"mode": "fixed-off",
+"set": "p248",
+"class": "exit-verdict",
+"kind": "UninitCondition",
+"site": "verdict_of mod.rs:388 < exit_verdict mod.rs:411",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p324",
+"class": "exit-verdict",
+"kind": "UninitCondition",
+"site": "verdict_of mod.rs:388 < exit_verdict mod.rs:411",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p376",
+"class": "exit-verdict",
+"kind": "UninitCondition",
+"site": "verdict_of mod.rs:388 < exit_verdict mod.rs:411",
+"processes": 353
+},
+{
+"mode": "fixed-off",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 353
+},
+{
+"mode": "fixed-off",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 353
+},
+{
+"mode": "fixed-off",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 353
+},
+{
+"mode": "fixed-off",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 353
+},
+{
+"mode": "fixed-off",
+"set": "p500",
+"class": "exit-verdict",
+"kind": "UninitCondition",
+"site": "verdict_of mod.rs:388 < exit_verdict mod.rs:411",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p664",
+"class": "exit-verdict",
+"kind": "UninitCondition",
+"site": "verdict_of mod.rs:388 < exit_verdict mod.rs:411",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 352
+},
+{
+"mode": "fixed-off",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 352
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-add_sub_negate",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_negate",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-cond_swap",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-encode",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-equals",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-invert",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_square",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-is_zero",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-less",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-mul",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-select",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-sqrt",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p248",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p248",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p324",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p324",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p376",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p376",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p500",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p500",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p664",
+"class": "harness",
+"kind": "UninitCondition",
+"site": "free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strcspn_sse42 :",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "__strlen_avx2 : < init mod.rs:41",
+"processes": 20
+},
+{
+"mode": "prim-square",
+"set": "p664",
+"class": "startup",
+"kind": "UninitCondition",
+"site": "_int_realloc : < init mod.rs:41",
+"processes": 20
+}
+]
+}

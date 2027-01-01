@@ -1,0 +1,16 @@
+# blocks left out of the sequence, and their sites
+475938	::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+475944	::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+475958	::set_sqrt src/fp2_gen.rs:543
+478e98	::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+478ea4	::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+478eb8	::set_sqrt src/fp2_gen.rs:543
+47b884	::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+47b890	::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291
+47b8a0	::set_sqrt src/fp2_gen.rs:543
+47dee8	::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+47def4	::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+47df08	::set_sqrt src/fp2_gen.rs:543
+480eac	::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+480eb8	::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541
+480ecc	::set_sqrt src/fp2_gen.rs:543

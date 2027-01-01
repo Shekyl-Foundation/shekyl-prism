@@ -24,11 +24,17 @@
 //! Each row of the specification's table B.9 is one function in
 //! [`walk`], so that a fixed-work method (part 4 of the line) replaces a
 //! function and touches no caller.
+//!
+//! [`fixed`] is that walk (part 4): from a checked key, by the
+//! fixed-work methods of B.9, on the `fp2` crate's mask-level
+//! operations. [`walk`] stays the variable-time reference it is compared
+//! against.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
 pub mod control;
+pub mod fixed;
 pub mod order;
 pub mod stream;
 pub mod vectors;

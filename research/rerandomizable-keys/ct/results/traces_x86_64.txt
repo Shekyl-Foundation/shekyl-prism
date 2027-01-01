@@ -1,0 +1,199 @@
+ 01:16:58 up 12 days, 14:05,  1 user,  load average: 19.78, 24.02, 23.71
+Fri Jan  1 06:16:58 AM UTC 2027
+x86_64 control-branch {'bit 0 and bit 1 differ': True, '0 and 2 equal': True, 'counts': [5, 68, 5]}
+x86_64 prim-mul p248 values walks 20 classes 1 blocks [19] with the exit 1
+x86_64 prim-square p248 values walks 20 classes 1 blocks [16] with the exit 1
+x86_64 prim-invert p248 values walks 20 classes 2 blocks [590, 590] with the exit 2
+  with fp2's located blocks ignored: 1 classes, 2 blocks in the list
+  SPLIT prim-invert p248 0 v2 | prim-invert p248 0 v0 (2 walks, 0 ignored) at 576 
+    A: ::set_div src/fp_gen.rs:? 
+    B: ::set_div src/fp_gen.rs:? 
+    after: ::set_div src/fp_gen.rs:1070
+  SPLIT prim-invert p248 0 v2 | prim-invert p248 0 v0 (2 walks, 0 ignored) at 576 
+    A: ::set_div src/fp_gen.rs:? 
+    B: ::set_div src/fp_gen.rs:? 
+    after: ::set_div src/fp_gen.rs:1070
+x86_64 prim-sqrt p248 values walks 20 classes 2 blocks [7083, 7083] with the exit 2
+  with fp2's located blocks ignored: 1 classes, 2 blocks in the list
+  SPLIT prim-sqrt p248 0 v2 | prim-sqrt p248 0 v0 (4 walks, 0 ignored) at 7068 
+    A: ::set_div src/fp_gen.rs:? 
+    B: ::set_div src/fp_gen.rs:? 
+    after: ::set_div src/fp_gen.rs:1070
+x86_64 prim-is_square p248 values walks 20 classes 1 blocks [555] with the exit 1
+x86_64 prim-is_zero p248 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-equals p248 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-select p248 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-cond_swap p248 values walks 20 classes 1 blocks [16] with the exit 1
+x86_64 prim-cond_negate p248 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-encode p248 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-less p248 values walks 20 classes 1 blocks [23] with the exit 1
+x86_64 prim-add_sub_negate p248 values walks 20 classes 1 blocks [12] with the exit 1
+x86_64 prim-mul p324 values walks 20 classes 1 blocks [24] with the exit 1
+x86_64 prim-square p324 values walks 20 classes 1 blocks [20] with the exit 1
+x86_64 prim-invert p324 values walks 20 classes 1 blocks [844] with the exit 1
+x86_64 prim-sqrt p324 values walks 20 classes 1 blocks [12774] with the exit 1
+x86_64 prim-is_square p324 values walks 20 classes 1 blocks [686] with the exit 1
+x86_64 prim-is_zero p324 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-equals p324 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-select p324 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-cond_swap p324 values walks 20 classes 1 blocks [15] with the exit 1
+x86_64 prim-cond_negate p324 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-encode p324 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-less p324 values walks 20 classes 1 blocks [24] with the exit 1
+x86_64 prim-add_sub_negate p324 values walks 20 classes 1 blocks [12] with the exit 1
+x86_64 prim-mul p376 values walks 20 classes 1 blocks [28] with the exit 1
+x86_64 prim-square p376 values walks 20 classes 1 blocks [24] with the exit 1
+x86_64 prim-invert p376 values walks 20 classes 1 blocks [942] with the exit 1
+x86_64 prim-sqrt p376 values walks 20 classes 1 blocks [14821] with the exit 1
+x86_64 prim-is_square p376 values walks 20 classes 1 blocks [836] with the exit 1
+x86_64 prim-is_zero p376 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-equals p376 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-select p376 values walks 20 classes 1 blocks [15] with the exit 1
+x86_64 prim-cond_swap p376 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-cond_negate p376 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-encode p376 values walks 20 classes 1 blocks [14] with the exit 1
+x86_64 prim-less p376 values walks 20 classes 1 blocks [24] with the exit 1
+x86_64 prim-add_sub_negate p376 values walks 20 classes 1 blocks [12] with the exit 1
+x86_64 prim-mul p500 values walks 20 classes 1 blocks [48] with the exit 1
+x86_64 prim-square p500 values walks 20 classes 1 blocks [37] with the exit 1
+x86_64 prim-invert p500 values walks 20 classes 1 blocks [1439] with the exit 1
+x86_64 prim-sqrt p500 values walks 20 classes 1 blocks [25862] with the exit 1
+x86_64 prim-is_square p500 values walks 20 classes 1 blocks [1159] with the exit 1
+x86_64 prim-is_zero p500 values walks 20 classes 1 blocks [15] with the exit 1
+x86_64 prim-equals p500 values walks 20 classes 1 blocks [15] with the exit 1
+x86_64 prim-select p500 values walks 20 classes 1 blocks [15] with the exit 1
+x86_64 prim-cond_swap p500 values walks 20 classes 1 blocks [15] with the exit 1
+x86_64 prim-cond_negate p500 values walks 20 classes 1 blocks [17] with the exit 1
+x86_64 prim-encode p500 values walks 20 classes 1 blocks [15] with the exit 1
+x86_64 prim-less p500 values walks 20 classes 1 blocks [27] with the exit 1
+x86_64 prim-add_sub_negate p500 values walks 20 classes 1 blocks [15] with the exit 1
+x86_64 prim-mul p664 values walks 20 classes 1 blocks [88] with the exit 1
+x86_64 prim-square p664 values walks 20 classes 1 blocks [87] with the exit 1
+x86_64 prim-invert p664 values walks 20 classes 1 blocks [1939] with the exit 1
+x86_64 prim-sqrt p664 values walks 20 classes 1 blocks [55830] with the exit 1
+x86_64 prim-is_square p664 values walks 20 classes 1 blocks [1595] with the exit 1
+x86_64 prim-is_zero p664 values walks 20 classes 1 blocks [53] with the exit 1
+x86_64 prim-equals p664 values walks 20 classes 1 blocks [52] with the exit 1
+x86_64 prim-select p664 values walks 20 classes 1 blocks [45] with the exit 1
+x86_64 prim-cond_swap p664 values walks 20 classes 1 blocks [45] with the exit 1
+x86_64 prim-cond_negate p664 values walks 20 classes 1 blocks [45] with the exit 1
+x86_64 prim-encode p664 values walks 20 classes 1 blocks [52] with the exit 1
+x86_64 prim-less p664 values walks 20 classes 1 blocks [471] with the exit 1
+x86_64 prim-add_sub_negate p664 values walks 20 classes 1 blocks [45] with the exit 1
+x86_64 fixed-off p248 tweak walks 160 classes 1 blocks [223717] with the exit 1
+x86_64 fixed-off p248 drawn walks 192 classes 1 blocks [222747] with the exit 1
+x86_64 fixed-off p324 tweak walks 160 classes 1 blocks [576521] with the exit 1
+x86_64 fixed-off p324 drawn walks 192 classes 1 blocks [575517] with the exit 1
+x86_64 fixed-off p376 tweak walks 161 classes 1 blocks [1007424] with the exit 1
+x86_64 fixed-off p376 drawn walks 192 classes 1 blocks [1006322] with the exit 1
+x86_64 fixed-off p500 tweak walks 160 classes 1 blocks [2564194] with the exit 1
+x86_64 fixed-off p500 drawn walks 192 classes 1 blocks [2562953] with the exit 1
+x86_64 fixed-off p664 tweak walks 160 classes 1 blocks [4862293] with the exit 1
+x86_64 fixed-off p664 drawn walks 192 classes 1 blocks [4860995] with the exit 1
+x86_64 fixed-variable p248 tweak walks 160 classes 1 blocks [223717] with the exit 13
+x86_64 fixed-variable p248 drawn walks 192 classes 1 blocks [222747] with the exit 15
+x86_64 fixed-variable p324 tweak walks 160 classes 1 blocks [576521] with the exit 13
+x86_64 fixed-variable p324 drawn walks 192 classes 1 blocks [575517] with the exit 14
+x86_64 fixed-variable p376 tweak walks 161 classes 1 blocks [1007424] with the exit 13
+x86_64 fixed-variable p376 drawn walks 192 classes 1 blocks [1006322] with the exit 14
+x86_64 fixed-variable p500 tweak walks 160 classes 1 blocks [2564194] with the exit 14
+x86_64 fixed-variable p500 drawn walks 192 classes 1 blocks [2562953] with the exit 16
+x86_64 fixed-variable p664 tweak walks 160 classes 1 blocks [4862293] with the exit 16
+x86_64 fixed-variable p664 drawn walks 192 classes 1 blocks [4860995] with the exit 13
+x86_64 variable p248 tweak walks 160 classes 160 blocks [386778, 386788, 386794] with the exit 160
+  SPLIT variable p248 0 t0 | variable p248 0 t1 (1 walks, 0 ignored) at 2107 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p248 0 t0 | variable p248 0 t2 (1 walks, 0 ignored) at 2027 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:624 < walk src/walk.rs:664
+x86_64 variable p248 drawn walks 192 classes 191 blocks [384084, 384088, 384089] with the exit 191
+  SPLIT variable p248 1 e0 | variable p248 0 e0 (1 walks, 0 ignored) at 151083 
+    A: rerandomizable_keys_walk::walk::row_5_difference:: src/order.rs:42 < row_5_difference src/walk.rs:536 
+    B: rerandomizable_keys_walk::walk::row_5_difference:: src/walk.rs:536 
+    after: rerandomizable_keys_walk::walk::row_5_difference:: src/order.rs:39 < row_5_difference src/walk.rs:536
+  SPLIT variable p248 1 e0 | variable p248 0 e1 (1 walks, 0 ignored) at 151083 
+    A: rerandomizable_keys_walk::walk::row_5_difference:: src/order.rs:42 < row_5_difference src/walk.rs:536 
+    B: rerandomizable_keys_walk::walk::row_5_difference:: src/walk.rs:536 
+    after: rerandomizable_keys_walk::walk::row_5_difference:: src/order.rs:39 < row_5_difference src/walk.rs:536
+x86_64 variable p324 tweak walks 160 classes 160 blocks [1414862, 1414866, 1414872] with the exit 160
+  SPLIT variable p324 0 t0 | variable p324 0 t1 (1 walks, 0 ignored) at 3145 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p324 0 t0 | variable p324 0 t2 (1 walks, 0 ignored) at 2648 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+x86_64 variable p324 drawn walks 192 classes 180 blocks [1410217, 1410218, 1410219] with the exit 180
+  SPLIT variable p324 0 e46 | variable p324 0 e1 (2 walks, 0 ignored) at 80314 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p324 0 e46 | variable p324 0 e3 (2 walks, 0 ignored) at 80314 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+x86_64 variable p376 tweak walks 161 classes 161 blocks [1499963, 1499972, 1499989] with the exit 161
+  SPLIT variable p376 0 t0 | variable p376 0 t1 (1 walks, 0 ignored) at 3045 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p376 0 t0 | variable p376 0 t2 (1 walks, 0 ignored) at 3045 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+x86_64 variable p376 drawn walks 192 classes 186 blocks [1495977, 1495977, 1495983] with the exit 186
+  SPLIT variable p376 0 e6 | variable p376 0 e32 (2 walks, 0 ignored) at 440 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p376 0 e6 | variable p376 0 e39 (2 walks, 0 ignored) at 613073 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:509 < walk src/walk.rs:682 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/cmp.rs:1916 < spec_next iter/range.rs:1305 < next iter/range.rs:1397 < row_4_second_point src/walk.rs:506 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:508 < walk src/walk.rs:682
+x86_64 variable p500 tweak walks 160 classes 160 blocks [3662594, 3662602, 3663572] with the exit 160
+  SPLIT variable p500 0 t0 | variable p500 0 t1 (1 walks, 0 ignored) at 3928 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p500 0 t0 | variable p500 0 t2 (1 walks, 0 ignored) at 4349 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:? < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+x86_64 variable p500 drawn walks 192 classes 192 blocks [3658017, 3658017, 3658018] with the exit 192
+  SPLIT variable p500 0 e0 | variable p500 0 e1 (1 walks, 0 ignored) at 1547309 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: iter/macros.rs:?
+  SPLIT variable p500 0 e0 | variable p500 0 e2 (1 walks, 0 ignored) at 1547309 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: iter/macros.rs:?
+x86_64 variable p664 tweak walks 160 classes 160 blocks [8281559, 8281562, 8281574] with the exit 160
+  SPLIT variable p664 0 t0 | variable p664 0 t1 (1 walks, 0 ignored) at 5021 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+  SPLIT variable p664 0 t0 | variable p664 0 t2 (1 walks, 0 ignored) at 5021 
+    A: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    B: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664 
+    after: <rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664
+x86_64 variable p664 drawn walks 192 classes 192 blocks [8275905, 8275913, 8275913] with the exit 192
+  SPLIT variable p664 0 e0 | variable p664 0 e1 (1 walks, 0 ignored) at 3483704 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: iter/macros.rs:?
+  SPLIT variable p664 0 e0 | variable p664 0 e2 (1 walks, 0 ignored) at 3483704 
+    A: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223 
+    B: rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221 
+    after: rerandomizable_keys_walk::xonly::three_point_ladder:: iter/macros.rs:?
+groups of a fixed mode or an operation with more than one class, nothing ignored: ['prim-invert p248 values', 'prim-sqrt p248 values']
+the same with fp2's located blocks ignored: none
+ignored blocks: 2
+the control and the variable mode in this call: flagged
+rc=0
+ 03:18:07 up 12 days, 16:06,  1 user,  load average: 17.48, 23.57, 24.82
+Fri Jan  1 08:18:07 AM UTC 2027

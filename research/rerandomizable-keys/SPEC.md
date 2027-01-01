@@ -158,6 +158,48 @@ to F4 on pull request 94.
   described wrongly: it generates the kernel of hop 1's dual, not hop
   2's kernel.
 
+**2026-12-31, with the brief for part 4 (Rick).** Made before any code
+of part 4. No byte and no refusal changes.
+
+- **W1. What "fixed work" means (B.9).** A definition, about a built
+  binary: the same instructions and the same addresses whatever the
+  value. It is not a statement about the time of an instruction.
+- **W2. The secret values of the walk (B.9).** Two: the tweak with
+  everything computed from it, and the checked key with both of its
+  models. The walk from a checked key is to be fixed work in both.
+- **W3. The exits (B.9).** The only places a secret value may decide a
+  branch: the verdict, once, after the last step; and, in the
+  variable-time form of row 8 only, the entry to the search on the
+  derived key.
+- **W4. Row 7, completed (B.9).** The part 2 walk also stops at six
+  conditions the specification derives cannot occur. In a fixed-work
+  walk each is a mask like the three refusals, and the verdict is
+  stated for the case that several are set.
+- **W5. Part 4's tests (G).**
+
+**2027-01-01, from part 4's results.** No byte and no refusal changes.
+
+- **W6. What was measured (B.9, B.10). Ran.** B.9 gains a table of
+  what part 4 measured at each row, and B.10 the measured figures on
+  one x86-64 build machine. B.10's "nothing in this part is measured"
+  is now true of the floor device only.
+- **W7. The character test (B.9, B.10).** B.9 costed row 4 as 128
+  exponentiations in `F_p`, "about 64,000 squarings" at `p500`, and
+  said rows 4 and 8 are not small against a hop. The field library's
+  Legendre symbol is a binary-GCD loop of fixed length, not an
+  exponentiation. Row 4 by fixed work is 3% to 13% of the walk.
+- **W8. Row 8 by fixed work (B.9).** "It costs more than the rest of
+  the walk" was an estimate and is wrong on the machine measured:
+  costed, not built, it is 0.61 to 0.79 of the rest of the walk.
+- **W9. The binaries examined are not fixed work by W1 (B.9). Ran.**
+  Two branches on secret values were found in them, both inside the
+  field library `fp2` 0.6.0 and both made by the compiler from masked
+  source. The recommendation for rows 1 to 7 now names them.
+- **W10. Four choices the fixed-work method forces (B.9).** Which of
+  several counterexample conditions is named; what a walk with a mask
+  set computes; row 6's ties; and the inversion of zero. None changes
+  a byte or a refusal on any known input.
+
 ## Labels
 
 Every statement of fact carries one of four labels, as
@@ -175,7 +217,8 @@ Every statement of fact carries one of four labels, as
 Two statements of part 1 were checked then with throwaway programs and
 marked "Derived, spot-checked". Part 2 committed the tests (section G),
 and they are now **Ran**, with the test named where the statement is
-(P6). For parts 2 and 3, **Ran** means the runs recorded in `REPORT.md`.
+(P6). For parts 2, 3 and 4, **Ran** means the runs recorded in
+`REPORT.md`.
 
 ## A. Scope and status
 
@@ -184,7 +227,7 @@ This is a research specification. It defines two public operations,
 independent implementations agree on every output byte and every
 refusal. It states what the matching secret operation asks of the Rust
 signer, the security statement the construction aims at, a positive
-control, and the tests for parts 2 and 3.
+control, and the tests for parts 2, 3 and 4.
 
 It is not normative for the library. The later library design round may
 change the public shape: names, types, the split between calls, the
@@ -700,6 +743,37 @@ sender's device, as the table's row 0 says.
   "already on chain". It is published at the spend, to everyone, with
   nothing that ties it to a device or an address.
 
+**Fixed work (W1).** A function is *fixed work* in a value when, for a
+given set, every execution takes the same sequence of instructions and
+reads and writes the same sequence of addresses, whatever the value.
+It is a statement about a built binary, not about source. It does not
+say that each instruction takes the same time for every operand, and it
+says nothing of power or emissions. Timing is part 5's subject.
+
+**The secret values of the walk (W2).** Two, and the walk from a
+checked key is to be fixed work in both:
+
+- the tweak, and everything computed from it: the stream, `k₁`, `d`,
+  `k₂` and every curve and point after them;
+- the checked key: its bytes as the stream absorbs them, and both of
+  its models (row 2). This is what row 0 is for: a payment then shows a
+  timing observer nothing of who is paid.
+
+The set is public, and so is everything that follows from the set
+alone: `e`, `f`, `b₀`, the lengths, the bounds and the shape of every
+loop.
+
+**The exits (W3).** The only places a secret value may decide a branch:
+
+| Exit | Where | What it reveals |
+| --- | --- | --- |
+| The verdict | once, after the last step | which refusal, if any: events with the probabilities of B.8 |
+| Row 8, variable time only | before the basis search on the derived key | whether any mask of row 7 is set, which is the verdict's event one step early; then what row 8 states |
+
+The second exit tests the masks before it searches because the search
+is the verifier's, which takes a key: with a mask set the bytes in hand
+need not be one.
+
 Every choice that depends on the tweak, or on a value the tweak
 determines, is listed. For each: a fixed-work method and its cost, and
 what a variable-time method reveals.
@@ -716,15 +790,60 @@ what a variable-time method reveals.
 | 7 | The three refusals of the curve classes and of the search (`Intermediate`, `SecondPoint`, `Endpoint`) | Carry a flag for each, finish the walk on whatever values result, and report the earliest flag at the end. | three masked tests | that the event occurred, which has the probability of B.8 |
 | 8 | The basis-index search on `A′` (B.7) | Run both branches of the search to the set's bound and select. Or leave the search off the walk (below). | 2·`N` character tests, `N` = 256 to 768; or nothing | the index and the branch of the derived key: about 3 bits of a function of the derived key. The key is revealed at the spend (A3), so a timing observer recognises the spend of this output among about one in eight |
 
+**Row 7, completed (W4).** Besides the three refusals, the part 2 walk
+stops at six conditions on secret values that this specification
+derives cannot occur, and reports a counterexample to the
+specification:
+
+| # | Where | The condition | Why it cannot occur |
+| ---: | --- | --- | --- |
+| 1 | hop 1's chain | a step's kernel is `(0,0)` or infinity | B.9 row 2 for the first step; after any step `(0,0)` is the dual's kernel, which a cyclic chain does not take (B.5) |
+| 2 | B.5 | the chain's codomain is not a curve (`c24 = 0`) | each step's kernel is a point of order 2 other than `(0,0)` |
+| 3 | B.6, `D₂` | the abscissas of `P₂ ± Q₂` are not two field elements: the discriminant has no root, or `Bzz = 0` | both points are rational and `P₂ ≠ ±Q₂` |
+| 4 | hop 2's chain | as 1 | the top of `K₂` is never `(0,0)` (B.6) |
+| 5 | B.7 | as 2, at the endpoint | as 2 |
+| 6 | B.7 | the endpoint has fewer than six coefficients: `A² − 4` is not a square, a `λ` is not in `F_p²`, or a `λ` is zero | the `2^e`-torsion of a curve reached by the walk is rational (B.7) |
+
+In a fixed-work walk each of the six is a mask, all of its parts
+folded into it, carried to the end like the three refusals, and the
+walk finishes on whatever values result. The verdict is the earliest
+refusal of B.1's order if a refusal's mask is set, and otherwise
+"counterexample" if any of the six is. The part 2 walk returns instead
+the first event in the order of execution. The two differ only on an
+input where one of the six holds and a later refusal's mask is also
+set; no input is known to reach any of the six, so no test can tell the
+two rules apart, and B.1's "the first row whose condition holds" is
+unchanged for every input on which the specification's derivations
+hold.
+
+Four more choices that a fixed-work walk must make and the text above
+does not (W10). Each is what part 4's walk does; none changes a byte or
+a refusal on an input where the derivations hold.
+
+- With several of the six conditions set and no refusal, the
+  counterexample named is the one of least number in the table.
+- A walk with a mask set finishes on the values that result. Nothing
+  is substituted for them, and its bytes are not returned.
+- Row 6's masked minimum keeps the first of two equal candidates.
+  Equal candidates are condition 6's ground.
+- The inverse of zero is zero, with the condition's mask set beside
+  it. The variable-time walk has no value there.
+
+The checks on public sizes (the tweak's length, the stream's length,
+the drawn values' widths) stay ordinary branches.
+
 The Round 0 note's "16 candidates, then fall back" is row 4 with a
 second path behind it. It is removed: there is one path of 128
 candidates and a refusal.
 
 A character test is one exponentiation in `F_p`, or one fixed-schedule
 Jacobi symbol; a square root in `F_p²` is two exponentiations. Rows 1,
-2, 3, 5, 6 and 7 are small against a hop. Rows 4 and 8 are not: at
-`p500`, 128 character tests by exponentiation are about 64,000
-squarings in `F_p`, and row 8 about eight times that.
+2, 3, 5, 6 and 7 are small against a hop. By exponentiation rows 4 and
+8 would not be: at `p500`, 128 character tests are about 64,000
+squarings in `F_p`, and row 8 about eight times that. The field
+library's test is the second kind, a binary-GCD loop of fixed length,
+and with it row 4 is 3% to 13% of the walk (W7; the table of what was
+measured, below).
 
 **What this specification requires.** The bytes and refusals do not
 depend on the method, so both are conforming. The recommendation for a
@@ -754,8 +873,11 @@ eight.
 
 The options:
 
-1. **Fixed work.** Both branches to the bound, selected by mask. It
-   costs more than the rest of the walk.
+1. **Fixed work.** Both branches to the bound, selected by mask.
+   Costed and not built, it is 0.61 to 0.79 of the rest of the walk on
+   the machine of part 4, and 2.5 to 2.8 times the variable-time
+   search (W8). The costing leaves out the masked selection and the
+   order and span tests on masked values, so it is a floor.
 2. **Variable time.** The cost is the expected few tests; the leak is
    the one above, on both devices.
 3. **Leave the search off the walk.** `rerandomize_public` returns
@@ -775,10 +897,66 @@ tweak-dependent time, and the standing rule (G4, G7) is that such a
 path is fixed or its leak is stated and accepted. It is stated here; it
 is not accepted here.
 
+**What part 4 measured (W6).** `REPORT.md`, part 4, has the commands
+and the tables. Times are medians on one x86-64 build machine, which is
+not the floor device, at `p248` / `p500` / `p664`. "Nothing reported"
+is of two built binaries, x86-64 and AArch64, on 1,761 walks: Memcheck
+with the tweak and the key marked undefined (x86-64), and the equality
+of control-flow traces (both).
+
+| # | Fixed-work method, as built | Its time | In the binaries |
+| ---: | --- | --- | --- |
+| 0 | `check_public` once; the walk starts from the checked key and its two models | 0.66 / 3.61 / 7.63 ms, once an address, and a fifth of a walk from bytes | not examined: the key is public to `check_public` |
+| 1, 2 | 11 masked selects | under 1 µs | nothing reported |
+| 3 | one inversion, a masked comparison, two masked negations | 2.4 / 7.1 / 10.7 µs | the inversion: finding 1 |
+| 4 | 128 candidates, each one product, one square and one character test | 235 / 567 / 821 µs: 13% / 5% / 3% of the walk, and 16 to 37 times the variable-time row | nothing reported |
+| 5 | one square root, one inversion, a masked minimum of two | 13 / 60 / 134 µs | finding 1; the square root: finding 2 |
+| 6 | three square roots, three inversions, a masked minimum of six | 41 / 173 / 389 µs | findings 1 and 2 |
+| 7 | nine masks (W4), and one verdict from them after the last step | under 2 µs | nothing reported before the exit |
+| 8 | variable time behind its exit, or off. Fixed work: costed, not built | variable 0.50 / 2.82 / 6.02 ms; fixed work 1.38 / 7.18 / 15.36 ms, costed | variable: reported under its exit only |
+
+The whole fixed-work walk from a checked key, with row 8 off, is 1.80 /
+11.41 / 25.30 ms, 0.78 to 0.84 of the variable-time walk with its row
+8; with row 8 variable it is 0.99 to 1.07 times. Its counts of field
+operations are the same on every walk tried (`fixed_counts_constant`).
+
+**The binaries examined are not fixed work by W1 (W9).** Two branches
+on secret values are in them. Both are inside `fp2` 0.6.0, the field
+library under `prism-field`; at both the source is a mask and the
+branch is the compiler's; and part 4 changed neither.
+
+1. **x86-64, `p248` only.** The base field's division forces its
+   result to zero when the divisor is zero, and that step was compiled
+   to a jump. Every inversion and every square root in `F_p²` reaches
+   it: rows 3, 5 and 6 and the end of hop 2. It is taken when the
+   divisor is zero: at an inversion, a zero operand; at a square
+   root, a zero operand or, for about half of them, an operand with
+   no root. In this walk each of those is one of W4's conditions 2,
+   3, 5 and 6. So what it reveals here is an event this specification
+   derives cannot occur, and no walk of the runs took it.
+2. **AArch64, all five sets.** The square root in `F_p²` halves a
+   value of the base field, and the halving's masked addition of the
+   modulus was compiled to a jump on the value's lowest bit. The walk
+   takes four square roots (rows 5 and 6), so a walk reveals four bits
+   of functions of `E₁` and `E′` to whoever sees its branches. These
+   are other bits than the ones rows 5 and 6 reveal in variable time.
+
+With the blocks of those two sites left out, the traces of the
+fixed-work walk are one class at each set on both architectures.
+
+So "rows 1 to 7 by the fixed-work method" in the recommendation below
+is met by the walk's own code and not yet by a binary: it needs the
+two sites repaired in `fp2` or in the library's field, and a check of
+each build, since a branch of this kind is the compiler's choice and
+moves with the toolchain, the target and the set. Whether either site
+is reached with a secret operand elsewhere in the library is the main
+lane's question; part 4 did not look.
+
 ### B.10 Cost
 
-Nothing in this part is measured. Two estimates are kept, and part 5
-replaces both on the floor device.
+Nothing here is measured on the floor device. Two estimates are kept,
+and part 5 replaces both there. Part 4's figures on one x86-64 build
+machine follow them (W6).
 
 **The Round 0 estimate, reproduced.** From the note's section 6.1,
 calibrated there from measured `F_p²` timings and an operation count. It
@@ -809,6 +987,38 @@ exponentiation in `F_p` (about `log₂ p` squarings), `I` one inversion.
 
 The basis test's `6e` doublings are `VERIFIER_SPEC.md`'s figure
 ("The two entries"): about 3.9% of a verification's products at `p248`.
+
+**Measured, x86-64 (W6).** Part 4, `REPORT.md`: one build machine
+(Intel Core i9-11950H), one thread, medians of 201 calls over four
+keys, the first of six runs. The machine was not idle in any of them,
+and later runs are faster by nothing to 20%: the times are good to
+about a fifth, and the ratios between the columns held across the six.
+It is not the floor device.
+
+| Set | `check_public` | Walk from a checked key, variable time | Fixed work, row 8 off | Fixed work, row 8 variable | The two hops alone, fixed work | Row 4, variable / fixed | Row 8, variable / fixed (costed) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `p248` | 0.66 ms | 2.18 ms | 1.80 ms | 2.31 ms | 1.47 ms | 13 / 235 µs | 0.50 / 1.38 ms |
+| `p324` | 1.38 ms | 5.09 ms | 4.03 ms | 5.16 ms | 3.51 ms | 9 / 314 µs | 1.07 / 2.83 ms |
+| `p376` | 1.83 ms | 6.81 ms | 5.38 ms | 6.79 ms | 4.63 ms | 26 / 405 µs | 1.39 / 3.69 ms |
+| `p500` | 3.61 ms | 14.12 ms | 11.41 ms | 14.29 ms | 10.32 ms | 25 / 567 µs | 2.82 / 7.18 ms |
+| `p664` | 7.63 ms | 31.18 ms | 25.30 ms | 31.36 ms | 23.81 ms | 42 / 821 µs | 6.02 / 15.36 ms |
+
+- "The two hops alone" is the two ladders and the two chains. Against
+  the Round 0 estimate's x86-64 column (1.45, 3.63, 4.58, 10.97,
+  24.76 ms) it is between 6% below and 2% above in this run; the
+  other runs' times are up to a fifth lower. The
+  estimate's own caveat, that it is about two times too low, is not
+  borne out on this machine. `check_public` is 1.9 to 2.5 times its estimate: it
+  has the least-model test, the second model and the basis search,
+  which the estimate leaves out.
+- In the operations table, `X` for a character test is an
+  exponentiation. The library's test is not one (W7): one candidate of
+  row 4, with its product and its square, is 1.8 to 6.4 µs.
+- The fixed-work walk makes the same `F_p²` operations on every walk:
+  at `p500`, 55,948 products, 15,242 squares, 6 inversions, 4 square
+  roots, 128 character tests and 4,147 selects. The variable-time
+  walk with its row 8 makes 67,950 products and 21,163 squares at the
+  median.
 
 ## C. Mixing
 
@@ -1424,7 +1634,7 @@ anything else is built.
   A wrong candidate that it accepted would have appeared as two passes
   at a step; none did.
 
-## G. Tests for parts 2 and 3
+## G. Tests for parts 2, 3 and 4
 
 Named vectors and negatives. They replace the Round 0 note's criterion
 "a sender holding the key, the tweak and the walk fails to forge", which
@@ -1452,7 +1662,32 @@ no test can show.
 | `refusal_order` | Two faults at once give the earlier row of B.1. |
 | `walk_refusals_by_construction` | `Intermediate`, `SecondPoint` and `Endpoint` cannot be reached from a tweak. They are tested at the step: the class test on `A = 0`, `A² = 3`, `2·A² = 9`; the search with a bound of zero. No key or tweak that reaches them, or the walk's `Basis`, is known, and the test says so. |
 | `walk_scale_free` | With both coordinates of every projective point multiplied by a random nonzero factor at every step of an x-only implementation, every byte and every refusal is unchanged (A4). |
-| `fixed_work_agrees` | If a fixed-work walk is built (part 4), it returns the bytes of the variable-time one on every vector. |
+
+**Part 4: the fixed-work walk (W5).** Cargo tests of `rust/`. "Row 8
+variable" and "row 8 off" are the two forms of B.9 row 8 that part 4
+builds: the exit and then the search, or `A′` without row 11.
+
+| Name | What it shows |
+| --- | --- |
+| `fixed_work_agrees` | The fixed-work walk with row 8 variable returns the variable-time walk's bytes and refusals on every committed walk of `vectors/p*.tsv`, and on at least 1,000 fresh tweaks for each of the four test keys at each of the five sets. Row 8 off returns the same bytes on every one of them. |
+| `fixed_work_edges` | The same at the drawn values: each `d` with `k₁` of 0, 1, all ones and the top bit alone, and `k₂` of 0, 1, all ones and the top bit alone: 48 walks a key. |
+| `fixed_fields_agree` | The fixed-work walk's five fields against `prism-field`'s on random values and on 0, 1 and `p − 1`: the encodings, `mul`, `inv`, `sqrt` (a root, up to sign) and the character. |
+| `fixed_order_agrees` | The masked comparison against the variable-time order on random pairs, equal pairs, and pairs that differ in one component only. |
+| `fixed_flags` | At the step: the class test's mask on `A = 0`, `A² = 3` and `2·A² = 9`; the search with a bound of zero; the verdict is the earliest of several masks set at once. |
+| `fixed_counts_constant` | With a counting wrapper in a test build: the counts of `mul`, `square`, `invert`, `sqrt`, the character and `select`, for each row of B.9, are the same for every walk of `fixed_work_agrees` and `fixed_work_edges` at a set, in each form of row 8 except where the variable form's search runs. |
+
+**Ran** (`REPORT.md`, part 4): 4,024 walks a set in
+`fixed_work_agrees` and 192 in `fixed_work_edges`, each in both forms
+of row 8; the counts are equal on all 4,216 walks a set. No walk of
+them refuses, and `fixed_flags` tests the verdict by setting the
+masks. `fixed_counts_constant` is behind the feature `fixed-counts`,
+in `rust/tests/part4_counts.rs`, so that no other build holds a
+counter.
+
+Agreement does not show fixed work, and fixed work does not show
+agreement. The structural evidence is the other half: Memcheck with the
+secret values marked undefined, and the equality of control-flow traces
+on two architectures, on the built binaries (`REPORT.md`, part 4).
 
 **Part 3: the positive control.** The four verdicts of F.3, at `p248`,
 `p376` and `p500`, on at least two keys and two tweaks a set, with all

@@ -1,6 +1,6 @@
 [package]
 name = "rerandomizable-keys-walk"
-description = "Research: the public walk of the rerandomizable-keys line, variable time, x-only"
+description = "Research: the public walk of the rerandomizable-keys line, x-only: variable time, and by fixed work"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.97.1"
@@ -18,6 +18,21 @@ prism-isogeny = { path = "../../../prism-isogeny" }
 # (`prism_verify::research::verify_scalar`), which section F's control needs.
 prism-verify = { path = "../../../prism-verify", features = ["research-reduced-width"] }
 sha3 = "=0.10.9"
+# Part 4, the fixed-work walk. `fp2` at the workspace's pin, for the
+# mask-level field operations `prism-field` does not expose; and the
+# value barrier every mask passes.
+fp2 = { version = "=0.6.0", default-features = false }
+prism-ct-barrier = { path = "../../ct-barrier-policy/prism-ct-barrier" }
+
+[features]
+# The counting wrapper of the fixed-work field: a count of each operation
+# on this thread. For `fixed_counts_constant` and the cost tables; the
+# probe and the timed binary are built without it.
+fixed-counts = []
+# The binary that counts the variable-time walk's operations. It does not
+# turn `prism-field`'s counter on (no manifest may): the command line
+# asks for `prism-field/op-count` beside it.
+variable-counts = []
 
 [lints.rust]
 unsafe_code = "forbid"
@@ -28,3 +43,11 @@ unsafe_code = "forbid"
 opt-level = 3
 debug-assertions = true
 overflow-checks = true
+
+[[test]]
+name = "part4_counts"
+required-features = ["fixed-counts"]
+
+[[bin]]
+name = "variable_counts"
+required-features = ["variable-counts"]

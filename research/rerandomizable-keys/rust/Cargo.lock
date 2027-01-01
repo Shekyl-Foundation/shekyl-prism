@@ -75,6 +75,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
+name = "prism-ct-barrier"
+version = "0.0.0"
+
+[[package]]
 name = "prism-field"
 version = "0.1.0"
 dependencies = [
@@ -107,6 +111,8 @@ checksum = "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c"
 name = "rerandomizable-keys-walk"
 version = "0.1.0"
 dependencies = [
+ "fp2",
+ "prism-ct-barrier",
  "prism-field",
  "prism-isogeny",
  "prism-verify",

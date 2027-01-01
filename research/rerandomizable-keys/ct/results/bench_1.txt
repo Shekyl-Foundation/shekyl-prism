@@ -1,0 +1,104 @@
+# run 1
+ 01:18:06 up 12 days, 14:06,  1 user,  load average: 16.16, 22.12, 23.08
+Fri Jan  1 06:18:06 AM UTC 2027
+BENCH p248: 201 calls; median check_public 0.661 ms; rerandomize_public 2.929 ms
+WALK p248: 201 calls; from a checked key: variable 2.181 ms; fixed, row 8 off 1.800 ms (0.83x); fixed, row 8 variable 2.312 ms (1.06x)
+STAGE p248 stream: variable 3.2 us; fixed 2.0 us
+STAGE p248 rows 1, 2: variable 0.6 us; fixed 0.3 us
+STAGE p248 hop 1 ladder: variable 145.8 us; fixed 137.4 us
+STAGE p248 hop 1 chain: variable 679.0 us; fixed 619.3 us
+STAGE p248 row 3: variable 2.7 us; fixed 2.4 us
+STAGE p248 row 7: variable 0.3 us; fixed 0.3 us
+STAGE p248 row 4: variable 12.8 us; fixed 234.6 us
+STAGE p248 cofactor: variable 1.7 us; fixed 1.5 us
+STAGE p248 row 5: variable 13.9 us; fixed 13.0 us
+STAGE p248 hop 2 ladder: variable 143.7 us; fixed 148.6 us
+STAGE p248 hop 2 chain: variable 608.2 us; fixed 567.1 us
+STAGE p248 row 6: variable 40.3 us; fixed 40.7 us
+STAGE p248 verdict: variable 0.3 us; fixed 0.2 us
+STAGE p248 row 8: variable 484.8 us; fixed 499.0 us
+STAGE p248 sum of the medians: variable 2137.5 us; fixed 2266.4 us
+ROW4 p248: one candidate: variable 11.27 us; fixed 1.83 us (128 candidates every walk)
+ROW8FIXED p248: 2·256 character tests and 1488 doublings: 1.375 ms; 0.76x the fixed walk with row 8 off; row 8 variable is 0.499 ms
+LEAK p248: 2001 calls; variable walk by row 4's n: n 1: walk 2.0723 ms, row 4 alone 11.0 us (1009 walks); n 2: walk 2.0726 ms, row 4 alone 12.9 us (486 walks); n 3: walk 2.0667 ms, row 4 alone 14.7 us (244 walks); n >=4: walk 2.0746 ms, row 4 alone 17.5 us (262 walks)
+BENCH p324: 201 calls; median check_public 1.379 ms; rerandomize_public 6.551 ms
+WALK p324: 201 calls; from a checked key: variable 5.095 ms; fixed, row 8 off 4.028 ms (0.79x); fixed, row 8 variable 5.158 ms (1.01x)
+STAGE p324 stream: variable 2.9 us; fixed 1.8 us
+STAGE p324 rows 1, 2: variable 0.8 us; fixed 0.3 us
+STAGE p324 hop 1 ladder: variable 324.6 us; fixed 310.7 us
+STAGE p324 hop 1 chain: variable 1673.6 us; fixed 1531.6 us
+STAGE p324 row 3: variable 3.7 us; fixed 3.5 us
+STAGE p324 row 7: variable 0.6 us; fixed 0.6 us
+STAGE p324 row 4: variable 8.5 us; fixed 313.8 us
+STAGE p324 cofactor: variable 1.8 us; fixed 1.7 us
+STAGE p324 row 5: variable 26.1 us; fixed 26.7 us
+STAGE p324 hop 2 ladder: variable 326.2 us; fixed 314.6 us
+STAGE p324 hop 2 chain: variable 1492.1 us; fixed 1354.3 us
+STAGE p324 row 6: variable 76.9 us; fixed 76.4 us
+STAGE p324 verdict: variable 0.3 us; fixed 0.2 us
+STAGE p324 row 8: variable 1048.6 us; fixed 1074.3 us
+STAGE p324 sum of the medians: variable 4986.4 us; fixed 5010.5 us
+ROW4 p324: one candidate: variable 7.18 us; fixed 2.45 us (128 candidates every walk)
+ROW8FIXED p324: 2·384 character tests and 1944 doublings: 2.834 ms; 0.70x the fixed walk with row 8 off; row 8 variable is 1.074 ms
+LEAK p324: 2001 calls; variable walk by row 4's n: n 1: walk 5.7280 ms, row 4 alone 8.6 us (1019 walks); n 2: walk 5.7978 ms, row 4 alone 11.3 us (477 walks); n 3: walk 5.7996 ms, row 4 alone 14.1 us (250 walks); n >=4: walk 5.6989 ms, row 4 alone 19.3 us (255 walks)
+BENCH p376: 201 calls; median check_public 1.834 ms; rerandomize_public 8.745 ms
+WALK p376: 201 calls; from a checked key: variable 6.813 ms; fixed, row 8 off 5.380 ms (0.79x); fixed, row 8 variable 6.795 ms (1.00x)
+STAGE p376 stream: variable 5.0 us; fixed 3.4 us
+STAGE p376 rows 1, 2: variable 1.2 us; fixed 0.8 us
+STAGE p376 hop 1 ladder: variable 417.1 us; fixed 404.9 us
+STAGE p376 hop 1 chain: variable 2249.0 us; fixed 2042.4 us
+STAGE p376 row 3: variable 5.7 us; fixed 6.1 us
+STAGE p376 row 7: variable 0.7 us; fixed 1.2 us
+STAGE p376 row 4: variable 25.5 us; fixed 405.3 us
+STAGE p376 cofactor: variable 7.6 us; fixed 7.3 us
+STAGE p376 row 5: variable 35.2 us; fixed 35.5 us
+STAGE p376 hop 2 ladder: variable 415.0 us; fixed 399.0 us
+STAGE p376 hop 2 chain: variable 1978.5 us; fixed 1781.3 us
+STAGE p376 row 6: variable 102.2 us; fixed 100.7 us
+STAGE p376 verdict: variable 0.3 us; fixed 0.6 us
+STAGE p376 row 8: variable 1387.8 us; fixed 1390.1 us
+STAGE p376 sum of the medians: variable 6630.8 us; fixed 6578.7 us
+ROW4 p376: one candidate: variable 13.45 us; fixed 3.17 us (128 candidates every walk)
+ROW8FIXED p376: 2·384 character tests and 2256 doublings: 3.687 ms; 0.69x the fixed walk with row 8 off; row 8 variable is 1.390 ms
+LEAK p376: 2001 calls; variable walk by row 4's n: n 1: walk 6.2683 ms, row 4 alone 20.3 us (968 walks); n 2: walk 6.2727 ms, row 4 alone 23.3 us (551 walks); n 3: walk 6.2594 ms, row 4 alone 26.2 us (243 walks); n >=4: walk 6.2602 ms, row 4 alone 31.1 us (239 walks)
+BENCH p500: 201 calls; median check_public 3.611 ms; rerandomize_public 17.766 ms
+WALK p500: 201 calls; from a checked key: variable 14.119 ms; fixed, row 8 off 11.408 ms (0.81x); fixed, row 8 variable 14.288 ms (1.01x)
+STAGE p500 stream: variable 5.1 us; fixed 3.1 us
+STAGE p500 rows 1, 2: variable 1.0 us; fixed 0.7 us
+STAGE p500 hop 1 ladder: variable 877.7 us; fixed 844.7 us
+STAGE p500 hop 1 chain: variable 4781.2 us; fixed 4574.5 us
+STAGE p500 row 3: variable 6.8 us; fixed 7.1 us
+STAGE p500 row 7: variable 0.8 us; fixed 1.2 us
+STAGE p500 row 4: variable 25.4 us; fixed 567.0 us
+STAGE p500 cofactor: variable 8.0 us; fixed 7.8 us
+STAGE p500 row 5: variable 58.7 us; fixed 60.0 us
+STAGE p500 hop 2 ladder: variable 866.7 us; fixed 847.8 us
+STAGE p500 hop 2 chain: variable 4286.1 us; fixed 4049.1 us
+STAGE p500 row 6: variable 175.2 us; fixed 173.1 us
+STAGE p500 verdict: variable 0.3 us; fixed 0.4 us
+STAGE p500 row 8: variable 2838.9 us; fixed 2824.5 us
+STAGE p500 sum of the medians: variable 13931.8 us; fixed 13961.1 us
+ROW4 p500: one candidate: variable 20.18 us; fixed 4.43 us (128 candidates every walk)
+ROW8FIXED p500: 2·512 character tests and 3000 doublings: 7.178 ms; 0.63x the fixed walk with row 8 off; row 8 variable is 2.824 ms
+LEAK p500: 2001 calls; variable walk by row 4's n: n 1: walk 13.5335 ms, row 4 alone 20.9 us (996 walks); n 2: walk 13.5238 ms, row 4 alone 25.1 us (499 walks); n 3: walk 13.5683 ms, row 4 alone 29.3 us (248 walks); n >=4: walk 13.5638 ms, row 4 alone 37.5 us (258 walks)
+BENCH p664: 201 calls; median check_public 7.629 ms; rerandomize_public 38.700 ms
+WALK p664: 201 calls; from a checked key: variable 31.176 ms; fixed, row 8 off 25.299 ms (0.81x); fixed, row 8 variable 31.357 ms (1.01x)
+STAGE p664 stream: variable 5.1 us; fixed 3.1 us
+STAGE p664 rows 1, 2: variable 1.0 us; fixed 0.7 us
+STAGE p664 hop 1 ladder: variable 1852.0 us; fixed 1858.8 us
+STAGE p664 hop 1 chain: variable 10857.1 us; fixed 10589.9 us
+STAGE p664 row 3: variable 9.9 us; fixed 10.7 us
+STAGE p664 row 7: variable 1.1 us; fixed 1.8 us
+STAGE p664 row 4: variable 41.5 us; fixed 821.1 us
+STAGE p664 cofactor: variable 12.8 us; fixed 13.1 us
+STAGE p664 row 5: variable 132.0 us; fixed 134.2 us
+STAGE p664 hop 2 ladder: variable 1852.0 us; fixed 1858.9 us
+STAGE p664 hop 2 chain: variable 9749.8 us; fixed 9500.8 us
+STAGE p664 row 6: variable 390.6 us; fixed 389.0 us
+STAGE p664 verdict: variable 0.4 us; fixed 0.4 us
+STAGE p664 row 8: variable 6030.8 us; fixed 6023.5 us
+STAGE p664 sum of the medians: variable 30936.1 us; fixed 31206.2 us
+ROW4 p664: one candidate: variable 35.46 us; fixed 6.42 us (128 candidates every walk)
+ROW8FIXED p664: 2·768 character tests and 3984 doublings: 15.363 ms; 0.61x the fixed walk with row 8 off; row 8 variable is 6.024 ms
+LEAK p664: 2001 calls; variable walk by row 4's n: n 1: walk 31.4212 ms, row 4 alone 37.3 us (998 walks); n 2: walk 31.4024 ms, row 4 alone 43.6 us (520 walks); n 3: walk 31.2678 ms, row 4 alone 50.1 us (239 walks); n >=4: walk 31.4386 ms, row 4 alone 61.5 us (244 walks)
+ 01:23:32 up 12 days, 14:12,  1 user,  load average: 5.18, 10.78, 17.78

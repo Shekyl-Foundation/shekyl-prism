@@ -1,0 +1,905 @@
+ 00:17:43 up 12 days, 13:06,  1 user,  load average: 5.59, 15.25, 17.43
+Fri Jan  1 05:17:43 AM UTC 2027
+... 500 of 6598
+... 1000 of 6598
+... 1500 of 6598
+... 2000 of 6598
+... 2500 of 6598
+... 3000 of 6598
+... 3500 of 6598
+... 4000 of 6598
+... 4500 of 6598
+... 5000 of 6598
+... 5500 of 6598
+... 6000 of 6598
+... 6500 of 6598
+processes p248 baseline: 1
+processes p248 control-branch: 1
+processes p248 control-index: 1
+processes p248 fixed-off: 352
+processes p248 fixed-variable: 352
+processes p248 prim-add_sub_negate: 20
+processes p248 prim-cond_negate: 20
+processes p248 prim-cond_swap: 20
+processes p248 prim-encode: 20
+processes p248 prim-equals: 20
+processes p248 prim-invert: 20
+processes p248 prim-is_square: 20
+processes p248 prim-is_zero: 20
+processes p248 prim-less: 20
+processes p248 prim-mul: 20
+processes p248 prim-select: 20
+processes p248 prim-sqrt: 20
+processes p248 prim-square: 20
+processes p248 variable: 352
+processes p324 baseline: 1
+processes p324 control-branch: 1
+processes p324 control-index: 1
+processes p324 fixed-off: 352
+processes p324 fixed-variable: 352
+processes p324 prim-add_sub_negate: 20
+processes p324 prim-cond_negate: 20
+processes p324 prim-cond_swap: 20
+processes p324 prim-encode: 20
+processes p324 prim-equals: 20
+processes p324 prim-invert: 20
+processes p324 prim-is_square: 20
+processes p324 prim-is_zero: 20
+processes p324 prim-less: 20
+processes p324 prim-mul: 20
+processes p324 prim-select: 20
+processes p324 prim-sqrt: 20
+processes p324 prim-square: 20
+processes p324 variable: 352
+processes p376 baseline: 1
+processes p376 control-branch: 1
+processes p376 control-index: 1
+processes p376 fixed-off: 353
+processes p376 fixed-variable: 353
+processes p376 prim-add_sub_negate: 20
+processes p376 prim-cond_negate: 20
+processes p376 prim-cond_swap: 20
+processes p376 prim-encode: 20
+processes p376 prim-equals: 20
+processes p376 prim-invert: 20
+processes p376 prim-is_square: 20
+processes p376 prim-is_zero: 20
+processes p376 prim-less: 20
+processes p376 prim-mul: 20
+processes p376 prim-select: 20
+processes p376 prim-sqrt: 20
+processes p376 prim-square: 20
+processes p376 variable: 353
+processes p500 baseline: 1
+processes p500 control-branch: 1
+processes p500 control-index: 1
+processes p500 fixed-off: 352
+processes p500 fixed-variable: 352
+processes p500 prim-add_sub_negate: 20
+processes p500 prim-cond_negate: 20
+processes p500 prim-cond_swap: 20
+processes p500 prim-encode: 20
+processes p500 prim-equals: 20
+processes p500 prim-invert: 20
+processes p500 prim-is_square: 20
+processes p500 prim-is_zero: 20
+processes p500 prim-less: 20
+processes p500 prim-mul: 20
+processes p500 prim-select: 20
+processes p500 prim-sqrt: 20
+processes p500 prim-square: 20
+processes p500 variable: 352
+processes p664 baseline: 1
+processes p664 control-branch: 1
+processes p664 control-index: 1
+processes p664 fixed-off: 352
+processes p664 fixed-variable: 352
+processes p664 prim-add_sub_negate: 20
+processes p664 prim-cond_negate: 20
+processes p664 prim-cond_swap: 20
+processes p664 prim-encode: 20
+processes p664 prim-equals: 20
+processes p664 prim-invert: 20
+processes p664 prim-is_square: 20
+processes p664 prim-is_zero: 20
+processes p664 prim-less: 20
+processes p664 prim-mul: 20
+processes p664 prim-select: 20
+processes p664 prim-sqrt: 20
+processes p664 prim-square: 20
+processes p664 variable: 352
+p248 baseline         harness      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 baseline         startup      UninitCondition      1 processes  __strcspn_sse42 :
+p248 baseline         startup      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p248 baseline         startup      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p248 control-branch   control      UninitCondition      1 processes  __strcspn_sse42 :
+p248 control-branch   control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p248 control-branch   control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p248 control-branch   control      UninitCondition      1 processes  control_branch ct_probe.rs:187 < run ct_probe.rs:321
+p248 control-branch   control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 control-index    control      UninitCondition      1 processes  __strcspn_sse42 :
+p248 control-index    control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p248 control-index    control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p248 control-index    control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 control-index    control      UninitValue          1 processes  control_index ct_probe.rs:205 < run ct_probe.rs:323
+p248 fixed-off        FINDING      UninitCondition    352 processes  set_div src/fp_gen.rs:1077 < div field.rs:291 < sqrt field.rs:358
+p248 fixed-off        FINDING      UninitCondition    352 processes  set_div src/fp_gen.rs:1077 < invert field.rs:295 < invert field.rs:352
+p248 fixed-off        exit-verdict UninitCondition    352 processes  verdict_of mod.rs:388 < exit_verdict mod.rs:411
+p248 fixed-off        harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 fixed-off        startup      UninitCondition    352 processes  __strcspn_sse42 :
+p248 fixed-off        startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p248 fixed-off        startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p248 fixed-variable   FINDING      UninitCondition    352 processes  set_div src/fp_gen.rs:1077 < div field.rs:291 < sqrt field.rs:358
+p248 fixed-variable   FINDING      UninitCondition    352 processes  set_div src/fp_gen.rs:1077 < invert field.rs:295 < invert field.rs:352
+p248 fixed-variable   exit-row8    UninitCondition    352 processes   src/basis.rs:155 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    188 processes  ControlFlow> range.rs:1333 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  UnknownInlinedFun src/identity.rs:46 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  UnknownInlinedFun src/identity.rs:51 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  basis_e src/relation.rs:288 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  ext_decode lib.rs:871 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 fixed-variable   exit-row8    UninitCondition    164 processes  multiple_index src/basis.rs:199 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  order_e src/relation.rs:295 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  set_div src/fp_gen.rs:1077 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  span_e src/relation.rs:302 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  sqrt lib.rs:802 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  then_some bool.rs:37 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p248 fixed-variable   exit-row8    UninitCondition    352 processes  verdict_of mod.rs:388 <  mod.rs:422
+p248 fixed-variable   harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 fixed-variable   startup      UninitCondition    352 processes  __strcspn_sse42 :
+p248 fixed-variable   startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p248 fixed-variable   startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p248 prim-add_sub_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-add_sub_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-add_sub_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-add_sub_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-cond_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-cond_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-cond_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-cond_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-cond_swap   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-cond_swap   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-cond_swap   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-cond_swap   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-encode      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-encode      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-encode      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-encode      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-equals      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-equals      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-equals      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-equals      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-invert      FINDING      UninitCondition     20 processes  set_div src/fp_gen.rs:1077 < invert field.rs:295 < invert field.rs:352
+p248 prim-invert      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-invert      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-invert      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-invert      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-is_square   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-is_square   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-is_square   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-is_square   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-is_zero     harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-is_zero     startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-is_zero     startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-is_zero     startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-less        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-less        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-less        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-less        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-mul         harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-mul         startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-mul         startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-mul         startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-select      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-select      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-select      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-select      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-sqrt        FINDING      UninitCondition     20 processes  set_div src/fp_gen.rs:1077 < div field.rs:291 < sqrt field.rs:358
+p248 prim-sqrt        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-sqrt        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-sqrt        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-sqrt        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-square      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-square      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-square      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-square      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 variable         variable     UninitCondition    352 processes   order.rs:23 < UnknownInlinedFun order.rs:34 < UnknownInlinedFun order.rs:39
+p248 variable         variable     UninitCondition    352 processes   order.rs:23 < less order.rs:34 < lesser order.rs:39
+p248 variable         variable     UninitCondition    352 processes   order.rs:23 < less order.rs:34 < row_3_sign walk.rs:490
+p248 variable         variable     UninitCondition    352 processes   order.rs:49 < row_7_excluded walk.rs:551 < walk walk.rs:671
+p248 variable         variable     UninitCondition    352 processes   order.rs:49 < row_7_excluded walk.rs:551 < walk walk.rs:714
+p248 variable         variable     UninitCondition    192 processes   src/basis.rs:155 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes   src/basis.rs:155 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    192 processes   xonly.rs:220 < walk walk.rs:694 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes   xonly.rs:220 < walk walk.rs:694 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    114 processes  ControlFlow> range.rs:1333 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition     74 processes  ControlFlow> range.rs:1333 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    192 processes  UnknownInlinedFun src/identity.rs:46 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  UnknownInlinedFun src/identity.rs:46 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    192 processes  UnknownInlinedFun src/identity.rs:51 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  UnknownInlinedFun src/identity.rs:51 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    352 processes  UnknownInlinedFun xonly.rs:220 < kernel walk.rs:433 < hop_1 walk.rs:625
+p248 variable         variable     UninitCondition    352 processes  __strcspn_sse42 :
+p248 variable         variable     UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p248 variable         variable     UninitCondition    352 processes  _int_realloc : < finish_grow mod.rs:556 < grow_amortized mod.rs:528 < grow_one mod.rs:492
+p248 variable         variable     UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p248 variable         variable     UninitCondition    192 processes  basis_e src/relation.rs:288 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  basis_e src/relation.rs:288 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    192 processes  ext_decode lib.rs:871 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  ext_decode lib.rs:871 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < RawVec> mod.rs:825
+p248 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < UnknownInlinedFun mod.rs:825
+p248 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < drop_glue mod.rs:825
+p248 variable         variable     UninitCondition    352 processes  free : < main ct_probe.rs:444
+p248 variable         variable     UninitCondition    192 processes  free : < walk walk.rs:718 <  ct_probe.rs:132 < run ct_probe.rs:390
+p248 variable         variable     UninitCondition    160 processes  free : < walk walk.rs:718 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p248 variable         variable     UninitCondition    352 processes  inv lib.rs:792 <  order.rs:68 <  walk.rs:541 < walk walk.rs:718
+p248 variable         variable     UninitCondition    352 processes  inv lib.rs:792 <  xonly.rs:324 <  walk.rs:535 < walk walk.rs:690
+p248 variable         variable     UninitCondition    352 processes  inv lib.rs:792 < coefficient xonly.rs:80 < hop_1 walk.rs:636 < walk walk.rs:664
+p248 variable         variable     UninitCondition    192 processes  inv lib.rs:792 < coefficient xonly.rs:80 < walk walk.rs:711 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  inv lib.rs:792 < coefficient xonly.rs:80 < walk walk.rs:711 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    352 processes  lesser order.rs:39 <  walk.rs:536 < walk walk.rs:690
+p248 variable         variable     UninitCondition     78 processes  multiple_index src/basis.rs:199 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition     86 processes  multiple_index src/basis.rs:199 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    192 processes  order_e src/relation.rs:295 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  order_e src/relation.rs:295 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    352 processes  row_3_sign walk.rs:490 < hop_1 walk.rs:637 < walk walk.rs:664
+p248 variable         variable     UninitCondition    192 processes  row_4_second_point walk.rs:508 < walk walk.rs:682 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  row_4_second_point walk.rs:508 < walk walk.rs:682 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    352 processes  set_div src/fp_gen.rs:1077 <  order.rs:65 <  walk.rs:541 < walk walk.rs:718
+p248 variable         variable     UninitCondition    352 processes  set_div src/fp_gen.rs:1077 <  order.rs:68 <  walk.rs:541 < walk walk.rs:718
+p248 variable         variable     UninitCondition    192 processes  set_div src/fp_gen.rs:1077 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  set_div src/fp_gen.rs:1077 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    352 processes  set_div src/fp_gen.rs:1077 <  xonly.rs:323 <  walk.rs:535 < walk walk.rs:690
+p248 variable         variable     UninitCondition    352 processes  set_div src/fp_gen.rs:1077 <  xonly.rs:324 <  walk.rs:535 < walk walk.rs:690
+p248 variable         variable     UninitCondition    352 processes  set_div src/fp_gen.rs:1077 < coefficient xonly.rs:80 < hop_1 walk.rs:636 < walk walk.rs:664
+p248 variable         variable     UninitCondition    352 processes  set_div src/fp_gen.rs:1077 < two_torsion_roots order.rs:54 <  order.rs:64 <  walk.rs:541
+p248 variable         variable     UninitCondition    192 processes  span_e src/relation.rs:302 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  span_e src/relation.rs:302 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 <  order.rs:65 <  walk.rs:541 < walk walk.rs:718
+p248 variable         variable     UninitCondition    192 processes  sqrt lib.rs:802 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  sqrt lib.rs:802 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 <  xonly.rs:323 <  walk.rs:535 < walk walk.rs:690
+p248 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 < two_torsion_roots order.rs:54 <  order.rs:64 <  walk.rs:541
+p248 variable         variable     UninitCondition    192 processes  then_some bool.rs:37 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p248 variable         variable     UninitCondition    160 processes  then_some bool.rs:37 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p248 variable         variable     UninitCondition    352 processes  two_isogeny_codomain xonly.rs:240 <  xonly.rs:286 <  xonly.rs:298
+p248 variable         variable     UninitCondition    352 processes  two_isogeny_codomain xonly.rs:240 <  xonly.rs:286 <  xonly.rs:300
+p248 variable         variable     UninitCondition    192 processes  walk walk.rs:648 <  ct_probe.rs:132 < run ct_probe.rs:390
+p248 variable         variable     UninitCondition    160 processes  walk walk.rs:648 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p248 variable         variable     UninitCondition    192 processes  walk walk.rs:671 <  ct_probe.rs:132 < run ct_probe.rs:390
+p248 variable         variable     UninitCondition    160 processes  walk walk.rs:671 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p248 variable         variable     UninitCondition    192 processes  walk walk.rs:714 <  ct_probe.rs:132 < run ct_probe.rs:390
+p248 variable         variable     UninitCondition    160 processes  walk walk.rs:714 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p248 variable         variable     UninitValue        352 processes  UnknownInlinedFun order.rs:0 < UnknownInlinedFun order.rs:82 < UnknownInlinedFun order.rs:82
+p248 variable         variable     UninitValue        352 processes  add lib.rs:668 < UnknownInlinedFun xonly.rs:73 < hop_1 walk.rs:623 < walk walk.rs:664
+p248 variable         variable     UninitValue        352 processes  kernel walk.rs:438 < hop_1 walk.rs:625 < walk walk.rs:664
+p248 variable         variable     UninitValue        352 processes  row_1_direction walk.rs:0 < hop_1 walk.rs:624 < walk walk.rs:664
+p324 baseline         harness      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 baseline         startup      UninitCondition      1 processes  __strcspn_sse42 :
+p324 baseline         startup      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p324 baseline         startup      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p324 control-branch   control      UninitCondition      1 processes  __strcspn_sse42 :
+p324 control-branch   control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p324 control-branch   control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p324 control-branch   control      UninitCondition      1 processes  control_branch ct_probe.rs:187 < run ct_probe.rs:321
+p324 control-branch   control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 control-index    control      UninitCondition      1 processes  __strcspn_sse42 :
+p324 control-index    control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p324 control-index    control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p324 control-index    control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 control-index    control      UninitValue          1 processes  control_index ct_probe.rs:205 < run ct_probe.rs:323
+p324 fixed-off        exit-verdict UninitCondition    352 processes  verdict_of mod.rs:388 < exit_verdict mod.rs:411
+p324 fixed-off        harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 fixed-off        startup      UninitCondition    352 processes  __strcspn_sse42 :
+p324 fixed-off        startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p324 fixed-off        startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p324 fixed-variable   exit-row8    UninitCondition    352 processes   src/basis.rs:155 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    173 processes  ControlFlow> range.rs:1333 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    352 processes  UnknownInlinedFun src/identity.rs:46 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    352 processes  UnknownInlinedFun src/identity.rs:51 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    352 processes  basis_e src/relation.rs:288 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    352 processes  ext_decode lib.rs:871 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 fixed-variable   exit-row8    UninitCondition    179 processes  multiple_index src/basis.rs:199 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    352 processes  order_e src/relation.rs:295 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    352 processes  span_e src/relation.rs:302 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    352 processes  sqrt lib.rs:802 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    352 processes  then_some bool.rs:37 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p324 fixed-variable   exit-row8    UninitCondition    352 processes  verdict_of mod.rs:388 <  mod.rs:422
+p324 fixed-variable   harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 fixed-variable   startup      UninitCondition    352 processes  __strcspn_sse42 :
+p324 fixed-variable   startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p324 fixed-variable   startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p324 prim-add_sub_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-add_sub_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-add_sub_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-add_sub_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-cond_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-cond_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-cond_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-cond_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-cond_swap   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-cond_swap   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-cond_swap   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-cond_swap   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-encode      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-encode      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-encode      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-encode      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-equals      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-equals      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-equals      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-equals      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-invert      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-invert      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-invert      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-invert      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-is_square   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-is_square   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-is_square   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-is_square   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-is_zero     harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-is_zero     startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-is_zero     startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-is_zero     startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-less        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-less        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-less        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-less        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-mul         harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-mul         startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-mul         startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-mul         startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-select      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-select      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-select      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-select      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-sqrt        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-sqrt        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-sqrt        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-sqrt        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-square      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-square      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-square      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-square      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 variable         variable     UninitCondition    352 processes   order.rs:23 < UnknownInlinedFun order.rs:34 < UnknownInlinedFun order.rs:39
+p324 variable         variable     UninitCondition    352 processes   order.rs:23 < less order.rs:34 < lesser order.rs:39
+p324 variable         variable     UninitCondition    352 processes   order.rs:23 < less order.rs:34 < row_3_sign walk.rs:490
+p324 variable         variable     UninitCondition    352 processes   order.rs:49 < row_7_excluded walk.rs:551 < walk walk.rs:671
+p324 variable         variable     UninitCondition    352 processes   order.rs:49 < row_7_excluded walk.rs:551 < walk walk.rs:714
+p324 variable         variable     UninitCondition    192 processes   src/basis.rs:155 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes   src/basis.rs:155 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    192 processes   xonly.rs:220 < walk walk.rs:694 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes   xonly.rs:220 < walk walk.rs:694 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    102 processes  ControlFlow> range.rs:1333 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition     71 processes  ControlFlow> range.rs:1333 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    192 processes  UnknownInlinedFun src/identity.rs:46 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes  UnknownInlinedFun src/identity.rs:46 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    192 processes  UnknownInlinedFun src/identity.rs:51 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes  UnknownInlinedFun src/identity.rs:51 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    352 processes  UnknownInlinedFun xonly.rs:220 < kernel walk.rs:433 < hop_1 walk.rs:625
+p324 variable         variable     UninitCondition    352 processes  __strcspn_sse42 :
+p324 variable         variable     UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p324 variable         variable     UninitCondition    352 processes  _int_realloc : < finish_grow mod.rs:556 < grow_amortized mod.rs:528 < grow_one mod.rs:492
+p324 variable         variable     UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p324 variable         variable     UninitCondition    192 processes  basis_e src/relation.rs:288 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes  basis_e src/relation.rs:288 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    192 processes  ext_decode lib.rs:871 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes  ext_decode lib.rs:871 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < RawVec> mod.rs:825
+p324 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < UnknownInlinedFun mod.rs:825
+p324 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < drop_glue mod.rs:825
+p324 variable         variable     UninitCondition    352 processes  free : < main ct_probe.rs:444
+p324 variable         variable     UninitCondition    192 processes  free : < walk walk.rs:718 <  ct_probe.rs:132 < run ct_probe.rs:390
+p324 variable         variable     UninitCondition    160 processes  free : < walk walk.rs:718 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p324 variable         variable     UninitCondition    352 processes  inv lib.rs:792 <  order.rs:68 <  walk.rs:541 < walk walk.rs:718
+p324 variable         variable     UninitCondition    352 processes  inv lib.rs:792 <  xonly.rs:324 <  walk.rs:535 < walk walk.rs:690
+p324 variable         variable     UninitCondition    352 processes  inv lib.rs:792 < coefficient xonly.rs:80 < hop_1 walk.rs:636 < walk walk.rs:664
+p324 variable         variable     UninitCondition    192 processes  inv lib.rs:792 < coefficient xonly.rs:80 < walk walk.rs:711 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes  inv lib.rs:792 < coefficient xonly.rs:80 < walk walk.rs:711 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    352 processes  lesser order.rs:39 <  walk.rs:536 < walk walk.rs:690
+p324 variable         variable     UninitCondition     90 processes  multiple_index src/basis.rs:199 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition     89 processes  multiple_index src/basis.rs:199 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    192 processes  order_e src/relation.rs:295 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes  order_e src/relation.rs:295 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    352 processes  row_3_sign walk.rs:490 < hop_1 walk.rs:637 < walk walk.rs:664
+p324 variable         variable     UninitCondition    192 processes  row_4_second_point walk.rs:508 < walk walk.rs:682 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes  row_4_second_point walk.rs:508 < walk walk.rs:682 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    192 processes  span_e src/relation.rs:302 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes  span_e src/relation.rs:302 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 <  order.rs:65 <  walk.rs:541 < walk walk.rs:718
+p324 variable         variable     UninitCondition    192 processes  sqrt lib.rs:802 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes  sqrt lib.rs:802 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 <  xonly.rs:323 <  walk.rs:535 < walk walk.rs:690
+p324 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 < two_torsion_roots order.rs:54 <  order.rs:64 <  walk.rs:541
+p324 variable         variable     UninitCondition    192 processes  then_some bool.rs:37 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p324 variable         variable     UninitCondition    160 processes  then_some bool.rs:37 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p324 variable         variable     UninitCondition    352 processes  two_isogeny_codomain xonly.rs:240 <  xonly.rs:286 <  xonly.rs:298
+p324 variable         variable     UninitCondition    352 processes  two_isogeny_codomain xonly.rs:240 <  xonly.rs:286 <  xonly.rs:300
+p324 variable         variable     UninitCondition    192 processes  walk walk.rs:648 <  ct_probe.rs:132 < run ct_probe.rs:390
+p324 variable         variable     UninitCondition    160 processes  walk walk.rs:648 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p324 variable         variable     UninitCondition    192 processes  walk walk.rs:671 <  ct_probe.rs:132 < run ct_probe.rs:390
+p324 variable         variable     UninitCondition    160 processes  walk walk.rs:671 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p324 variable         variable     UninitCondition    192 processes  walk walk.rs:714 <  ct_probe.rs:132 < run ct_probe.rs:390
+p324 variable         variable     UninitCondition    160 processes  walk walk.rs:714 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p324 variable         variable     UninitValue        352 processes  UnknownInlinedFun order.rs:0 < UnknownInlinedFun order.rs:82 < UnknownInlinedFun order.rs:82
+p324 variable         variable     UninitValue        352 processes  __memcpy_avx_unaligned_erms : < kernel walk.rs:438 < hop_1 walk.rs:625 < walk walk.rs:664
+p324 variable         variable     UninitValue        352 processes  __memcpy_avx_unaligned_erms : < row_1_direction walk.rs:0 < hop_1 walk.rs:624 < walk walk.rs:664
+p324 variable         variable     UninitValue        352 processes  add lib.rs:668 < UnknownInlinedFun xonly.rs:73 < hop_1 walk.rs:623 < walk walk.rs:664
+p376 baseline         harness      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 baseline         startup      UninitCondition      1 processes  __strcspn_sse42 :
+p376 baseline         startup      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p376 baseline         startup      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p376 control-branch   control      UninitCondition      1 processes  __strcspn_sse42 :
+p376 control-branch   control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p376 control-branch   control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p376 control-branch   control      UninitCondition      1 processes  control_branch ct_probe.rs:187 < run ct_probe.rs:321
+p376 control-branch   control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 control-index    control      UninitCondition      1 processes  __strcspn_sse42 :
+p376 control-index    control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p376 control-index    control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p376 control-index    control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 control-index    control      UninitValue          1 processes  control_index ct_probe.rs:205 < run ct_probe.rs:323
+p376 fixed-off        exit-verdict UninitCondition    353 processes  verdict_of mod.rs:388 < exit_verdict mod.rs:411
+p376 fixed-off        harness      UninitCondition    353 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 fixed-off        startup      UninitCondition    353 processes  __strcspn_sse42 :
+p376 fixed-off        startup      UninitCondition    353 processes  __strlen_avx2 : < init mod.rs:41
+p376 fixed-off        startup      UninitCondition    353 processes  _int_realloc : < init mod.rs:41
+p376 fixed-variable   exit-row8    UninitCondition    353 processes   src/basis.rs:155 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    171 processes  ControlFlow> range.rs:1333 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    353 processes  UnknownInlinedFun src/identity.rs:46 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    353 processes  UnknownInlinedFun src/identity.rs:51 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    353 processes  basis_e src/relation.rs:288 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    353 processes  ext_decode lib.rs:871 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    353 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 fixed-variable   exit-row8    UninitCondition    182 processes  multiple_index src/basis.rs:199 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    353 processes  order_e src/relation.rs:295 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    353 processes  span_e src/relation.rs:302 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    353 processes  sqrt lib.rs:802 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    353 processes  then_some bool.rs:37 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p376 fixed-variable   exit-row8    UninitCondition    353 processes  verdict_of mod.rs:388 <  mod.rs:422
+p376 fixed-variable   harness      UninitCondition    353 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 fixed-variable   startup      UninitCondition    353 processes  __strcspn_sse42 :
+p376 fixed-variable   startup      UninitCondition    353 processes  __strlen_avx2 : < init mod.rs:41
+p376 fixed-variable   startup      UninitCondition    353 processes  _int_realloc : < init mod.rs:41
+p376 prim-add_sub_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-add_sub_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-add_sub_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-add_sub_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-cond_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-cond_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-cond_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-cond_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-cond_swap   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-cond_swap   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-cond_swap   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-cond_swap   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-encode      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-encode      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-encode      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-encode      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-equals      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-equals      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-equals      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-equals      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-invert      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-invert      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-invert      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-invert      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-is_square   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-is_square   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-is_square   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-is_square   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-is_zero     harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-is_zero     startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-is_zero     startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-is_zero     startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-less        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-less        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-less        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-less        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-mul         harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-mul         startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-mul         startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-mul         startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-select      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-select      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-select      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-select      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-sqrt        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-sqrt        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-sqrt        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-sqrt        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-square      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-square      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-square      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-square      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 variable         variable     UninitCondition    353 processes   order.rs:23 < UnknownInlinedFun order.rs:34 < UnknownInlinedFun order.rs:39
+p376 variable         variable     UninitCondition    353 processes   order.rs:23 < less order.rs:34 < lesser order.rs:39
+p376 variable         variable     UninitCondition    353 processes   order.rs:23 < less order.rs:34 < row_3_sign walk.rs:490
+p376 variable         variable     UninitCondition    353 processes   order.rs:49 < row_7_excluded walk.rs:551 < walk walk.rs:671
+p376 variable         variable     UninitCondition    353 processes   order.rs:49 < row_7_excluded walk.rs:551 < walk walk.rs:714
+p376 variable         variable     UninitCondition    192 processes   src/basis.rs:155 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes   src/basis.rs:155 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    192 processes   xonly.rs:220 < walk walk.rs:694 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes   xonly.rs:220 < walk walk.rs:694 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition     93 processes  ControlFlow> range.rs:1333 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition     78 processes  ControlFlow> range.rs:1333 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    192 processes  UnknownInlinedFun src/identity.rs:46 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes  UnknownInlinedFun src/identity.rs:46 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    192 processes  UnknownInlinedFun src/identity.rs:51 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes  UnknownInlinedFun src/identity.rs:51 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    353 processes  UnknownInlinedFun xonly.rs:220 < kernel walk.rs:433 < hop_1 walk.rs:625
+p376 variable         variable     UninitCondition    353 processes  __strcspn_sse42 :
+p376 variable         variable     UninitCondition    353 processes  __strlen_avx2 : < init mod.rs:41
+p376 variable         variable     UninitCondition    353 processes  _int_realloc : < finish_grow mod.rs:556 < grow_amortized mod.rs:528 < grow_one mod.rs:492
+p376 variable         variable     UninitCondition    353 processes  _int_realloc : < init mod.rs:41
+p376 variable         variable     UninitCondition    192 processes  basis_e src/relation.rs:288 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes  basis_e src/relation.rs:288 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    192 processes  ext_decode lib.rs:871 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes  ext_decode lib.rs:871 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    353 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < RawVec> mod.rs:825
+p376 variable         variable     UninitCondition    353 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < UnknownInlinedFun mod.rs:825
+p376 variable         variable     UninitCondition    353 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < drop_glue mod.rs:825
+p376 variable         variable     UninitCondition    353 processes  free : < main ct_probe.rs:444
+p376 variable         variable     UninitCondition    192 processes  free : < walk walk.rs:718 <  ct_probe.rs:132 < run ct_probe.rs:390
+p376 variable         variable     UninitCondition    161 processes  free : < walk walk.rs:718 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p376 variable         variable     UninitCondition    353 processes  inv lib.rs:792 <  order.rs:68 <  walk.rs:541 < walk walk.rs:718
+p376 variable         variable     UninitCondition    353 processes  inv lib.rs:792 <  xonly.rs:324 <  walk.rs:535 < walk walk.rs:690
+p376 variable         variable     UninitCondition    353 processes  inv lib.rs:792 < coefficient xonly.rs:80 < hop_1 walk.rs:636 < walk walk.rs:664
+p376 variable         variable     UninitCondition    192 processes  inv lib.rs:792 < coefficient xonly.rs:80 < walk walk.rs:711 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes  inv lib.rs:792 < coefficient xonly.rs:80 < walk walk.rs:711 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    353 processes  lesser order.rs:39 <  walk.rs:536 < walk walk.rs:690
+p376 variable         variable     UninitCondition     99 processes  multiple_index src/basis.rs:199 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition     83 processes  multiple_index src/basis.rs:199 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    192 processes  order_e src/relation.rs:295 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes  order_e src/relation.rs:295 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    353 processes  row_3_sign walk.rs:490 < hop_1 walk.rs:637 < walk walk.rs:664
+p376 variable         variable     UninitCondition    192 processes  row_4_second_point walk.rs:508 < walk walk.rs:682 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes  row_4_second_point walk.rs:508 < walk walk.rs:682 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    192 processes  span_e src/relation.rs:302 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes  span_e src/relation.rs:302 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    353 processes  sqrt lib.rs:802 <  order.rs:65 <  walk.rs:541 < walk walk.rs:718
+p376 variable         variable     UninitCondition    192 processes  sqrt lib.rs:802 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes  sqrt lib.rs:802 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    353 processes  sqrt lib.rs:802 <  xonly.rs:323 <  walk.rs:535 < walk walk.rs:690
+p376 variable         variable     UninitCondition    353 processes  sqrt lib.rs:802 < two_torsion_roots order.rs:54 <  order.rs:64 <  walk.rs:541
+p376 variable         variable     UninitCondition    192 processes  then_some bool.rs:37 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p376 variable         variable     UninitCondition    161 processes  then_some bool.rs:37 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p376 variable         variable     UninitCondition    353 processes  two_isogeny_codomain xonly.rs:240 <  xonly.rs:286 <  xonly.rs:298
+p376 variable         variable     UninitCondition    353 processes  two_isogeny_codomain xonly.rs:240 <  xonly.rs:286 <  xonly.rs:300
+p376 variable         variable     UninitCondition    192 processes  walk walk.rs:648 <  ct_probe.rs:132 < run ct_probe.rs:390
+p376 variable         variable     UninitCondition    161 processes  walk walk.rs:648 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p376 variable         variable     UninitCondition    192 processes  walk walk.rs:671 <  ct_probe.rs:132 < run ct_probe.rs:390
+p376 variable         variable     UninitCondition    161 processes  walk walk.rs:671 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p376 variable         variable     UninitCondition    192 processes  walk walk.rs:714 <  ct_probe.rs:132 < run ct_probe.rs:390
+p376 variable         variable     UninitCondition    161 processes  walk walk.rs:714 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p376 variable         variable     UninitValue        353 processes  UnknownInlinedFun order.rs:0 < UnknownInlinedFun order.rs:82 < UnknownInlinedFun order.rs:82
+p376 variable         variable     UninitValue        353 processes  __memcpy_avx_unaligned_erms : < kernel walk.rs:438 < hop_1 walk.rs:625 < walk walk.rs:664
+p376 variable         variable     UninitValue        353 processes  __memcpy_avx_unaligned_erms : < row_1_direction walk.rs:0 < hop_1 walk.rs:624 < walk walk.rs:664
+p376 variable         variable     UninitValue        353 processes  add lib.rs:668 < UnknownInlinedFun xonly.rs:73 < hop_1 walk.rs:623 < walk walk.rs:664
+p500 baseline         harness      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 baseline         startup      UninitCondition      1 processes  __strcspn_sse42 :
+p500 baseline         startup      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p500 baseline         startup      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p500 control-branch   control      UninitCondition      1 processes  __strcspn_sse42 :
+p500 control-branch   control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p500 control-branch   control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p500 control-branch   control      UninitCondition      1 processes  control_branch ct_probe.rs:187 < run ct_probe.rs:321
+p500 control-branch   control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 control-index    control      UninitCondition      1 processes  __strcspn_sse42 :
+p500 control-index    control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p500 control-index    control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p500 control-index    control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 control-index    control      UninitValue          1 processes  control_index ct_probe.rs:205 < run ct_probe.rs:323
+p500 fixed-off        exit-verdict UninitCondition    352 processes  verdict_of mod.rs:388 < exit_verdict mod.rs:411
+p500 fixed-off        harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 fixed-off        startup      UninitCondition    352 processes  __strcspn_sse42 :
+p500 fixed-off        startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p500 fixed-off        startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p500 fixed-variable   exit-row8    UninitCondition    352 processes   src/basis.rs:155 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    181 processes  ControlFlow> range.rs:1333 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    352 processes  UnknownInlinedFun src/identity.rs:46 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    352 processes  UnknownInlinedFun src/identity.rs:51 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    352 processes  basis_e src/relation.rs:288 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    352 processes  ext_decode lib.rs:871 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 fixed-variable   exit-row8    UninitCondition    171 processes  multiple_index src/basis.rs:199 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    352 processes  order_e src/relation.rs:295 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    352 processes  span_e src/relation.rs:302 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    352 processes  sqrt lib.rs:802 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    352 processes  then_some bool.rs:37 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p500 fixed-variable   exit-row8    UninitCondition    352 processes  verdict_of mod.rs:388 <  mod.rs:422
+p500 fixed-variable   harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 fixed-variable   startup      UninitCondition    352 processes  __strcspn_sse42 :
+p500 fixed-variable   startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p500 fixed-variable   startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p500 prim-add_sub_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-add_sub_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-add_sub_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-add_sub_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-cond_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-cond_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-cond_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-cond_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-cond_swap   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-cond_swap   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-cond_swap   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-cond_swap   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-encode      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-encode      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-encode      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-encode      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-equals      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-equals      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-equals      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-equals      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-invert      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-invert      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-invert      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-invert      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-is_square   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-is_square   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-is_square   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-is_square   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-is_zero     harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-is_zero     startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-is_zero     startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-is_zero     startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-less        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-less        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-less        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-less        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-mul         harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-mul         startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-mul         startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-mul         startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-select      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-select      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-select      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-select      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-sqrt        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-sqrt        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-sqrt        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-sqrt        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-square      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-square      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-square      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-square      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 variable         variable     UninitCondition    352 processes   order.rs:23 < UnknownInlinedFun order.rs:34 < UnknownInlinedFun order.rs:39
+p500 variable         variable     UninitCondition    352 processes   order.rs:23 < less order.rs:34 < lesser order.rs:39
+p500 variable         variable     UninitCondition    352 processes   order.rs:23 < less order.rs:34 < row_3_sign walk.rs:490
+p500 variable         variable     UninitCondition    352 processes   order.rs:49 < row_7_excluded walk.rs:551 < walk walk.rs:671
+p500 variable         variable     UninitCondition    352 processes   order.rs:49 < row_7_excluded walk.rs:551 < walk walk.rs:714
+p500 variable         variable     UninitCondition    192 processes   src/basis.rs:155 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes   src/basis.rs:155 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    192 processes   xonly.rs:220 < walk walk.rs:694 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes   xonly.rs:220 < walk walk.rs:694 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition     93 processes  ControlFlow> range.rs:1333 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition     88 processes  ControlFlow> range.rs:1333 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    192 processes  UnknownInlinedFun src/identity.rs:46 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes  UnknownInlinedFun src/identity.rs:46 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    192 processes  UnknownInlinedFun src/identity.rs:51 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes  UnknownInlinedFun src/identity.rs:51 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    352 processes  UnknownInlinedFun xonly.rs:220 < kernel walk.rs:433 < hop_1 walk.rs:625
+p500 variable         variable     UninitCondition    352 processes  __strcspn_sse42 :
+p500 variable         variable     UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p500 variable         variable     UninitCondition    352 processes  _int_realloc : < finish_grow mod.rs:556 < grow_amortized mod.rs:528 < grow_one mod.rs:492
+p500 variable         variable     UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p500 variable         variable     UninitCondition    192 processes  basis_e src/relation.rs:288 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes  basis_e src/relation.rs:288 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    192 processes  ext_decode lib.rs:871 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes  ext_decode lib.rs:871 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < RawVec> mod.rs:825
+p500 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < UnknownInlinedFun mod.rs:825
+p500 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < drop_glue mod.rs:825
+p500 variable         variable     UninitCondition    352 processes  free : < main ct_probe.rs:444
+p500 variable         variable     UninitCondition    192 processes  free : < walk walk.rs:718 <  ct_probe.rs:132 < run ct_probe.rs:390
+p500 variable         variable     UninitCondition    160 processes  free : < walk walk.rs:718 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p500 variable         variable     UninitCondition    352 processes  inv lib.rs:792 <  order.rs:68 <  walk.rs:541 < walk walk.rs:718
+p500 variable         variable     UninitCondition    352 processes  inv lib.rs:792 <  xonly.rs:324 <  walk.rs:535 < walk walk.rs:690
+p500 variable         variable     UninitCondition    352 processes  inv lib.rs:792 < coefficient xonly.rs:80 < hop_1 walk.rs:636 < walk walk.rs:664
+p500 variable         variable     UninitCondition    192 processes  inv lib.rs:792 < coefficient xonly.rs:80 < walk walk.rs:711 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes  inv lib.rs:792 < coefficient xonly.rs:80 < walk walk.rs:711 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    352 processes  lesser order.rs:39 <  walk.rs:536 < walk walk.rs:690
+p500 variable         variable     UninitCondition     99 processes  multiple_index src/basis.rs:199 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition     72 processes  multiple_index src/basis.rs:199 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    192 processes  order_e src/relation.rs:295 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes  order_e src/relation.rs:295 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    352 processes  row_3_sign walk.rs:490 < hop_1 walk.rs:637 < walk walk.rs:664
+p500 variable         variable     UninitCondition    192 processes  row_4_second_point walk.rs:508 < walk walk.rs:682 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes  row_4_second_point walk.rs:508 < walk walk.rs:682 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    192 processes  span_e src/relation.rs:302 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes  span_e src/relation.rs:302 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 <  order.rs:65 <  walk.rs:541 < walk walk.rs:718
+p500 variable         variable     UninitCondition    192 processes  sqrt lib.rs:802 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes  sqrt lib.rs:802 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 <  xonly.rs:323 <  walk.rs:535 < walk walk.rs:690
+p500 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 < two_torsion_roots order.rs:54 <  order.rs:64 <  walk.rs:541
+p500 variable         variable     UninitCondition    192 processes  then_some bool.rs:37 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p500 variable         variable     UninitCondition    160 processes  then_some bool.rs:37 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p500 variable         variable     UninitCondition    352 processes  two_isogeny_codomain xonly.rs:240 <  xonly.rs:286 <  xonly.rs:298
+p500 variable         variable     UninitCondition    352 processes  two_isogeny_codomain xonly.rs:240 <  xonly.rs:286 <  xonly.rs:300
+p500 variable         variable     UninitCondition    192 processes  walk walk.rs:648 <  ct_probe.rs:132 < run ct_probe.rs:390
+p500 variable         variable     UninitCondition    160 processes  walk walk.rs:648 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p500 variable         variable     UninitCondition    192 processes  walk walk.rs:671 <  ct_probe.rs:132 < run ct_probe.rs:390
+p500 variable         variable     UninitCondition    160 processes  walk walk.rs:671 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p500 variable         variable     UninitCondition    192 processes  walk walk.rs:714 <  ct_probe.rs:132 < run ct_probe.rs:390
+p500 variable         variable     UninitCondition    160 processes  walk walk.rs:714 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p500 variable         variable     UninitValue        352 processes  UnknownInlinedFun order.rs:0 < UnknownInlinedFun order.rs:82 < UnknownInlinedFun order.rs:82
+p500 variable         variable     UninitValue        352 processes  __memcpy_avx_unaligned_erms : < kernel walk.rs:438 < hop_1 walk.rs:625 < walk walk.rs:664
+p500 variable         variable     UninitValue        352 processes  __memcpy_avx_unaligned_erms : < row_1_direction walk.rs:0 < hop_1 walk.rs:624 < walk walk.rs:664
+p500 variable         variable     UninitValue        352 processes  add lib.rs:668 < UnknownInlinedFun xonly.rs:73 < hop_1 walk.rs:623 < walk walk.rs:664
+p664 baseline         harness      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 baseline         startup      UninitCondition      1 processes  __strcspn_sse42 :
+p664 baseline         startup      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p664 baseline         startup      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p664 control-branch   control      UninitCondition      1 processes  __strcspn_sse42 :
+p664 control-branch   control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p664 control-branch   control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p664 control-branch   control      UninitCondition      1 processes  control_branch ct_probe.rs:187 < run ct_probe.rs:321
+p664 control-branch   control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 control-index    control      UninitCondition      1 processes  __strcspn_sse42 :
+p664 control-index    control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p664 control-index    control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p664 control-index    control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 control-index    control      UninitValue          1 processes  control_index ct_probe.rs:205 < run ct_probe.rs:323
+p664 fixed-off        exit-verdict UninitCondition    352 processes  verdict_of mod.rs:388 < exit_verdict mod.rs:411
+p664 fixed-off        harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 fixed-off        startup      UninitCondition    352 processes  __strcspn_sse42 :
+p664 fixed-off        startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p664 fixed-off        startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p664 fixed-variable   exit-row8    UninitCondition    352 processes   src/basis.rs:155 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    164 processes  ControlFlow> range.rs:1333 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    352 processes  UnknownInlinedFun src/identity.rs:46 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    352 processes  UnknownInlinedFun src/identity.rs:51 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    352 processes  basis_e src/relation.rs:288 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    352 processes  ext_decode lib.rs:871 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 fixed-variable   exit-row8    UninitCondition    188 processes  multiple_index src/basis.rs:199 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    352 processes  order_e src/relation.rs:295 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    352 processes  span_e src/relation.rs:302 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    352 processes  sqrt lib.rs:802 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    352 processes  then_some bool.rs:37 < UnknownInlinedFun walk.rs:262 <  mod.rs:423
+p664 fixed-variable   exit-row8    UninitCondition    352 processes  verdict_of mod.rs:388 <  mod.rs:422
+p664 fixed-variable   harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 fixed-variable   startup      UninitCondition    352 processes  __strcspn_sse42 :
+p664 fixed-variable   startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p664 fixed-variable   startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p664 prim-add_sub_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-add_sub_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-add_sub_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-add_sub_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-cond_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-cond_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-cond_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-cond_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-cond_swap   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-cond_swap   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-cond_swap   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-cond_swap   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-encode      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-encode      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-encode      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-encode      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-equals      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-equals      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-equals      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-equals      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-invert      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-invert      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-invert      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-invert      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-is_square   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-is_square   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-is_square   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-is_square   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-is_zero     harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-is_zero     startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-is_zero     startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-is_zero     startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-less        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-less        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-less        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-less        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-mul         harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-mul         startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-mul         startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-mul         startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-select      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-select      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-select      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-select      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-sqrt        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-sqrt        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-sqrt        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-sqrt        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-square      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-square      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-square      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-square      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 variable         variable     UninitCondition    352 processes   order.rs:23 < UnknownInlinedFun order.rs:34 < UnknownInlinedFun order.rs:39
+p664 variable         variable     UninitCondition    352 processes   order.rs:23 < less order.rs:34 < lesser order.rs:39
+p664 variable         variable     UninitCondition    352 processes   order.rs:23 < less order.rs:34 < row_3_sign walk.rs:490
+p664 variable         variable     UninitCondition    352 processes   order.rs:49 < row_7_excluded walk.rs:551 < walk walk.rs:671
+p664 variable         variable     UninitCondition    352 processes   order.rs:49 < row_7_excluded walk.rs:551 < walk walk.rs:714
+p664 variable         variable     UninitCondition    192 processes   src/basis.rs:155 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes   src/basis.rs:155 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    192 processes   xonly.rs:220 < walk walk.rs:694 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes   xonly.rs:220 < walk walk.rs:694 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    352 processes   xonly.rs:240 <  xonly.rs:286 <  xonly.rs:298
+p664 variable         variable     UninitCondition    352 processes   xonly.rs:240 <  xonly.rs:286 <  xonly.rs:300
+p664 variable         variable     UninitCondition     90 processes  ControlFlow> range.rs:1333 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition     74 processes  ControlFlow> range.rs:1333 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    192 processes  UnknownInlinedFun src/identity.rs:46 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes  UnknownInlinedFun src/identity.rs:46 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    192 processes  UnknownInlinedFun src/identity.rs:51 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes  UnknownInlinedFun src/identity.rs:51 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    352 processes  UnknownInlinedFun xonly.rs:220 < kernel walk.rs:433 < hop_1 walk.rs:625
+p664 variable         variable     UninitCondition    352 processes  __memcpy_avx_unaligned_erms : < kernel walk.rs:438 < hop_1 walk.rs:625 < walk walk.rs:664
+p664 variable         variable     UninitCondition    352 processes  __memcpy_avx_unaligned_erms : < row_1_direction walk.rs:0 < hop_1 walk.rs:624 < walk walk.rs:664
+p664 variable         variable     UninitCondition    352 processes  __strcspn_sse42 :
+p664 variable         variable     UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p664 variable         variable     UninitCondition    352 processes  _int_realloc : < finish_grow mod.rs:556 < grow_amortized mod.rs:528 < grow_one mod.rs:492
+p664 variable         variable     UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p664 variable         variable     UninitCondition    192 processes  basis_e src/relation.rs:288 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes  basis_e src/relation.rs:288 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    192 processes  ext_decode lib.rs:871 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes  ext_decode lib.rs:871 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < RawVec> mod.rs:825
+p664 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < UnknownInlinedFun mod.rs:825
+p664 variable         variable     UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424 < drop_glue mod.rs:825
+p664 variable         variable     UninitCondition    352 processes  free : < main ct_probe.rs:444
+p664 variable         variable     UninitCondition    352 processes  inv lib.rs:792 <  order.rs:68 <  walk.rs:541 < walk walk.rs:718
+p664 variable         variable     UninitCondition    352 processes  inv lib.rs:792 <  xonly.rs:324 <  walk.rs:535 < walk walk.rs:690
+p664 variable         variable     UninitCondition    352 processes  inv lib.rs:792 < coefficient xonly.rs:80 < hop_1 walk.rs:636 < walk walk.rs:664
+p664 variable         variable     UninitCondition    192 processes  inv lib.rs:792 < coefficient xonly.rs:80 < walk walk.rs:711 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes  inv lib.rs:792 < coefficient xonly.rs:80 < walk walk.rs:711 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    352 processes  lesser order.rs:39 <  walk.rs:536 < walk walk.rs:690
+p664 variable         variable     UninitCondition    102 processes  multiple_index src/basis.rs:199 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition     86 processes  multiple_index src/basis.rs:199 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    192 processes  order_e src/relation.rs:295 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes  order_e src/relation.rs:295 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    352 processes  row_3_sign walk.rs:490 < hop_1 walk.rs:637 < walk walk.rs:664
+p664 variable         variable     UninitCondition    192 processes  row_4_second_point walk.rs:508 < walk walk.rs:682 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes  row_4_second_point walk.rs:508 < walk walk.rs:682 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    192 processes  span_e src/relation.rs:302 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes  span_e src/relation.rs:302 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 <  order.rs:65 <  walk.rs:541 < walk walk.rs:718
+p664 variable         variable     UninitCondition    192 processes  sqrt lib.rs:802 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes  sqrt lib.rs:802 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 <  xonly.rs:323 <  walk.rs:535 < walk walk.rs:690
+p664 variable         variable     UninitCondition    352 processes  sqrt lib.rs:802 < two_torsion_roots order.rs:54 <  order.rs:64 <  walk.rs:541
+p664 variable         variable     UninitCondition    192 processes  then_some bool.rs:37 <  walk.rs:262 < walk walk.rs:726 <  ct_probe.rs:132
+p664 variable         variable     UninitCondition    160 processes  then_some bool.rs:37 <  walk.rs:262 < walk walk.rs:726 < rerandomize walk.rs:610
+p664 variable         variable     UninitCondition    192 processes  walk walk.rs:648 <  ct_probe.rs:132 < run ct_probe.rs:390
+p664 variable         variable     UninitCondition    160 processes  walk walk.rs:648 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p664 variable         variable     UninitCondition    192 processes  walk walk.rs:671 <  ct_probe.rs:132 < run ct_probe.rs:390
+p664 variable         variable     UninitCondition    160 processes  walk walk.rs:671 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p664 variable         variable     UninitCondition    192 processes  walk walk.rs:714 <  ct_probe.rs:132 < run ct_probe.rs:390
+p664 variable         variable     UninitCondition    160 processes  walk walk.rs:714 < rerandomize walk.rs:610 <  ct_probe.rs:124
+p664 variable         variable     UninitValue        352 processes  __memcpy_avx_unaligned_erms : < UnknownInlinedFun order.rs:0 < UnknownInlinedFun order.rs:82 < UnknownInlinedFun order.rs:82
+p664 variable         variable     UninitValue        352 processes  __memcpy_avx_unaligned_erms : < kernel walk.rs:438 < hop_1 walk.rs:625 < walk walk.rs:664
+p664 variable         variable     UninitValue        352 processes  __memcpy_avx_unaligned_erms : < row_1_direction walk.rs:0 < hop_1 walk.rs:624 < walk walk.rs:664
+p664 variable         variable     UninitValue        352 processes  add lib.rs:668 < UnknownInlinedFun xonly.rs:73 < hop_1 walk.rs:623 < walk walk.rs:664
+must be flagged: p248 control-branch: flagged
+must be flagged: p248 control-index: flagged
+must be flagged: p248 variable: flagged
+must be flagged: p324 control-branch: flagged
+must be flagged: p324 control-index: flagged
+must be flagged: p324 variable: flagged
+must be flagged: p376 control-branch: flagged
+must be flagged: p376 control-index: flagged
+must be flagged: p376 variable: flagged
+must be flagged: p500 control-branch: flagged
+must be flagged: p500 control-index: flagged
+must be flagged: p500 variable: flagged
+must be flagged: p664 control-branch: flagged
+must be flagged: p664 control-index: flagged
+must be flagged: p664 variable: flagged
+findings (processes x sites): 1448
+the controls and the variable mode in this call: all flagged
+rc=0
+ 01:16:45 up 12 days, 14:05,  1 user,  load average: 21.26, 24.50, 23.86
+Fri Jan  1 06:16:45 AM UTC 2027

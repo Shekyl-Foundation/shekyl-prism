@@ -1304,3 +1304,123 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **Who.** The research agent (Claude Code, `claude-fable-5-2`). One author wrote the backward walk and its test; the derivation that the bytes must return is the reviewer's.
 
 **Corrected, 2026-12-25, after the reviewer's second look (pull request 94 at `315d0d3`).** The expectations entry above says an end signature off the committed bytes would mean "some step, forward or backward, kept a candidate that is not the push-forward", and the result was written up as if the converse held: that the bytes returning shows every step kept the right candidate. It does not (Derived, by the reviewer, correcting the review's own F5). The one wrong candidate the pairing cannot refuse differs from the right one by the generator of the dual step's kernel on the response side; the step back sends that point to zero and takes the same kernel, so it forms the same response curve and the same four candidates from the wrong state as from the right one. The round trip cannot tell those two apart, the choice between them is the verifier's `Codomain` comparison alone, and the round trip is no check of the verifier. What it shows stands: one of four along the dual chain, the two walks inverse on these inputs at every curve, the forward half repeated. `SPEC.md` C14; F.3 verdict 5 and F.5 restated; one slip in verdict 5 fixed (`Q₂` generates the kernel of hop 1's dual, not hop 2's kernel). No run was made for this correction.
+
+## 2026-12-31 — Rerandomizable keys, part 4: the fixed-work walk, expectations written before the first structural run and the first measurement
+
+**Question.** Rick's brief for part 4: a second Rust walk from a checked key by the fixed-work methods of `SPEC.md` B.9, returning the part 2 walk's bytes and refusals; evidence from the built binaries that no branch and no address in it depends on the tweak or the key; and what it costs on x86-64.
+
+**State when this was written.** The specification is amended (W1 to W5, commit `0760288`). No line of the fixed-work walk, of its field module or of the probe exists. Nothing has been run under Valgrind or QEMU and nothing has been timed. Read so far: `SPEC.md` B, `rust/src/walk.rs`, `xonly.rs`, `order.rs`, `stream.rs`; `research/structural-ct/REPORT.md`; and `fp2` 0.6.0 at source (`fp_gen.rs`, `fp2_gen.rs`, `utils64.rs`). Part 2's figures on this machine, variable time, a walk from a checked key: 1.93, 5.11, 6.27, 14.2 and 31.7 ms at the five sets.
+
+**Read at source, `fp2` 0.6.0 (Read).** `select(a, b, ctl)` returns `b` at all ones. `is_square` is `!((legendre >> 1) as u32)`, so zero is a square, as the specification has it. `legendre` and `invert` are binary-GCD loops of a count fixed by the field's size, with `utils64::lzcnt` inside; `invert` of zero is a value, not a panic. The base field's `sqrt` is one exponentiation by a public exponent, then a mask from `encode()[0] & 1` and a conditional negation. None of those masks passes a barrier.
+
+**Expected, cost.**
+
+- **The walk from a checked key, fixed work with row 8 off, against part 2's variable-time walk: 0.85 to 1.0 times.** The fixed-work walk does the same curve arithmetic, adds 128 character tests and drops the basis test on the derived key, which I take to be a quarter of the variable-time walk.
+- **Fixed work with row 8 variable: 1.1 to 1.25 times.** The same plus the search and test of row 8.
+- **Row 4 alone: 40 to 80 times its variable-time form** (128 tests against a mean of 2), and 0.3 to 0.5 ms at `p248`, 1 to 1.6 ms at `p500`, 2 to 3 ms at `p664`. One candidate's test: 3, 10 and 18 µs at those sets, most of it the Legendre symbol.
+- **Which rows dominate, in the fixed-work walk with row 8 off:** the two chains of `e` steps first, then the two ladders, then row 4, then row 6, row 5, row 3. Rows 1, 2 and 7 are below 1% together. With row 8 variable, row 8 is third, after the chains and the ladders.
+- **Row 8 fixed, costed:** `2·N` character tests are 1.5 ms at `p248`, 10 ms at `p500` and 28 ms at `p664`, with the doublings on top: between 0.8 and 1.2 times the whole fixed-work walk with row 8 off. B.9 says "more than the rest of the walk".
+- **The size of row 4's leak at `p500`:** the variable-time walk's median grows by one candidate's test for each `n`, about 10 µs on 14 ms, under 0.1% a step and below the run-to-run spread of the medians.
+
+**Expected, structure.**
+
+- **`fixed-off`: no Memcheck finding and one control-flow class a set, on both architectures,** over keys and tweaks alike. Chance I give a finding somewhere in the ten set-and-architecture cells: one in three.
+- **Where, if anywhere.** On x86-64, and inside `fp2`, not in this crate's masks (they pass the barrier): the conditional negation at the end of the base field's `sqrt`, whose mask comes from `encode` with no barrier, or a select loop in `invert` or `legendre` after inlining. `structural-ct` met the pattern at one set on x86-64 only, so I expect at most one or two of the five sets.
+- **`fixed-variable`:** Memcheck errors under row 8's exit only, all inside the verifier's `prepare`; trace classes split by the derived key's index and branch, a handful a set.
+- **`variable`:** flagged at every row of B.9 from 1 to 8 except row 7's class tests when no refusal occurs, which Memcheck still sees as branches on tainted values. The rows Memcheck flags should be all of 1 to 8.
+- **The controls** are flagged at every set.
+- **The single `fp2` operations** with tainted operands (`mul`, `square`, `invert`, `sqrt`, `is_square`, `equals`, `select`, `encode`): no finding, with the same one-in-three reservation for `sqrt`.
+- **`fixed_counts_constant`:** equal counts on every walk. It cannot fail unless the code has a loop bound that depends on a value, which would be a fault of mine.
+
+**What would be a finding.** A Memcheck error in a fixed mode outside the two exits. Two control-flow classes in `fixed-off` at a set. A disagreement between the fixed-work walk and part 2's on any byte or refusal. Two readings of the specification that give different bytes.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`), on Rick's brief of 2026-12-31. One author.
+
+## 2027-01-01 — Rerandomizable keys, part 4: the fixed-work walk, result
+
+**Ran.** `research/rerandomizable-keys/REPORT.md`, part 4, has every command, the machine, the toolchain and the hashes. In short: the fixed-work walk in `rust/src/fixed/` on its own fields; six named tests; Memcheck on x86-64 over 6,598 processes (59 min); control-flow traces under QEMU on x86-64 and AArch64 (3 h 14 min and 2 h 1 min); an assembly scan of both probes; `bench` six times. The probes are the build of commit `deb0856`.
+
+**Result.** The walk returns part 2's bytes and refusals on 4,216 walks a set, with the same operation counts on every walk. Its binaries are not fixed work by W1: two branches on secret values, both inside `fp2` 0.6.0 and both compiler-made from masked source. (1) x86-64, `p248` only: `Fp::set_div` jumps on a zero divisor; reached from every `F_p²` inversion and square root; taken at a zero operand and, in a square root, for about half of the operands with no root, each of which in this walk is an event the specification derives cannot occur. (2) AArch64, all five sets: the halving inlined in `Fp2::set_sqrt` jumps on the lowest bit of an intermediate value; four square roots a walk, 16 trace classes a group, one class once those blocks are left out of the sequence. Neither is patched. Both are also in `prism-field`'s own fields in the same binaries. Apart from those two sites nothing before the exits is reported on 1,761 walks in either form.
+
+**Against the expectations of 2026-12-31.**
+
+- Fixed work, row 8 off, 0.85 to 1.0 of variable time: **failed**, low. 0.78 to 0.84.
+- Fixed work, row 8 variable, 1.1 to 1.25: **failed**, low. 0.99 to 1.07.
+- Row 4 alone 40 to 80 times its variable form, 0.3 to 0.5 / 1 to 1.6 / 2 to 3 ms, one candidate 3 / 10 / 18 µs: **failed**, low, on every figure. 16 to 37 times; 0.23 / 0.57 / 0.82 ms; 1.8 / 4.4 / 6.4 µs. I took the Legendre symbol for about twice what it costs, and the variable row for two tests when it also finds `b₀` again at each call.
+- The order of the rows with row 8 off: held, except that row 4 is above one ladder at `p248`.
+- With row 8 variable, row 8 third: **failed**. It is second, above both ladders together.
+- Row 8 fixed, costed, 1.5 / 10 / 28 ms and 0.8 to 1.2 of the walk: held at `p248` (1.4 ms); **failed**, low, at `p500` and `p664` (7.2, 15.4 ms) and on the ratio (0.61 to 0.79). B.9's "more than the rest of the walk" is wrong on this machine (W8).
+- Row 4's leak at `p500`, about 10 µs a step and below the spread: held in kind; 4.2 µs a step.
+- `fixed-off`: no finding and one class a set on both architectures, one chance in three of a finding in the ten cells: **failed**. A finding in six of the ten: x86-64 `p248`, AArch64 at all five.
+- Where, if anywhere: inside `fp2`, which held; on x86-64 in the end of `sqrt` or a select loop, at one or two sets: **failed**. The x86-64 site is the division's last masked step, which I had not named, and the site at all five sets is on AArch64, in the halving, which I had not named either.
+- `fixed-variable`, errors under row 8's exit only: held, apart from the finding at `p248`.
+- `variable` flagged at rows 1 to 8: held, after a correction to the harness (below).
+- The controls flagged at every set: held.
+- The single operations, no finding: **failed**. `invert` and `sqrt` at `p248` on x86-64, `sqrt` at all five on AArch64, and `less` on AArch64 before it was corrected.
+- `fixed_counts_constant`: held.
+
+**Three things I got wrong on the way, and what caught each.**
+
+- **A branch of my own.** The masked order (`less`, `fixed/field.rs`) carried its borrow as a masked byte with no barrier, and on AArch64 the compiler made each borrow a jump. The x86-64 build had none and Memcheck was clean; the AArch64 traces of the single operation split. Fixed in `25df6bc`: eight bytes a word, and the borrow through `value_barrier_u64`. This is the fault the expectations said could not be mine ("not in this crate's masks (they pass the barrier)"): one mask did not.
+- **A control that did not control.** With the tweak and the key's bytes marked, part 2's walk was flagged at rows 1 and 2 and in the ladders only. Memcheck follows values and not decisions: the variable walk reaches its points through a choice made on `d`, and the points themselves were defined. With both models of the checked key marked (`deb0856`) it is flagged at every row. Every structural figure is from the build after this.
+- **A split that hid what was behind it.** A trace hash differs from the first differing block on, so the AArch64 split at the first square root would have hidden any later branch. `tracehash` now leaves named blocks out, the driver adds a split's blocks only when both arms are inside `fp2`, and both counts are reported.
+
+**What it does not show.** The evidence is about two binaries from one toolchain. Memcheck ran on x86-64 only; on AArch64 an address computed from a secret value would not be seen by anything here. No refusing walk was traced, because none is known. No timing test was made and nothing ran on the floor device. The machine was shared and not idle during the timings.
+
+**Recorded.** `REPORT.md` part 4; `SPEC.md` W6 to W10 (B.9's table of what was measured, B.10's figures, the two sites against W1); `ct/results/`; ledger rows `research:rerandomizable-keys` and, new, `research:fp2-secret-branches` for the main lane; `research/INDEX.md`.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`), on Rick's brief of 2026-12-31. One author wrote the walk, its tests and the harness; an advisor model was consulted during the work, and its points on the look-past, the error limit and the baseline were taken.
+
+## 2027-01-01 — Rerandomizable keys, part 4: the barrier experiment asked for in review, expectations written before the first patched build
+
+**Question.** The review of PR #100 at `57e7b11` (change F4) asks for an experiment: put a value barrier on the two masks of `fp2` 0.6.0 that part 4 found compiled to branches (`set_half`, `fp_gen.rs:536`; `set_div`, `fp_gen.rs:1075`), in a scratch copy outside the repository, and run the part 4 instruments on probes built against it. The reviewer ran it on x86-64 only: the `je` in `set_div` at `p248` gone, no Memcheck finding on 36 walks, same results, no cost.
+
+**State when this was written.** The patch is applied to a scratch copy and no probe has been built against it. The committed crate and lock file are unpatched and stay so.
+
+**Expected.**
+
+- x86-64, Memcheck, `prims` and `fixed-off`, all 1,761 walks: no finding at any set; both controls flagged. Confidence high: the reviewer's sample says so on another build.
+- AArch64, traces, `prims` and `fixed-off`: one class at every group with nothing ignored, and `prim-sqrt` one class at all five sets. Confidence about four in five. What could fail it: the compiler makes the branch from `self.0[0] & 1` before the barrier sees the mask (the barrier is on the negated value, and the bit itself is still visible), or another mask of the square root, which the first branch hid from the hash until the look-past, turns out to have been made a branch too.
+- The patched probes return the results of the unpatched ones on every walk of the input list.
+- If AArch64 still branches, that is the result and it is recorded as it came out; no second patch is tried in its place without saying so.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`), on the review's change F4.
+
+## 2027-01-01 — Rerandomizable keys, part 4: the review's four changes, and the barrier experiment, result
+
+**Question.** The review of PR #100 at `57e7b11` asked for four changes, none to the walk: say what the cost ratio compares (F1); record the answer to the open question of `research:fp2-secret-branches` (F2); stop calling the fixed-work walk "a third implementation", a name `third_walk.py` already has (F3); run the reviewer's barrier experiment on both architectures and record it (F4).
+
+**Ran, F4.** `research/rerandomizable-keys/REPORT.md`, "The barrier experiment, from the review", has the commands. Probes built from a clone of `57e7b11` outside the repository against a patched scratch copy of `fp2` 0.6.0 (`review/fp2_barrier_experiment.patch`), without `--locked`. Memcheck on x86-64, `baseline`, `prims`, `controls`, `fixed-off`: 3,076 processes, 34 min, exit status 0. Traces on AArch64, `prims` and `fixed-off`, with no ignore list: 24 min, exit status 0. The scan of both probes. The crate's tests against the patched copy: 18, 8 and 5 pass.
+
+**Result, against the expectation of this morning (`d28fba9`).**
+
+- x86-64, no Memcheck finding at any set, controls flagged: **held.** 0 findings; unpatched, `set_div` at `p248` in every walk.
+- AArch64, one class a group with nothing ignored, `prim-sqrt` one class at all five sets: **held**, the line I gave four in five. Unpatched: 16 classes a group and 2 for `prim-sqrt`.
+- Same results as the unpatched probes on every walk of the input list: **held.** The probe's `check` mode on the 1,761 walks, unpatched and patched, x86-64 natively and AArch64 under QEMU: four equal outputs (`ct/results/barrier/check.txt`). And the tests, on x86-64.
+- The scan counts one conditional branch fewer from `fp2`'s source at `p248` on x86-64 and at every set on AArch64.
+
+**Read, F2.** At `dev` `4f12493` the review's search by name over the five crates' `src` gives four lines, none a field operation on a secret: an encoding of the constant 3 in a test, two integer square roots, one floating-point. `docs/SIGNER_SPEC.md` there keeps "the square-root chain" in Stage 4's fixed-schedule design; that its operands are secret is the reviewer's reading, which I did not check.
+
+**Conclusion.** Two barriers remove both findings from these two binaries. That is not a repair of `fp2`: it passes no other mask through a barrier, and the branches were the compiler's choice. The rulings (who repairs it and where, B.9's rows, part 5) are the main lane's and are not made here.
+
+**Recorded.** `REPORT.md` (the new section; the Result's cost bullet), `ct/results/barrier/`, `review/fp2_barrier_experiment.patch`, the README, both ledger rows.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`), on the review of 2027-01-01. The patch is the reviewer's. An advisor model was consulted on how to run the experiment.
+
+## 2027-01-01 — Rerandomizable keys, part 4: seven comments of the automated reviewer, and one of them a wrong claim of mine
+
+**Question.** The automated reviewer left seven comments on PR #100 after it left draft. Which are true, and does any change a result?
+
+**Found, and it was a wrong claim.** `fixed_work_agrees` and `fixed_work_edges` compared the derived key's bytes on the 24 committed walks a set only. On the 4,000 fresh tweaks and the 192 edge walks a set they compared `verdict(...)`, which writes `-` for every walk that returns a key. The report said "same bytes on 4,216 walks a set"; the tests did not show that. They compare bytes now and pass (**Ran**, x86-64, 5 tests, 263 s), so the statement is true, and it is true as of this commit and not before. I did not make a red edit to see the new comparison fail: nothing in the walk can be made to return another key without changing the walk.
+
+**The others.**
+
+- The `variable` control of the Memcheck driver passed on any error, and every process has start-up errors: true, and the control was empty as written. It now needs an error with the watched region on its stack. **Ran** on the stored full result: 1,761 of 1,761 flagged.
+- The trace driver checked the owner of the first block of each arm and left out all of them: true. It checks every block now. **Ran**: the 17 committed blocks are all `fp2`'s by the rule, and the single operations on the unpatched AArch64 probe give the same list of 15.
+- "Blocks to the exit" showed the eight shortest classes of a group: true for the 16-class groups and the `variable` groups. The driver keeps every count now; the committed result files were not made again and the report says which rows are affected. No verdict reads the column.
+- The scan did not count AArch64's `blr` and `br`: true; it reported 0 indirect calls there and now 46 a set. **Read**: none in a function of `fixed`, `fp2`, the hash or the barrier. On x86-64 the `fixed` module's are calls of `memcpy`, `memcmp` and `memset` through the offset table; `memcmp` from `Drawn::new` only, the tests' variable-time constructor.
+- Two comments on an empty input list: no run had one; both drivers refuse it now.
+
+**Conclusion.** No result changes. One claim was unsupported when written and is supported now; one control was empty as coded and holds under the stricter rule. Both are the kind of thing the brief's "a run counts only if the controls are flagged" exists for, and I had not tested the control's own rule.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`). The seven comments are the automated reviewer's.

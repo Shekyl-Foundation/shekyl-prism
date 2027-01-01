@@ -1,0 +1,3666 @@
+{
+ "arch": "aarch64",
+ "controls": {
+  "control-branch": {
+   "bit 0 and bit 1 differ": true,
+   "0 and 2 equal": true,
+   "counts": [
+    5,
+    68,
+    5
+   ]
+  }
+ },
+ "groups": {
+  "prim-mul p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     18
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a2dad9fc39bec270"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     15
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "668ccac44e04fbc6"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     615
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "7e15279056a2495a"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 2,
+    "classes_with_the_exit": 2,
+    "blocks": [
+     2241,
+     2242
+    ],
+    "class_sizes": [
+     14,
+     6
+    ],
+    "hashes": [
+     "2c0338ce237130bc",
+     "7e00940c6135fed2"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "prim-sqrt p248 0 v0",
+     "b": "prim-sqrt p248 0 v3",
+     "walks_in_b": 6,
+     "ignoring": 0,
+     "index": 564,
+     "pc_a": "47dee8",
+     "pc_b": "47def4",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "prim-sqrt p248 0 v0",
+     "b": "prim-sqrt p248 0 v3",
+     "walks_in_b": 6,
+     "ignoring": 0,
+     "index": 564,
+     "pc_a": "47dee8",
+     "pc_b": "47def4",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 1,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     2240
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "b92d098018f9f1a5"
+    ]
+   },
+   "classes": 1
+  },
+  "prim-is_square p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     530
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "bea48a5dc3446bc2"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     8
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "490f5787dd1fe6ba"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "5f4ad486bab42fe6"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "532b348ef8e9beb2"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "f5d8d34943b71d27"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "1fbfe8f62b143a5b"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "d79b03fd0f90e2ef"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     18
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "4d8238ab6be98c57"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     6
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a7f20ad98beda8be"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     26
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "8f5ad76bbc251760"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     19
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "b2ffc0d3d2386f6b"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     932
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "ec21827554dd22d3"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 2,
+    "classes_with_the_exit": 2,
+    "blocks": [
+     4328,
+     4329
+    ],
+    "class_sizes": [
+     11,
+     9
+    ],
+    "hashes": [
+     "bf7d0fcdecaad588",
+     "d204d8decde48577"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "prim-sqrt p324 0 v0",
+     "b": "prim-sqrt p324 0 v3",
+     "walks_in_b": 9,
+     "ignoring": 0,
+     "index": 1338,
+     "pc_a": "47b884",
+     "pc_b": "47b890",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "prim-sqrt p324 0 v0",
+     "b": "prim-sqrt p324 0 v3",
+     "walks_in_b": 9,
+     "ignoring": 3,
+     "index": 1338,
+     "pc_a": "47b884",
+     "pc_b": "47b890",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 1,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     4327
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "4f61a5dfb2f96623"
+    ]
+   },
+   "classes": 1
+  },
+  "prim-is_square p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     761
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "cd85759c1dc28bd4"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a65b48b27b4d0547"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "0d9345f47882db7b"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "79682c48f61bb727"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     11
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "4638838fac9769d8"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "f141843d3180f053"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     6
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "2967d0fc76afee33"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     21
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "1459035d1c98fc99"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     10
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "d401f7b93a6e0b0d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     28
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "02d17647c44c5251"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     21
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "f987372f007e0743"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1102
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "95354a75deabba0e"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 2,
+    "classes_with_the_exit": 2,
+    "blocks": [
+     5778,
+     5779
+    ],
+    "class_sizes": [
+     11,
+     9
+    ],
+    "hashes": [
+     "0d75d5ec2e997ce3",
+     "e8cc2f418d4ac6ca"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "prim-sqrt p376 0 v0",
+     "b": "prim-sqrt p376 0 v5",
+     "walks_in_b": 9,
+     "ignoring": 0,
+     "index": 1914,
+     "pc_a": "478e98",
+     "pc_b": "478ea4",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "prim-sqrt p376 0 v0",
+     "b": "prim-sqrt p376 0 v5",
+     "walks_in_b": 9,
+     "ignoring": 6,
+     "index": 1914,
+     "pc_a": "478e98",
+     "pc_b": "478ea4",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 1,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     5777
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "e35f83d0c5ea731e"
+    ]
+   },
+   "classes": 1
+  },
+  "prim-is_square p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     896
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "fef54e43916d1892"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "8fef4ce957135b9d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "bd372626c0f4b759"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "fbfeab7aa834724e"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     11
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "8f5cc02176f0b878"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "fa7d5091bf66496e"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     6
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "b48eab04a3de615e"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     21
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a29856e052d30567"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     10
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "3e4874490d6d4b46"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     47
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "ac168ede4d710344"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     36
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "180ba823a42b5ff6"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1539
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "af6b9a5a066a9ff4"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 2,
+    "classes_with_the_exit": 2,
+    "blocks": [
+     12853,
+     12854
+    ],
+    "class_sizes": [
+     14,
+     6
+    ],
+    "hashes": [
+     "d188534b9b1a77cd",
+     "eff02494f4b26c25"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "prim-sqrt p500 0 v0",
+     "b": "prim-sqrt p500 0 v5",
+     "walks_in_b": 6,
+     "ignoring": 0,
+     "index": 5087,
+     "pc_a": "475938",
+     "pc_b": "475944",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "prim-sqrt p500 0 v0",
+     "b": "prim-sqrt p500 0 v5",
+     "walks_in_b": 6,
+     "ignoring": 9,
+     "index": 5087,
+     "pc_a": "475938",
+     "pc_b": "475944",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 1,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     12852
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "73ca42e4ae598655"
+    ]
+   },
+   "classes": 1
+  },
+  "prim-is_square p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1225
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "0620ee39b8f1cbf9"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     13
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "43de73b1c6330630"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "02c8531f2591c760"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     13
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "943bfc71bc1eddab"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     19
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "7fa654fb2842344d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     13
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "c559424ec4fc0ad2"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     12
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "5a3b4793e2e5d309"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     42
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "0b40a5d3e1bfe023"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     20
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "3785bd5f2da4feef"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     78
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a9d9e40f11f73dd1"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     59
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a683072144a56fa1"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     2424
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "aedc33e3c71de26c"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 2,
+    "classes_with_the_exit": 2,
+    "blocks": [
+     32414,
+     32415
+    ],
+    "class_sizes": [
+     12,
+     8
+    ],
+    "hashes": [
+     "2ccb24850ba386ec",
+     "ebd68ba869808362"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "prim-sqrt p664 0 v3",
+     "b": "prim-sqrt p664 0 v0",
+     "walks_in_b": 8,
+     "ignoring": 0,
+     "index": 14163,
+     "pc_a": "480eb8",
+     "pc_b": "480eac",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "prim-sqrt p664 0 v3",
+     "b": "prim-sqrt p664 0 v0",
+     "walks_in_b": 8,
+     "ignoring": 12,
+     "index": 14163,
+     "pc_a": "480eb8",
+     "pc_b": "480eac",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 1,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     32413
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "f2e6bab28cc61042"
+    ]
+   },
+   "classes": 1
+  },
+  "prim-is_square p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1832
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "c745a440d408eaab"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     29
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "c562f33266e67e87"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     29
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "2a4380a5c3702f57"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     29
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "73d57e3328caa828"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     38
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "baec081a35fb368d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     30
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "858e76f13a143739"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     30
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "b05dadfb1e89c550"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     281
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "1da078ded27deacc"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     36
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "117c17e540f9173f"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p248 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     439016,
+     439017,
+     439017,
+     439017,
+     439017,
+     439018,
+     439018,
+     439018
+    ],
+    "class_sizes": [
+     18,
+     16,
+     13,
+     12,
+     12,
+     10,
+     10,
+     10
+    ],
+    "hashes": [
+     "1fe30647cb83c4bc",
+     "29797d888909f808",
+     "334de00220494f78",
+     "33e6735032c6c7ee",
+     "35094fc44ae52ea6",
+     "4361f4c5a2eb2cb8",
+     "498f75f8d335f35e",
+     "5539c8bb8234fd50"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-off p248 0 t4",
+     "b": "fixed-off p248 0 t6",
+     "walks_in_b": 16,
+     "ignoring": 0,
+     "index": 258336,
+     "pc_a": "47def4",
+     "pc_b": "47dee8",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-off p248 0 t4",
+     "b": "fixed-off p248 0 t17",
+     "walks_in_b": 13,
+     "ignoring": 0,
+     "index": 430919,
+     "pc_a": "47dee8",
+     "pc_b": "47def4",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     439012
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "cb0040d4cf6866b8"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-off p248 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     438256,
+     438257,
+     438257,
+     438257,
+     438257,
+     438258,
+     438258,
+     438258
+    ],
+    "class_sizes": [
+     15,
+     15,
+     14,
+     14,
+     14,
+     14,
+     14,
+     13
+    ],
+    "hashes": [
+     "286910faea1e37e4",
+     "38809c33aa9a1fb2",
+     "5c120ee65f6af884",
+     "741f4ba39509d852",
+     "8eb658c55aeeaaa6",
+     "9895d254c27f80b8",
+     "9ec1e4c13f41ad3a",
+     "ac906eaf710acc50"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-off p248 0 e22",
+     "b": "fixed-off p248 0 e28",
+     "walks_in_b": 15,
+     "ignoring": 0,
+     "index": 257576,
+     "pc_a": "47def4",
+     "pc_b": "47dee8",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-off p248 0 e22",
+     "b": "fixed-off p248 0 e0",
+     "walks_in_b": 14,
+     "ignoring": 0,
+     "index": 430159,
+     "pc_a": "47def4",
+     "pc_b": "47dee8",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     438252
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "ba4bf3a302828292"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-off p324 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     903850,
+     903851,
+     903851,
+     903851,
+     903851,
+     903852,
+     903852,
+     903852
+    ],
+    "class_sizes": [
+     14,
+     13,
+     13,
+     12,
+     12,
+     12,
+     11,
+     11
+    ],
+    "hashes": [
+     "03cafc226c015e5c",
+     "154221c977941a5c",
+     "16b4e79b8ba1d964",
+     "24bca30659ecef24",
+     "2541ca4a9a46a024",
+     "5248a8e390f6e9d3",
+     "55dff4c005d6cc63",
+     "729440e501d38c0b"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-off p324 0 t6",
+     "b": "fixed-off p324 0 t0",
+     "walks_in_b": 13,
+     "ignoring": 0,
+     "index": 512190,
+     "pc_a": "47b890",
+     "pc_b": "47b884",
+     "site_a": "::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-off p324 0 t6",
+     "b": "fixed-off p324 0 t11",
+     "walks_in_b": 13,
+     "ignoring": 0,
+     "index": 894564,
+     "pc_a": "47b890",
+     "pc_b": "47b884",
+     "site_a": "::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     903846
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "9f93e185334ca63c"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-off p324 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     903060,
+     903061,
+     903061,
+     903061,
+     903061,
+     903062,
+     903062,
+     903062
+    ],
+    "class_sizes": [
+     17,
+     16,
+     16,
+     15,
+     14,
+     14,
+     12,
+     12
+    ],
+    "hashes": [
+     "09cd234074da6ef5",
+     "434670cd671d68fd",
+     "51e0d5a72b4bd50a",
+     "6641c5f67eebc832",
+     "7275fad4f51124d2",
+     "a4b59095289a15ca",
+     "bd14243b969db215",
+     "c1c577e3ac436b1d"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-off p324 0 e1",
+     "b": "fixed-off p324 0 e40",
+     "walks_in_b": 16,
+     "ignoring": 0,
+     "index": 511400,
+     "pc_a": "47b884",
+     "pc_b": "47b890",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-off p324 0 e1",
+     "b": "fixed-off p324 0 e44",
+     "walks_in_b": 16,
+     "ignoring": 0,
+     "index": 511400,
+     "pc_a": "47b884",
+     "pc_b": "47b890",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     903056
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "0b4f4c1ba690d55a"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-off p376 tweak": {
+   "walks": 161,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     1112437,
+     1112438,
+     1112438,
+     1112438,
+     1112438,
+     1112439,
+     1112439,
+     1112439
+    ],
+    "class_sizes": [
+     15,
+     15,
+     14,
+     13,
+     12,
+     11,
+     10,
+     10
+    ],
+    "hashes": [
+     "065682c5f97a1c77",
+     "11b957c40a2884c6",
+     "4ad06ab936f8ee96",
+     "4df0063abfe65ae3",
+     "57de58ca106d7d7f",
+     "5a2c32cf371f86fa",
+     "6a7eae52ce89926a",
+     "73729ed94e3a005a"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-off p376 0 t2",
+     "b": "fixed-off p376 0 t10",
+     "walks_in_b": 15,
+     "ignoring": 0,
+     "index": 627267,
+     "pc_a": "478e98",
+     "pc_b": "478ea4",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-off p376 0 t2",
+     "b": "fixed-off p376 0 t5",
+     "walks_in_b": 14,
+     "ignoring": 0,
+     "index": 627267,
+     "pc_a": "478e98",
+     "pc_b": "478ea4",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1112433
+    ],
+    "class_sizes": [
+     161
+    ],
+    "hashes": [
+     "9e701f03d2c0c51b"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-off p376 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     1111600,
+     1111601,
+     1111601,
+     1111601,
+     1111601,
+     1111602,
+     1111602,
+     1111602
+    ],
+    "class_sizes": [
+     22,
+     20,
+     19,
+     16,
+     15,
+     14,
+     13,
+     13
+    ],
+    "hashes": [
+     "0da9bde584bef3ae",
+     "1ed645b745aec3df",
+     "1f8e3044e92f07fb",
+     "2ccc1207f8e447fe",
+     "34286450ec68a59a",
+     "36294f4780cf6676",
+     "42420abd61da7203",
+     "5790da4a7b81c45a"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-off p376 0 e0",
+     "b": "fixed-off p376 0 e2",
+     "walks_in_b": 20,
+     "ignoring": 0,
+     "index": 1099653,
+     "pc_a": "478ea4",
+     "pc_b": "478e98",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-off p376 0 e0",
+     "b": "fixed-off p376 0 e10",
+     "walks_in_b": 19,
+     "ignoring": 0,
+     "index": 1099653,
+     "pc_a": "478ea4",
+     "pc_b": "478e98",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1111596
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "e3cde0f1aff6e222"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-off p500 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     2593032,
+     2593033,
+     2593033,
+     2593033,
+     2593033,
+     2593034,
+     2593034,
+     2593034
+    ],
+    "class_sizes": [
+     15,
+     12,
+     12,
+     12,
+     11,
+     11,
+     11,
+     11
+    ],
+    "hashes": [
+     "0912e3dbc4fc159a",
+     "0b4d00f521c31c9e",
+     "105526e9603120b6",
+     "1b0786d983233e62",
+     "279aaa6e89f949c2",
+     "33c2969d5edfa672",
+     "379c8257175e2f5e",
+     "4b359695f40ead96"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-off p500 0 t14",
+     "b": "fixed-off p500 0 t1",
+     "walks_in_b": 12,
+     "ignoring": 0,
+     "index": 2554611,
+     "pc_a": "475944",
+     "pc_b": "475938",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-off p500 0 t14",
+     "b": "fixed-off p500 0 t8",
+     "walks_in_b": 12,
+     "ignoring": 0,
+     "index": 1408479,
+     "pc_a": "475944",
+     "pc_b": "475938",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     2593028
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "82ab1411ca317b5e"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-off p500 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     2592112,
+     2592113,
+     2592113,
+     2592113,
+     2592113,
+     2592114,
+     2592114,
+     2592114
+    ],
+    "class_sizes": [
+     16,
+     16,
+     14,
+     14,
+     14,
+     13,
+     12,
+     12
+    ],
+    "hashes": [
+     "05ac07d09b9030bd",
+     "1ed5f5b57ed3c6d9",
+     "2312debde5338809",
+     "2ce098868fa5cff1",
+     "4bca443257830d35",
+     "6e080aa4a31d4309",
+     "6fc39143279bf30d",
+     "7022578be962ec9d"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-off p500 0 e0",
+     "b": "fixed-off p500 0 e13",
+     "walks_in_b": 16,
+     "ignoring": 0,
+     "index": 2568217,
+     "pc_a": "475938",
+     "pc_b": "475944",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-off p500 0 e0",
+     "b": "fixed-off p500 0 e1",
+     "walks_in_b": 14,
+     "ignoring": 0,
+     "index": 2568217,
+     "pc_a": "475938",
+     "pc_b": "475944",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     2592108
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "e433c2466b51f98d"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-off p664 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     5129635,
+     5129636,
+     5129636,
+     5129636,
+     5129636,
+     5129637,
+     5129637,
+     5129637
+    ],
+    "class_sizes": [
+     14,
+     14,
+     12,
+     12,
+     12,
+     12,
+     11,
+     11
+    ],
+    "hashes": [
+     "0070a32690623ce6",
+     "42e87bb98621e93c",
+     "465dfc16acc166c8",
+     "4c8490ef1666611c",
+     "704fc6dfdbd1b784",
+     "79c44136e7063840",
+     "8df5115c9eda0df0",
+     "92d731337ab51c7a"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-off p664 0 t1",
+     "b": "fixed-off p664 0 t12",
+     "walks_in_b": 14,
+     "ignoring": 0,
+     "index": 5072994,
+     "pc_a": "480eac",
+     "pc_b": "480eb8",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-off p664 0 t1",
+     "b": "fixed-off p664 0 t0",
+     "walks_in_b": 12,
+     "ignoring": 0,
+     "index": 5037767,
+     "pc_a": "480eac",
+     "pc_b": "480eb8",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     5129631
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "a065a6699410a998"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-off p664 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 16,
+    "blocks": [
+     5128656,
+     5128657,
+     5128657,
+     5128657,
+     5128657,
+     5128658,
+     5128658,
+     5128658
+    ],
+    "class_sizes": [
+     16,
+     15,
+     15,
+     14,
+     14,
+     14,
+     13,
+     13
+    ],
+    "hashes": [
+     "02779dae2ac51c07",
+     "0791ab15c5ca0401",
+     "0d21e82cad49dcf5",
+     "222a7c3b9a60a5f1",
+     "23a27d5302eef049",
+     "2d8561f26e1318b7",
+     "3f61ddf2e749737b",
+     "459209ca768e98c5"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-off p664 0 e16",
+     "b": "fixed-off p664 0 e27",
+     "walks_in_b": 15,
+     "ignoring": 0,
+     "index": 5072013,
+     "pc_a": "480eb8",
+     "pc_b": "480eac",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-off p664 0 e16",
+     "b": "fixed-off p664 0 e29",
+     "walks_in_b": 15,
+     "ignoring": 0,
+     "index": 5036787,
+     "pc_a": "480eb8",
+     "pc_b": "480eac",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     5128652
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "c12309f734f4427f"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-variable p248 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 124,
+    "blocks": [
+     439016,
+     439017,
+     439017,
+     439017,
+     439017,
+     439018,
+     439018,
+     439018
+    ],
+    "class_sizes": [
+     18,
+     16,
+     13,
+     12,
+     12,
+     10,
+     10,
+     10
+    ],
+    "hashes": [
+     "011cf50a8928b0bd",
+     "02e4ad6979cfa5a3",
+     "13d0cfbf7fe4014f",
+     "26682551bb1d0c39",
+     "34f188e3247a317d",
+     "3e0463ab44fc7f93",
+     "4417b30f983188a1",
+     "53ea5dd39a93c725"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-variable p248 0 t4",
+     "b": "fixed-variable p248 0 t6",
+     "walks_in_b": 16,
+     "ignoring": 0,
+     "index": 258336,
+     "pc_a": "47def4",
+     "pc_b": "47dee8",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-variable p248 0 t4",
+     "b": "fixed-variable p248 0 t17",
+     "walks_in_b": 13,
+     "ignoring": 0,
+     "index": 430919,
+     "pc_a": "47dee8",
+     "pc_b": "47def4",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 39,
+    "blocks": [
+     439012
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "88bb4119b5a5eabd"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-variable p248 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 154,
+    "blocks": [
+     438256,
+     438257,
+     438257,
+     438257,
+     438257,
+     438258,
+     438258,
+     438258
+    ],
+    "class_sizes": [
+     15,
+     15,
+     14,
+     14,
+     14,
+     14,
+     14,
+     13
+    ],
+    "hashes": [
+     "0b858aa1d826ef23",
+     "0da907bb8714d94b",
+     "56159a67b967da65",
+     "5650d299a8bd04bd",
+     "6b6fa8c46050e5ab",
+     "6d7dd8c08fed7d4f",
+     "860f0fce398db9f9",
+     "879a3297b3cc7eeb"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-variable p248 0 e22",
+     "b": "fixed-variable p248 0 e28",
+     "walks_in_b": 15,
+     "ignoring": 0,
+     "index": 257576,
+     "pc_a": "47def4",
+     "pc_b": "47dee8",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-variable p248 0 e22",
+     "b": "fixed-variable p248 0 e0",
+     "walks_in_b": 14,
+     "ignoring": 0,
+     "index": 430159,
+     "pc_a": "47def4",
+     "pc_b": "47dee8",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 41,
+    "blocks": [
+     438252
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "3e62090e047484c3"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-variable p324 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 132,
+    "blocks": [
+     903850,
+     903851,
+     903851,
+     903851,
+     903851,
+     903852,
+     903852,
+     903852
+    ],
+    "class_sizes": [
+     14,
+     13,
+     13,
+     12,
+     12,
+     12,
+     11,
+     11
+    ],
+    "hashes": [
+     "2813199cc21452a0",
+     "44cdf8632687fe90",
+     "45531fa766e1af90",
+     "528c0d57e6149637",
+     "6bb22f701e0d8ce7",
+     "7697805a94fdd3ff",
+     "77b6155421b221f8",
+     "7adecadfa44fc397"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-variable p324 0 t6",
+     "b": "fixed-variable p324 0 t0",
+     "walks_in_b": 13,
+     "ignoring": 0,
+     "index": 512190,
+     "pc_a": "47b890",
+     "pc_b": "47b884",
+     "site_a": "::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-variable p324 0 t6",
+     "b": "fixed-variable p324 0 t11",
+     "walks_in_b": 13,
+     "ignoring": 0,
+     "index": 894564,
+     "pc_a": "47b890",
+     "pc_b": "47b884",
+     "site_a": "::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 42,
+    "blocks": [
+     903846
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "afe81fc0699f2898"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-variable p324 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 150,
+    "blocks": [
+     903060,
+     903061,
+     903061,
+     903061,
+     903061,
+     903062,
+     903062,
+     903062
+    ],
+    "class_sizes": [
+     17,
+     16,
+     16,
+     15,
+     14,
+     14,
+     12,
+     12
+    ],
+    "hashes": [
+     "03ddf5cd2a899e4e",
+     "06793bd8551838c9",
+     "079896227db776ae",
+     "0f3e65666b3e6a89",
+     "29a4cf2636d812c1",
+     "41f9e38271a858a9",
+     "45f91e8922c441f6",
+     "759037fd6b28eaa9"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-variable p324 0 e1",
+     "b": "fixed-variable p324 0 e40",
+     "walks_in_b": 16,
+     "ignoring": 0,
+     "index": 511400,
+     "pc_a": "47b884",
+     "pc_b": "47b890",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-variable p324 0 e1",
+     "b": "fixed-variable p324 0 e44",
+     "walks_in_b": 16,
+     "ignoring": 0,
+     "index": 511400,
+     "pc_a": "47b884",
+     "pc_b": "47b890",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt num/uint_macros.rs:2584 < addcarry_u64 src/utils64.rs:20 < set_half src/fp_gen.rs:542 < half fixed/field.rs:291",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 40,
+    "blocks": [
+     903056
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "0ea33383c6530b86"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-variable p376 tweak": {
+   "walks": 161,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 138,
+    "blocks": [
+     1112437,
+     1112438,
+     1112438,
+     1112438,
+     1112438,
+     1112439,
+     1112439,
+     1112439
+    ],
+    "class_sizes": [
+     15,
+     15,
+     14,
+     13,
+     12,
+     11,
+     10,
+     10
+    ],
+    "hashes": [
+     "099763805190144a",
+     "0a5fa1f9e809edcf",
+     "0f2de97709615fc3",
+     "1da9298859d06b0f",
+     "29e827240c9b48c6",
+     "2a4a8daf8a002f4b",
+     "344c3980a49d8aab",
+     "36c53352abd9ca76"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-variable p376 0 t2",
+     "b": "fixed-variable p376 0 t10",
+     "walks_in_b": 15,
+     "ignoring": 0,
+     "index": 627267,
+     "pc_a": "478e98",
+     "pc_b": "478ea4",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-variable p376 0 t2",
+     "b": "fixed-variable p376 0 t5",
+     "walks_in_b": 14,
+     "ignoring": 0,
+     "index": 627267,
+     "pc_a": "478e98",
+     "pc_b": "478ea4",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 38,
+    "blocks": [
+     1112433
+    ],
+    "class_sizes": [
+     161
+    ],
+    "hashes": [
+     "4d4a3476b89d30d7"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-variable p376 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 154,
+    "blocks": [
+     1111600,
+     1111601,
+     1111601,
+     1111601,
+     1111601,
+     1111602,
+     1111602,
+     1111602
+    ],
+    "class_sizes": [
+     22,
+     20,
+     19,
+     16,
+     15,
+     14,
+     13,
+     13
+    ],
+    "hashes": [
+     "0e06629539e30cc6",
+     "2a8f81aee2a325a2",
+     "36f03212f4d52eef",
+     "40eb7cef76abfbcb",
+     "48abe4fdb3a8e713",
+     "5492ebf45fa11dea",
+     "69e2ca47a37f2e6a",
+     "72941e24b3a322da"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-variable p376 0 e0",
+     "b": "fixed-variable p376 0 e2",
+     "walks_in_b": 20,
+     "ignoring": 0,
+     "index": 1099653,
+     "pc_a": "478ea4",
+     "pc_b": "478e98",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-variable p376 0 e0",
+     "b": "fixed-variable p376 0 e10",
+     "walks_in_b": 19,
+     "ignoring": 0,
+     "index": 1099653,
+     "pc_a": "478ea4",
+     "pc_b": "478e98",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 41,
+    "blocks": [
+     1111596
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "8b0185ee6dddba7e"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-variable p500 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 133,
+    "blocks": [
+     2593032,
+     2593033,
+     2593033,
+     2593033,
+     2593033,
+     2593034,
+     2593034,
+     2593034
+    ],
+    "class_sizes": [
+     15,
+     12,
+     12,
+     12,
+     11,
+     11,
+     11,
+     11
+    ],
+    "hashes": [
+     "096b545340e94eaa",
+     "0cbae924f9f1ea6e",
+     "0fb90fd1983ce8fe",
+     "1b4efc1b139fbec6",
+     "474c8807ac65e882",
+     "5e3500240729a642",
+     "7159e7c17ae3240e",
+     "8a60078b00865d76"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-variable p500 0 t14",
+     "b": "fixed-variable p500 0 t1",
+     "walks_in_b": 12,
+     "ignoring": 0,
+     "index": 2554611,
+     "pc_a": "475944",
+     "pc_b": "475938",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-variable p500 0 t14",
+     "b": "fixed-variable p500 0 t8",
+     "walks_in_b": 12,
+     "ignoring": 0,
+     "index": 1408479,
+     "pc_a": "475944",
+     "pc_b": "475938",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 40,
+    "blocks": [
+     2593028
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "154d2eb59b63a9ea"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-variable p500 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 158,
+    "blocks": [
+     2592112,
+     2592113,
+     2592113,
+     2592113,
+     2592113,
+     2592114,
+     2592114,
+     2592114
+    ],
+    "class_sizes": [
+     16,
+     16,
+     14,
+     14,
+     14,
+     13,
+     12,
+     12
+    ],
+    "hashes": [
+     "132af25ebb1c25c9",
+     "4f4fb5d96b1b7e25",
+     "59bf6975d6206cc1",
+     "5b709803686dda45",
+     "85d83bda5bc09bbd",
+     "88194af3214f62a1",
+     "88372bc572dbdab9",
+     "a2e6aab425031d09"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-variable p500 0 e0",
+     "b": "fixed-variable p500 0 e13",
+     "walks_in_b": 16,
+     "ignoring": 0,
+     "index": 2568217,
+     "pc_a": "475938",
+     "pc_b": "475944",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-variable p500 0 e0",
+     "b": "fixed-variable p500 0 e1",
+     "walks_in_b": 14,
+     "ignoring": 0,
+     "index": 2568217,
+     "pc_a": "475938",
+     "pc_b": "475944",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 42,
+    "blocks": [
+     2592108
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "a19e716c5e379739"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-variable p664 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 130,
+    "blocks": [
+     5129635,
+     5129636,
+     5129636,
+     5129636,
+     5129636,
+     5129637,
+     5129637,
+     5129637
+    ],
+    "class_sizes": [
+     14,
+     14,
+     12,
+     12,
+     12,
+     12,
+     11,
+     11
+    ],
+    "hashes": [
+     "3917e61279b72444",
+     "47c96da4894f90b0",
+     "50692603668977e0",
+     "54f8e601b7065418",
+     "5f8be43391e7ceea",
+     "72b945c759060ed6",
+     "877217945a3974f8",
+     "a3bf79cc72e0899c"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-variable p664 0 t1",
+     "b": "fixed-variable p664 0 t12",
+     "walks_in_b": 14,
+     "ignoring": 0,
+     "index": 5072994,
+     "pc_a": "480eac",
+     "pc_b": "480eb8",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-variable p664 0 t1",
+     "b": "fixed-variable p664 0 t0",
+     "walks_in_b": 12,
+     "ignoring": 0,
+     "index": 5037767,
+     "pc_a": "480eac",
+     "pc_b": "480eb8",
+     "site_a": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 41,
+    "blocks": [
+     5129631
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "97f15156f370b69c"
+    ]
+   },
+   "classes": 1
+  },
+  "fixed-variable p664 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 16,
+    "classes_with_the_exit": 155,
+    "blocks": [
+     5128656,
+     5128657,
+     5128657,
+     5128657,
+     5128657,
+     5128658,
+     5128658,
+     5128658
+    ],
+    "class_sizes": [
+     16,
+     15,
+     15,
+     14,
+     14,
+     14,
+     13,
+     13
+    ],
+    "hashes": [
+     "0416b595cabde17f",
+     "34336bca41186eab",
+     "40e3280e6b0391af",
+     "54bdca2b044ee505",
+     "6b54d8aba9c39ef9",
+     "6e186305c910bf99",
+     "787fa89d2811d9f5",
+     "84c98bcdbb05c783"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "fixed-variable p664 0 e16",
+     "b": "fixed-variable p664 0 e27",
+     "walks_in_b": 15,
+     "ignoring": 0,
+     "index": 5072013,
+     "pc_a": "480eb8",
+     "pc_b": "480eac",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541"
+    },
+    {
+     "a": "fixed-variable p664 0 e16",
+     "b": "fixed-variable p664 0 e29",
+     "walks_in_b": 15,
+     "ignoring": 0,
+     "index": 5036787,
+     "pc_a": "480eb8",
+     "pc_b": "480eac",
+     "site_a": "::set_sqrt src/fp_gen.rs:? < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "site_b": "::set_sqrt src/fp_gen.rs:544 < half fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541",
+     "branch_block": "::set_sqrt fixed/field.rs:291 < set_sqrt src/fp2_gen.rs:541"
+    }
+   ],
+   "rounds": 0,
+   "fp2_blocks_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 41,
+    "blocks": [
+     5128652
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "332168a77429900b"
+    ]
+   },
+   "classes": 1
+  },
+  "variable p248 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 160,
+    "classes_with_the_exit": 160,
+    "blocks": [
+     668300,
+     668304,
+     668309,
+     668314,
+     668316,
+     668319,
+     668320,
+     668322
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "01f7bb9f13a491c1",
+     "030ad878230e4aca",
+     "0381dcace85ad166",
+     "07113736eb01e971",
+     "0be44a40ddaf6c80",
+     "0c717438c803b16c",
+     "0fbeed06c498290a",
+     "12e767c0cf3b3915"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p248 0 t0",
+     "b": "variable p248 0 t1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 2075,
+     "pc_a": "43aedc",
+     "pc_b": "43ae7c",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:220 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p248 0 t0",
+     "b": "variable p248 0 t2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 1906,
+     "pc_a": "43aedc",
+     "pc_b": "43ae7c",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:436 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 160
+  },
+  "variable p248 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 192,
+    "classes_with_the_exit": 192,
+    "blocks": [
+     665887,
+     665888,
+     665891,
+     665891,
+     666135,
+     666135,
+     666136,
+     666136
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "029e31104db774b6",
+     "055947e755964982",
+     "0675758c5a5a2db8",
+     "06e9fbe43272ae8d",
+     "074f450ebe3abd92",
+     "07f2ce06fc9dee58",
+     "0a0b9043f65741fc",
+     "105817c6cc3ff2cb"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p248 0 e0",
+     "b": "variable p248 0 e1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 274918,
+     "pc_a": "45b714",
+     "pc_b": "45b694",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220"
+    },
+    {
+     "a": "variable p248 0 e0",
+     "b": "variable p248 0 e2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 274918,
+     "pc_a": "45b714",
+     "pc_b": "45b694",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220"
+    }
+   ],
+   "rounds": 0,
+   "classes": 192
+  },
+  "variable p324 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 160,
+    "classes_with_the_exit": 160,
+    "blocks": [
+     1292060,
+     1292061,
+     1292067,
+     1292070,
+     1292071,
+     1292073,
+     1292082,
+     1292083
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "0279720cf3397bc3",
+     "08997597f691df8b",
+     "0f96bd06d352cc13",
+     "1396702c6e9268f3",
+     "1588edc4a52eea0d",
+     "15a4d2519a6772e8",
+     "16d7ffeea492dcaf",
+     "17620c214786163e"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p324 0 t0",
+     "b": "variable p324 0 t1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 2888,
+     "pc_a": "43cbd8",
+     "pc_b": "43cc58",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:220 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p324 0 t0",
+     "b": "variable p324 0 t2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 2407,
+     "pc_a": "43cc58",
+     "pc_b": "43cbd8",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:437 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 160
+  },
+  "variable p324 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 192,
+    "classes_with_the_exit": 192,
+    "blocks": [
+     1287613,
+     1287615,
+     1287617,
+     1287936,
+     1287938,
+     1287938,
+     1287938,
+     1287940
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "01147ada58450d7f",
+     "019707f8434a8a47",
+     "040c5f463660a733",
+     "0540042155a09ba4",
+     "06021762a4fb8658",
+     "08088231e5460461",
+     "0886e7e35f69fa6f",
+     "0b3f933c5fd18841"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p324 0 e0",
+     "b": "variable p324 0 e1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 541607,
+     "pc_a": "45b8b0",
+     "pc_b": "45b7e0",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220"
+    },
+    {
+     "a": "variable p324 0 e0",
+     "b": "variable p324 0 e2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 541607,
+     "pc_a": "45b8b0",
+     "pc_b": "45b7e0",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220"
+    }
+   ],
+   "rounds": 0,
+   "classes": 192
+  },
+  "variable p376 tweak": {
+   "walks": 161,
+   "nothing_ignored": {
+    "classes": 161,
+    "classes_with_the_exit": 161,
+    "blocks": [
+     1541805,
+     1541814,
+     1541831,
+     1541835,
+     1541839,
+     1541847,
+     1541848,
+     1541851
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "055dfca7e96aa70a",
+     "06d59bc6d5030bb8",
+     "08c59a01b66e16dd",
+     "0995a33b6bde7609",
+     "09d7dbbe3364e84c",
+     "0a2688b026371a6e",
+     "0fb6ddd96b850218",
+     "104b0dba7be013ef"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p376 0 t0",
+     "b": "variable p376 0 t1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 2747,
+     "pc_a": "43ed8c",
+     "pc_b": "43ed0c",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:437 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p376 0 t0",
+     "b": "variable p376 0 t2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 2747,
+     "pc_a": "43ed8c",
+     "pc_b": "43ed0c",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:437 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 161
+  },
+  "variable p376 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 192,
+    "classes_with_the_exit": 192,
+    "blocks": [
+     1538001,
+     1538002,
+     1538004,
+     1538007,
+     1538008,
+     1538376,
+     1538377,
+     1538378
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "00d93a6664f3ae4d",
+     "026ab99b55fdfd77",
+     "02dedfaa71fad8b4",
+     "035030bf787f5e3e",
+     "038419d1af278dce",
+     "065ad7e1cbaf2f2b",
+     "06f4eda8fa6747ca",
+     "080b089eb1ad0f6b"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p376 0 e0",
+     "b": "variable p376 0 e1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 649657,
+     "pc_a": "45ba84",
+     "pc_b": "45b9b4",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220"
+    },
+    {
+     "a": "variable p376 0 e0",
+     "b": "variable p376 0 e2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 649657,
+     "pc_a": "45ba84",
+     "pc_b": "45b9b4",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220"
+    }
+   ],
+   "rounds": 0,
+   "classes": 192
+  },
+  "variable p500 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 160,
+    "classes_with_the_exit": 160,
+    "blocks": [
+     3738870,
+     3738896,
+     3738900,
+     3738913,
+     3738914,
+     3738916,
+     3738916,
+     3738922
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "006a6f687a82e196",
+     "05fb5f8972211057",
+     "069a84349c520dde",
+     "06cd43c3e50ef603",
+     "070551b37dae1d11",
+     "07e2a386c2c8381e",
+     "0934b4b831dfd1e0",
+     "0b8835fdf765d901"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p500 0 t0",
+     "b": "variable p500 0 t1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 3564,
+     "pc_a": "440f64",
+     "pc_b": "441014",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:437 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p500 0 t0",
+     "b": "variable p500 0 t2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 4012,
+     "pc_a": "440f64",
+     "pc_b": "441014",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:220 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 160
+  },
+  "variable p500 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 192,
+    "classes_with_the_exit": 192,
+    "blocks": [
+     3734371,
+     3734372,
+     3734372,
+     3734373,
+     3734375,
+     3734376,
+     3734866,
+     3734867
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "004f076072cc5c22",
+     "023afd72363d4903",
+     "023db7316939bdd6",
+     "031ca2dc18e2a676",
+     "035f1d5fc9307b6c",
+     "06018d24f362c64a",
+     "085f1db0fafe125f",
+     "09b18bb0ab62aedf"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p500 0 e0",
+     "b": "variable p500 0 e1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 1574802,
+     "pc_a": "45bc88",
+     "pc_b": "45bb88",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220"
+    },
+    {
+     "a": "variable p500 0 e0",
+     "b": "variable p500 0 e2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 1574802,
+     "pc_a": "45bc88",
+     "pc_b": "45bb88",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220"
+    }
+   ],
+   "rounds": 0,
+   "classes": 192
+  },
+  "variable p664 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 160,
+    "classes_with_the_exit": 160,
+    "blocks": [
+     6715043,
+     6715047,
+     6715048,
+     6715053,
+     6715065,
+     6715066,
+     6715073,
+     6715073
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "023ba3a492eb8d06",
+     "050e69e4c779a7ea",
+     "074749cdda2a2263",
+     "07ba9fbe04384692",
+     "0b0fcc7c387e268e",
+     "0cde657d3822399e",
+     "0e8d8b24c4d2a906",
+     "10d255a7e91de25d"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p664 0 t0",
+     "b": "variable p664 0 t1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 4622,
+     "pc_a": "4436cc",
+     "pc_b": "443704",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    },
+    {
+     "a": "variable p664 0 t0",
+     "b": "variable p664 0 t2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 4622,
+     "pc_a": "4436cc",
+     "pc_b": "443704",
+     "site_a": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:221 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "site_b": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/xonly.rs:223 < kernel src/walk.rs:433 < hop_1 src/walk.rs:625 < walk src/walk.rs:664",
+     "branch_block": "<rerandomizable_keys_walk::walk::CheckedKey>::walk src/walk.rs:438 < hop_1 src/walk.rs:625 < walk src/walk.rs:664"
+    }
+   ],
+   "rounds": 0,
+   "classes": 160
+  },
+  "variable p664 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 192,
+    "classes_with_the_exit": 192,
+    "blocks": [
+     6709675,
+     6709675,
+     6709680,
+     6709680,
+     6709683,
+     6709683,
+     6709683,
+     6709684
+    ],
+    "class_sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "hashes": [
+     "01a1e4d1d5b73adc",
+     "035137ebb72e0010",
+     "059f63fdeffed608",
+     "05e715aa917625fc",
+     "061ef56790e51f5a",
+     "06da42e406b54d48",
+     "071e15c68018bca7",
+     "076d4261715494a5"
+    ]
+   },
+   "divergences": [
+    {
+     "a": "variable p664 0 e0",
+     "b": "variable p664 0 e1",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 2798502,
+     "pc_a": "45be14",
+     "pc_b": "45bdb4",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220"
+    },
+    {
+     "a": "variable p664 0 e0",
+     "b": "variable p664 0 e2",
+     "walks_in_b": 1,
+     "ignoring": 0,
+     "index": 2798502,
+     "pc_a": "45be14",
+     "pc_b": "45bdb4",
+     "site_a": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:223",
+     "site_b": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:221",
+     "branch_block": "rerandomizable_keys_walk::xonly::three_point_ladder:: src/xonly.rs:220"
+    }
+   ],
+   "rounds": 0,
+   "classes": 192
+  }
+ }
+}
