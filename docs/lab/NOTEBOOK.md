@@ -1370,3 +1370,18 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 **Recorded.** `REPORT.md` part 4; `SPEC.md` W6 to W10 (B.9's table of what was measured, B.10's figures, the two sites against W1); `ct/results/`; ledger rows `research:rerandomizable-keys` and, new, `research:fp2-secret-branches` for the main lane; `research/INDEX.md`.
 
 **Who.** The research agent (Claude Code, `claude-fable-5-2`), on Rick's brief of 2026-12-31. One author wrote the walk, its tests and the harness; an advisor model was consulted during the work, and its points on the look-past, the error limit and the baseline were taken.
+
+## 2027-01-01 — Rerandomizable keys, part 4: the barrier experiment asked for in review, expectations written before the first patched build
+
+**Question.** The review of PR #100 at `57e7b11` (change F4) asks for an experiment: put a value barrier on the two masks of `fp2` 0.6.0 that part 4 found compiled to branches (`set_half`, `fp_gen.rs:536`; `set_div`, `fp_gen.rs:1075`), in a scratch copy outside the repository, and run the part 4 instruments on probes built against it. The reviewer ran it on x86-64 only: the `je` in `set_div` at `p248` gone, no Memcheck finding on 36 walks, same results, no cost.
+
+**State when this was written.** The patch is applied to a scratch copy and no probe has been built against it. The committed crate and lock file are unpatched and stay so.
+
+**Expected.**
+
+- x86-64, Memcheck, `prims` and `fixed-off`, all 1,761 walks: no finding at any set; both controls flagged. Confidence high: the reviewer's sample says so on another build.
+- AArch64, traces, `prims` and `fixed-off`: one class at every group with nothing ignored, and `prim-sqrt` one class at all five sets. Confidence about four in five. What could fail it: the compiler makes the branch from `self.0[0] & 1` before the barrier sees the mask (the barrier is on the negated value, and the bit itself is still visible), or another mask of the square root, which the first branch hid from the hash until the look-past, turns out to have been made a branch too.
+- The patched probes return the results of the unpatched ones on every walk of the input list.
+- If AArch64 still branches, that is the result and it is recorded as it came out; no second patch is tried in its place without saying so.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`), on the review's change F4.
