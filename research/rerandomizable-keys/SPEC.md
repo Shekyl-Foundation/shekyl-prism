@@ -158,6 +158,25 @@ to F4 on pull request 94.
   described wrongly: it generates the kernel of hop 1's dual, not hop
   2's kernel.
 
+**2026-12-31, with the brief for part 4 (Rick).** Made before any code
+of part 4. No byte and no refusal changes.
+
+- **W1. What "fixed work" means (B.9).** A definition, about a built
+  binary: the same instructions and the same addresses whatever the
+  value. It is not a statement about the time of an instruction.
+- **W2. The secret values of the walk (B.9).** Two: the tweak with
+  everything computed from it, and the checked key with both of its
+  models. The walk from a checked key is to be fixed work in both.
+- **W3. The exits (B.9).** The only places a secret value may decide a
+  branch: the verdict, once, after the last step; and, in the
+  variable-time form of row 8 only, the entry to the search on the
+  derived key.
+- **W4. Row 7, completed (B.9).** The part 2 walk also stops at six
+  conditions the specification derives cannot occur. In a fixed-work
+  walk each is a mask like the three refusals, and the verdict is
+  stated for the case that several are set.
+- **W5. Part 4's tests (G).**
+
 ## Labels
 
 Every statement of fact carries one of four labels, as
@@ -700,6 +719,37 @@ sender's device, as the table's row 0 says.
   "already on chain". It is published at the spend, to everyone, with
   nothing that ties it to a device or an address.
 
+**Fixed work (W1).** A function is *fixed work* in a value when, for a
+given set, every execution takes the same sequence of instructions and
+reads and writes the same sequence of addresses, whatever the value.
+It is a statement about a built binary, not about source. It does not
+say that each instruction takes the same time for every operand, and it
+says nothing of power or emissions. Timing is part 5's subject.
+
+**The secret values of the walk (W2).** Two, and the walk from a
+checked key is to be fixed work in both:
+
+- the tweak, and everything computed from it: the stream, `k₁`, `d`,
+  `k₂` and every curve and point after them;
+- the checked key: its bytes as the stream absorbs them, and both of
+  its models (row 2). This is what row 0 is for: a payment then shows a
+  timing observer nothing of who is paid.
+
+The set is public, and so is everything that follows from the set
+alone: `e`, `f`, `b₀`, the lengths, the bounds and the shape of every
+loop.
+
+**The exits (W3).** The only places a secret value may decide a branch:
+
+| Exit | Where | What it reveals |
+| --- | --- | --- |
+| The verdict | once, after the last step | which refusal, if any: events with the probabilities of B.8 |
+| Row 8, variable time only | before the basis search on the derived key | whether any mask of row 7 is set, which is the verdict's event one step early; then what row 8 states |
+
+The second exit tests the masks before it searches because the search
+is the verifier's, which takes a key: with a mask set the bytes in hand
+need not be one.
+
 Every choice that depends on the tweak, or on a value the tweak
 determines, is listed. For each: a fixed-work method and its cost, and
 what a variable-time method reveals.
@@ -715,6 +765,35 @@ what a variable-time method reveals.
 | 6 | The model of `E′` (B.7) | Three square roots, the inversions, a masked minimum of six. | as stated | which candidate won: about 2.6 bits of a function of `E′` |
 | 7 | The three refusals of the curve classes and of the search (`Intermediate`, `SecondPoint`, `Endpoint`) | Carry a flag for each, finish the walk on whatever values result, and report the earliest flag at the end. | three masked tests | that the event occurred, which has the probability of B.8 |
 | 8 | The basis-index search on `A′` (B.7) | Run both branches of the search to the set's bound and select. Or leave the search off the walk (below). | 2·`N` character tests, `N` = 256 to 768; or nothing | the index and the branch of the derived key: about 3 bits of a function of the derived key. The key is revealed at the spend (A3), so a timing observer recognises the spend of this output among about one in eight |
+
+**Row 7, completed (W4).** Besides the three refusals, the part 2 walk
+stops at six conditions on secret values that this specification
+derives cannot occur, and reports a counterexample to the
+specification:
+
+| # | Where | The condition | Why it cannot occur |
+| ---: | --- | --- | --- |
+| 1 | hop 1's chain | a step's kernel is `(0,0)` or infinity | B.9 row 2 for the first step; after any step `(0,0)` is the dual's kernel, which a cyclic chain does not take (B.5) |
+| 2 | B.5 | the chain's codomain is not a curve (`c24 = 0`) | each step's kernel is a point of order 2 other than `(0,0)` |
+| 3 | B.6, `D₂` | the abscissas of `P₂ ± Q₂` are not two field elements: the discriminant has no root, or `Bzz = 0` | both points are rational and `P₂ ≠ ±Q₂` |
+| 4 | hop 2's chain | as 1 | the top of `K₂` is never `(0,0)` (B.6) |
+| 5 | B.7 | as 2, at the endpoint | as 2 |
+| 6 | B.7 | the endpoint has fewer than six coefficients: `A² − 4` is not a square, a `λ` is not in `F_p²`, or a `λ` is zero | the `2^e`-torsion of a curve reached by the walk is rational (B.7) |
+
+In a fixed-work walk each of the six is a mask, all of its parts
+folded into it, carried to the end like the three refusals, and the
+walk finishes on whatever values result. The verdict is the earliest
+refusal of B.1's order if a refusal's mask is set, and otherwise
+"counterexample" if any of the six is. The part 2 walk returns instead
+the first event in the order of execution. The two differ only on an
+input where one of the six holds and a later refusal's mask is also
+set; no input is known to reach any of the six, so no test can tell the
+two rules apart, and B.1's "the first row whose condition holds" is
+unchanged for every input on which the specification's derivations
+hold.
+
+The checks on public sizes (the tweak's length, the stream's length,
+the drawn values' widths) stay ordinary branches.
 
 The Round 0 note's "16 candidates, then fall back" is row 4 with a
 second path behind it. It is removed: there is one path of 128
@@ -1424,7 +1503,7 @@ anything else is built.
   A wrong candidate that it accepted would have appeared as two passes
   at a step; none did.
 
-## G. Tests for parts 2 and 3
+## G. Tests for parts 2, 3 and 4
 
 Named vectors and negatives. They replace the Round 0 note's criterion
 "a sender holding the key, the tweak and the walk fails to forge", which
@@ -1452,7 +1531,24 @@ no test can show.
 | `refusal_order` | Two faults at once give the earlier row of B.1. |
 | `walk_refusals_by_construction` | `Intermediate`, `SecondPoint` and `Endpoint` cannot be reached from a tweak. They are tested at the step: the class test on `A = 0`, `A² = 3`, `2·A² = 9`; the search with a bound of zero. No key or tweak that reaches them, or the walk's `Basis`, is known, and the test says so. |
 | `walk_scale_free` | With both coordinates of every projective point multiplied by a random nonzero factor at every step of an x-only implementation, every byte and every refusal is unchanged (A4). |
-| `fixed_work_agrees` | If a fixed-work walk is built (part 4), it returns the bytes of the variable-time one on every vector. |
+
+**Part 4: the fixed-work walk (W5).** Cargo tests of `rust/`. "Row 8
+variable" and "row 8 off" are the two forms of B.9 row 8 that part 4
+builds: the exit and then the search, or `A′` without row 11.
+
+| Name | What it shows |
+| --- | --- |
+| `fixed_work_agrees` | The fixed-work walk with row 8 variable returns the variable-time walk's bytes and refusals on every committed walk of `vectors/p*.tsv`, and on at least 1,000 fresh tweaks for each of the four test keys at each of the five sets. Row 8 off returns the same bytes on every one of them. |
+| `fixed_work_edges` | The same at the drawn values: each `d` with `k₁` of 0, 1, all ones and the top bit alone, and `k₂` of 0, 1, all ones and the top bit alone: 48 walks a key. |
+| `fixed_fields_agree` | The fixed-work walk's five fields against `prism-field`'s on random values and on 0, 1 and `p − 1`: the encodings, `mul`, `inv`, `sqrt` (a root, up to sign) and the character. |
+| `fixed_order_agrees` | The masked comparison against the variable-time order on random pairs, equal pairs, and pairs that differ in one component only. |
+| `fixed_flags` | At the step: the class test's mask on `A = 0`, `A² = 3` and `2·A² = 9`; the search with a bound of zero; the verdict is the earliest of several masks set at once. |
+| `fixed_counts_constant` | With a counting wrapper in a test build: the counts of `mul`, `square`, `invert`, `sqrt`, the character and `select`, for each row of B.9, are the same for every walk of `fixed_work_agrees` and `fixed_work_edges` at a set, in each form of row 8 except where the variable form's search runs. |
+
+Agreement does not show fixed work, and fixed work does not show
+agreement. The structural evidence is the other half: Memcheck with the
+secret values marked undefined, and the equality of control-flow traces
+on two architectures, on the built binaries (`REPORT.md`, part 4).
 
 **Part 3: the positive control.** The four verdicts of F.3, at `p248`,
 `p376` and `p500`, on at least two keys and two tweaks a set, with all
