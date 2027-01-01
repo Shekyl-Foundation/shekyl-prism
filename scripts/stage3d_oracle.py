@@ -54,6 +54,7 @@ TOY = (
     ("i_accept", 47, 59, 58, 60, 2, 64, 8, 3),
     ("i_drop", 59, 19, 58, 60, 2, 64, 8, 1),
     ("rounding_tie", 47, 59, 37, 60, 2, 64, 8, 20036),
+    ("least_generator_cap", 7, 1, 58, 60, 2, 16, 1, 0),
 )
 
 
@@ -116,6 +117,15 @@ def toy_reaches(branch, prime, norm, t, e, limbs, passes, per_generator, index):
                                                            per_generator, index,
                                                            retained=STEP_EIGHT_CHANGES["at equality"])
         return (outcome, counts, source.used) != (other_outcome, other_counts, other.used)
+    if branch == "least_generator_cap":
+        # One pass on a generator is the least a generator has: the draw
+        # and λ = 1 are that pass. So every generator spends one, the call
+        # ends at the cap `passes` with as many generators as passes, and
+        # a generator that reaches step 8 and is kept there ends at its
+        # cap without a second multiplier.
+        return (per_generator == 1 and outcome == "exhausted:passes"
+                and counts["generators"] == counts["passes"] == passes
+                and counts["generator_cap"] > 0 and all(multiplier == 1 for multiplier, _ in trace))
     if branch in ("one_accept", "i_accept"):
         return accepted and outcome.b == 1 and counts[branch] == 1
     if branch == "untransformed":
@@ -374,7 +384,16 @@ def equation(prime, norm, pair, form, exponent, set_exponent, limbs, width, sour
     test; the controls of `STEP_EIGHT_CHANGES` pass a change of it.
     `conditions` switches on the three conditions of `CONDITIONS`; 3.6
     takes none of them.
+
+    `per_generator` is at least 1. The draw and its first multiplier are
+    one pass (3.6, "Passes"), so a generator with no pass is not a thing
+    3.6 has; and a call that drew generators without spending a pass would
+    end only when its source did. That is no refusal of F10's: it is a
+    cap this harness was given wrongly, and `ValueError` says so before
+    anything is read.
     """
+    if per_generator < 1:
+        raise ValueError("a generator has at least one pass")
     if not 4 <= exponent <= set_exponent or width < set_exponent + 2:
         raise Refused("refused:count")
     n, g, unit = shortest_equivalent(prime, norm, *pair, form)
@@ -465,6 +484,15 @@ def check_controls():
             assert error.args == ("refused:count",) and empty.used == 0
         else:
             raise AssertionError("invalid exponent accepted")
+    # No pass on a generator is not a cap: it is refused before a byte is
+    # read and before a generator is counted.
+    empty, counts = Bytes(b""), Counter()
+    try:
+        equation(prime, norm, (u, v), form, t, t, 2, 64, empty, counts, pass_cap=4, per_generator=0)
+    except ValueError:
+        assert empty.used == 0 and not counts
+    else:
+        raise AssertionError("a generator with no pass accepted")
     # With β₁ = 1 and β₂ = j the first five identities hold and θ = j
     # is integral. Each variant below first violates its named identity.
     identity, j = (2, 0, 0, 0), (0, 0, 2, 0)
