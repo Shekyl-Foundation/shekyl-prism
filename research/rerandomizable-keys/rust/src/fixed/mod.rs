@@ -259,7 +259,7 @@ fn keep_low_bits(bytes: &mut [u8; SCALAR_LEN], bits: usize) {
 
 impl Drawn {
     /// Where the three values are in memory. All of them are secret.
-    pub fn secret_region(&self) -> (usize, usize) {
+    pub fn watched_region(&self) -> (usize, usize) {
         region_of(self)
     }
 
@@ -570,7 +570,7 @@ impl<S: FixedSet> FixedKey<S> {
     /// Where the key's secret values are in memory, as an address and a
     /// length: its bytes and both models, and nothing public. For a
     /// tool that marks them (part 4's structural runs).
-    pub fn secret_region(&self) -> (usize, usize) {
+    pub fn watched_region(&self) -> (usize, usize) {
         region_of(&self.secret)
     }
 

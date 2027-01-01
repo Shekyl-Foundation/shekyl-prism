@@ -341,14 +341,14 @@ fn run<S: FixedSet>(args: &[String]) {
             };
             match case {
                 Case::Tweak(tweak) => {
-                    announce(&[fixed.secret_region(), region_of(&tweak)], resume);
+                    announce(&[fixed.watched_region(), region_of(&tweak)], resume);
                     let out = region_fixed_tweak::<S>(&fixed, &tweak, row_8);
                     probe_end();
                     black_box(out.map(|derived| derived.as_bytes()[0]).ok());
                 }
                 Case::Edge(d, k1, k2) => {
                     let drawn = Drawn::new::<S>(d, &k1, &k2).expect("drawn values");
-                    announce(&[fixed.secret_region(), drawn.secret_region()], resume);
+                    announce(&[fixed.watched_region(), drawn.watched_region()], resume);
                     let out = region_fixed_drawn::<S>(&fixed, &drawn, row_8);
                     probe_end();
                     black_box(out.map(|derived| derived.as_bytes()[0]).ok());
