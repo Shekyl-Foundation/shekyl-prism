@@ -17,6 +17,8 @@
 #[path = "support/fixture.rs"]
 #[allow(dead_code)]
 mod fixture;
+#[path = "support/oracle_line.rs"]
+mod oracle_line;
 #[path = "support/stream.rs"]
 mod stream;
 
@@ -37,32 +39,27 @@ type Test = DegreeLimbs<16>;
 
 /// The fifteen integers of a witness, in the oracle's order.
 fn shown<const G: usize>(found: &Solution<G>) -> Vec<String> {
-    let mut out: Vec<String> = found
-        .first()
-        .iter()
-        .chain(found.second())
-        .chain(found.theta())
-        .chain(found.degrees())
-        .map(Int::public_hex)
-        .collect();
-    out.push(format!("0x{}", u8::from(found.halved())));
-    out
+    oracle_line::witness_line(
+        found
+            .first()
+            .iter()
+            .chain(found.second())
+            .chain(found.theta())
+            .chain(found.degrees())
+            .map(Int::public_hex),
+        found.halved(),
+    )
 }
 
 /// The tally as the oracle writes it.
 fn tallied<const G: usize>(found: &Solution<G>) -> Vec<String> {
-    let mut out: Vec<String> = Event::ALL
-        .iter()
-        .map(|event| (event.name(), found.count(*event)))
-        .chain([
-            ("generators", found.generators()),
-            ("passes", found.passes()),
-        ])
-        .filter(|(_, count)| *count > 0)
-        .map(|(name, count)| format!("{name}={count}"))
-        .collect();
-    out.sort();
-    out
+    oracle_line::tally_line(
+        Event::ALL
+            .iter()
+            .map(|event| (event.name(), found.count(*event))),
+        found.generators(),
+        found.passes(),
+    )
 }
 
 /// The lines of one set, the order's apart. Returns how many ended in a witness, how many

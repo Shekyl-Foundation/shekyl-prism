@@ -301,7 +301,7 @@ def main():
     check_rows(spec, "### 3.7 Widths", equation, names)
     # The test of F10's largest values at each set takes the table's rows,
     # and puts the largest value one bit past the general width.
-    module = (ROOT / "prism-norm-equation/src/equation.rs").read_text()
+    module = (ROOT / "prism-norm-equation/src/equation/tests.rs").read_text()
     taken = re.findall(r'largest::<P\d+, \d+, \d+, (\d+)>\("(p\d+)", \[([\d, ]+)\]\);', module)
     expected = [(str(capacity), name, ", ".join(str(rows[label]) for label in list(rows)[:6]))
                 for name, capacity, rows in zip(names, general, equation, strict=True)]
