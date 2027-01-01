@@ -1,0 +1,8 @@
+x86_64: variable-latency instructions anywhere in the binary: 132
+x86_64 p248: 46 functions, 12441 instructions, 6 indirect calls; conditional branches {'fixed': 28, 'fp2': 15, 'hash': 18, 'elsewhere': 15}; variable-latency instructions: 0 in the walk's code, 0 elsewhere []
+x86_64 p324: 51 functions, 13003 instructions, 42 indirect calls; conditional branches {'fixed': 26, 'fp2': 13, 'hash': 18, 'elsewhere': 15}; variable-latency instructions: 0 in the walk's code, 0 elsewhere []
+x86_64 p376: 51 functions, 13146 instructions, 42 indirect calls; conditional branches {'fixed': 26, 'fp2': 13, 'hash': 18, 'elsewhere': 15}; variable-latency instructions: 0 in the walk's code, 0 elsewhere []
+x86_64 p500: 52 functions, 15843 instructions, 41 indirect calls; conditional branches {'fixed': 25, 'fp2': 15, 'hash': 18, 'elsewhere': 15}; variable-latency instructions: 0 in the walk's code, 0 elsewhere []
+x86_64 p664: 54 functions, 18043 instructions, 59 indirect calls; conditional branches {'fixed': 31, 'fp2': 20, 'hash': 18, 'elsewhere': 15}; variable-latency instructions: 0 in the walk's code, 0 elsewhere []
+x86_64: the located branch at 2e8770: seen
+x86_64: the scan counts

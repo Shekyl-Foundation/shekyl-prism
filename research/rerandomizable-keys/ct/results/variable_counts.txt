@@ -1,0 +1,76 @@
+VCOUNTS least/median/greatest of 201 walks a set, F_p² operations
+VCOUNTS p248 stream: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p248 rows 1, 2: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p248 hop 1 ladder: mul 1984, square 992, invert 0, sqrt 0, character 0
+VCOUNTS p248 hop 1 chain: mul 11336, square 2504, invert 0, sqrt 0, character 0
+VCOUNTS p248 row 3: mul 2, square 0, invert 1, sqrt 0, character 0
+VCOUNTS p248 row 7: mul 0, square 2, invert 0, sqrt 0, character 0
+VCOUNTS p248 row 4: mul 2/2/9, square 1/1/8, invert 0, sqrt 0, character 1/1/8
+VCOUNTS p248 cofactor: mul 20, square 10, invert 0, sqrt 0, character 0
+VCOUNTS p248 row 5: mul 10, square 3, invert 1, sqrt 1, character 0
+VCOUNTS p248 hop 2 ladder: mul 1984, square 992, invert 0, sqrt 0, character 0
+VCOUNTS p248 hop 2 chain: mul 9850, square 2504, invert 1, sqrt 0, character 0
+VCOUNTS p248 row 6: mul 6, square 3, invert 3, sqrt 3, character 0
+VCOUNTS p248 verdict: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p248 row 8: mul 6037/6038/6050, square 3006/3007/3013, invert 2/3/3, sqrt 2, character 2/2/8
+VCOUNTS p248 walk: mul 31231/31233/31244, square 10017/10019/10025, invert 8/9/9, sqrt 6, character 3/4/11
+VCOUNTS p324 stream: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p324 rows 1, 2: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p324 hop 1 ladder: mul 2592, square 1296, invert 0, sqrt 0, character 0
+VCOUNTS p324 hop 1 chain: mul 15440, square 3520, invert 0, sqrt 0, character 0
+VCOUNTS p324 row 3: mul 2, square 0, invert 1, sqrt 0, character 0
+VCOUNTS p324 row 7: mul 0, square 2, invert 0, sqrt 0, character 0
+VCOUNTS p324 row 4: mul 2/2/9, square 1/1/8, invert 0, sqrt 0, character 1/1/8
+VCOUNTS p324 cofactor: mul 12, square 6, invert 0, sqrt 0, character 0
+VCOUNTS p324 row 5: mul 10, square 3, invert 1, sqrt 1, character 0
+VCOUNTS p324 hop 2 ladder: mul 2592, square 1296, invert 0, sqrt 0, character 0
+VCOUNTS p324 hop 2 chain: mul 13498, square 3520, invert 1, sqrt 0, character 0
+VCOUNTS p324 row 6: mul 6, square 3, invert 3, sqrt 3, character 0
+VCOUNTS p324 verdict: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p324 row 8: mul 7843/7844/7861, square 3910/3911/3919, invert 2/3/3, sqrt 2, character 2/2/11
+VCOUNTS p324 walk: mul 41997/42000/42016, square 13557/13559/13567, invert 8/9/9, sqrt 6, character 3/4/13
+VCOUNTS p376 stream: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p376 rows 1, 2: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p376 hop 1 ladder: mul 3008, square 1504, invert 0, sqrt 0, character 0
+VCOUNTS p376 hop 1 chain: mul 18344, square 4152, invert 0, sqrt 0, character 0
+VCOUNTS p376 row 3: mul 2, square 0, invert 1, sqrt 0, character 0
+VCOUNTS p376 row 7: mul 0, square 2, invert 0, sqrt 0, character 0
+VCOUNTS p376 row 4: mul 2/3/7, square 1/2/6, invert 0, sqrt 0, character 1/2/6
+VCOUNTS p376 cofactor: mul 52, square 26, invert 0, sqrt 0, character 0
+VCOUNTS p376 row 5: mul 10, square 3, invert 1, sqrt 1, character 0
+VCOUNTS p376 hop 2 ladder: mul 3008, square 1504, invert 0, sqrt 0, character 0
+VCOUNTS p376 hop 2 chain: mul 16090, square 4152, invert 1, sqrt 0, character 0
+VCOUNTS p376 row 6: mul 6, square 3, invert 3, sqrt 3, character 0
+VCOUNTS p376 verdict: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p376 row 8: mul 9181/9183/9196, square 4574/4575/4582, invert 2/2/3, sqrt 2, character 2/3/9
+VCOUNTS p376 walk: mul 49703/49706/49720, square 15921/15923/15931, invert 8/8/9, sqrt 6, character 3/5/12
+VCOUNTS p500 stream: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p500 rows 1, 2: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p500 hop 1 ladder: mul 4000, square 2000, invert 0, sqrt 0, character 0
+VCOUNTS p500 hop 1 chain: mul 25384, square 5544, invert 0, sqrt 0, character 0
+VCOUNTS p500 row 3: mul 2, square 0, invert 1, sqrt 0, character 0
+VCOUNTS p500 row 7: mul 0, square 2, invert 0, sqrt 0, character 0
+VCOUNTS p500 row 4: mul 2/2/9, square 1/1/8, invert 0, sqrt 0, character 1/1/8
+VCOUNTS p500 cofactor: mul 36, square 18, invert 0, sqrt 0, character 0
+VCOUNTS p500 row 5: mul 10, square 3, invert 1, sqrt 1, character 0
+VCOUNTS p500 hop 2 ladder: mul 4000, square 2000, invert 0, sqrt 0, character 0
+VCOUNTS p500 hop 2 chain: mul 22386, square 5544, invert 1, sqrt 0, character 0
+VCOUNTS p500 row 6: mul 6, square 3, invert 3, sqrt 3, character 0
+VCOUNTS p500 verdict: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p500 row 8: mul 12121/12123/12134, square 6046/6047/6053, invert 2/3/3, sqrt 2, character 2/3/8
+VCOUNTS p500 walk: mul 67947/67950/67961, square 21161/21163/21170, invert 8/9/9, sqrt 6, character 3/5/11
+VCOUNTS p664 stream: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p664 rows 1, 2: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p664 hop 1 ladder: mul 5312, square 2656, invert 0, sqrt 0, character 0
+VCOUNTS p664 hop 1 chain: mul 35064, square 7928, invert 0, sqrt 0, character 0
+VCOUNTS p664 row 3: mul 2, square 0, invert 1, sqrt 0, character 0
+VCOUNTS p664 row 7: mul 0, square 2, invert 0, sqrt 0, character 0
+VCOUNTS p664 row 4: mul 2/2/9, square 1/1/8, invert 0, sqrt 0, character 1/1/8
+VCOUNTS p664 cofactor: mul 36, square 18, invert 0, sqrt 0, character 0
+VCOUNTS p664 row 5: mul 10, square 3, invert 1, sqrt 1, character 0
+VCOUNTS p664 hop 2 ladder: mul 5312, square 2656, invert 0, sqrt 0, character 0
+VCOUNTS p664 hop 2 chain: mul 31082, square 7928, invert 1, sqrt 0, character 0
+VCOUNTS p664 row 6: mul 6, square 3, invert 3, sqrt 3, character 0
+VCOUNTS p664 verdict: mul 0, square 0, invert 0, sqrt 0, character 0
+VCOUNTS p664 row 8: mul 16057/16059/16072, square 8014/8015/8022, invert 2/3/3, sqrt 2, character 2/3/9
+VCOUNTS p664 walk: mul 92883/92886/92901, square 29209/29211/29220, invert 8/9/9, sqrt 6, character 3/4/13

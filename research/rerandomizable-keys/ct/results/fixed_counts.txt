@@ -1,0 +1,148 @@
+COUNTS p248 Off stream       mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Off rows 1, 2    mul 0, square 0, invert 0, sqrt 0, character 0, select 11
+COUNTS p248 Off hop 1 ladder mul 1984, square 992, invert 0, sqrt 0, character 0, select 992
+COUNTS p248 Off hop 1 chain  mul 11336, square 2504, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Off row 3        mul 1, square 0, invert 1, sqrt 0, character 0, select 2
+COUNTS p248 Off row 7        mul 0, square 2, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Off row 4        mul 128, square 128, invert 0, sqrt 0, character 128, select 128
+COUNTS p248 Off cofactor     mul 20, square 10, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Off row 5        mul 10, square 3, invert 1, sqrt 1, character 0, select 1
+COUNTS p248 Off hop 2 ladder mul 1984, square 992, invert 0, sqrt 0, character 0, select 992
+COUNTS p248 Off hop 2 chain  mul 9849, square 2504, invert 1, sqrt 0, character 0, select 0
+COUNTS p248 Off row 6        mul 4, square 3, invert 3, sqrt 3, character 0, select 5
+COUNTS p248 Off verdict      mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Off total        mul 25316, square 7138, invert 6, sqrt 4, character 128, select 2131 (4216 walks, all equal)
+COUNTS p248 Variable stream       mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Variable rows 1, 2    mul 0, square 0, invert 0, sqrt 0, character 0, select 11
+COUNTS p248 Variable hop 1 ladder mul 1984, square 992, invert 0, sqrt 0, character 0, select 992
+COUNTS p248 Variable hop 1 chain  mul 11336, square 2504, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Variable row 3        mul 1, square 0, invert 1, sqrt 0, character 0, select 2
+COUNTS p248 Variable row 7        mul 0, square 2, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Variable row 4        mul 128, square 128, invert 0, sqrt 0, character 128, select 128
+COUNTS p248 Variable cofactor     mul 20, square 10, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Variable row 5        mul 10, square 3, invert 1, sqrt 1, character 0, select 1
+COUNTS p248 Variable hop 2 ladder mul 1984, square 992, invert 0, sqrt 0, character 0, select 992
+COUNTS p248 Variable hop 2 chain  mul 9849, square 2504, invert 1, sqrt 0, character 0, select 0
+COUNTS p248 Variable row 6        mul 4, square 3, invert 3, sqrt 3, character 0, select 5
+COUNTS p248 Variable verdict      mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Variable row 8        mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p248 Variable total        mul 25316, square 7138, invert 6, sqrt 4, character 128, select 2131 (4216 walks, all equal)
+COUNTS p324 Off stream       mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Off rows 1, 2    mul 0, square 0, invert 0, sqrt 0, character 0, select 11
+COUNTS p324 Off hop 1 ladder mul 2592, square 1296, invert 0, sqrt 0, character 0, select 1296
+COUNTS p324 Off hop 1 chain  mul 15440, square 3520, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Off row 3        mul 1, square 0, invert 1, sqrt 0, character 0, select 2
+COUNTS p324 Off row 7        mul 0, square 2, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Off row 4        mul 128, square 128, invert 0, sqrt 0, character 128, select 128
+COUNTS p324 Off cofactor     mul 12, square 6, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Off row 5        mul 10, square 3, invert 1, sqrt 1, character 0, select 1
+COUNTS p324 Off hop 2 ladder mul 2592, square 1296, invert 0, sqrt 0, character 0, select 1296
+COUNTS p324 Off hop 2 chain  mul 13497, square 3520, invert 1, sqrt 0, character 0, select 0
+COUNTS p324 Off row 6        mul 4, square 3, invert 3, sqrt 3, character 0, select 5
+COUNTS p324 Off verdict      mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Off total        mul 34276, square 9774, invert 6, sqrt 4, character 128, select 2739 (4216 walks, all equal)
+COUNTS p324 Variable stream       mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Variable rows 1, 2    mul 0, square 0, invert 0, sqrt 0, character 0, select 11
+COUNTS p324 Variable hop 1 ladder mul 2592, square 1296, invert 0, sqrt 0, character 0, select 1296
+COUNTS p324 Variable hop 1 chain  mul 15440, square 3520, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Variable row 3        mul 1, square 0, invert 1, sqrt 0, character 0, select 2
+COUNTS p324 Variable row 7        mul 0, square 2, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Variable row 4        mul 128, square 128, invert 0, sqrt 0, character 128, select 128
+COUNTS p324 Variable cofactor     mul 12, square 6, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Variable row 5        mul 10, square 3, invert 1, sqrt 1, character 0, select 1
+COUNTS p324 Variable hop 2 ladder mul 2592, square 1296, invert 0, sqrt 0, character 0, select 1296
+COUNTS p324 Variable hop 2 chain  mul 13497, square 3520, invert 1, sqrt 0, character 0, select 0
+COUNTS p324 Variable row 6        mul 4, square 3, invert 3, sqrt 3, character 0, select 5
+COUNTS p324 Variable verdict      mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Variable row 8        mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p324 Variable total        mul 34276, square 9774, invert 6, sqrt 4, character 128, select 2739 (4216 walks, all equal)
+COUNTS p376 Off stream       mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Off rows 1, 2    mul 0, square 0, invert 0, sqrt 0, character 0, select 11
+COUNTS p376 Off hop 1 ladder mul 3008, square 1504, invert 0, sqrt 0, character 0, select 1504
+COUNTS p376 Off hop 1 chain  mul 18344, square 4152, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Off row 3        mul 1, square 0, invert 1, sqrt 0, character 0, select 2
+COUNTS p376 Off row 7        mul 0, square 2, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Off row 4        mul 128, square 128, invert 0, sqrt 0, character 128, select 128
+COUNTS p376 Off cofactor     mul 52, square 26, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Off row 5        mul 10, square 3, invert 1, sqrt 1, character 0, select 1
+COUNTS p376 Off hop 2 ladder mul 3008, square 1504, invert 0, sqrt 0, character 0, select 1504
+COUNTS p376 Off hop 2 chain  mul 16089, square 4152, invert 1, sqrt 0, character 0, select 0
+COUNTS p376 Off row 6        mul 4, square 3, invert 3, sqrt 3, character 0, select 5
+COUNTS p376 Off verdict      mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Off total        mul 40644, square 11474, invert 6, sqrt 4, character 128, select 3155 (4216 walks, all equal)
+COUNTS p376 Variable stream       mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Variable rows 1, 2    mul 0, square 0, invert 0, sqrt 0, character 0, select 11
+COUNTS p376 Variable hop 1 ladder mul 3008, square 1504, invert 0, sqrt 0, character 0, select 1504
+COUNTS p376 Variable hop 1 chain  mul 18344, square 4152, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Variable row 3        mul 1, square 0, invert 1, sqrt 0, character 0, select 2
+COUNTS p376 Variable row 7        mul 0, square 2, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Variable row 4        mul 128, square 128, invert 0, sqrt 0, character 128, select 128
+COUNTS p376 Variable cofactor     mul 52, square 26, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Variable row 5        mul 10, square 3, invert 1, sqrt 1, character 0, select 1
+COUNTS p376 Variable hop 2 ladder mul 3008, square 1504, invert 0, sqrt 0, character 0, select 1504
+COUNTS p376 Variable hop 2 chain  mul 16089, square 4152, invert 1, sqrt 0, character 0, select 0
+COUNTS p376 Variable row 6        mul 4, square 3, invert 3, sqrt 3, character 0, select 5
+COUNTS p376 Variable verdict      mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Variable row 8        mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p376 Variable total        mul 40644, square 11474, invert 6, sqrt 4, character 128, select 3155 (4216 walks, all equal)
+test fixed_counts_constant has been running for over 60 seconds
+COUNTS p500 Off stream       mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Off rows 1, 2    mul 0, square 0, invert 0, sqrt 0, character 0, select 11
+COUNTS p500 Off hop 1 ladder mul 4000, square 2000, invert 0, sqrt 0, character 0, select 2000
+COUNTS p500 Off hop 1 chain  mul 25384, square 5544, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Off row 3        mul 1, square 0, invert 1, sqrt 0, character 0, select 2
+COUNTS p500 Off row 7        mul 0, square 2, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Off row 4        mul 128, square 128, invert 0, sqrt 0, character 128, select 128
+COUNTS p500 Off cofactor     mul 36, square 18, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Off row 5        mul 10, square 3, invert 1, sqrt 1, character 0, select 1
+COUNTS p500 Off hop 2 ladder mul 4000, square 2000, invert 0, sqrt 0, character 0, select 2000
+COUNTS p500 Off hop 2 chain  mul 22385, square 5544, invert 1, sqrt 0, character 0, select 0
+COUNTS p500 Off row 6        mul 4, square 3, invert 3, sqrt 3, character 0, select 5
+COUNTS p500 Off verdict      mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Off total        mul 55948, square 15242, invert 6, sqrt 4, character 128, select 4147 (4216 walks, all equal)
+COUNTS p500 Variable stream       mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Variable rows 1, 2    mul 0, square 0, invert 0, sqrt 0, character 0, select 11
+COUNTS p500 Variable hop 1 ladder mul 4000, square 2000, invert 0, sqrt 0, character 0, select 2000
+COUNTS p500 Variable hop 1 chain  mul 25384, square 5544, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Variable row 3        mul 1, square 0, invert 1, sqrt 0, character 0, select 2
+COUNTS p500 Variable row 7        mul 0, square 2, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Variable row 4        mul 128, square 128, invert 0, sqrt 0, character 128, select 128
+COUNTS p500 Variable cofactor     mul 36, square 18, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Variable row 5        mul 10, square 3, invert 1, sqrt 1, character 0, select 1
+COUNTS p500 Variable hop 2 ladder mul 4000, square 2000, invert 0, sqrt 0, character 0, select 2000
+COUNTS p500 Variable hop 2 chain  mul 22385, square 5544, invert 1, sqrt 0, character 0, select 0
+COUNTS p500 Variable row 6        mul 4, square 3, invert 3, sqrt 3, character 0, select 5
+COUNTS p500 Variable verdict      mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Variable row 8        mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p500 Variable total        mul 55948, square 15242, invert 6, sqrt 4, character 128, select 4147 (4216 walks, all equal)
+COUNTS p664 Off stream       mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Off rows 1, 2    mul 0, square 0, invert 0, sqrt 0, character 0, select 11
+COUNTS p664 Off hop 1 ladder mul 5312, square 2656, invert 0, sqrt 0, character 0, select 2656
+COUNTS p664 Off hop 1 chain  mul 35064, square 7928, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Off row 3        mul 1, square 0, invert 1, sqrt 0, character 0, select 2
+COUNTS p664 Off row 7        mul 0, square 2, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Off row 4        mul 128, square 128, invert 0, sqrt 0, character 128, select 128
+COUNTS p664 Off cofactor     mul 36, square 18, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Off row 5        mul 10, square 3, invert 1, sqrt 1, character 0, select 1
+COUNTS p664 Off hop 2 ladder mul 5312, square 2656, invert 0, sqrt 0, character 0, select 2656
+COUNTS p664 Off hop 2 chain  mul 31081, square 7928, invert 1, sqrt 0, character 0, select 0
+COUNTS p664 Off row 6        mul 4, square 3, invert 3, sqrt 3, character 0, select 5
+COUNTS p664 Off verdict      mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Off total        mul 76948, square 21322, invert 6, sqrt 4, character 128, select 5459 (4216 walks, all equal)
+COUNTS p664 Variable stream       mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Variable rows 1, 2    mul 0, square 0, invert 0, sqrt 0, character 0, select 11
+COUNTS p664 Variable hop 1 ladder mul 5312, square 2656, invert 0, sqrt 0, character 0, select 2656
+COUNTS p664 Variable hop 1 chain  mul 35064, square 7928, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Variable row 3        mul 1, square 0, invert 1, sqrt 0, character 0, select 2
+COUNTS p664 Variable row 7        mul 0, square 2, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Variable row 4        mul 128, square 128, invert 0, sqrt 0, character 128, select 128
+COUNTS p664 Variable cofactor     mul 36, square 18, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Variable row 5        mul 10, square 3, invert 1, sqrt 1, character 0, select 1
+COUNTS p664 Variable hop 2 ladder mul 5312, square 2656, invert 0, sqrt 0, character 0, select 2656
+COUNTS p664 Variable hop 2 chain  mul 31081, square 7928, invert 1, sqrt 0, character 0, select 0
+COUNTS p664 Variable row 6        mul 4, square 3, invert 3, sqrt 3, character 0, select 5
+COUNTS p664 Variable verdict      mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Variable row 8        mul 0, square 0, invert 0, sqrt 0, character 0, select 0
+COUNTS p664 Variable total        mul 76948, square 21322, invert 6, sqrt 4, character 128, select 5459 (4216 walks, all equal)
+test fixed_counts_constant ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 216.31s

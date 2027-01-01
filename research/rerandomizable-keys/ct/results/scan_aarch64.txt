@@ -1,0 +1,12 @@
+aarch64: variable-latency instructions anywhere in the binary: 121
+aarch64 p248: 261 functions, 26529 instructions, 0 indirect calls; conditional branches {'fixed': 27, 'fp2': 14, 'hash': 19, 'elsewhere': 2058}; variable-latency instructions: 0 in the walk's code, 6 elsewhere ['___pthread_mutex_lock', '_int_memalign', '_itoa_word', 'execute_stack_op']
+aarch64 p324: 268 functions, 26629 instructions, 0 indirect calls; conditional branches {'fixed': 27, 'fp2': 14, 'hash': 19, 'elsewhere': 2058}; variable-latency instructions: 0 in the walk's code, 6 elsewhere ['___pthread_mutex_lock', '_int_memalign', '_itoa_word', 'execute_stack_op']
+aarch64 p376: 268 functions, 26659 instructions, 0 indirect calls; conditional branches {'fixed': 27, 'fp2': 14, 'hash': 19, 'elsewhere': 2058}; variable-latency instructions: 0 in the walk's code, 6 elsewhere ['___pthread_mutex_lock', '_int_memalign', '_itoa_word', 'execute_stack_op']
+aarch64 p500: 267 functions, 29059 instructions, 0 indirect calls; conditional branches {'fixed': 27, 'fp2': 15, 'hash': 19, 'elsewhere': 2058}; variable-latency instructions: 0 in the walk's code, 6 elsewhere ['___pthread_mutex_lock', '_int_memalign', '_itoa_word', 'execute_stack_op']
+aarch64 p664: 267 functions, 29167 instructions, 0 indirect calls; conditional branches {'fixed': 30, 'fp2': 21, 'hash': 19, 'elsewhere': 2058}; variable-latency instructions: 0 in the walk's code, 6 elsewhere ['___pthread_mutex_lock', '_int_memalign', '_itoa_word', 'execute_stack_op']
+aarch64: the located branch at 47dee4: seen
+aarch64: the located branch at 47b880: seen
+aarch64: the located branch at 478e94: seen
+aarch64: the located branch at 475934: seen
+aarch64: the located branch at 480ea8: seen
+aarch64: the scan counts
