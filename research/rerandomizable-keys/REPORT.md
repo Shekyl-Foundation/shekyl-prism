@@ -1204,7 +1204,10 @@ addition on the mask.
   `prism_field::pNNN::Fp2::set_sqrt` at all five sets in this binary.
   The verifier takes square roots of public values. Whether the
   signer's side takes one of a secret value is the main lane's to
-  say; this part did not look.
+  say; this part did not look. *After the review, 2027-01-01:* read
+  at `dev` `4f12493`, no library path does today, and Stage 4 of the
+  signer is the first that would; ledger row
+  `research:fp2-secret-branches` has the search and its limit.
 
 Both findings are reported and not patched or worked around: the
 walk's code is as it would be if `fp2` had neither. A mask through a
@@ -1723,7 +1726,8 @@ instruction, which the value passes through), put on the mask `m` of `Fp::set_ha
 | --- | --- |
 | Source | a clone of this branch at `57e7b11`, outside the repository, and a patched copy of `fp2` 0.6.0 beside it |
 | Build | the commands of `ct/build_probes.sh` with `cargo --config 'patch.crates-io.fp2.path="COPY"'` and without `--locked`: a path patch rewrites the lock file, which is why nothing in the committed tree is built this way. Same toolchain (Rust 1.97.1), profile and flags as the probes above. Cargo's output names the copy as the `fp2` it compiled |
-| Same results | `cargo test --release` with the same `--config`: 18, 8 and 5 tests pass, exit status 0. Part 2's tests compare with the committed Sage vectors and part 4's compare the two walks on 4,216 walks a set, so the patched field returns the bytes and refusals of the unpatched one |
+| Same results, the tests | `cargo test --release` with the same `--config`, x86-64: 18, 8 and 5 tests pass, exit status 0. Part 2's tests compare with the committed Sage vectors and part 4's compare the two walks on 4,216 walks a set |
+| Same results, the probes | `ct_probe check SET KEY CASE` on each of the 1,761 walks of `ct/cases.tsv`, by the unpatched and the patched probe, x86-64 natively and AArch64 under `qemu-aarch64`. The mode requires the three walks (part 2's, fixed work with row 8 off, fixed work with row 8 variable) to agree and prints the walk's five masked choices and the first eight bytes of the derived key. The four outputs are the same file, `ct/results/barrier/check.txt`; no walk failed |
 | Scan | `ct/scan_asm.py`, both probes, exit status 0 and 0 |
 | Memcheck, x86-64 | `ct/run_memcheck.py PROBE ct/cases.tsv OUT 6 baseline,prims,controls,fixed-off`: 3,076 processes, all 1,761 walks in `fixed-off`, 34 min, exit status 0 |
 | Traces, AArch64 | `ct/run_traces.py aarch64 PROBE TRACEHASH ct/cases.tsv OUT 8 prims,fixed-off`, into an empty directory, so with no ignore list: 24 min, exit status 0 (captured this time) |
@@ -1759,6 +1763,10 @@ For the same reason the trace driver could not have ignored a block
 of the patched copy: "nothing ignored" is by construction as well as
 by the empty list.
 
+The patched probes were also compared with the unpatched ones by
+output, on every walk of the input list and on both architectures
+(the table above): equal.
+
 ### What it does not show
 
 - Two lines, at two sites, in two binaries of one toolchain. `fp2`
@@ -1775,7 +1783,7 @@ by the empty list.
 
 `ct/results/barrier/`: `memcheck.txt`, `memcheck_tables.md` and
 `memcheck_compact.json` (by `ct/tables.py`), `traces_aarch64.txt` and
-`.json`, `scan_*.txt` and `asm_*.json`.
+`.json`, `scan_*.txt` and `asm_*.json`, `check.txt`.
 
 | File | SHA-256 |
 | --- | --- |
@@ -1783,6 +1791,16 @@ by the empty list.
 | patched x86-64 probe | `0434b8f6cdc0f0a7d861a8bf31831de0578289901baf9f2da63f22337912e024` |
 | patched AArch64 probe | `0a4aec9f13965b7c301fcabf22fbde8a86c02753fc75e07312476f5d08c77606` |
 | Memcheck's full result on the patched probe (19 MB, not committed) | `7e98f711f07a2980dc2c570fb0e87157a730b17544d9c90904b4fde36023913f` |
+| `ct/results/barrier/asm_aarch64.json` | `4e0380986a5b8f2143c4b42d3f330fad627bde64bb02ea77c79d76519c4931c1` |
+| `ct/results/barrier/asm_x86_64.json` | `baea78df8ca9feeec8ec1f2e025fa5ab9f311413b8cb2c04d5339bede4efc938` |
+| `ct/results/barrier/check.txt` | `2fa71e5f726ab04fdf7fa510915f8838dc80cc12539f4267b76a4740ea771680` |
+| `ct/results/barrier/memcheck.txt` | `5f33a3c74f8431988b7e7aa7dde0c4771447f94ec9a97ab5738c11eae368c2db` |
+| `ct/results/barrier/memcheck_compact.json` | `d13444313bbbecde2b1cecd4015c8e3f9e83fdff503a527800092ea7e425efb0` |
+| `ct/results/barrier/memcheck_tables.md` | `df04a125f0673f44632eb394855c26453ebc5d7b9a0d92c305839bf06abc959f` |
+| `ct/results/barrier/scan_aarch64.txt` | `ad7fde586b83aea0202bd631f397ce1a4ea21a334967499b690c6314909da87c` |
+| `ct/results/barrier/scan_x86_64.txt` | `5ad3cb864d2f6d66fbcd4967a7017261835427d5daa29886e60c2dd67aeb85f4` |
+| `ct/results/barrier/traces_aarch64.json` | `1c31d0592342b7992927be89e933f9ac978977aeff9533365329a65aeb2fbe10` |
+| `ct/results/barrier/traces_aarch64.txt` | `abe8326dd462a0308f572f6012be8b4d4b12f5a8ecdc63221ca0ace28e15184a` |
 
 The probes' hashes depend on the build directory, as said above.
 

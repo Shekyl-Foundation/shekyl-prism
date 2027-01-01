@@ -1396,7 +1396,7 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 
 - x86-64, no Memcheck finding at any set, controls flagged: **held.** 0 findings; unpatched, `set_div` at `p248` in every walk.
 - AArch64, one class a group with nothing ignored, `prim-sqrt` one class at all five sets: **held**, the line I gave four in five. Unpatched: 16 classes a group and 2 for `prim-sqrt`.
-- Same results as the unpatched walk: **held**, by the tests.
+- Same results as the unpatched probes on every walk of the input list: **held.** The probe's `check` mode on the 1,761 walks, unpatched and patched, x86-64 natively and AArch64 under QEMU: four equal outputs (`ct/results/barrier/check.txt`). And the tests, on x86-64.
 - The scan counts one conditional branch fewer from `fp2`'s source at `p248` on x86-64 and at every set on AArch64.
 
 **Read, F2.** At `dev` `4f12493` the review's search by name over the five crates' `src` gives four lines, none a field operation on a secret: an encoding of the constant 3 in a test, two integer square roots, one floating-point. `docs/SIGNER_SPEC.md` there keeps "the square-root chain" in Stage 4's fixed-schedule design; that its operands are secret is the reviewer's reading, which I did not check.
