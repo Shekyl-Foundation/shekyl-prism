@@ -2663,3 +2663,28 @@ What the figures say. No refusal, and neither condition of the reference, change
 **Conclusion.** On 512 keys and 4,096 signing intersections a set, F10 as 3.6 has it returns a witness every time at all five sets and both exponents, with 13 times the largest call's passes to spare under the cap at the native exponent. No signing draw of 8,192 a set is discarded, which bounds a key's rate near one in a hundred and proves nothing smaller. The reference's two conditions change which witness is returned and never whether one is. What a call costs is set by the bit length and by the cofactor `f` through step 5's test of the sign of `M`.
 
 **Who.** Rick ruled (R20) and briefed / the reviewer reviewed pull request 97 twice and set this pull request's three items / implemented, run and written by the coding agent (Claude Code, `claude-fable-5-2`) / checked by the oracle's lines, the identities of the counts, the byte-for-byte comparisons and the two tests of the harness; not reviewed.
+
+## 2027-01-01 — The hosted mutation jobs at the head of part 3d's second pull request
+
+Question: do the two hosted mutation jobs the brief asks for pass at the head of pull request 101 with no unexplained survivor, and is the slowest shard of each under the 60 minutes at which shards are added?
+
+Expected (the entry above): 683 mutants in the crate and 1,010 sites in the arithmetic tool's list, nothing missed outside the kept record, and the slowest shard of each near 39 minutes.
+
+Done: pull request 97 merged into `dev` as `4f12493`. Both jobs were then dispatched once through `nightly.yml` at `3ff2fdf`, one at a time: `gh workflow run nightly.yml --ref feat/stage3d-measurements -f only=mutants-norm-equation`, and the same with `only=mutants-arith` once the first had ended.
+
+Result (Ran):
+
+| Job | Run | Mutants | Caught | Missed | Timeout | Unviable | Slowest shard | Fastest | All shards |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
+| `mutants-norm-equation`, 12 shards | [53134761252](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/53134761252) | 683 | 334 | 0 | 0 | 349 | 44 min 10 s | 35 min 22 s | 466 min |
+| `mutants-arith`, 16 shards | [53145236893](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/53145236893) | 1,010 | 964 | 31 | 0 | 15 | 41 min 8 s | 37 min 47 s | 629 min |
+
+The times are each shard's job, from its start to its end. Against the kept record, `docs/lab/MUTANTS.toml`: the crate job has nothing missed. The arithmetic job's summary has 31 missed, each explained by an entry, none unexplained, and no entry that matches no mutant. The 31 are the same lines as in the run at pull request 97's head (run 53097049149; the two lists compared byte for byte), all in `prism-ideal`: 6 in `admission.rs`, 3 in `intersection.rs`, 6 in `modulus.rs`, 16 in `reduce.rs`. So the one site this pull request adds, the negation of `n.is_odd()` in the third switch, is caught on the hosted run as it was when planted by hand. Nothing is added to the record.
+
+**Shard times (Measured, on runners other work shares).** The slowest shard of either job is 44 min 10 s, under the 60 minutes at which shards are added and the 80 of the limit. The count of shards stays at twelve and sixteen and the limit is unchanged. The estimate of 39 minutes in the entry above was low for the crate job by five minutes. At pull request 97's head the same job's shards took 21 min 49 s to 38 min 0 s and 361 minutes together, and the arithmetic job's took 32 min 31 s to 39 min 3 s and 564 minutes together. The unmutated pass `cargo mutants` prints at the start of each crate shard took 55 to 63 seconds of build and 118 to 130 of tests at `2352592`, and 60 to 73 and 138 to 152 at `3ff2fdf`. On a build host the same two sources took 169 and 171 seconds for a planted build and run of the crate's tests (the entry above). The arithmetic job rose by a ninth for one more site among 1,010, most of which run the tests of crates this pull request does not change. Those two figures point to slower runners during the second pair of runs (an inference, not a measurement), and this pull request's share of the crate job's rise is not separated from that. The next scheduled run on `dev` after the merge is the next figure.
+
+**A departure from the brief, which asks for these jobs at the head.** The branch's head is past `3ff2fdf` by the merge of `dev` (`d2ae241`) and by this entry's commit. The merge's tree is the tree of `3ff2fdf` (`a0a7fc890fe6`): pull request 97's head was already in this branch, and `dev` held nothing else. This entry's commit changes this file alone. The jobs are not dispatched again.
+
+Conclusion: at the sources of pull request 101's head, neither hosted job has an unexplained survivor, and no shard is added.
+
+Who: Rick briefed. The coding agent (Claude Code, `claude-fable-5-2`) dispatched the jobs, read their summaries and wrote this entry. Not reviewed.
