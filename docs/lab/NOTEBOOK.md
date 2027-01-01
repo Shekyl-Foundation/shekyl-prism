@@ -2376,3 +2376,17 @@ The primality test's width is 1,024 or 1,344 bits at a set and `M` has at most `
 **Open, put to Rick.** Nothing blocks. The finding on the order at `p324` is recorded under ledger O4, for the review that R18 names.
 
 **Not run here.** The measurements of 3.10 for part 3d; the taint check and the assembly scan, since Stage 2 is not changed.
+
+## 2026-12-31 — The estate copy of rule 35 (secure memory), from shekyl-core #2169
+
+Question: does prism's copy of estate rule 35 match shekyl-core's after #2169 gave its OS-level bullet Rick's sentence on locked storage (2026-12-29)?
+
+Expected: the copy taken byte for byte from shekyl-core `docs/rules-locked-storage` at `7f7f2a1c59` matches shekyl-core `dev`'s manifest once #2169 merges, and not before, since the estate check reads `dev`.
+
+Done: `a114e3b` copies `.cursor/rules/35-secure-memory.mdc` from that commit (manifest hash `f66f9dc8ff19fd6be8b0e4d295392c969abc5e1713f81b597e2a8eed8fa0988e`). `9e428b3` merges `dev`, which brought rule 83 from #99. Commands: `check_estate_manifest.py --repo prism --against <shekyl-core dev's ESTATE_MANIFEST>`, `check_rule_scope.py --repo prism`, `check_vacated_rule_numbers.py --repo prism`.
+
+Result (Ran): before #2169 merged, the checks passed locally against #2169's manifest. After it merged (as `0f51d20827`), the first run of `lint` failed only on rule 83, which shekyl-core #2151 had changed and prism's `dev` did not yet hold. After the merge of `dev`, all three pass locally against shekyl-core `dev`, and CI run 53062768768 at `9e428b3` passes.
+
+Conclusion: prism's estate copies match shekyl-core `dev`. No prism code or evidence changed, so no row of `LEDGER.md` changes.
+
+Who: Rick ruled the text and the pairing (shekyl-core `SECRET_STORAGE.md` §12). The coding agent (Claude Code, `claude-opus-5-5`) copied the file, ran the checks and wrote this entry. Not reviewed.

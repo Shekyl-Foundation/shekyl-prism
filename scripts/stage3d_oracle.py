@@ -134,6 +134,44 @@ def toy_lines():
         yield "\t".join(payload + witness_fields(outcome) + tally_fields(counts))
 
 
+# A toy line on a recorded stream: a generator given by its four
+# coefficients, which no search over streams reaches. `a = 4`, `b = 0` on
+# the order at p = 7 and t = 5 has `nrd(α₀) = 16`, so `m = 2^5 − 2·16` is
+# zero; with `n = 1` the coset is the lattice, `(A, B) = (0, 0)`, and
+# `M = 2·m` is zero too. Step 2 counts `m ≤ 0` and step 5 refuses
+# `M ≤ 0`: this is the one line at either equality.
+# branch, prime, norm, t, e, limbs, passes, passes on one generator, coefficients
+RECORDED = (
+    ("m_zero_M_zero", 7, 1, 5, 12, 2, 1, 1, (4, 0, 0, 0)),
+)
+
+
+def recorded(coefficients):
+    """The bytes F1 reads as these four coefficients, each in [−2¹⁷, 2¹⁷]."""
+    return Bytes(b"".join((k + (1 << 17)).to_bytes(3, "little") for k in coefficients))
+
+
+def recorded_lines():
+    for branch, prime, norm, t, e, limbs, passes, per_generator, coefficients in RECORDED:
+        u, v, form = toy_pair(prime, norm, limbs)
+        source, counts, trace = recorded(coefficients), Counter(), []
+        try:
+            outcome = equation(prime, norm, (u, v), form, t, e, limbs, TOY_WIDTH[limbs], source, counts,
+                               pass_cap=passes, per_generator=per_generator, trace=trace)
+        except Refused as refusal:
+            outcome = refusal.args[0]
+        n = shortest_equivalent(prime, norm, u, v, form)[0]
+        # The line reaches its branch: one kept pass with m = 0, on n = 1,
+        # where the close vector of (0, 0) is (0, 0) and M = 2·m.
+        if not (trace == [(1, 0)] and n == 1 and counts["m_nonpositive"] == 1 and counts["M_nonpositive"] == 1
+                and tuple(close_vector(1, 0, reduce_lattice(1, 0, limbs), 0, limbs)) == (0, 0)
+                and source.used == len(source.data)):
+            raise SystemExit(f"recorded line {branch} does not reach its branch")
+        payload = ["toy", branch, str(limbs), hex(prime), hex(norm), *map(hex, (*u, *v, *form)),
+                   str(t), str(e), str(passes), str(per_generator), source.data.hex(), "="]
+        yield "\t".join(payload + witness_fields(outcome) + tally_fields(counts))
+
+
 def witness_fields(outcome):
     """The fifteen integers of a witness in order, or the name of the refusal."""
     if isinstance(outcome, Witness):
@@ -410,8 +448,6 @@ def check_controls():
     """Witness identities and source/pass boundaries on a public toy fixture."""
     prime, norm, root, t = 31, 1, (0, 1), 5
     u, v, form = terminal_pair(prime, norm, root)
-    def recorded(coefficients):
-        return Bytes(b"".join((k + (1 << 17)).to_bytes(3, "little") for k in coefficients))
     for exponent in (3, 6):
         empty = Bytes(b"")
         try:
@@ -815,6 +851,7 @@ def vector_lines():
         yield order_line(name)
         yield gaussian_line(name)
     yield from toy_lines()
+    yield from recorded_lines()
     yield from paired_lines()
 
 
