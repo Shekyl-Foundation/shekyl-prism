@@ -1825,7 +1825,7 @@ Of the 121 first-run misses, 19 are identities recorded by site. Thirty retained
 - 3.6 step 2 dropped a generator when the target `m` was not positive. A negative `m` does not make the pass fail: the shift of step 3 can shorten `z₁`. The test is now the bound on `z₂` that holds for every pair, and step 5's `M > 0` decides the rest. Found by the automated review.
 - The cap `nonresidue` was 64, with the sentence that the least non-residue is far below 64 "for every prime of these sizes that has been examined". Nothing had been examined, and the statement is false as a prediction: among primes that are 1 modulo 8, the ones modulo which all 17 odd primes below 64 are residues have density `2⁻¹⁷`, so about one square root in 131,000 would have ended a norm-equation call. The cap now covers candidates up to 1,024 (171 odd primes, density `2⁻¹⁷¹`), and the section says the error is not turned into a refusal by F4 or F10. Found by the reviewer.
 - The cap `box` was the reference's `129⁴`, which is days of primality tests and so no cap. It is now 65,536, derived from the prime density with the admitted fraction as a stated assumption, and 3c confirms or changes it before F8's code merges. Found by the reviewer.
-- 3.4 said no closer approximation to uniform was needed by the security argument. That is true of the sampler's output and not of a signature's response, which is the output conditioned on the draw not being discarded. 3.4, 3.10, 3.11 and ledger O4 now say so, and 3d reports the discard rate per key. Found by the reviewer.
+- 3.4 said no closer approximation to uniform was needed by the security argument. That is true of the sampler's output and not of a signature's response (review, 2026-12-24). The same review wrote that the response is the output conditioned on the draw not being discarded, and that 3.4, 3.10, 3.11 and ledger O4 say the distance equals the discard rate. **Corrected 2026-12-31:** a success probability that depends on the stream reweights the output, and the distance is at most the discard rate (this date, *The discard rate bounds the distance*). Found by the reviewer.
 
 **Added.** That the name of the cap reached is a function of secret data and Stage 5 returns one undifferentiated failure (3.9 H12, O-3.13). That the Python oracle's functions are committed before the Rust they check and every disagreement is recorded here with the side that was wrong (3.8). That the derivation of the reference sampler's uniformity is not relied on (3.4).
 
@@ -2471,3 +2471,17 @@ Result: **Ran.** `GeneratorEnd` is how one generator stops (`Found`, `Dropped`, 
 Conclusion: the search is the steps, and the arithmetic of a numerator is one place. No output changed.
 
 Who: proposed by the structure review of PR #97 / implemented by the coding agent (Grok, xAI, in Grok Build) / checked by the crate's tests
+
+### 2026-12-31 — The discard rate bounds the distance, and is not the distance
+
+Question: is the total-variation distance of a published response from uniform equal to the probability that a draw is discarded?
+
+Expected: 3.4, the measurement row of 3.10, O-3.13 and ledger O4 said that it is.
+
+Done: this commit. No code.
+
+Result: **Derived.** A uniform draw that succeeds with probability `p` is published with probability `p/E[p]`. The distance from uniform is `E[(p − E[p])₊]/E[p]`, which is at most `1 − E[p]`, with equality when every success probability is 0 or 1. F10's success also depends on the stream, so `p` lies between. Two ideals, each of probability 1/2, succeeding with probabilities 1/4 and 3/4, are discarded with probability 1/2 and published at distance 1/4. The four sentences now say the bound. The equality is withdrawn.
+
+Conclusion: part 3d's per-key figure is the discard probability, and it upper-bounds the distance.
+
+Who: raised by Copilot on PR #97 / evaluated and written by the coding agent (Grok, xAI, in Grok Build) / the two-response arithmetic is the check
