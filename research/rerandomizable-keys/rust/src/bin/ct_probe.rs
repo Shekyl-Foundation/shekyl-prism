@@ -27,6 +27,14 @@
 //! `KEY`: 0 to 3, a line of `vectors/keys.tsv`. `CASE`: `tN` for tweak
 //! `N` of the seed's list, `eN` for edge walk `N` of 48, `vN` for value
 //! pair `N` of a `prim` mode, or a number for a control.
+//!
+//! What is announced as secret: in the fixed modes, every field element
+//! of the fixed-work key and the tweak (or the drawn values); in
+//! `variable`, the key's bytes, both models of the checked key (the
+//! points the walk computes from) and the tweak (or the drawn values).
+//! Memcheck follows values, not decisions: with the points unmarked,
+//! what the ladder's branch on a scalar bit chooses between would be
+//! two defined values, and nothing after it would be reported.
 
 #![forbid(unsafe_code)]
 
@@ -36,6 +44,7 @@ use rerandomizable_keys_walk::fixed::field::{less, Fe, FixedSet, Mask, MAX_LEN};
 use rerandomizable_keys_walk::fixed::{Choices, Derived, Drawn, FixedKey, Observer, Row8, Stage};
 use rerandomizable_keys_walk::stream::Fields;
 use rerandomizable_keys_walk::vectors::{hex, rows, unhex};
+use rerandomizable_keys_walk::walk::row_2_start;
 use rerandomizable_keys_walk::xonly::Scale;
 use rerandomizable_keys_walk::{at_fixed_set, check_public, CheckedKey, Stop};
 use std::hint::black_box;
@@ -348,7 +357,15 @@ fn run<S: FixedSet>(args: &[String]) {
         }
         "variable" => match case {
             Case::Tweak(tweak) => {
-                announce(&[region_of(checked.as_bytes()), region_of(&tweak)], resume);
+                announce(
+                    &[
+                        region_of(checked.as_bytes()),
+                        region_of(row_2_start(&checked, 0)),
+                        region_of(row_2_start(&checked, 2)),
+                        region_of(&tweak),
+                    ],
+                    resume,
+                );
                 let out = region_variable_tweak::<S>(&checked, &tweak);
                 probe_end();
                 black_box(out.is_ok());
@@ -362,6 +379,8 @@ fn run<S: FixedSet>(args: &[String]) {
                 announce(
                     &[
                         region_of(checked.as_bytes()),
+                        region_of(row_2_start(&checked, 0)),
+                        region_of(row_2_start(&checked, 2)),
                         region_of(fields.k1.as_slice()),
                         region_of(fields.k2.as_slice()),
                         region_of(&fields.d),

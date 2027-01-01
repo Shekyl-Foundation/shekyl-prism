@@ -162,9 +162,15 @@ def locate(arch, binary, tracehash, args_a, args_b, a, b, start, end, mark, igno
     return {"index": None}
 
 
-def raw_site(arch, binary, pc):
-    return subprocess.run([TOOLS[arch] + "addr2line", "-i", "-e", str(binary), hex(int(pc, 16))],
-                          capture_output=True, text=True).stdout
+def owner_is_fp2(arch, binary, pc):
+    """Whether a block's innermost source line outside the standard library is fp2's."""
+    out = subprocess.run([TOOLS[arch] + "addr2line", "-i", "-e", str(binary), hex(int(pc, 16))],
+                         capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        if "/rustlib/src/rust/library/" in line or "/rustc/" in line or line.startswith("??"):
+            continue
+        return "fp2-0.6.0/src/" in line
+    return False
 
 
 def main():
@@ -258,7 +264,7 @@ def main():
                 d = locate(arch, binary, tracehash, members[a], members[b], res[a], res[b], start, end, mark, True)
                 arms = d.pop("arms", None)
                 in_fp2 = d.get("index") is not None and all(
-                    "fp2-0.6.0/src/" in raw_site(arch, binary, d[k]).splitlines()[0] for k in ("pc_a", "pc_b") if d.get(k))
+                    owner_is_fp2(arch, binary, d[k]) for k in ("pc_a", "pc_b") if d.get(k))
                 item["divergences"].append({"a": " ".join(members[a]), "b": " ".join(members[b]),
                                             "walks_in_b": len(ordered[1]), "ignoring": len(IGNORE), **d})
                 if not (in_fp2 and arms):
