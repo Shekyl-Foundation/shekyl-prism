@@ -201,6 +201,8 @@ jobs:
         run: python3 -B scripts/stage3_oracle.py --check
       - name: The stage 3 oracle's vectors for part 3c are what is committed
         run: python3 -B scripts/stage3c_oracle.py --check
+      - name: Check the F10 public fixtures and witness identities
+        run: python3 -B scripts/stage3d_oracle.py --check
       # This repository is public, and a pull request runs its author's
       # code. No workflow a pull request can start has a job on the
       # Foundation's own runners, directly or through a workflow it calls:
@@ -725,6 +727,12 @@ jobs:
       # reference builds for (docs/SIGNER_SPEC.md 3.5.3, 3.8).
       - name: The reference's shortest equivalent ideal has stage 3's least norm
         run: PRISM_REF_BUILD=/tmp/prism-v2-ref sh scripts/check_shortest_conventions.sh
+      # The reference's own norm-equation witnesses, on the same ideals at
+      # its exponent e − 2, from a fixed public stream: the committed file
+      # is what the pinned reference writes. The crate's test puts every
+      # line of it through E1 to E6 (docs/SIGNER_SPEC.md 3.6, 3.8, R8).
+      - name: The reference's norm-equation witnesses are the committed file
+        run: PRISM_REF_BUILD=/tmp/prism-v2-ref sh scripts/check_equation_conventions.sh
 
   native-signer:
     name: native-signer

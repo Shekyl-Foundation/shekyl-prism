@@ -126,14 +126,14 @@ pub fn shortest_equivalent<const W: usize, const G: usize>(
 
 /// X2: one integer of Stage 2's out of the secret type, at the general
 /// width. A marked value is an error.
-fn leave<const W: usize, const G: usize>(value: &SecretInt<W>) -> Result<Int<G>, Error> {
+pub(crate) fn leave<const W: usize, const G: usize>(value: &SecretInt<W>) -> Result<Int<G>, Error> {
     let public = value
         .declassify()
         .map_err(|_| Error::Invariant(invariant::SHORTEST_MARKED))?;
     width::resize(&public)
 }
 
-fn leave_each<const W: usize, const G: usize>(
+pub(crate) fn leave_each<const W: usize, const G: usize>(
     values: &[SecretInt<W>; 4],
 ) -> Result<[Int<G>; 4], Error> {
     let [a, b, c, d] = values;
@@ -165,6 +165,169 @@ pub(crate) fn exact<const G: usize>(
 pub(crate) fn turned<const G: usize>(x: &[Int<G>; 4]) -> [Int<G>; 4] {
     let [a, b, c, d] = x;
     [b.neg(), a.clone(), d.neg(), c.clone()]
+}
+
+/// Coordinates are stored doubled: `(a, b, c, d)` is
+/// `(a + b·i + c·j + d·k)/2` (2.2.1).
+pub(crate) const NUMERATOR_DENOMINATOR: u64 = 2;
+
+/// `N4(x) = a² + b² + p·(c² + d²)` is this many times the reduced norm.
+pub(crate) const N4_FACTOR: u64 = 4;
+
+/// The conjugate: the sign of each imaginary numerator changes.
+pub(crate) fn conjugate<const G: usize>(x: &[Int<G>; 4]) -> [Int<G>; 4] {
+    let [a, b, c, d] = x;
+    [a.clone(), b.neg(), c.neg(), d.neg()]
+}
+
+/// Each numerator times `factor`.
+///
+/// # Errors
+///
+/// [`Error::Int`] if a product does not fit.
+pub(crate) fn scaled<const G: usize>(
+    x: &[Int<G>; 4],
+    factor: &Int<G>,
+) -> Result<[Int<G>; 4], Error> {
+    Ok([
+        x[0].mul(factor)?,
+        x[1].mul(factor)?,
+        x[2].mul(factor)?,
+        x[3].mul(factor)?,
+    ])
+}
+
+/// The sum of two elements given by numerators.
+///
+/// # Errors
+///
+/// [`Error::Int`] if a sum does not fit.
+pub(crate) fn sum<const G: usize>(x: &[Int<G>; 4], y: &[Int<G>; 4]) -> Result<[Int<G>; 4], Error> {
+    Ok([
+        x[0].add(&y[0])?,
+        x[1].add(&y[1])?,
+        x[2].add(&y[2])?,
+        x[3].add(&y[3])?,
+    ])
+}
+
+/// The difference of two elements given by numerators.
+///
+/// # Errors
+///
+/// [`Error::Int`] if a difference does not fit.
+pub(crate) fn subtract<const G: usize>(
+    x: &[Int<G>; 4],
+    y: &[Int<G>; 4],
+) -> Result<[Int<G>; 4], Error> {
+    Ok([
+        x[0].sub(&y[0])?,
+        x[1].sub(&y[1])?,
+        x[2].sub(&y[2])?,
+        x[3].sub(&y[3])?,
+    ])
+}
+
+/// Each numerator divided exactly, or the named invariant.
+///
+/// # Errors
+///
+/// [`Error::Invariant`] with `name` if a component is not a multiple of
+/// `divisor`. [`Error::Int`] if a quotient does not fit.
+pub(crate) fn divided<const G: usize>(
+    x: &[Int<G>; 4],
+    divisor: &Int<G>,
+    name: &'static str,
+) -> Result<[Int<G>; 4], Error> {
+    Ok([
+        exact(&x[0], divisor, name)?,
+        exact(&x[1], divisor, name)?,
+        exact(&x[2], divisor, name)?,
+        exact(&x[3], divisor, name)?,
+    ])
+}
+
+/// `det(X, Y) = x₁·y₂ − y₁·x₂` with `X = x₁ + x₂·j`, as its two
+/// components. `x₁ = a + b·i` and `x₂ = c + d·i`, and `Y` likewise.
+///
+/// # Errors
+///
+/// [`Error::Int`] if a product or a sum does not fit.
+pub(crate) fn determinant<const G: usize>(
+    x: &[Int<G>; 4],
+    y: &[Int<G>; 4],
+) -> Result<[Int<G>; 2], Error> {
+    let [a, b, c, d] = x;
+    let [e, f, g, h] = y;
+    Ok([
+        a.mul(g)?
+            .sub(&b.mul(h)?)?
+            .sub(&e.mul(c)?)?
+            .add(&f.mul(d)?)?,
+        a.mul(h)?
+            .add(&b.mul(g)?)?
+            .sub(&e.mul(d)?)?
+            .sub(&f.mul(c)?)?,
+    ])
+}
+
+/// The numerators of the product of two elements given by numerators.
+///
+/// The product of the numerators is [`NUMERATOR_DENOMINATOR`] times the
+/// numerators of the product, so each component is halved. A component
+/// that is odd means the operands were not both in `O0`.
+///
+/// # Errors
+///
+/// [`Error::Invariant`] with [`invariant::EQUATION_PRODUCT`] if a halving
+/// is not exact. [`Error::Int`] if a product does not fit.
+pub(crate) fn multiply<const G: usize>(
+    prime: &Int<G>,
+    left: &[Int<G>; 4],
+    right: &[Int<G>; 4],
+) -> Result<[Int<G>; 4], Error> {
+    let [a, b, c, d] = left;
+    let [e, f, g, h] = right;
+    let product = [
+        a.mul(e)?
+            .sub(&b.mul(f)?)?
+            .sub(&prime.mul(&c.mul(g)?.add(&d.mul(h)?)?)?)?,
+        a.mul(f)?
+            .add(&b.mul(e)?)?
+            .add(&prime.mul(&c.mul(h)?.sub(&d.mul(g)?)?)?)?,
+        a.mul(g)?
+            .add(&c.mul(e)?)?
+            .sub(&b.mul(h)?)?
+            .add(&d.mul(f)?)?,
+        a.mul(h)?
+            .add(&d.mul(e)?)?
+            .add(&b.mul(g)?)?
+            .sub(&c.mul(f)?)?,
+    ];
+    divided(
+        &product,
+        &Int::from_u64(NUMERATOR_DENOMINATOR),
+        invariant::EQUATION_PRODUCT,
+    )
+}
+
+/// `N4(x) / (N4_FACTOR · n)`: the reduced norm of an element of an ideal
+/// of norm `n`, over `n`.
+///
+/// The factor is a shift by two because [`N4_FACTOR`] is four. The shift
+/// is the operation the width bound was derived for.
+///
+/// # Errors
+///
+/// [`Error::Invariant`] with [`invariant::EQUATION_DEGREE`] if `N4(x)` is
+/// not a multiple of `4n`. [`Error::Int`] if a product does not fit.
+pub(crate) fn norm_four<const G: usize>(
+    prime: &Int<G>,
+    x: &[Int<G>; 4],
+    n: &Int<G>,
+) -> Result<Int<G>, Error> {
+    const _: () = assert!(N4_FACTOR == 4);
+    exact(&inner(prime, x, x)?, &n.shl(2)?, invariant::EQUATION_DEGREE)
 }
 
 /// Whether a Gaussian integer is `1`, `−1`, `i` or `−i`.
@@ -203,20 +366,7 @@ pub(crate) fn generator_and_unit<const G: usize>(
         exact(&inner(prime, v, u)?, twice, hermitian)?,
         exact(&inner(prime, v, &turned(u))?, twice, hermitian)?,
     ];
-    // det(U, V) = u₁·v₂ − v₁·u₂ with U = u₁ + u₂·j and u₁ = a + b·i,
-    // u₂ = c + d·i, and V = (e + f·i) + (g + h·i)·j likewise.
-    let [a, b, c, d] = u;
-    let [e, f, g, h] = v;
-    let real = a
-        .mul(g)?
-        .sub(&b.mul(h)?)?
-        .sub(&e.mul(c)?)?
-        .add(&f.mul(d)?)?;
-    let imaginary = a
-        .mul(h)?
-        .add(&b.mul(g)?)?
-        .sub(&e.mul(d)?)?
-        .sub(&f.mul(c)?)?;
+    let [real, imaginary] = determinant(u, v)?;
     let quotient = [exact(&real, twice, unit)?, exact(&imaginary, twice, unit)?];
     if !is_unit(&quotient) {
         let name = unit;
@@ -304,7 +454,7 @@ const NAMES: FormNames = FormNames {
 };
 
 /// F9 on public integers.
-fn from_pair<const G: usize>(
+pub(crate) fn from_pair<const G: usize>(
     prime: &Int<G>,
     norm: &Int<G>,
     u: &[Int<G>; 4],

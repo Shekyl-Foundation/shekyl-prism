@@ -34,6 +34,47 @@ impl<S: ReductionSet<W, D>, const W: usize, const D: usize, const G: usize> Equi
     pub const fn valuation_steps<const N: usize>() -> u32
     pub fn cornacchia_extended<W: DegreeWidth, const N: usize>(target: &Int<N>) -> Result<Option<TwoSquares<N>>, Error>
 
+[equation.rs]
+    pub const PASSES: u32 = 400_000
+    pub const PER_GENERATOR: u32 = 20_000
+    pub const LEAST_EXPONENT: u32 = 4
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Event
+        GeneratorNotUnit
+        Skipped
+        StepTwoDrop
+        TargetNotPositive
+        SumNotPositive
+        WrongResidueForZero
+        WrongResidueForOne
+        WrongResidueForTwo
+        NoTwoSquares
+        Exchange
+        NotRetained
+        GeneratorCap
+        EvenFirstDegree
+        Untransformed
+        OneAccept
+        OneDrop
+        IAccept
+        IDrop
+impl Event
+    pub const ALL: [Self; 18] = [ Self::GeneratorNotUnit, Self::Skipped, Self::StepTwoDrop, Self::TargetNotPositive, Self::SumNotPositive, Self::WrongResidueForZero, Self::WrongResidueForOne, Self::WrongResidueForTwo, Self::NoTwoSquares, Self::Exchange, Self::NotRetained, Self::GeneratorCap, Self::EvenFirstDegree, Self::Untransformed, Self::OneAccept, Self::OneDrop, Self::IAccept, Self::IDrop, ]
+    pub const fn name(self) -> &'static str
+impl Tally
+pub struct Solution<const G: usize>
+impl<const G: usize> Solution<G>
+    pub fn first(&self) -> &[Int<G>; 4]
+    pub fn second(&self) -> &[Int<G>; 4]
+    pub fn theta(&self) -> &[Int<G>; 4]
+    pub fn degrees(&self) -> &[Int<G>; 2]
+    pub fn halved(&self) -> bool
+    pub fn passes(&self) -> u32
+    pub fn generators(&self) -> u32
+    pub fn count(&self, event: Event) -> u32
+impl<S: ParameterSet, P: DegreeWidth> Fits<S, P>
+    pub fn norm_equation<S, P, const W: usize, const D: usize, const G: usize>(prime: &Int<G>, norm: &SecretInt<W>, reduced: &Reduced<W>, exponent: u32, source: &mut impl RandomSource) -> Result<Solution<G>, Error> where S: IdealSet<W, D>, P: DegreeWidth,
+
 [equivalent.rs]
 pub use crate::candidate::{ small_prime_equivalent, Equivalent, Refusal, BOX_CANDIDATES, BOX_RADIUS, GAUSS_STEPS, }
 pub struct Shortest<const G: usize>
@@ -53,6 +94,7 @@ pub enum Cap
         Root
         Box
         Gauss
+        Passes
 impl Cap
     pub const fn name(self) -> &'static str
     pub const fn euclid_steps<const N: usize>() -> u32
@@ -75,6 +117,7 @@ impl std::error::Error for Error
     pub fn close_vector<const N: usize>(n: &Int<N>, x: &Int<N>, basis: &Basis2<N>, target: &Int<N>) -> Result<Vector2<N>, Error>
 
 [lib.rs]
+pub mod equation
 pub mod equivalent
 pub mod number
 pub mod sample

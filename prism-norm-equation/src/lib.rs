@@ -13,10 +13,10 @@
 //!
 //! What exists: [`number`], the number theory on public integers, F1 to
 //! F6 of section 3.3 (part 3b); [`sample`], the random left ideal of a
-//! given prime norm, F7 of section 3.4; and [`equivalent`], the
+//! given prime norm, F7 of section 3.4; [`equivalent`], the
 //! equivalent ideal of small prime norm, F8, and the shortest equivalent
-//! ideal, F9, of section 3.5 (part 3c). The norm equation, F10, is not
-//! built.
+//! ideal, F9, of section 3.5 (part 3c); and [`equation`], the norm
+//! equation, F10 of section 3.6 (part 3d).
 //!
 //! # Rules every function here keeps
 //!
@@ -37,6 +37,7 @@
 
 mod candidate;
 mod cornacchia;
+pub mod equation;
 pub mod equivalent;
 mod error;
 mod lattice;

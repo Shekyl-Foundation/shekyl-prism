@@ -1825,7 +1825,7 @@ Of the 121 first-run misses, 19 are identities recorded by site. Thirty retained
 - 3.6 step 2 dropped a generator when the target `m` was not positive. A negative `m` does not make the pass fail: the shift of step 3 can shorten `z₁`. The test is now the bound on `z₂` that holds for every pair, and step 5's `M > 0` decides the rest. Found by the automated review.
 - The cap `nonresidue` was 64, with the sentence that the least non-residue is far below 64 "for every prime of these sizes that has been examined". Nothing had been examined, and the statement is false as a prediction: among primes that are 1 modulo 8, the ones modulo which all 17 odd primes below 64 are residues have density `2⁻¹⁷`, so about one square root in 131,000 would have ended a norm-equation call. The cap now covers candidates up to 1,024 (171 odd primes, density `2⁻¹⁷¹`), and the section says the error is not turned into a refusal by F4 or F10. Found by the reviewer.
 - The cap `box` was the reference's `129⁴`, which is days of primality tests and so no cap. It is now 65,536, derived from the prime density with the admitted fraction as a stated assumption, and 3c confirms or changes it before F8's code merges. Found by the reviewer.
-- 3.4 said no closer approximation to uniform was needed by the security argument. That is true of the sampler's output and not of a signature's response, which is the output conditioned on the draw not being discarded. 3.4, 3.10, 3.11 and ledger O4 now say so, and 3d reports the discard rate per key. Found by the reviewer.
+- 3.4 said no closer approximation to uniform was needed by the security argument. That is true of the sampler's output and not of a signature's response (review, 2026-12-24). The same review wrote that the response is the output conditioned on the draw not being discarded, and that 3.4, 3.10, 3.11 and ledger O4 say the distance equals the discard rate. **Corrected 2026-12-31:** a success probability that depends on the stream reweights the output, and the distance is at most the discard rate (this date, *The discard rate bounds the distance*). Found by the reviewer.
 
 **Added.** That the name of the cap reached is a function of secret data and Stage 5 returns one undifferentiated failure (3.9 H12, O-3.13). That the Python oracle's functions are committed before the Rust they check and every disagreement is recorded here with the side that was wrong (3.8). That the derivation of the reference sampler's uniformity is not relied on (3.4).
 
@@ -2260,6 +2260,122 @@ The paragraphs above this follow-up are the record of the pull request before th
 - *Re-reviewed at `53edf37`* (2026-12-26): the test of the input is as asked.
 - *Ruled by Rick, 2026-12-26, on the prime.* F8 takes its prime apart from the set, and nothing ties the two; a caller's wrong prime ends in the invariant of step 5. F8's signature stays as it is. For Stage 5's specification: no entry point of key generation or of signing takes a prime or bounds from the caller; both are read from the set. F10 in part 3d takes its prime as F8 does. The ruling is recorded in the specification and the ledger with part 3d, since this pull request takes no change after its review but this entry.
 
+### 2026-12-30 — Stage 3d rulings and a width question before implementation
+
+**Question.** Which measurements belong in 3d, and do the specified widths cover every pass its counters include?
+
+**Expected.** The row for `m` in 3.7 should accommodate every signed value counted at step 2, including a pass that drops its generator.
+
+**Ruled by Rick.** R17 records the December 26 prime ruling above. R18 assigns O4 and O-3.3 to the independent isogeny review before any release. The 3d measurements are pooled within each set, input kind and exponent. The planned F10 module is `equation`. The reference file `normeq.c` implements the sampler.
+
+**Read, 2026-12-30.** The upstream issue was open with zero comments. The blob for `src/quaternion/ref/generic/qlapoti.c` was `2441b0293680573b57b7e1ca26caeb7ca53dbaee` on upstream `main` and at pin `87fad7d`. [Upstream issue 1](https://github.com/mariascrs/PRISM_v2/issues/1)
+
+**Derived from 3.6 at `dec7b86`.** At `p248`, take `t = e`, `n = 1`, the first multiplier and Gaussian coefficient `b = 2`. The final Gaussian component of the generator in numerator coordinates is `2ε`, with `|ε| = 1`. Hence its reduced norm is at least `p`, so `m ≤ 2^248 − 2p`. Step 2 drops this generator. Its pass still counts under the brief.
+
+**Ran.** With `p = 5·2^248 − 1` from the parameter table, `python3 -c 'print((2*(5*2**248-1)-2**248).bit_length())'` prints `252`. Section 3.7 gives the row containing `m` 249 bits at this set.
+
+**Open.** Rick's ruling on the width of signed `m` for dropped passes. This lower bound exhibits the conflict. The five-set upper bound remains to be established.
+
+**Who.** Rick supplied the rulings and brief. Codex checked the pin, compared the two specification sections and recorded the finding. Independent review is pending.
+
+**Follow-up ruled by Rick, 2026-12-30 (R19).** Step 2 drops first. A pass that reaches the target calculation can count toward the nonpositive tally, and a drop counts only toward its own tally. Each consumes one pass. This resolves the width question above.
+
+**Derived and checked.** The bound on the second Gaussian component follows from the strict kept-pass inequality. Section 3.7 bounds the first component using the coefficient and multiplier caps. Against the parameter files at `c0f60ff`, `python3 -B scripts/ideal_widths.py` with the R19 check prints `F10 kept-target magnitude bits: 249 325 377 501 665`. These bounds cover the full closed interval of exponents from 4 to each set's `e`. Codex recorded Rick's ruling, derived the bound and ran the check.
+
+**The first 3d oracle (Ran).** From the specification at `1ad257a`, Codex wrote `scripts/stage3d_oracle.py` before the Rust. It calls the existing number and ideal oracles. Run `python3 -B scripts/stage3d_oracle.py --check` to regenerate 20 published fixtures in memory and compare the complete streams, results and counters with `equation.tsv`. Each set uses the first public F8 result of 3c and its intersection with a public challenge ideal. Both are exercised at `e` and `e − 2`. Every returned witness passes E1–E6 using its input pair and output alone. Six toy negative controls reach E1–E6 by name. The step-7 enumeration gives 32 integral classes, 8 native and 7 accepted by the pinned table. Their sole difference is `(2, 2, 0, 3)`. Step 2 is tested for drops before evaluating the norm and for positive, zero and negative kept targets. Comparison with Rust and the reference witnesses is pending.
+
+### 2026-12-31 — Corrections to the 3d measurements
+
+**Read.** Rick clarified that the count of nonpositive targets includes only passes kept at step 2 (R19). A step-2 drop counts toward the drop and the pass budget. It never enters the nonpositive-target count.
+
+**Read.** The December 25 entry already reports F9 on 512 keys with eight challenge ideals per key, 4,096 intersections at each of the five sets. All five rows report zero refusals at construction and at F9. Section 3.10 links to that table as the evidence for PR 2. [F9 measurement at `9e0d699`](https://github.com/Shekyl-Foundation/shekyl-prism/blob/9e0d699/docs/lab/NOTEBOOK.md#L2107-L2115)
+
+**Who.** Rick supplied the corrections. Codex checked the table with `git show 9e0d699:docs/lab/NOTEBOOK.md`.
+
+## 2026-12-31 — Stage 3 part 3d, first pull request: the norm equation (F10)
+
+**Built.** In `prism-norm-equation`: F10, `equation::norm_equation`, with the output type `Solution` and the events of its tally, `Event`. It takes what F9 takes, then the exponent and the source. The thirteen integers leave Stage 2's type through F9's exit, X2, which stays one site (`check_secret_exits.py`: 8 sites, 8 rows; row 7 of 2.1.3 names both callers). The cap `passes` (400,000) is `Exhausted`, and a generator has 20,000 passes. Not built: the measurements of 3.10's rows for part 3d, which are this part's second pull request (R20); any curve; any constant-time work; a caller's retry.
+
+**Who wrote what.** Pull request 97 has commits by two coding agents, each committed under Rick's name on the development machine. Codex wrote `c0f60ff` (R17, R18 and the flag on 3.7's row for `m`), `1ad257a` (R19 and that row's check in `scripts/ideal_widths.py`), `9044401` (the oracle `scripts/stage3d_oracle.py` and `equation.tsv` with 20 lines) and `aada41d` (the citation of F9's measurement), and the two entries above this one. Claude Code wrote the others: as `claude-opus-5-5`, `5d4e342`, `c0f2d32`, `03fc318`, `61fc2b3`, `372c642`, `5c0cc31` and `52ae062`; as `claude-fable-5-2`, `a6a6b09`, `8f0b294`, `0163b08`, `47916b4`, `4048b5f` and the commits after it, this entry among them. Rick ruled and briefed. The reviewer (Claude, in a chat session) wrote the briefs of 2026-12-26, 2026-12-30 and 2026-12-31. Not reviewed.
+
+**Rulings, with their dates.** R17 (Rick, 2026-12-26): F10 takes the prime as F8 takes it. R18 (Rick, 2026-12-30): the outside review reviews the per-key discard rate and the paired run, and both stay conditions of a release until it has. R19 (Rick, 2026-12-30): step 2 drops before the target is formed, and a drop and a kept pass with `m ≤ 0` are counted apart. R20 (Rick, 2026-12-31: "We need to have our agent actually conduct all of the coding"): part 3d makes both measurements itself. The brief of 2026-12-31 asks for R20's record first; it is `a6a6b09`, after the Rust's first commits, because the ruling arrived while the Rust was being written. No code depends on it.
+
+**Stage 2 is not changed.** `git diff origin/dev..HEAD --stat -- prism-ideal prism-int prism-prime` prints nothing: no line of the three crates is in the pull request, test lines included. In this crate, F9's file changes by three words: `leave`, `leave_each` and `from_pair` become visible to the crate, so that F10 calls F9's exit and F9's tests and has none of its own.
+
+**The oracle before the Rust, and its two authors.** `9044401` (Codex: the algorithm, the check of E1 to E6, six named controls, step 7's residue enumeration, 20 lines) and then `c0f2d32` and `03fc318` (Claude Code: the branches by name at toy primes, step 7's four outcomes at each set, the order) precede the Rust's `61fc2b3`. `0163b08` (a rounding tie, and `n = 1` at each set's width) precedes the tests that read its lines, in `47916b4`. One oracle change shares a commit with a Rust test: the name of a refused exponent, in `8f0b294`, one word that follows 3.6 as amended. The later lines run the first author's algorithm. Of his lines, `git diff aada41d..HEAD -- scripts/stage3d_oracle.py` shows these changed and no others: `candidate` and its call take a flag, `reduce_target`, that only the control of the rounding tie passes as false; `equation`'s two caps take their defaults from named constants, and it takes a `trace` the toy lines read to say which branch a pass reached, which is not an output, and passes the flag on; the refused exponent is named `refused:count` where it was `invariant:parameters`; the loop that wrote the 20 lines became a function a stream index is given to, and the 20 lines are byte for byte what they were; the header and the closing line say what the file now holds; an import. `python3 -B scripts/stage3d_oracle.py --check` takes about 19 seconds and prints `37 F10 lines at the sets, 10 of the order and 23 at toy primes; E1–E6 checked on every witness`.
+
+**The oracle against the Rust.** All 70 lines agree on the first comparison of each, in the witness, the tally and the count of bytes used: no disagreement between the two in a result. Where the two texts differed, with the side that was wrong:
+
+- *The name of a refused exponent.* The oracle said `invariant:parameters`, the Rust `Count`. The oracle was wrong: 3.6 as amended by the brief's item 3 says a bad `t` is refused as F7 refuses a bad modulus, and an `Invariant` names a failed identity. Changed in the oracle (`8f0b294`).
+- *The range of `t` and the count of passes.* The first oracle refused `t > e` and counted a draw and its first multiplier as one pass; 3.6 said neither. The specification was the side that was silent, and `5d4e342` states both (the brief's items 1 and 2), with 3.2 agreeing. Neither program changed.
+- *The reduction of `τ`.* Both reduce `τ` modulo `n` before F6b rounds, and no line told that from not reducing: the arithmetic mutation tool removed the reduction in the Rust and every test passed. Neither side was wrong; the line `rounding_tie` now holds it (below).
+- *The order at a set.* A note of mine in the oracle, and the message of `0163b08`, said the order has no solution at a set. That was wrong, in a comment and in no result; `4048b5f` corrects it and computes what is true (below).
+
+**The reference's witnesses (Ran).** `scripts/c/equation_conventions.c` builds each ideal of the `shortest` lines of `ideal.tsv` in the reference at its three levels, 16 a level, and calls `quat_qlapoti` at the reference's own exponent, `e − 2`, with its own bounds and a stream from a fixed public seed. `scripts/check_equation_conventions.sh`, in the `c-vectors` job, fails unless what that writes is the committed `prism-norm-equation/tests/data/reference.tsv`; the file reproduced on a second run and on the hosted compiler. The crate's test `the_references_witnesses_pass_our_postconditions` forms `β_k = μ_k·small/n` and `d_k` with our arithmetic, takes the reference's `θ` as it is, and runs `check`:
+
+| Level | Set | `t` | Witnesses | Pass E1 to E6 | `b = 0` | `b = 1` |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | `p248` | 246 | 16 | 16 | 14 | 2 |
+| 3 | `p376` | 374 | 16 | 16 | 13 | 3 |
+| 5 | `p500` | 498 | 16 | 16 | 14 | 2 |
+
+No convention differs: none of the 48 fails, so there is no finding to report from this check. Three controls say the check can fail. The conjugate of the reference's `θ` is refused by E5's product. `small·μ_k/n`, the product in the other order, is refused. With one digit of a `θ` changed in the file, the script exits 1 and the crate's test fails at E5. With another seed all 48 pairs `(μ₁, μ₂)` differ and `small` does not, and those 48 pass as well (run once, not committed). The reference is linked with `scripts/c/cornacchia-positive.patch`, through `scripts/c/patched_quaternion.sh`, which the S5 exporter now sources too: without the patch this export divides by zero, the fault of the entry of 2026-11-11.
+
+**Found: the search returns nothing on the order at a set, and at `p324` that is not because the class has no solution (Derived; computed by the oracle's `check_order`).** With `n = 1` both `γ_k` have the generator's `z₂ = λ·b·ε`. If `b ≠ 0`, step 2 drops the generator, since `p > 2^(e+1)`. If `b = 0`, both are Gaussian integers, whose odd norms are 1 modulo 4, so `d₁ + d₂` is 2 modulo 4. So F10 exhausts on the order at every set and every `t`. My first note went further and said the class has no solution, on the ground that an element of `O0` of norm below `p` is a Gaussian integer. That is false: the bound is `(p + 1)/4`. At `p248`, `p376`, `p500` and `p664`, `(p + 1)/4 > 2^e`, and the class has no witness of E1 to E6. At `p324`, where `f = 3`, it has one at `t = e`: `γ₁ = 18 + i`, of norm 325, and `γ₂ = (a + b·i + j)/2` with `a² + b² = 2³²⁶ − p − 1300`, a prime. The oracle builds it at every run and its own E1 to E6 pass. It is outside the family `γ_k = α + n·(a_k + b_k·i)`, whose two members share a `z₂`. What this changes: nothing in the code; 3.6 and 3.9 say that `Exhausted` is not a statement that no solution exists. **How often `n = 1` occurs:** a drawn class is principal with probability about `14/p` (3.2's law at `X = 2`), below `2⁻²⁴⁶` at every set, so never on what F8 or an intersection gives. The steps that are empty when `n = 1` are run at each set's width by the five `gaussian` lines, and to an accepted witness at a toy prime by the line `n1_accept`.
+
+**Found: the reduction of `τ` matters at a tie.** Any representative of `τ` gives a point of the same coset. F6b rounds a tie toward zero, so the unreduced product, which has the sign of `m`, can round another way. The toy line `rounding_tie` (`p = 47`, norm 59, `n = 4`, `t = 37`) is a call where it does: one generator's pass is refused where the reduced target gives a candidate. One stream in 40,000 of that class and exponent has such a pass. With the reduction removed from the Rust by hand, that line fails. 3.6's step 4 now says where the residue is taken.
+
+**The wargame.**
+
+- *A convention error in `θ` that the oracle and the Rust share.* The reference's witnesses are the check that does not rest on our reading: its `θ`, as it wrote it, satisfies our E5 with our `β_k`, and its conjugate does not. Step 7's enumeration is run through the built `step_seven` on a `θ` of each residue vector modulo 4, at three primes and with three representatives a class: 32 integral classes of norm 7 modulo 8, 8 accepted, the reference's 7 and `(2, 2, 0, 3)`; the other 128 vectors that are neither class are the invariant of `θ`'s class.
+- *A step skipped when `n = 1`.* Above.
+- *The fixed choices.* Listed in 3.9 under ledger O4: F5's factor, the exchange of `u` and `v`, the order of the search, and step 7's choice of `γ₁'`.
+- *`Exhausted` as a signal.* A paragraph of 3.9 beside H12. Retries are Stage 5's (O-3.13).
+
+**Widths (Ran).** `python3 -B -S scripts/ideal_widths.py` recomputes every row of F10 in 3.7 from the parameter files and prints `F10 rows of 3.7, and the test of the largest values: 7 rows a set`. The test `the_largest_values_fit_at_every_set` takes operands at the bounds through F10's own arithmetic at each set, reaches E1's dividend exactly, and gets the integer layer's overflow one bit past the general width.
+
+| Bits of | `p248` | `p324` | `p376` | `p500` | `p664` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A numerator of `λ·α₀` | 160 | 198 | 226 | 287 | 369 |
+| `4·nrd(λ·α₀)` | 321 | 397 | 453 | 575 | 739 |
+| `2^t`, `m` on a kept pass, `d₁`, `d₂` | 249 | 325 | 377 | 501 | 665 |
+| `M` | 250 | 326 | 378 | 502 | 666 |
+| `n·d_k`, and a term of `γ₂·conj(γ₁)` | 375 | 489 | 569 | 754 | 1,000 |
+| A term of `γ_k·s` | 579 | 750 | 870 | 1,148 | 1,517 |
+| `4·T·d_k`, and a term of `β₂·conj(β₁)` | 900 | 1,165 | 1,350 | 1,783 | 2,357 |
+| E1's dividend, the largest value | 1,425 | 1,841 | 2,133 | 2,813 | 3,715 |
+| The general width | 1,664 | 2,112 | 2,432 | 3,136 | 4,160 |
+
+The primality test's width is 1,024 or 1,344 bits at a set and `M` has at most `e + 2`. `norm_equation` holds that where it is compiled: with `DegreeLimbs<2>` at `p248` it does not build (error E0080, a compile-fail example). `the_largest_sum_has_its_pair_at_every_set` puts `2^(e+1)` and the largest prime below it (`2^(e+1) − k`, `k` = 75, 399, 259, 91, 2115) through F5 at each set.
+
+**Every refusal, cap and identity is reached.** The eighteen events by the toy lines, each named. The cap `passes` at toy size and by the order at each set at a cap of 4,096; the generator's cap at toy size. A `t` of 3 and of `e + 1` is `Count` from a source that holds bytes, and none is taken. Each of E1 to E6 by a control that fails it alone, E5 by three. Each of the nine names inside the search by a test on forged arguments of the private functions, since no input F9's tests accept reaches one; three uses can be reached by nothing, and the test says which and why. The invariants are 52, and `no_error_formats_an_integer` runs over all of them.
+
+**Secrets.** `Solution` and the four private types that hold a candidate or a count have no `Debug`, `Display` or comparison (the surface check, 162 lines, and compile-fail examples). Their integers are `Int`, wiped on drop; the counts and the bit `b` are in `Zeroizing`. F1 wipes its buffer. Not wiped: machine words on the stack that are functions of secret values, which are the counter of a generator's passes, the loop's flags and a sum of two parities. 3.9 lists what each value reveals. No `unsafe`, no new dependency.
+
+**Ran: mutation, on a development machine.** Two passes of both tools on the changed sources.
+
+- *First pass, at `52ae062`.* `cargo mutants -p prism-norm-equation --test-package prism-norm-equation --no-shuffle -f` on `equation.rs`, `equivalent.rs` and `error.rs`: 263 mutants, 121 caught, 138 unviable, 4 missed. The arithmetic tool (`scripts/ci/arith_mutants.py`, its `inventory` and `trial` on `equation.rs`): 168 sites, 150 caught, 14 missed, 4 timed out on a machine that was running both tools at once.
+- *What the 22 were, and what was done (`47916b4`, `0163b08`). None is kept.* Thirteen were in tests of a parity written as a subtraction (the exchange of `u` and `v`, step 7's two classes, `θ` in the order in E5): seven missed and two timed out in the arithmetic tool, and the four of `cargo mutants`, an `&&` or `||` of those conditions. There the sign of a difference does not change its parity, so `add` for `sub` was the same program. They are comparisons of parities now, and step 7's classes are one match on two parities, which the enumeration holds on all 256 residue vectors. Four were reductions modulo `n`: three did nothing (an operand of `inv_mod`, which takes any integer, and a factor of a product reduced afterwards) and are removed; the fourth, of `τ`, is not idle, and the line `rounding_tie` holds it. Five were in E1's membership test, three missed and two timed out, where one component of the determinant is zero on every pair an ideal has; `membership_is_the_lattices` asks it about 2,401 elements on each of 18 pairs whose determinant is real, imaginary and neither, against divisibility found by trying every quotient. E5's three clauses had one name, so no control failed one alone; each has its name and its control. The four that timed out did so on a loaded machine; at the second pass no site timed out.
+- *Second pass, at `47916b4`.* The arithmetic tool on `equation.rs`, three trees at a time: 160 sites, 160 caught, 0 missed, 0 unviable, 0 timed out, in 2,416 seconds. `cargo mutants`, the same command with `-j 3`, on the tree of `43f8bc4`, which is `47916b4` and changes to comments and documents: 270 mutants, 124 caught, 146 unviable, 0 missed, 0 timed out, in 919 seconds; its unmutated pass took 24 seconds to build and 67 to test.
+- *The hosted jobs* (`mutants-norm-equation` and `mutants-arith` of `nightly.yml`) are not run at this commit. They are dispatched once at the pushed head, and their counts and shard times are in an entry of their own.
+
+**Shards.** One unmutated pass of the crate's tests takes 54 seconds on the development machine where it took 28 before F10 (test profile), and 25 against 11 in release. The last nightly on `dev` (run 52979526430, at `dec7b86`) took 41 to 43 minutes on each of the four shards of `mutants-norm-equation`, with 466 mutants, and 31 to 34 on each of the twelve of `mutants-arith`, with 863 sites. The crate now has 627 mutants and the list 1,023 sites, so `9752e7b` deals the first job into twelve and the second into sixteen before any hosted run at this head, each estimated under 40 minutes. The 80-minute limit is not changed.
+
+**Gates.** `cargo fmt --check`; `cargo clippy --all-targets -- -D warnings`; the crate's tests (64 unit tests, six integration files, 14 documentation tests); `check_norm_equation_surface.py` (162 lines); `check_secret_exits.py` (8 sites, 8 rows); `check_signer_label.py`; `ideal_widths.py`; the three oracles' `--check`; `check_copyright.py` (244 files); `check_commit_trailers.py`; `mutants_report.py --selftest` and `mutants_scope.py --selftest`; the research boundary, the two isolation checks, the dependency order, the consumer build, the vectors manifest, the rule scope and the runner boundary.
+
+**Departures from 3.6 and the brief, and why.**
+
+- *R20's record is not the first commit.* Above.
+- *The order runs to a cap of 4,096 passes at a set, not to the public cap.* The brief asks for step 2's drop at real size, and it is reached: every generator of that run is dropped at its first multiplier. The public cap's 400,000 passes take tens of seconds a set in a test build, and every mutant of the mutation job would pay them. The loop is the one the toy lines run to their caps.
+- *E1 to E6 are eight names, not six.* E5 is three tests, each with its name, so that a control fails each alone.
+- *One oracle change shares a commit with a Rust test* (`8f0b294`, the name of a refused exponent).
+- *The private entry also refuses a primality width below `e + 2` bits, as `Count`.* The public function cannot reach that: the same bound is a compile error there. The private entry has it because the tests call it at toy widths, where the width is a value.
+- *The tally is read through three public methods of `Solution`* (passes, generators, the count of an event). The integration test holds the public function's counts to the oracle's through them, line by line. A call that ends at a cap returns no `Solution`, so 3.10's measurements read the tally inside the crate. 3.9 says what the counts reveal and that Stage 5 returns none of them.
+- *The export of the witnesses links a patched archive.* Above.
+
+**Open, put to Rick.** Nothing blocks. The finding on the order at `p324` is recorded under ledger O4, for the review that R18 names.
+
+**Not run here.** The measurements of 3.10 for part 3d; the taint check and the assembly scan, since Stage 2 is not changed.
 
 ## 2026-12-31 — The estate copy of rule 35 (secure memory), from shekyl-core #2169
 
@@ -2274,3 +2390,98 @@ Result (Ran): before #2169 merged, the checks passed locally against #2169's man
 Conclusion: prism's estate copies match shekyl-core `dev`. No prism code or evidence changed, so no row of `LEDGER.md` changes.
 
 Who: Rick ruled the text and the pairing (shekyl-core `SECRET_STORAGE.md` §12). The coding agent (Claude Code, `claude-opus-5-5`) copied the file, ran the checks and wrote this entry. Not reviewed.
+
+## 2026-12-31 — The review of part 3d's first pull request, before it leaves draft
+
+**What the review found.** Pull request 97 was reviewed at `aa0e16c` before leaving draft. The reviewer recomputed E1 to E6 independently on all 37 lines at the sets, and all hold. Of ten faults planted in `prism-norm-equation/src/equation.rs`, the tests caught seven. The review names three changes that every test passed: E1 without its test of `β₂`; step 8's `length >= root` as `>`; and step 2's drop at `>`. It also confirmed independently what `M` modulo 8 decides in step 7, and asked for it in 3.6.
+
+**What changed, and what did not.** Tests and documents only. `9619829` (the oracle: step 8's line at equality, and controls), `f2439a5` (the Rust tests), `56354e7` (the oracle's check of `M` modulo 8), `7e1abec` (the merge of `dev`, which brings the estate copy of rule 35 and its entry above), `e21f891` (the oracle: a line at `m = 0` and `M = 0`), `e1a6cf4` (the Rust test reads it) and the commit of this entry with 3.6, the ledger and the contributions row. At `e1a6cf4`, the last commit here that changes a source file: `git diff --name-only aa0e16c..e1a6cf4 -- '*.rs' '*.toml' '*.lock'` names one file, `prism-norm-equation/src/equation.rs`; its first 921 lines, all that is above `mod tests`, are the same bytes as at `aa0e16c` (`head -921 | sha256sum` gives `ff30e4258a549afd…` for both); and the mutant lists are the same bytes as at `aa0e16c`: `cargo mutants --list -p prism-norm-equation`, 634 lines, and `python3 -B scripts/ci/arith_mutants.py --list`, 1,023 lines. All of these commits are by Claude Code as `claude-fable-5-2`.
+
+**One name, two statements: the audit the review asked for.** Each postcondition, what it says, and whether each part could fail alone in a control before this change:
+
+| Name | What it tests | Before | Added |
+| --- | --- | --- | --- |
+| E1 | `β₁` in `I`; `β₂` in `I` | `β₁` outside alone | `β₂ = 1/2` with `β₁ = 1` |
+| E2 | for each of `β₁`, `β₂`: the degree at least one; the norm `T·d` | `β₁`'s norm (`d₁ = 3`); `β₂`'s degree (`β₂ = 0`, `d₂ = 0`) | `β₂`'s norm (`d₂ = 29` for `β₂ = j`); `β₁`'s degree (`β₁ = 0`, `d₁ = 0`) |
+| E3 | one equality, `d₁ + d₂ = 2^(t − b)` | its control | none in the Rust, where `b` is a `bool`; the oracle's `b` is an integer, and its test of `b` in `{0, 1}` has a control now, `b = −1` with `1 + 63 = 2⁶` |
+| E4 | `d₁` odd | its control | none |
+| E5, order | `a ≡ d` and `b ≡ c` modulo 2 | `θ = 1/2`, the first alone | `θ = i/2`, the second alone |
+| E5, norm; E5, product | one equality each | a control each | none |
+| E6 | some coordinate of `θ` odd | `θ = j` | none: a refusal needs all four even |
+
+The control asserts which of its elements are in the ideal (1, `j` and 0 are; 1/2 is not), so "the other inside" is tested and not assumed. The oracle's `check_controls` has the same variants under its six names. Its E5 is one name for the three clauses, and only the product can fail alone there, because the product implies the other two once E1 and E2 hold; its comment says so. Two tests that are not postconditions have the same shape. `within` refuses `t < 4`, `t > e` and a narrow primality width under one error, and `the_exponent_is_refused_outside_its_range_before_a_draw` has each. Step 8 puts two conditions and a bound under the event `not_retained`; that is the next paragraph.
+
+**Step 8 at equality (the oracle first, `9619829`).** Step 8 keeps a generator only if `gcd(x₀, x₁) = 1` and the longer reduced vector has squared length below `⌊√p⌋`. No line had that length at the bound. The oracle's step 8 is now a function, `retained`, and `check_step_eight` runs every toy line under three changes of it: kept at equality, without the gcd, without the length. Before the new line the first changed no toy line's result, the second changed twelve and the third ten, so each condition was already alone on a line and the bound was on none. The new toy line `not_retained_at_equality` is at `p = 31`, where `⌊√p⌋ = 5`, on the ideal of norm 3 the toy root gives, whose `n` is 3, at `t = 58`, `e = 60`, stream 0. A lattice of determinant 3 has a reduced basis of squared lengths 2 and 5, or 1 and 9, so as specified no generator of the line is kept: 64 passes on 64 generators, 1,647 bytes, `Exhausted`. Kept at equality the same stream ends on 32 generators and 864 bytes. `check_step_eight` fails unless the equality changes that line and no other, the gcd changes the line `not_retained` and the length does not, and the length changes `rounding_tie` and the gcd does not. `equation.tsv` gains that one line at `9619829` and no other line changes. The Rust test of the toy lines names the line. On stream 4 of the same ideal at `t = e = 60` the two rules part further: as specified the call exhausts its 64 passes, and kept at equality it returns a witness at its 14th (`toy_run("not_retained_at_equality", 31, 3, 60, 60, 2, 64, 8, 4)` with and without `retained=STEP_EIGHT_CHANGES["at equality"]`). The bound decides which witness a call returns, which is ledger O4's subject, and not only what a call costs.
+
+**Step 2 at equality.** The drop is `p·λ²·|b|² ≥ 2·n·2^t`. Equality needs `p` to divide `n·2^(t+1)`, so `n`, and F9's `n` is between 1 and `⌊√(p/2)⌋`. So `>` is the same function on every input F10 accepts, and the planted `>` passes every test because no test could fail it. 3.6 says so ("Step 2's drop at equality"). The oracle's unit check `check_kept_target` reaches the equality with `n = p = 7`; its comment said the equality "is possible even when the generator fails other steps" and now says it is reached there with `n = p` and by no input of F10.
+
+**The faults planted again, and the other bounds (Ran).** On a build host each change below was made alone in `equation.rs`, `cargo test -p prism-norm-equation --no-fail-fast` run (test profile), and the file restored: at `aa0e16c`, and at the head. Unchanged, the crate's 94 tests pass in 8 test binaries at both. The first eleven rows are the halves of the audit above; the last five, with the row of step 8's bound, are the six comparisons of the file outside its tests that include an equality, each moved one step inward, which neither mutation tool does (ledger O53). At the head the first row, step 8's bound, step 2, the two of `m` and `M` and the compiled width were run at `e1a6cf4`, and the others at `f2439a5`; between those two commits the Rust differs by the toy test's count and one assertion.
+
+| Change, alone | At `aa0e16c` | At the head |
+| --- | --- | --- |
+| E1 without its test of `β₂` | passes all 94 | caught: `each_identity_has_its_refusal` |
+| E1 without its test of `β₁` | caught: `each_identity_has_its_refusal` | caught: `each_identity_has_its_refusal` |
+| E2 on `β₁` alone | caught: `each_identity_has_its_refusal` | caught: `each_identity_has_its_refusal` |
+| E2 on `β₂` alone | caught: `each_identity_has_its_refusal` | caught: `each_identity_has_its_refusal` |
+| E2 without `d ≥ 1` | caught: `each_identity_has_its_refusal` | caught: `each_identity_has_its_refusal` |
+| E2 without the norm | caught: `each_identity_has_its_refusal` | caught: `each_identity_has_its_refusal` |
+| E5's order without `b ≡ c` | passes all 94 | caught: `each_identity_has_its_refusal` |
+| E5's order without `a ≡ d` | caught: `each_identity_has_its_refusal` | caught: `each_identity_has_its_refusal` |
+| Step 8: `length > root` for `>=` | passes all 94 | caught: `the_toy_lines_agree_with_the_oracle` |
+| Step 8 without the gcd | caught: `the_order_on_gaussian_generators_at_every_set`, `the_toy_lines_agree_with_the_oracle`, the lines at the 5 sets | caught: `the_order_on_gaussian_generators_at_every_set`, `the_toy_lines_agree_with_the_oracle`, the lines at the 5 sets |
+| Step 8 without the length | caught: `the_toy_lines_agree_with_the_oracle`, the lines at the 5 sets | caught: `the_toy_lines_agree_with_the_oracle`, the lines at the 5 sets |
+| Step 2: the drop at `>` for `>=` | passes all 94 | passes all 94 |
+| Step 2: `m < 0` counted for `m <= 0` | passes all 94 | caught: `the_toy_lines_agree_with_the_oracle` |
+| Step 5: `M < 0` refused for `M <= 0` | passes all 94 | caught: `the_toy_lines_agree_with_the_oracle` |
+| `within`: the width `<` for `<=` | caught: `the_exponent_is_refused_outside_its_range_before_a_draw` | caught: `the_exponent_is_refused_outside_its_range_before_a_draw` |
+| The compiled width: `>` for `>=` | passes all 94 | passes all 94 |
+
+At `aa0e16c` seven of the sixteen pass every test: the review's three, the second parity of E5's test of the order, the two bounds at zero, and the compiled width. At the head two do, and each is the same function as the code it replaces:
+
+- *Step 2's drop.* Above.
+- *The compiled width.* `Fits::SUM` asserts `P::BITS >= e + 2` where the public function is compiled. `DegreeWidth` is sealed, its `BITS` is the limb count times 64 (`prism-field/src/width.rs`, a default that no implementation replaces), and `e + 2` is 250, 326, 378, 502 and 666, none a multiple of 64. So no width there is equals `e + 2` at a set. The same bound at run time, in the private entry's `within`, is reached at equality by a test at a toy `e = 62` and 64 bits.
+
+**The bounds at zero (the oracle first, `e21f891`; then `e1a6cf4`).** Step 2 counts a kept pass with `m ≤ 0`, and step 5 refuses `M ≤ 0`. No line had `m = 0` or `M = 0`. `m = 0` needs `λ²·nrd(α₀)/n` to be a power of two. No search over streams was tried for it: the oracle's line `m_zero_M_zero` gives its generator by its four coefficients, as `check_controls` already gave one: `a = 4`, `b = 0` on the order at `p = 7`, `t = 5`, where `nrd(α₀) = 16` and `m = 32 − 2·16`. With `n = 1` the coset is the lattice, `(A, B) = (0, 0)` and `M = 2·m = 0`. The line is one pass and the cap: `m_nonpositive`, `M_nonpositive`, `not_retained`. The oracle holds it to `m = 0` on its trace, to `n = 1` and to the close vector `(0, 0)`. The toy lines are 25 and `equation.tsv` has 72 lines.
+
+**`M` modulo 8 (`56354e7`, and 3.6, "The sum modulo 8").** `γ₁ − γ₂ = n·(u + v·i)` and `θ = d₁ − (u + v·i)·conj(γ₁)`. If `M ≡ 0` modulo 4 then `u` and `v` are even, `θ ≡ d₁` modulo `2·O0`, and in the class of 1 the transformed pair has `d₁' = n·M/4`. So a pass in the class of 1 is accepted exactly when `n` is odd and `M ≡ 4` modulo 8. A pass with `M ≡ 0` modulo 8 is never accepted; neither is one with `M ≡ 0` modulo 4 when `n` is even. The reviewer derived the first independently. 3.6 has the derivation both ways; the converse, that the class of 1 has `M ≡ 0` modulo 4, uses that `n` is the least norm of its class. The oracle's `check_sum_modulo_eight` wraps step 7 for 500 streams on four toy ideals (`n` = 4, 3, 5, 2) and a key's line at each set and holds every statement on every candidate: 2,325 candidates with `M ≡ 0` modulo 8 and 1,160 with `M ≡ 4` modulo 8 and `n` even, none accepted; 170 accepted in the class of 1. Two controls were run and restored: with the claim turned to "accepted exactly when `M ≡ 4` modulo 8" it fails on a dropped candidate with `n` even, and with the refusal widened to every `M ≡ 0` modulo 4 it fails on an accepted one. **Not adopted** (the review, 2026-12-31: "Do not adopt the exit in 3d"): a refusal before F5 changes which generators are kept and so which witnesses are returned. The search, `equation.tsv` and the Rust are unchanged by this. The reference's test on `M` modulo 8 behind a switch, and the figures at the five sets with and without it, are this part's second pull request, and the decision is Rick's on those figures.
+
+**The hosted mutation jobs (Ran, at `aa0e16c`).** Both were dispatched once, at the commit the review read, through `nightly.yml`.
+
+| Job | Run | Mutants | Caught | Missed | Timeout | Unviable | Slowest shard | Fastest |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| `mutants-norm-equation`, 12 shards | [53050539803](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/53050539803) | 634 | 313 | 0 | 0 | 321 | 34 min 27 s | 24 min 56 s |
+| `mutants-arith`, 16 shards | [53053462733](https://github.com/Shekyl-Foundation/shekyl-prism/actions/runs/53053462733) | 1,023 | 977 | 31 | 0 | 15 | 37 min 36 s | 32 min 18 s |
+
+Against the kept record, `docs/lab/MUTANTS.toml`: the crate job has nothing missed; the arithmetic job's summary has 31 missed, each explained by an entry, none unexplained, and no entry that matches no mutant. Nothing is added to the record. The last nightly on `dev` had 863 sites; the 160 more are those of `equation.rs`, which the local pass caught in full (the entry above). The slowest shard of either job is under half of its 80-minute limit and under the 60 minutes at which shards are added; the limit is unchanged. **A departure from the brief, which asks for these jobs at the head.** The head is past `aa0e16c` by the commits listed above. They change no line outside a test module, the oracle, a fixture, an estate rule's copy and documents; both mutant lists are the same bytes at the two commits; and the tests at the head are those of `aa0e16c` with assertions and two fixture lines added and none removed. The jobs were not dispatched again, which would cost about fifteen runner-hours for the same lists. Put to Rick.
+
+**Ledger.** O53 is new: neither mutation tool moves a comparison's bound inward (`>=` to `>`, `<=` to `<`), so a record with nothing missed says nothing of an equality. The rule for the arithmetic tool is its own later change (the review, item 4). For `equation.rs` the last rows of the table above are that check made by hand.
+
+**Gates at the head (Ran).** On a build host at `e1a6cf4`, `cargo test -p prism-norm-equation --no-fail-fast`: 94 tests in 8 binaries, none failed. On the development machine, at the commit of this entry: every `run` step of the `lint` job of `ci.yml`, taken from the file, but the fetch of dependencies (38 of its 39 steps, among them `cargo fmt --all --check`, the four `cargo clippy` runs with `-D warnings`, the five `cargo doc` runs, the three oracles' checks, the surface, label and secret-exit checks, and the estate copies against shekyl-core `dev` at `e29ad955d6`), and the `hygiene` job's gates with the trailer check over `origin/dev..HEAD`: all pass. Not run here: the `test` jobs on the other architecture, `c-vectors`, `deny`, and the hosted mutation jobs at this head (above).
+
+### 2026-12-31 — The norm equation's search ends as a type
+
+Question: can F10's generator loop say why it stopped, and can the numerator operations have one home, without a witness or a tally changing?
+
+Expected: every line of `equation.tsv` still agrees, in the witness, the tally and the bytes used. Step 1, `nrd(α₀)/n`, the lattice and step 8 are each a property of the generator, so each is computed once; a generator that stops is not also counted at its cap.
+
+Done: this commit. `cargo fmt --all --check`. `cargo clippy -p prism-norm-equation --all-targets --locked -- -D warnings`. `cargo test -p prism-norm-equation --locked`: 64 tests in the library, 16 in the six integration binaries, 14 doc tests, none failed. `scripts/ci/check_norm_equation_surface.py` and `scripts/ideal_widths.py` pass. The public surface is unchanged.
+
+Result: **Ran.** `GeneratorEnd` is how one generator stops (`Found`, `Dropped`, `Capped`), and `Call` is the ideal and the bounds every generator reads. The product, the conjugate, the determinant and the reduced norm live in `equivalent` beside `inner` and `turned`; F9's determinant is that function. The module's tests are `src/equation/tests.rs`. Both test crates write a witness line through `tests/support/oracle_line.rs`. Step 8 keeps a generator when `gcd(x₀, x₁) = 1` and the squared length is below `⌊√p⌋`, so equality still drops it; the line `not_retained_at_equality` is that bound. 3.6's "As built" paragraph says the same.
+
+Conclusion: the search is the steps, and the arithmetic of a numerator is one place. No output changed.
+
+Who: proposed by the structure review of PR #97 / implemented by the coding agent (Grok, xAI, in Grok Build) / checked by the crate's tests
+
+### 2026-12-31 — The discard rate bounds the distance, and is not the distance
+
+Question: is the total-variation distance of a published response from uniform equal to the probability that a draw is discarded?
+
+Expected: 3.4, the measurement row of 3.10, O-3.13 and ledger O4 said that it is.
+
+Done: this commit. No code.
+
+Result: **Derived.** A uniform draw that succeeds with probability `p` is published with probability `p/E[p]`. The distance from uniform is `E[(p − E[p])₊]/E[p]`, which is at most `1 − E[p]`, with equality when every success probability is 0 or 1. F10's success also depends on the stream, so `p` lies between. Two ideals, each of probability 1/2, succeeding with probabilities 1/4 and 3/4, are discarded with probability 1/2 and published at distance 1/4. The four sentences now say the bound. The equality is withdrawn.
+
+Conclusion: part 3d's per-key figure is the discard probability, and it upper-bounds the distance.
+
+Who: raised by Copilot on PR #97 / evaluated and written by the coding agent (Grok, xAI, in Grok Build) / the two-response arithmetic is the check
