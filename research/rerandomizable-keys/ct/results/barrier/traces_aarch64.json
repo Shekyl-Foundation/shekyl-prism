@@ -1,0 +1,1441 @@
+{
+ "arch": "aarch64",
+ "controls": {
+  "control-branch": {
+   "bit 0 and bit 1 differ": true,
+   "0 and 2 equal": true,
+   "counts": [
+    5,
+    68,
+    5
+   ]
+  }
+ },
+ "groups": {
+  "prim-mul p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     18
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "e97f550d537b3b75"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     15
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "9a2b4fe0d644b5a7"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     615
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "9b489d5ef12d753a"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     2118
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "e4d5511aa93a728b"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_square p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     530
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "633355f9c78d1d0b"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     8
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a5ca67886393e7eb"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "1507c1db56f7f287"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "ae83c5d5e5f2cad3"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "4f52db7ddb6ea0c6"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "dee7d2332bb636ca"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "8030996ac183f33e"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     18
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "6de0667f3e43b502"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p248 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     6
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "f42a9fa45a018dcf"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     26
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "24a0149ccdcbc1bd"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     19
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "f2386335be9d0c12"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     932
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "103e05d1a8913eb1"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     4328
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "52b8b16d0397a734"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_square p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     761
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "c7463d5f1344b5a5"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "3b6152d34462a136"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "082b083088cfd882"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "12533af345a442d6"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     11
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "23523a373ab98a55"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "e0a5f541def0d0fa"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     6
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "dd8b6ed3e3dc1a9a"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     19
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "59435b76d54c4ad1"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p324 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     10
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "36361cca13992654"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     28
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "e44dd9dc009e72ab"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     21
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "aa6dc4fc363fc6d1"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1125
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "1c3495b4e19bc30d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     5799
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "af6f6abce26e56b6"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_square p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     896
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "79baccf3bd947fcc"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "1c204a96a74ddce7"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "d3eb95f3a930d3a3"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "7db6056834f6de18"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     11
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "0b25c5c16a072c6e"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     7
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "4514797e3b3aeef8"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     6
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "aa12b29d7626fc08"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     21
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "fd4f54688827484c"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p376 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     10
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "cf5ddca31fe55c00"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     47
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a015fbc348e665ec"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     36
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "b40602b090d6d17e"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1547
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "516d34577e928154"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     12956
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "0d573090a2386b96"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_square p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1194
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "679e83d1a86d3c9d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     13
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "2c6f2322379dbde8"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     14
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "370bc60ec6e2ad38"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     13
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "0c67ac1445922f93"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     19
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "a615dec3c18da0cd"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     13
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "8a9d5c9d32b2d85a"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     12
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "05d3cde98b035649"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     45
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "b1077f4b2c0a3a3f"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p500 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     20
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "3776e7f1735f8497"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-mul p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     78
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "11f772ca28838f89"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-square p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     59
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "41b27a657c331639"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-invert p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     2381
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "dc5b56c89d8d1549"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-sqrt p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     30899
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "3f97d41b709a9569"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_square p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1706
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "308cff3685882b00"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-is_zero p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     29
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "61a147f7b6c1b79b"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-equals p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     29
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "ab271b8ba6990d8b"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-select p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     29
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "f365b378ece65214"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_swap p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     38
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "9d3331b948d3a59d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-cond_negate p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     30
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "bec115c6ebbc7ea1"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-encode p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     30
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "3e0a7117411edb4c"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-less p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     281
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "2379d06b61753b9d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "prim-add_sub_negate p664 values": {
+   "walks": 20,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     36
+    ],
+    "class_sizes": [
+     20
+    ],
+    "hashes": [
+     "cc65b1d82d342423"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p248 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     439024
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "b02dd3543a74cb74"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p248 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     438261
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "e60528b6eb092c3d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p324 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     903839
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "22658bbf750dc584"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p324 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     903046
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "c6d4b8d44c56d969"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p376 tweak": {
+   "walks": 161,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1111912
+    ],
+    "class_sizes": [
+     161
+    ],
+    "hashes": [
+     "07832493838a0679"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p376 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     1111071
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "02abdeae59f5fc4d"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p500 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     2589755
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "817c510afab3f158"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p500 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     2588830
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "596d2abc835c4fc0"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p664 tweak": {
+   "walks": 160,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     5105864
+    ],
+    "class_sizes": [
+     160
+    ],
+    "hashes": [
+     "9852a840384f0416"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  },
+  "fixed-off p664 drawn": {
+   "walks": 192,
+   "nothing_ignored": {
+    "classes": 1,
+    "classes_with_the_exit": 1,
+    "blocks": [
+     5104880
+    ],
+    "class_sizes": [
+     192
+    ],
+    "hashes": [
+     "576e55cebe7d436a"
+    ]
+   },
+   "divergences": [],
+   "rounds": 0,
+   "classes": 1
+  }
+ }
+}

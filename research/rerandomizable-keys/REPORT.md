@@ -813,8 +813,8 @@ the two lines of the section above again, exit 0 (2 min 34 s).
 
 # Part 4: the fixed-work walk
 
-A third implementation of the walk, from a checked key, by the
-fixed-work methods of `SPEC.md` B.9; what two instruments say of its
+A fixed-work implementation of the walk, from a checked key, by the
+methods of `SPEC.md` B.9; what two instruments say of its
 built binaries; and what it costs on one build machine. Written
 2027-01-01.
 
@@ -857,10 +857,13 @@ built binaries; and what it costs on one build machine. Written
 - **The controls were reported.** The two leaky controls and part 2's
   variable-time walk were flagged at every set, the latter at every
   row of B.9 from 1 to 8.
-- **Cost, x86-64, one build machine.** With row 8 off the fixed-work
-  walk from a checked key takes 0.78 to 0.84 of the variable-time
-  walk's time: 1.8 ms at `p248`, 11.4 ms at `p500`, 25.3 ms at `p664`.
-  With row 8 in its variable form it takes 0.99 to 1.07 times. Row 4,
+- **Cost, x86-64, one build machine.** Like for like, with row 8 in
+  its variable form in both, the fixed-work walk from a checked key
+  takes 0.99 to 1.07 times the variable-time walk's time. With row 8
+  off it takes 0.78 to 0.84 of the time of the variable-time walk,
+  which has row 8: 1.8 ms at `p248`, 11.4 ms at `p500`, 25.3 ms at
+  `p664`. That figure is row 8 left out, not fixed work being
+  cheaper. Row 4,
   the one row whose fixed-work form does more arithmetic, is 0.23 to
   0.82 ms, 3% to 13% of the walk. Row 8 by fixed work, costed and not
   built, would add 0.61 to 0.79 of the walk.
@@ -1695,6 +1698,93 @@ For the main lane. This part changes no library crate.
   scalars, the drawn values and every intermediate curve and point
   (this crate wipes nothing); the secret side; row 8, on which the
   main lane rules.
+
+## The barrier experiment, from the review
+
+The review of this part's pull request (at `57e7b11`) asked for an
+experiment on both architectures: pass the two masks of `fp2` 0.6.0
+that the compiler made into branches through a value barrier, and run
+the instruments again. Written 2027-01-01, after the rest of part 4;
+the expectation was committed first (`d28fba9`, notebook).
+
+**It is an experiment, not a repair.** The committed crate, its lock
+file and `fp2` are unchanged. The patch is
+[`review/fp2_barrier_experiment.patch`](review/fp2_barrier_experiment.patch),
+the reviewer's: a `value_barrier_u64` added to `fp2`'s `utils64.rs`
+(the barrier of `prism-ct-barrier`: an `asm!` block with no
+instruction, which the value passes through), put on the mask `m` of `Fp::set_half`
+(`fp_gen.rs:536`) and on the mask `w` of `Fp::set_div`
+(`fp_gen.rs:1075`). It applies with `patch -p1` to an unpacked
+`fp2` 0.6.0.
+
+### What ran
+
+| | |
+| --- | --- |
+| Source | a clone of this branch at `57e7b11`, outside the repository, and a patched copy of `fp2` 0.6.0 beside it |
+| Build | the commands of `ct/build_probes.sh` with `cargo --config 'patch.crates-io.fp2.path="COPY"'` and without `--locked`: a path patch rewrites the lock file, which is why nothing in the committed tree is built this way. Same toolchain (Rust 1.97.1), profile and flags as the probes above. Cargo's output names the copy as the `fp2` it compiled |
+| Same results | `cargo test --release` with the same `--config`: 18, 8 and 5 tests pass, exit status 0. Part 2's tests compare with the committed Sage vectors and part 4's compare the two walks on 4,216 walks a set, so the patched field returns the bytes and refusals of the unpatched one |
+| Scan | `ct/scan_asm.py`, both probes, exit status 0 and 0 |
+| Memcheck, x86-64 | `ct/run_memcheck.py PROBE ct/cases.tsv OUT 6 baseline,prims,controls,fixed-off`: 3,076 processes, all 1,761 walks in `fixed-off`, 34 min, exit status 0 |
+| Traces, AArch64 | `ct/run_traces.py aarch64 PROBE TRACEHASH ct/cases.tsv OUT 8 prims,fixed-off`, into an empty directory, so with no ignore list: 24 min, exit status 0 (captured this time) |
+| Tools | Valgrind 3.24.0, QEMU 10.0.13, as above |
+
+Not run on the patched probes: the `fixed-variable` and `variable`
+modes, the x86-64 traces, and `bench`. The review asked for none of
+them; the reviewer's own `bench` showed no cost on x86-64.
+
+### What came out
+
+| | Unpatched (above) | Patched |
+| --- | --- | --- |
+| Memcheck, x86-64, findings (processes × sites) | `p248` only: `set_div`, in `prim-invert`, `prim-sqrt` and every fixed-work walk | **0** at all five sets. `fixed-off` reports the verdict's exit and nothing else; both controls flagged at every set |
+| Traces, AArch64, `prim-sqrt` | 2 classes at all five sets | **1** class at all five sets |
+| Traces, AArch64, `fixed-off`, ten groups | 16 classes raw; 1 with 15 `fp2` blocks ignored | **1** class, nothing ignored, 0 blocks in the list |
+| Traces, AArch64, every other single operation | 1 class | 1 class |
+| Traces, AArch64, `control-branch` | differs | differs |
+| Conditional branches from `fp2`'s source in the walk's code, x86-64, `p248` to `p664` | 15, 13, 13, 15, 20 | 14, 13, 13, 15, 20 |
+| The same, AArch64 | 14, 14, 14, 15, 21 | 13, 13, 13, 14, 20 |
+| `Fp::set_div` at `p248`, x86-64, conditional jumps | 4: three loop counters and the `je` | 3: the loop counters |
+
+Both findings are gone from these two binaries, at every set, on the
+full input list. The expectation held on each line, the AArch64 one
+included, which was the one in doubt.
+
+How to read the branch counts. The scan names a branch `fp2`'s by the
+registry path of its source line, and the patched copy is at another
+path, so its result file counts those branches under "elsewhere"
+(x86-64: 29, 28, 28, 30, 35 against 15 before; AArch64: 2,071, 2,071,
+2,071, 2,072, 2,078 against 2,058). The row above is the difference.
+For the same reason the trace driver could not have ignored a block
+of the patched copy: "nothing ignored" is by construction as well as
+by the empty list.
+
+### What it does not show
+
+- Two lines, at two sites, in two binaries of one toolchain. `fp2`
+  makes masks in many places and the patch puts a barrier on two.
+  Another compiler, target, set or flag may make a branch of another.
+- Nothing on AArch64 that a trace cannot see: a branch no run takes
+  both ways, and an address computed from a secret value. Memcheck
+  was not run on AArch64, as before.
+- Nothing about cost on AArch64, and nothing measured here on x86-64.
+- Not the form a repair should take. That, and who makes it, is the
+  main lane's (ledger row `research:fp2-secret-branches`).
+
+### Files
+
+`ct/results/barrier/`: `memcheck.txt`, `memcheck_tables.md` and
+`memcheck_compact.json` (by `ct/tables.py`), `traces_aarch64.txt` and
+`.json`, `scan_*.txt` and `asm_*.json`.
+
+| File | SHA-256 |
+| --- | --- |
+| `review/fp2_barrier_experiment.patch` | `44d07e051a15609f68d1399f1dfe6e060fdc1864ac1d8fa309f83e822f81649d` |
+| patched x86-64 probe | `0434b8f6cdc0f0a7d861a8bf31831de0578289901baf9f2da63f22337912e024` |
+| patched AArch64 probe | `0a4aec9f13965b7c301fcabf22fbde8a86c02753fc75e07312476f5d08c77606` |
+| Memcheck's full result on the patched probe (19 MB, not committed) | `7e98f711f07a2980dc2c570fb0e87157a730b17544d9c90904b4fde36023913f` |
+
+The probes' hashes depend on the build directory, as said above.
 
 ## Not done in this part
 

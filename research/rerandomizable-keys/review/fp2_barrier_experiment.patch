@@ -1,0 +1,34 @@
+--- a/src/fp_gen.rs
++++ b/src/fp_gen.rs
+@@ -533,7 +533,7 @@
+             /// Halve this value.
+             #[inline]
+             pub fn set_half(&mut self) {
+-                let m = (self.0[0] & 1).wrapping_neg();
++                let m = $crate::utils64::value_barrier_u64((self.0[0] & 1).wrapping_neg());
+                 let (mut dd, mut cc) =
+                     $crate::utils64::addcarry_u64(self.0[0], m & Self::MODULUS[0], 0);
+                 dd >>= 1;
+@@ -1073,6 +1073,7 @@
+                 // force the result to zero.
+                 let w = !y.is_zero();
+                 let w = ((w as u64) << 32) | (w as u64);
++                let w = $crate::utils64::value_barrier_u64(w);
+                 for i in 0..Self::N {
+                     self.0[i] &= w;
+                 }
+--- a/src/utils64.rs
++++ b/src/utils64.rs
+@@ -160,3 +160,12 @@
+ 
+     s as u32
+ }
++
++#[inline(always)]
++pub fn value_barrier_u64(mut x: u64) -> u64 {
++    unsafe {
++        core::arch::asm!("/* {0} */", inout(reg) x,
++            options(pure, nomem, nostack, preserves_flags));
++    }
++    x
++}

@@ -1,0 +1,452 @@
+processes p248 baseline: 1
+processes p248 control-branch: 1
+processes p248 control-index: 1
+processes p248 fixed-off: 352
+processes p248 prim-add_sub_negate: 20
+processes p248 prim-cond_negate: 20
+processes p248 prim-cond_swap: 20
+processes p248 prim-encode: 20
+processes p248 prim-equals: 20
+processes p248 prim-invert: 20
+processes p248 prim-is_square: 20
+processes p248 prim-is_zero: 20
+processes p248 prim-less: 20
+processes p248 prim-mul: 20
+processes p248 prim-select: 20
+processes p248 prim-sqrt: 20
+processes p248 prim-square: 20
+processes p324 baseline: 1
+processes p324 control-branch: 1
+processes p324 control-index: 1
+processes p324 fixed-off: 352
+processes p324 prim-add_sub_negate: 20
+processes p324 prim-cond_negate: 20
+processes p324 prim-cond_swap: 20
+processes p324 prim-encode: 20
+processes p324 prim-equals: 20
+processes p324 prim-invert: 20
+processes p324 prim-is_square: 20
+processes p324 prim-is_zero: 20
+processes p324 prim-less: 20
+processes p324 prim-mul: 20
+processes p324 prim-select: 20
+processes p324 prim-sqrt: 20
+processes p324 prim-square: 20
+processes p376 baseline: 1
+processes p376 control-branch: 1
+processes p376 control-index: 1
+processes p376 fixed-off: 353
+processes p376 prim-add_sub_negate: 20
+processes p376 prim-cond_negate: 20
+processes p376 prim-cond_swap: 20
+processes p376 prim-encode: 20
+processes p376 prim-equals: 20
+processes p376 prim-invert: 20
+processes p376 prim-is_square: 20
+processes p376 prim-is_zero: 20
+processes p376 prim-less: 20
+processes p376 prim-mul: 20
+processes p376 prim-select: 20
+processes p376 prim-sqrt: 20
+processes p376 prim-square: 20
+processes p500 baseline: 1
+processes p500 control-branch: 1
+processes p500 control-index: 1
+processes p500 fixed-off: 352
+processes p500 prim-add_sub_negate: 20
+processes p500 prim-cond_negate: 20
+processes p500 prim-cond_swap: 20
+processes p500 prim-encode: 20
+processes p500 prim-equals: 20
+processes p500 prim-invert: 20
+processes p500 prim-is_square: 20
+processes p500 prim-is_zero: 20
+processes p500 prim-less: 20
+processes p500 prim-mul: 20
+processes p500 prim-select: 20
+processes p500 prim-sqrt: 20
+processes p500 prim-square: 20
+processes p664 baseline: 1
+processes p664 control-branch: 1
+processes p664 control-index: 1
+processes p664 fixed-off: 352
+processes p664 prim-add_sub_negate: 20
+processes p664 prim-cond_negate: 20
+processes p664 prim-cond_swap: 20
+processes p664 prim-encode: 20
+processes p664 prim-equals: 20
+processes p664 prim-invert: 20
+processes p664 prim-is_square: 20
+processes p664 prim-is_zero: 20
+processes p664 prim-less: 20
+processes p664 prim-mul: 20
+processes p664 prim-select: 20
+processes p664 prim-sqrt: 20
+processes p664 prim-square: 20
+p248 baseline         harness      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 baseline         startup      UninitCondition      1 processes  __strcspn_sse42 :
+p248 baseline         startup      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p248 baseline         startup      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p248 control-branch   control      UninitCondition      1 processes  __strcspn_sse42 :
+p248 control-branch   control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p248 control-branch   control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p248 control-branch   control      UninitCondition      1 processes  control_branch ct_probe.rs:187 < run ct_probe.rs:321
+p248 control-branch   control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 control-index    control      UninitCondition      1 processes  __strcspn_sse42 :
+p248 control-index    control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p248 control-index    control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p248 control-index    control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 control-index    control      UninitValue          1 processes  control_index ct_probe.rs:205 < run ct_probe.rs:323
+p248 fixed-off        exit-verdict UninitCondition    352 processes  verdict_of mod.rs:388 < exit_verdict mod.rs:411
+p248 fixed-off        harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 fixed-off        startup      UninitCondition    352 processes  __strcspn_sse42 :
+p248 fixed-off        startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p248 fixed-off        startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p248 prim-add_sub_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-add_sub_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-add_sub_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-add_sub_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-cond_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-cond_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-cond_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-cond_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-cond_swap   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-cond_swap   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-cond_swap   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-cond_swap   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-encode      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-encode      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-encode      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-encode      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-equals      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-equals      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-equals      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-equals      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-invert      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-invert      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-invert      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-invert      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-is_square   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-is_square   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-is_square   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-is_square   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-is_zero     harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-is_zero     startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-is_zero     startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-is_zero     startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-less        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-less        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-less        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-less        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-mul         harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-mul         startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-mul         startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-mul         startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-select      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-select      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-select      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-select      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-sqrt        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-sqrt        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-sqrt        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-sqrt        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p248 prim-square      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p248 prim-square      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p248 prim-square      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p248 prim-square      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 baseline         harness      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 baseline         startup      UninitCondition      1 processes  __strcspn_sse42 :
+p324 baseline         startup      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p324 baseline         startup      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p324 control-branch   control      UninitCondition      1 processes  __strcspn_sse42 :
+p324 control-branch   control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p324 control-branch   control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p324 control-branch   control      UninitCondition      1 processes  control_branch ct_probe.rs:187 < run ct_probe.rs:321
+p324 control-branch   control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 control-index    control      UninitCondition      1 processes  __strcspn_sse42 :
+p324 control-index    control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p324 control-index    control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p324 control-index    control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 control-index    control      UninitValue          1 processes  control_index ct_probe.rs:205 < run ct_probe.rs:323
+p324 fixed-off        exit-verdict UninitCondition    352 processes  verdict_of mod.rs:388 < exit_verdict mod.rs:411
+p324 fixed-off        harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 fixed-off        startup      UninitCondition    352 processes  __strcspn_sse42 :
+p324 fixed-off        startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p324 fixed-off        startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p324 prim-add_sub_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-add_sub_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-add_sub_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-add_sub_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-cond_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-cond_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-cond_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-cond_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-cond_swap   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-cond_swap   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-cond_swap   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-cond_swap   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-encode      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-encode      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-encode      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-encode      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-equals      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-equals      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-equals      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-equals      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-invert      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-invert      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-invert      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-invert      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-is_square   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-is_square   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-is_square   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-is_square   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-is_zero     harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-is_zero     startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-is_zero     startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-is_zero     startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-less        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-less        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-less        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-less        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-mul         harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-mul         startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-mul         startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-mul         startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-select      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-select      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-select      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-select      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-sqrt        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-sqrt        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-sqrt        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-sqrt        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p324 prim-square      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p324 prim-square      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p324 prim-square      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p324 prim-square      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 baseline         harness      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 baseline         startup      UninitCondition      1 processes  __strcspn_sse42 :
+p376 baseline         startup      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p376 baseline         startup      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p376 control-branch   control      UninitCondition      1 processes  __strcspn_sse42 :
+p376 control-branch   control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p376 control-branch   control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p376 control-branch   control      UninitCondition      1 processes  control_branch ct_probe.rs:187 < run ct_probe.rs:321
+p376 control-branch   control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 control-index    control      UninitCondition      1 processes  __strcspn_sse42 :
+p376 control-index    control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p376 control-index    control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p376 control-index    control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 control-index    control      UninitValue          1 processes  control_index ct_probe.rs:205 < run ct_probe.rs:323
+p376 fixed-off        exit-verdict UninitCondition    353 processes  verdict_of mod.rs:388 < exit_verdict mod.rs:411
+p376 fixed-off        harness      UninitCondition    353 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 fixed-off        startup      UninitCondition    353 processes  __strcspn_sse42 :
+p376 fixed-off        startup      UninitCondition    353 processes  __strlen_avx2 : < init mod.rs:41
+p376 fixed-off        startup      UninitCondition    353 processes  _int_realloc : < init mod.rs:41
+p376 prim-add_sub_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-add_sub_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-add_sub_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-add_sub_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-cond_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-cond_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-cond_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-cond_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-cond_swap   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-cond_swap   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-cond_swap   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-cond_swap   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-encode      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-encode      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-encode      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-encode      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-equals      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-equals      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-equals      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-equals      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-invert      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-invert      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-invert      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-invert      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-is_square   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-is_square   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-is_square   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-is_square   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-is_zero     harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-is_zero     startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-is_zero     startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-is_zero     startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-less        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-less        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-less        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-less        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-mul         harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-mul         startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-mul         startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-mul         startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-select      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-select      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-select      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-select      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-sqrt        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-sqrt        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-sqrt        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-sqrt        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p376 prim-square      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p376 prim-square      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p376 prim-square      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p376 prim-square      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 baseline         harness      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 baseline         startup      UninitCondition      1 processes  __strcspn_sse42 :
+p500 baseline         startup      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p500 baseline         startup      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p500 control-branch   control      UninitCondition      1 processes  __strcspn_sse42 :
+p500 control-branch   control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p500 control-branch   control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p500 control-branch   control      UninitCondition      1 processes  control_branch ct_probe.rs:187 < run ct_probe.rs:321
+p500 control-branch   control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 control-index    control      UninitCondition      1 processes  __strcspn_sse42 :
+p500 control-index    control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p500 control-index    control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p500 control-index    control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 control-index    control      UninitValue          1 processes  control_index ct_probe.rs:205 < run ct_probe.rs:323
+p500 fixed-off        exit-verdict UninitCondition    352 processes  verdict_of mod.rs:388 < exit_verdict mod.rs:411
+p500 fixed-off        harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 fixed-off        startup      UninitCondition    352 processes  __strcspn_sse42 :
+p500 fixed-off        startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p500 fixed-off        startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p500 prim-add_sub_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-add_sub_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-add_sub_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-add_sub_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-cond_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-cond_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-cond_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-cond_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-cond_swap   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-cond_swap   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-cond_swap   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-cond_swap   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-encode      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-encode      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-encode      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-encode      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-equals      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-equals      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-equals      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-equals      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-invert      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-invert      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-invert      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-invert      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-is_square   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-is_square   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-is_square   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-is_square   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-is_zero     harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-is_zero     startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-is_zero     startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-is_zero     startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-less        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-less        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-less        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-less        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-mul         harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-mul         startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-mul         startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-mul         startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-select      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-select      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-select      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-select      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-sqrt        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-sqrt        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-sqrt        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-sqrt        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p500 prim-square      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p500 prim-square      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p500 prim-square      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p500 prim-square      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 baseline         harness      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 baseline         startup      UninitCondition      1 processes  __strcspn_sse42 :
+p664 baseline         startup      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p664 baseline         startup      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p664 control-branch   control      UninitCondition      1 processes  __strcspn_sse42 :
+p664 control-branch   control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p664 control-branch   control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p664 control-branch   control      UninitCondition      1 processes  control_branch ct_probe.rs:187 < run ct_probe.rs:321
+p664 control-branch   control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 control-index    control      UninitCondition      1 processes  __strcspn_sse42 :
+p664 control-index    control      UninitCondition      1 processes  __strlen_avx2 : < init mod.rs:41
+p664 control-index    control      UninitCondition      1 processes  _int_realloc : < init mod.rs:41
+p664 control-index    control      UninitCondition      1 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 control-index    control      UninitValue          1 processes  control_index ct_probe.rs:205 < run ct_probe.rs:323
+p664 fixed-off        exit-verdict UninitCondition    352 processes  verdict_of mod.rs:388 < exit_verdict mod.rs:411
+p664 fixed-off        harness      UninitCondition    352 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 fixed-off        startup      UninitCondition    352 processes  __strcspn_sse42 :
+p664 fixed-off        startup      UninitCondition    352 processes  __strlen_avx2 : < init mod.rs:41
+p664 fixed-off        startup      UninitCondition    352 processes  _int_realloc : < init mod.rs:41
+p664 prim-add_sub_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-add_sub_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-add_sub_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-add_sub_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-cond_negate harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-cond_negate startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-cond_negate startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-cond_negate startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-cond_swap   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-cond_swap   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-cond_swap   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-cond_swap   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-encode      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-encode      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-encode      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-encode      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-equals      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-equals      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-equals      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-equals      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-invert      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-invert      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-invert      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-invert      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-is_square   harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-is_square   startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-is_square   startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-is_square   startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-is_zero     harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-is_zero     startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-is_zero     startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-is_zero     startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-less        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-less        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-less        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-less        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-mul         harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-mul         startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-mul         startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-mul         startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-select      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-select      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-select      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-select      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-sqrt        harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-sqrt        startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-sqrt        startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-sqrt        startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+p664 prim-square      harness      UninitCondition     20 processes  free : < UnknownInlinedFun mod.rs:876 < UnknownInlinedFun mod.rs:424
+p664 prim-square      startup      UninitCondition     20 processes  __strcspn_sse42 :
+p664 prim-square      startup      UninitCondition     20 processes  __strlen_avx2 : < init mod.rs:41
+p664 prim-square      startup      UninitCondition     20 processes  _int_realloc : < init mod.rs:41
+must be flagged: p248 control-branch: flagged
+must be flagged: p248 control-index: flagged
+must be flagged: p324 control-branch: flagged
+must be flagged: p324 control-index: flagged
+must be flagged: p376 control-branch: flagged
+must be flagged: p376 control-index: flagged
+must be flagged: p500 control-branch: flagged
+must be flagged: p500 control-index: flagged
+must be flagged: p664 control-branch: flagged
+must be flagged: p664 control-index: flagged
+findings (processes x sites): 0
+the controls and the variable mode in this call: all flagged

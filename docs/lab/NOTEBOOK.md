@@ -1385,3 +1385,24 @@ The review pins the experiment to the merge commit of PR #70 so the run exercise
 - If AArch64 still branches, that is the result and it is recorded as it came out; no second patch is tried in its place without saying so.
 
 **Who.** The research agent (Claude Code, `claude-fable-5-2`), on the review's change F4.
+
+## 2027-01-01 — Rerandomizable keys, part 4: the review's four changes, and the barrier experiment, result
+
+**Question.** The review of PR #100 at `57e7b11` asked for four changes, none to the walk: say what the cost ratio compares (F1); record the answer to the open question of `research:fp2-secret-branches` (F2); stop calling the fixed-work walk "a third implementation", a name `third_walk.py` already has (F3); run the reviewer's barrier experiment on both architectures and record it (F4).
+
+**Ran, F4.** `research/rerandomizable-keys/REPORT.md`, "The barrier experiment, from the review", has the commands. Probes built from a clone of `57e7b11` outside the repository against a patched scratch copy of `fp2` 0.6.0 (`review/fp2_barrier_experiment.patch`), without `--locked`. Memcheck on x86-64, `baseline`, `prims`, `controls`, `fixed-off`: 3,076 processes, 34 min, exit status 0. Traces on AArch64, `prims` and `fixed-off`, with no ignore list: 24 min, exit status 0. The scan of both probes. The crate's tests against the patched copy: 18, 8 and 5 pass.
+
+**Result, against the expectation of this morning (`d28fba9`).**
+
+- x86-64, no Memcheck finding at any set, controls flagged: **held.** 0 findings; unpatched, `set_div` at `p248` in every walk.
+- AArch64, one class a group with nothing ignored, `prim-sqrt` one class at all five sets: **held**, the line I gave four in five. Unpatched: 16 classes a group and 2 for `prim-sqrt`.
+- Same results as the unpatched walk: **held**, by the tests.
+- The scan counts one conditional branch fewer from `fp2`'s source at `p248` on x86-64 and at every set on AArch64.
+
+**Read, F2.** At `dev` `4f12493` the review's search by name over the five crates' `src` gives four lines, none a field operation on a secret: an encoding of the constant 3 in a test, two integer square roots, one floating-point. `docs/SIGNER_SPEC.md` there keeps "the square-root chain" in Stage 4's fixed-schedule design; that its operands are secret is the reviewer's reading, which I did not check.
+
+**Conclusion.** Two barriers remove both findings from these two binaries. That is not a repair of `fp2`: it passes no other mask through a barrier, and the branches were the compiler's choice. The rulings (who repairs it and where, B.9's rows, part 5) are the main lane's and are not made here.
+
+**Recorded.** `REPORT.md` (the new section; the Result's cost bullet), `ct/results/barrier/`, `review/fp2_barrier_experiment.patch`, the README, both ledger rows.
+
+**Who.** The research agent (Claude Code, `claude-fable-5-2`), on the review of 2027-01-01. The patch is the reviewer's. An advisor model was consulted on how to run the experiment.

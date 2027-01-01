@@ -10,8 +10,8 @@ Status: **in progress.** Parts 1 to 4 of 5 are here: the research
 specification, amended since (its "Amendments" list); two
 implementations of the public walk that agree byte for byte; the
 positive control, a committed signature carried across the walk with
-the library's verifier judging each step; and a third implementation,
-the walk from a checked key by fixed work, with what two instruments
+the library's verifier judging each step; and a fixed-work implementation,
+the walk from a checked key, with what two instruments
 say of its built binaries and what it costs on one build machine.
 [`REPORT.md`](REPORT.md) is what parts 2, 3 and 4 ran and found.
 
@@ -66,6 +66,7 @@ Neither folder depends on the other.
 | [`sage/control.py`](sage/control.py) | Part 3's mover: carries a committed signature across the walk one step of degree 2 at a time, on full points, and puts the four candidates of each step to the judge; then carries the moved signature back along the dual walk the same way. |
 | [`sage/run_control.sh`](sage/run_control.sh) | One run of the positive control: the mover in the pinned Sage image and the judge on the host, joined by two named pipes. |
 | [`review/control_check.py`](review/control_check.py) | The reviewer's check of part 3: the 24 derived keys by `third_walk.py`, and the 255 changes of a signature's points that keep the verifier's kernels, put to the judge. Needs pycryptodome and the judge built. |
+| [`review/fp2_barrier_experiment.patch`](review/fp2_barrier_experiment.patch) | The reviewer's experiment on part 4's two findings: a value barrier on two masks of `fp2` 0.6.0. Applied to a scratch copy only; nothing committed is built against it. Its results are in `ct/results/barrier/` and `REPORT.md`. |
 | [`review/third_walk.py`](review/third_walk.py) | A third implementation of the walk, written by the reviewer of part 2 from `SPEC.md`, in plain Python. Needs pycryptodome. |
 | [`stream_vectors.py`](stream_vectors.py) | Writes `vectors/stream.tsv` with the Python cSHAKE256 of `scripts/challenge_scalar.py`. Standard library only. |
 | [`rust/`](rust/) | The Rust walk: a standalone crate, on abscissas, with its own arithmetic. `src/walk.rs` is the walk, one function a row of `SPEC.md` B.9; `tests/part2.rs` is the named tests; `src/bin/agree.rs` and `src/bin/bench.rs` are the agreement run and the timing. For part 3: `src/bin/judge.rs` is the library's verifier behind three requests, `src/bin/plan.rs` picks the signatures and tweaks, and `tests/part3.rs` puts every moved signature to the verifier again without Sage. |
