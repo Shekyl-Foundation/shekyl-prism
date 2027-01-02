@@ -871,7 +871,8 @@ SHARED_COMMENTS = {
         "# Signer constants that do not depend on the prime, written by",
         "# scripts/signer_constants.py. Do not edit.",
         "# docs/SIGNER_SPEC.md section 1 defines every row; item numbers are that section's.",
-        "# All are shipped to the signer.",
+        "# Shipped to the signer: items 17, 22, 23, 24 and 26. Item 20 is the C",
+        "# reference's constant, which the native signer does not use.",
         "# Items 17 and 23: 2 and the first 100 primes that are 1 modulo 4 (1.4.4).",
     ],
     "primality_rounds": [
@@ -883,7 +884,7 @@ SHARED_COMMENTS = {
     ],
     "equivalent_ideal_box": [
         "# Kept; measured workable at all five sets (2026-12-25, part 3c);",
-        "# exhaustion probability not established (O-3.4).",
+        "# exhaustion estimated under docs/SIGNER_SPEC.md 3.2's assumption, not proved.",
     ],
     "generator_bits": [
         "# Kept; measured workable (2027-01-01); exhaustion probability not",

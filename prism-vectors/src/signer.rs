@@ -27,9 +27,11 @@
 //!   of the quaternion layer. The four are the C reference's constants,
 //!   which that code has at three primes only. **Above each the file has
 //!   its label at all five sets** (ruling R22 of `docs/SIGNER_SPEC.md`;
-//!   ledger O26 and O29): three are kept on the signer's own
-//!   measurements, with no probability of exhaustion established, and
-//!   the native signer does not use the fourth, the primality rounds.
+//!   ledger O26 and O29). Three are kept on the signer's own
+//!   measurements: for the box, exhaustion is estimated under an
+//!   assumption and not proved, and for the other two no probability
+//!   of it is established. The fourth, the primality rounds, is the
+//!   reference's constant, which the native signer does not use.
 //!   No row names a set where a bound is provisional.
 //! - `oracle_c_reference.txt` and `oracle_sqisign_rs.txt` ([`oracle`]):
 //!   the same values as two other code bases have them, extracted by the
@@ -172,7 +174,8 @@ pub struct Shared {
     /// (`docs/SIGNER_SPEC.md` 3.3, F3).
     pub primality_rounds: u32,
     /// Half-width of the box searched for an equivalent ideal of prime
-    /// norm. Kept; no probability of exhaustion is established.
+    /// norm. Kept; exhaustion is estimated under the assumption of
+    /// `docs/SIGNER_SPEC.md` 3.2, and not proved.
     pub equivalent_ideal_box: u32,
     /// Bit length of the coefficients a generator of an ideal is drawn
     /// from. Kept; no probability of exhaustion is established.
@@ -469,7 +472,7 @@ mod tests {
             "# Not used by the native signer: its primality test is deterministic (F3).\n\
              primality_rounds 32\n",
             "# Kept; measured workable at all five sets (2026-12-25, part 3c);\n\
-             # exhaustion probability not established (O-3.4).\n\
+             # exhaustion estimated under docs/SIGNER_SPEC.md 3.2's assumption, not proved.\n\
              equivalent_ideal_box 64\n",
             "# Kept; measured workable (2027-01-01); exhaustion probability not\n\
              # established (O-3.10, ledger O29).\n\
@@ -480,6 +483,12 @@ mod tests {
         ] {
             assert!(SHARED_TEXT.contains(labelled), "{labelled}");
         }
+        // The file's first lines say which rows are shipped to the
+        // signer, and that the primality rounds are not among them.
+        assert!(SHARED_TEXT.contains(
+            "# Shipped to the signer: items 17, 22, 23, 24 and 26. Item 20 is the C\n\
+             # reference's constant, which the native signer does not use.\n"
+        ));
     }
 
     #[test]
