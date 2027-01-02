@@ -1,4 +1,4 @@
-# Sources: sha256 1e4e084e779c73423f8d5658b553c65e3477c9b044dbf940084e7f22f1928016
+# Sources: sha256 cd0a49433fb58147990bd66b343f86a2309dd37c39ee5954d89c5c42b08d87aa
 set	vector	case	verdict	ext_mul	ext_square	ext_inv	ext_sqrt	ext_is_square
 p248	s5_lvl1.txt	both-y-negated	Sign	0	1	0	0	0
 p248	s5_lvl1.txt	q-negated	Pairing	33982	17569	13	6	4

@@ -2761,3 +2761,17 @@ The parser itself takes a file with a row it does not know, as it did; it is thi
 Conclusion: none of R2's four bounds is labelled provisional, in the documents or in the generated file. What stays open is what the labels name: the probability that a call exhausts, for `passes`, 20,000 and 17 (O-3.10, ledger O29) and for `box` (O-3.4).
 
 Who: Rick ruled. A review bot's finding on pull request 102 is the R21 correction. The coding agent (Claude Code, `claude-fable-5-2`) made the changes, ran the checks and wrote this entry. Not reviewed.
+
+## 2027-01-01 — The operation-count records take the new digest of their sources
+
+Question: hosted CI at `61c846d` failed in both `op-counts` jobs and passed in every other. Why, and what changes?
+
+**Read (run 53218987529, both jobs' logs).** The three records of the verifier's operation counts (`docs/benchmarks/op-counts.txt`, `negative-verdicts.tsv`, `op-counts-typed.txt`) each carry a SHA-256 of the sources they were counted from, and `prism-vectors` with its data is among those sources (`scripts/op_counts.sh`). `f675248` changed `prism-vectors/src/signer.rs`, `src/lib.rs`, `data/signer/shared.txt` and `data.sha256`, so the digest changed. On x86_64 and on aarch64 the job's fresh records differ from the committed ones in that one line of each file and in nothing else: no count and no verdict changed.
+
+**Ran.** On the development machine at `61c846d`'s tree, the script's own digest command (`git ls-files -co --exclude-standard` over its paths, sorted, `sha256sum` of each, `sha256sum` of that list) gives `cd0a49433fb58147990bd66b343f86a2309dd37c39ee5954d89c5c42b08d87aa`, the value both jobs computed. The line `# Sources: sha256 …` of each record is changed from `1e4e084e…` to it. The script itself was not run here: it builds and runs the reporter, which is a build machine's work, and the two hosted jobs had already shown what it writes. Their `--check` at the next head is the record that the three files are what the script writes.
+
+**What I missed.** The local gates run before the push were the `lint` and `hygiene` jobs' steps. The `op-counts` jobs are not among them, and a change under `prism-vectors` always moves this digest.
+
+Conclusion: the records differ by their digest line alone. No operation count changed.
+
+Who: the coding agent (Claude Code, `claude-fable-5-2`) read the logs, made the change and wrote this entry. Not reviewed.
