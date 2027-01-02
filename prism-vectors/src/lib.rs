@@ -150,8 +150,8 @@
 //!   defines each. No signer exists yet; a signer crate will hold its own
 //!   copy equal to this.
 //! - **Format:** lines of `name value` under `#` lines that say what
-//!   each row is; [`signer`] gives the encodings. The four bounds of
-//!   `shared.txt` are provisional at two sets, and the file says so.
+//!   each row is; [`signer`] gives the encodings. Each of the four bounds
+//!   of `shared.txt` has its label above its row.
 //! - **From:** `scripts/signer_constants.py`, standard-library Python,
 //!   from the definitions. The oracle files are extracted by the same
 //!   script from the pinned C reference and from a checkout of

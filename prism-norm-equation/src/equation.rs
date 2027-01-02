@@ -713,6 +713,10 @@ fn one_generator<P: DegreeWidth, const G: usize>(
             .add(&coefficient_b[1].mul(&coefficient_b[1])?)?,
     };
     // The draw and λ = 1 are one pass (3.6, "Passes"). Step 1 is that pass.
+    // `search` does not reach this refusal: it calls this function only
+    // while `tally.passes` is below the cap, and the draws above spend no
+    // pass. The test stays (R24), so that the cap is held here by this
+    // function's own test and not by its caller's.
     if !begin_pass(tally, caps) {
         return Ok(GeneratorEnd::Dropped);
     }

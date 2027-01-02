@@ -60,14 +60,13 @@ ORACLE_R = OUT / "oracle_sqisign_rs.txt"
 SETS = (("p248", 248, 5), ("p324", 324, 3), ("p376", 376, 65), ("p500", 500, 27), ("p664", 664, 17))
 
 # Items 20, 22, 24 and 26 of the specification, and the length of item 17.
-# Ruled 2026-11-21 (R2): the values at all five sets, provisional at the two
-# sets the C reference does not have.
+# Ruled 2026-11-21 (R2): the values at all five sets. Their labels are
+# R22's (2027-01-01), and `SHARED_COMMENTS` writes each above its row.
 PRIMALITY_ROUNDS = 32
 EQUIVALENT_IDEAL_BOX = 64
 GENERATOR_BITS = 17
 STEPS_PER_GENERATOR = 20000
 SMALL_PRIMES_LENGTH = 101
-PROVISIONAL_AT = ("p324", "p664")
 
 C_REPOSITORY = "https://github.com/mariascrs/PRISM_v2"
 C_COMMIT = "87fad7da5f12f79112521677f4f5530672afe9ba"
@@ -864,7 +863,6 @@ def shared_rows():
         ("equivalent_ideal_box", str(EQUIVALENT_IDEAL_BOX)),
         ("generator_bits", str(GENERATOR_BITS)),
         ("steps_per_generator", str(STEPS_PER_GENERATOR)),
-        ("provisional_at", " ".join(PROVISIONAL_AT)),
     ]
 
 
@@ -873,16 +871,28 @@ SHARED_COMMENTS = {
         "# Signer constants that do not depend on the prime, written by",
         "# scripts/signer_constants.py. Do not edit.",
         "# docs/SIGNER_SPEC.md section 1 defines every row; item numbers are that section's.",
-        "# All are shipped to the signer.",
+        "# Shipped to the signer: items 17, 22, 23, 24 and 26. Item 20 is the C",
+        "# reference's constant, which the native signer does not use.",
         "# Items 17 and 23: 2 and the first 100 primes that are 1 modulo 4 (1.4.4).",
     ],
     "primality_rounds": [
-        "# Items 20, 22, 24, 26: the four bounds of the quaternion layer (ruling R2).",
+        "# Items 20, 22, 24, 26: the four bounds of the quaternion layer, the C",
+        "# reference's constants, which it has at p248, p376 and p500 only (ruling R2).",
+        "# Above each is its label at all five sets (ruling R22; docs/lab/LEDGER.md",
+        "# O26, O29; the O numbers with a dash are docs/SIGNER_SPEC.md 3.11's).",
+        "# Not used by the native signer: its primality test is deterministic (F3).",
     ],
-    "provisional_at": [
-        "# The four bounds are PROVISIONAL at the sets named here: starting values,",
-        "# gated on the signer's measured failure rates (docs/lab/LEDGER.md O26, O29).",
-        "# At the other three sets they are the C reference's and fixed.",
+    "equivalent_ideal_box": [
+        "# Kept; measured workable at all five sets (2026-12-25, part 3c);",
+        "# exhaustion estimated under docs/SIGNER_SPEC.md 3.2's assumption, not proved.",
+    ],
+    "generator_bits": [
+        "# Kept; measured workable (2027-01-01); exhaustion probability not",
+        "# established (O-3.10, ledger O29).",
+    ],
+    "steps_per_generator": [
+        "# Kept; measured workable (2027-01-01); exhaustion probability not",
+        "# established (O-3.10, ledger O29).",
     ],
 }
 

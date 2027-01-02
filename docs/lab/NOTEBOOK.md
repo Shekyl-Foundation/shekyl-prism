@@ -2688,3 +2688,135 @@ The times are each shard's job, from its start to its end. Against the kept reco
 Conclusion: at the sources of pull request 101's head, neither hosted job has an unexplained survivor, and no shard is added.
 
 Who: Rick briefed. The coding agent (Claude Code, `claude-fable-5-2`) dispatched the jobs, read their summaries and wrote this entry. Not reviewed.
+
+## 2027-01-01 — Rulings R21 to R24, on part 3d's figures
+
+Question: what do part 3d's four open items become, now that pull request 101 is reviewed at `979994f` and Rick has ruled on each?
+
+**The rulings (Rick, 2027-01-01), as given, numbered here.**
+
+- *R21.* Neither refusal on the sum becomes a step of 3.6. O-3.3 stays open for the outside review; revisit in hardening.
+- *R22.* R2's "provisional" on `passes`, the generator's 20,000 and the 17 bits is replaced at all five sets by: kept; measured workable (2027-01-01); exhaustion probability not established (O-3.10, ledger O29).
+- *R23.* 256 draws for each of 32 keys stands. No rerun.
+- *R24.* The pass-cap test before step 1 stays. Its comment says it is unreachable from `search` and why.
+
+With them: the hosted mutation jobs at `3ff2fdf` stand for pull request 101, whose head differs from that commit by the notebook only; and these rulings are recorded in a pull request of their own, after that one merges.
+
+**Done.** Documents and one comment.
+
+- `docs/SIGNER_SPEC.md`: R21 to R24 in "Rulings", and a pointer on R2. Section 1's rows for items 24 and 26, the paragraph under them, and the line on `shared.txt`. 3.2's row for `passes` and its paragraph on R2's four bounds. 3.6's paragraph on the sum modulo 8 and the two rows of "Where we differ" that said "not taken". 3.10's paragraphs on the caps and on the discard. 3.11's rows O-3.3 and O-3.4.
+- `docs/lab/LEDGER.md`: rows R21 to R24; R2's pointer; dated notes on O26 and O29; the status of O4 and O-3.3.
+- `prism-norm-equation/src/equation.rs`, `one_generator`: four comment lines above the first `begin_pass`. `search` calls `one_generator` only while `tally.passes` is below the cap, and the draws of the coefficients before that line spend no pass, so the refusal is not reached from `search`, which is the function's one caller (**Read**: `grep one_generator` over the crate gives its definition, that call and a mention in a doc comment).
+
+**The change to the source is comments only (Ran).** `git diff -U0` on `equation.rs` shows four added lines, each a `//` comment, and none removed. `python3 -B scripts/ci/arith_mutants.py --list` gives the same 1,010 lines at this commit and at `979994f`, byte for byte. `cargo mutants` forms its mutants from the syntax tree, in which a comment is not a node. So the hosted jobs at `3ff2fdf` are not dispatched again: their mutants are this tree's.
+
+**A disagreement the ruling leaves, put to Rick and not settled here.** R2's label is on four bounds, and R22 names two of them (17 and 20,000) with `passes`. The other two keep R2's label as the documents now say: 64, which part 3c kept on its own measurements, and the 32 primality rounds, which have no native counterpart. The generated file `prism-vectors/data/signer/shared.txt` marks the four together with one line, `provisional_at p324 p664`, under a comment that says "The four bounds are PROVISIONAL". For 17 and 20,000 that is no longer the label. Making the file agree is a change to the generator (`scripts/signer_constants.py`), to the file, to its digest in `prism-vectors/data.sha256`, and to the documentation and a test of the reader (`prism-vectors/src/signer.rs`): not documents, so not made under this ruling. Section 1 and ledger O26 say what the file carries and what it does not. Two questions went to Rick: whether the file's line changes, and in which pull request; and whether 64 takes R22's words.
+
+**Gates (Ran).** On the development machine, on this entry's tree: every `run` step of the `lint` job of `ci.yml`, taken from the file, but the fetch of dependencies, and the `hygiene` job's gates with the trailer check over `origin/dev..HEAD`: all pass. Not run here: the `test` jobs, `c-vectors`, `deny`; hosted CI at the pushed head is their record.
+
+Conclusion: part 3d's open items are ruled. What stays open after it: O-3.3 and O4 for the independent isogeny review (R18); the probability that a call exhausts (O-3.10, ledger O29), for the hardening stage; and the line of the generated file.
+
+Who: Rick ruled. The reviewer reviewed pull request 101 at `979994f`. The coding agent (Claude Code, `claude-fable-5-2`) recorded the rulings, wrote the comment and this entry. Not reviewed.
+
+## 2027-01-01 — R22 amended: the other two bounds, and the generated file takes the labels
+
+Question: R22 named two of R2's four bounds. What are the other two labelled, and what does the generated file's line `provisional_at` become?
+
+**The answers (Rick, 2027-01-01), as given.** They are to the two questions the entry above left.
+
+1. `shared.txt` changes, in pull request 102: the `provisional_at` line, with the generator, the digest and the reader's documentation and test. The follow-up says it is owed, and the note in ledger O26 is closed when it lands.
+2. 64 takes R22's words, with its own date: kept; measured workable at all five sets (2026-12-25, part 3c); exhaustion probability not established (O-3.4 for `box`). The 32 primality rounds are labelled "not used by the native signer" (F3 is the deterministic test), not provisional. Both are recorded as an amendment to R22.
+
+The first is read here as: the change is in this pull request; `3e0f79d` says it is owed and `f675248` makes it and closes the note.
+
+**Done, in two commits.**
+
+- `3e0f79d`, documents. R22 carries its amendment in the specification's "Rulings" and in the ledger, and R2 points to R22 for all four labels. 1.7's rows for items 20 and 22 and the paragraph under them, 3.2's paragraph on the four bounds and 3.11's O-3.4 take the labels. 3.2 and 1.7 no longer say "if F3 is the deterministic test" or "Stage 3 may replace the test": F3 is that test (3.3; O-3.1, closed in part 3b).
+- `f675248`, the file. With the amendment no bound is provisional at any set, so the row `provisional_at p324 p664` has nothing to name. `scripts/signer_constants.py` writes each bound's label as the comment above its row, in the ruling's words, and writes no such row; `PROVISIONAL_AT` is removed. `prism-vectors/src/signer.rs` loses the public field `Shared::provisional_at`, which nothing read (**Read**: `grep -rn provisional_at` over the Rust, Python and workflow files gave the generator, the reader and the file alone). The four values are unchanged: 32, 64, 17, 20,000.
+
+**The file is the generator's, and only it changed (Ran).** On the development machine at `f675248`'s tree: `python3 -B scripts/signer_constants.py --write` wrote six files and `git status` showed `shared.txt` alone as changed; the script's own check then held ("6 files are what the script generates, at 5 sets; equal to the C reference at 3 and to sqisign-rs at 3"). `python3 -B scripts/ci/check_vectors_manifest.py --write` changed one line of `prism-vectors/data.sha256`: the file's SHA-256 goes from `509d12ef055b19c0b53b24381f99f8c29fc10419dd2df6f1557da1f4f4908f7e` to `e34d46758b0c9554485689132ce8e296b01639d68a2c8408a317669efd1f21f0`.
+
+**The reader's test, green and red (Ran).** `the_shared_file_has_the_list_and_each_bound_under_its_label` holds three things: the file's rows are the six names, in order; the word "provisional" is not in the file, in either case; each label is the comment that ends on the line above its row. On a build machine, a clone at `f675248`, `cargo test -p prism-vectors --locked`:
+
+| The file | Result |
+| --- | --- |
+| as committed | 26 passed, 0 failed |
+| as it is on `dev` (`git show origin/dev:prism-vectors/data/signer/shared.txt`) | that test fails: the rows end in `provisional_at` |
+| as committed, with the label of `generator_bits` moved below its row | that test fails, at the label's assertion |
+| as committed again (`git checkout`, then `touch`) | 26 passed, 0 failed |
+
+The parser itself takes a file with a row it does not know, as it did; it is this test that holds the list of rows.
+
+**A finding of the review of pull request 102, fixed in `3e0f79d` (Read).** R21 is on the two refusals on the sum. The entry above says it was written on "the two rows of 'Where we differ' that said 'not taken'"; one of those is the row of the reference's second generator condition, which R21 does not rule on, and 3.11's O-3.3 cited R21 for both conditions. The generator condition's row says "Not taken", as it did before R21, and O-3.3 now says neither is taken in part 3d and cites R21 for the sum alone. O-3.3 stays open for the outside review (R18) in both.
+
+**Mutation: the reason of the entry above no longer covers this pull request, and this one does (Read, Ran).** That entry's reason was that the source change is comments only. `f675248` removes a field and a line of the parser in `prism-vectors`. No hosted mutation job mutates that crate: `prism-vectors` is named in neither `nightly.yml` nor `mutants-shard.yml`, and the arithmetic tool has no site in it. In the crates the jobs do mutate nothing but the four comment lines has changed since `3ff2fdf`, and `python3 -B scripts/ci/arith_mutants.py --list` gives the same 1,010 lines at `f675248` as at `979994f`, byte for byte. So the runs at `3ff2fdf` stand and are not dispatched again. Their slowest shards: 44 min 10 s (`mutants-norm-equation`) and 41 min 8 s (`mutants-arith`), each of an 80-minute limit.
+
+**Two places where the labels meet text that was there, left as they are and told to Rick.**
+
+- 3.2 keeps the cap `box` on a figure: under the pooled rate, taken as each class's, the cap is exhausted with probability `2⁻⁶³⁴` to `2⁻²³⁸`. The label of 64 says the exhaustion probability is not established. The two stand side by side; whether 3.2's figure is reworded is not decided here.
+- The file's first lines and 1.8 say every row is shipped to the signer, and item 20's row in 1.3 marks it needed, "as a decision: 1.5". The label of item 20 says the native signer does not use it. Neither the file's line, 1.8's "all shipped" nor 1.3's column is changed here.
+
+**Gates (Ran).** On the development machine at `f675248`'s tree: every `run` step of the `lint` job of `ci.yml` but the fetch of dependencies (it holds the generator's `--selftest` and `--check`, the manifest's checks, `cargo fmt`, clippy and the documentation builds), the `hygiene` job's gates, the runner-boundary check and the trailer check over `origin/dev..HEAD`: all pass. Hosted CI passed at `432366f`, the head before these commits (run 53216046257); the `test`, `c-vectors` and `deny` jobs at the new head are hosted CI's to record.
+
+Conclusion: none of R2's four bounds is labelled provisional, in the documents or in the generated file. What stays open is what the labels name: the probability that a call exhausts, for `passes`, 20,000 and 17 (O-3.10, ledger O29) and for `box` (O-3.4).
+
+Who: Rick ruled. A review bot's finding on pull request 102 is the R21 correction. The coding agent (Claude Code, `claude-fable-5-2`) made the changes, ran the checks and wrote this entry. Not reviewed.
+
+## 2027-01-01 — The operation-count records take the new digest of their sources
+
+Question: hosted CI at `61c846d` failed in both `op-counts` jobs and passed in every other. Why, and what changes?
+
+**Read (run 53218987529, both jobs' logs).** The three records of the verifier's operation counts (`docs/benchmarks/op-counts.txt`, `negative-verdicts.tsv`, `op-counts-typed.txt`) each carry a SHA-256 of the sources they were counted from, and `prism-vectors` with its data is among those sources (`scripts/op_counts.sh`). `f675248` changed `prism-vectors/src/signer.rs`, `src/lib.rs`, `data/signer/shared.txt` and `data.sha256`, so the digest changed. On x86_64 and on aarch64 the job's fresh records differ from the committed ones in that one line of each file and in nothing else: no count and no verdict changed.
+
+**Ran.** On the development machine at `61c846d`'s tree, the script's own digest command (`git ls-files -co --exclude-standard` over its paths, sorted, `sha256sum` of each, `sha256sum` of that list) gives `cd0a49433fb58147990bd66b343f86a2309dd37c39ee5954d89c5c42b08d87aa`, the value both jobs computed. The line `# Sources: sha256 …` of each record is changed from `1e4e084e…` to it. The script itself was not run here: it builds and runs the reporter, which is a build machine's work, and the two hosted jobs had already shown what it writes. Their `--check` at the next head is the record that the three files are what the script writes.
+
+**What I missed.** The local gates run before the push were the `lint` and `hygiene` jobs' steps. The `op-counts` jobs are not among them, and a change under `prism-vectors` always moves this digest.
+
+Conclusion: the records differ by their digest line alone. No operation count changed.
+
+Who: the coding agent (Claude Code, `claude-fable-5-2`) read the logs, made the change and wrote this entry. Not reviewed.
+
+## 2027-01-02 — Pull request 102's review: the label of 64, and the primality rounds
+
+Question: the entry of 2027-01-01 on R22's amendment left two places where the new labels met older text. What does each become?
+
+**The review (Rick, 2027-01-02, at `06b066d`), as given.** The file change, the removed field and the rulings are right. Two changes:
+
+1. 64's label. "Exhaustion probability not established" contradicts 3.2, which gives figures for `box` under its pooled-rate assumption. The label changes, not 3.2: kept; measured workable at all five sets (2026-12-25, part 3c); exhaustion estimated under 3.2's assumption, not proved. In R22's amendment, 1.5, the ledger, `shared.txt`'s comment, the generator, the reader's documentation and test, and the digests (`data.sha256` and the three operation-count records).
+2. The 32 primality rounds. The row stays in `shared.txt` as the reference's constant. The file header, 1.3, 1.5's row for item 20, 1.8 and the Stage 2 sentence are corrected so that none says the native signer needs it or is shipped it, and none is conditional on the deterministic test.
+
+**Done, in two commits: `deaf291` (the generator, the file, its digest, the reader, the three records) and `fc08d44` (the specification and the ledger).**
+
+*The label of 64.* It is in R22's amendment (the specification's "Rulings" and the ledger's row, which says the words on 64 are of 2027-01-02), in 1.7's row for item 22 and the paragraph under the table, in 3.2's sentence on the four bounds, in 3.11's O-3.4 and in ledger O26. 3.2's figures and its assumption are as they were. In the generated file the label names the document, since the file's own numbers are section 1's: "exhaustion estimated under docs/SIGNER_SPEC.md 3.2's assumption, not proved."
+
+*The primality rounds.* The file's first lines say which rows are shipped to the signer (items 17, 22, 23, 24 and 26) and that item 20 is the reference's constant, which the native signer does not use. 1.3 marks item 20 not needed, with no stage of ours as its reader. 1.5's row says the native signer has no such parameter. 1.8 lists the file's rows the same way as the file. 2.1.4 and 2.1.5 say stage 3's primality is F3, the test of `prism-prime`, and that there is one test in the workspace (R11; ledger O34).
+
+**What changed beyond the review's list (Read, Derived).**
+
+- The review names 1.5 for the label of 64. 1.5's row for item 22 has no label; the label is 1.7's, and that is the row changed.
+- 1.7's totals follow 1.3 (**Derived**, recounted from the tables): 14 items are needed and not 15, 37 are not needed and not 36; of the 37, 22 have no reader and 15 have one that is not ours, item 20 among them; the needed or open are 15, with 5 tunables and not 6. The table of oracles keeps its row for item 20 and says it is not needed. No script reads these counts (**Read**: `grep -rn "Needed" scripts`). Ledger C21 states the same counts and takes them, in `d0d4983` after the first push of this entry: a search of `docs` for the old figures found it.
+- "The Stage 2 sentence" was three: 2.1.4's "Whether it is the reference's randomized test or the verifier's Baillie–PSW is that stage's decision", 2.1.5's "if stage 3 takes the deterministic test", and 2.1.5's close, which said the question of one test or two was still open. R11 answered it on 2026-12-24. 2.1.4 also listed the operations a primality test built on the integer crate would need from it; F3 is built on `prism-prime`'s own integers and takes the operand from this crate as little-endian bytes (**Read**: `prism-norm-equation/src/prime.rs`).
+- 1.3's "Read by" cell for item 20 named Stage 3 as the stage of ours that would consume it. It says none.
+- 3.11's O-3.4 ended "No probability of exhaustion is claimed", after both halves of the row. It says so of `passes`, 20,000 and 17, and gives `box` its label.
+- The reader's test has one assertion more: the file's first lines are the two that name the shipped rows. Nothing else held them.
+
+**The file is the generator's (Ran).** On the development machine: `python3 -B scripts/signer_constants.py --write` wrote six files and `git status` showed `shared.txt` alone as changed, in three lines: the first-lines comment, now two lines, and the label of 64. The script's check held ("6 files are what the script generates, at 5 sets; equal to the C reference at 3 and to sqisign-rs at 3"). `python3 -B scripts/ci/check_vectors_manifest.py --write` changed one line of `prism-vectors/data.sha256`: the file's SHA-256 goes from `e34d46758b0c9554485689132ce8e296b01639d68a2c8408a317669efd1f21f0` to `75934adba634ca5217806f6c6db9b296955445c5bd61831c138372a87c5b1cef`. No value changed: 32, 64, 17, 20,000.
+
+**The operation-count records (Ran).** The digest of their sources, by the command of `scripts/op_counts.sh`, is `94a808463f291053393637e500bd94109367cf16423fe733af1f1e72858a82eb` at `deaf291` and at `fc08d44`, and the line `# Sources: sha256 …` of each of the three records is changed from `cd0a4943…` to it, in `deaf291` with the files that move it. No count changed: nothing the reporter runs is touched. The two hosted `op-counts` jobs' `--check` at the pushed head is the record that the rest of each file is what the script writes.
+
+**The reader's test, green and red (Ran).** On a build machine, a clone at `fc08d44`, `cargo test -p prism-vectors --locked`:
+
+| The file | Result |
+| --- | --- |
+| as committed | 26 passed, 0 failed |
+| as committed, with the label of 64 as it was at `06b066d` | `the_shared_file_has_the_list_and_each_bound_under_its_label` fails, at the labels' assertion; 25 passed, 1 failed |
+| as committed, with the first lines as they were at `06b066d` ("All are shipped to the signer.") | that test fails, at the new assertion; 25 passed, 1 failed |
+| as committed again (`git checkout`, then `touch`) | 26 passed, 0 failed |
+
+**Mutation: not dispatched again, for the reason of the entry of 2027-01-01 (Read).** These commits change `prism-vectors` (documentation, and a test), a script, data and documents. No hosted mutation job mutates `prism-vectors`, and no line of a crate they mutate has changed since the four comment lines of `9a0face`. The runs at `3ff2fdf` stand; their slowest shard is 44 min 10 s of the 80-minute limit.
+
+**Gates (Ran).** On the development machine at the head that carries this entry: every `run` step of the `lint` job of `ci.yml` but the fetch of dependencies, the `hygiene` job's gates, the runner-boundary check and the trailer check over `origin/dev..HEAD`: all pass. The `test`, `op-counts`, `c-vectors` and `deny` jobs at the pushed head are hosted CI's to record.
+
+Conclusion: the label of 64 says what 3.2 gives, an estimate under an assumption. Nothing says the native signer needs the 32 rounds, is shipped them, or has yet to decide on its test. What stays open is what the labels name: the probability that a call exhausts for `passes`, 20,000 and 17 (O-3.10, ledger O29), and a proof for `box`.
+
+Who: Rick reviewed and ruled. The coding agent (Claude Code, `claude-fable-5-2`) made the changes, ran the checks and wrote this entry. Rick's review said a push with only these two changes needs no further review; the six items under "What changed beyond the review's list", and ledger C21 with them, are told to him.
